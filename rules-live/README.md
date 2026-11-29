@@ -5,6 +5,9 @@ right now, adds only its own part, shows the difference and publishes. Running a
 does nothing the second time.
 
 - `deploy-rules.sh` + `ai-*.part`: AI pre-marking (premarks, memos, aiconsent, memos/ folder).
+- `deploy-programme-rules.sh`: separate programmes (FETC Tourist Guiding SAQA 71549, Nature Site
+  Guide NQF 2 and NQF 4). The enrolment's `prog` comes from the access code and opens only that
+  programme's unit standards.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 
@@ -16,3 +19,7 @@ that also has a student enrolment sees no staff resources.
 Run in Google Cloud Shell, signed in as limpopowt@gmail.com:
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-staff-rules.sh
+
+Programmes:
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-programme-rules.sh

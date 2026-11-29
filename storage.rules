@@ -13,17 +13,32 @@ service firebase.storage {
     }
     // One enrolment (enrol/us335815_<uid>) covers the whole qualification; staff may
     // pause one unit standard for a student with paused.<courseId>.
+    // Programmes (29 Nov 2026): enrol.prog ('SAQA71549' when missing) is copied from the
+    // access code. A skills programme opens only its own unit standards, and the NQF 2
+    // Nature Site Guide unit standards are not part of SAQA 71549. Keep these lists the same
+    // as PROGS in LWECCourses.html.
+    function progAllows(p, cid) {
+      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460']))
+        || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
+        || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803']);
+    }
     function enrolledIn(cid) {
       let e = firestore.get(/databases/(default)/documents/enrol/$('us335815_' + request.auth.uid));
       return signedIn() && e != null && e.data.active == true
-        && e.data.get('paused', {}).get(cid, false) != true;
+        && e.data.get('paused', {}).get(cid, false) != true
+        && progAllows(e.data.get('prog', 'SAQA71549'), cid);
+    }
+    // Any active enrolment, whatever the programme (for the student's own evidence file).
+    function enrolActive() {
+      let e = firestore.get(/databases/(default)/documents/enrol/$('us335815_' + request.auth.uid));
+      return signedIn() && e != null && e.data.active == true;
     }
 
     // evidence/<student uid>/<qualification>/<unit standard>/<file>
     match /evidence/{uid}/{rest=**} {
       allow read: if isCourseStaff() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn()
-        && ((request.auth.uid == uid && enrolledIn('SAQA71549')) || isCourseStaff())
+        && ((request.auth.uid == uid && enrolActive()) || isCourseStaff())
         && request.resource.size < 500 * 1024 * 1024
         && (request.resource.contentType.matches('image/.*')
             || request.resource.contentType.matches('video/.*')
