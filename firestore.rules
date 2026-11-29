@@ -79,8 +79,18 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/enrol/$('us335815_' + request.auth.uid))
         && progEnrol().data.active == true;
     }
+    // Programmes (29 Nov 2026): enrol.prog ('SAQA71549' when missing) is copied from the
+    // access code. A skills programme opens only its own unit standards, and the NQF 2
+    // Nature Site Guide unit standards are not part of SAQA 71549. Keep these lists the same
+    // as PROGS in LWECCourses.html.
+    function progAllows(p, cid) {
+      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460']))
+        || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
+        || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803']);
+    }
     function enrolledIn(cid) {
-      return progActive() && progEnrol().data.get('paused', {}).get(cid, false) != true;
+      return progActive() && progEnrol().data.get('paused', {}).get(cid, false) != true
+        && progAllows(progEnrol().data.get('prog', 'SAQA71549'), cid);
     }
     // "Choose one" modules (e.g. module 5: choose your province): a student opens only
     // the option they chose, kept in choice/<courseId>_<uid>.
@@ -135,7 +145,9 @@ service cloud.firestore {
         && request.resource.data.active == true
         && get(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.claimedBy == null
         && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.claimedBy == request.auth.uid
-        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.cid == request.resource.data.cid;
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.cid == request.resource.data.cid
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.get('prog', 'SAQA71549')
+             == request.resource.data.get('prog', 'SAQA71549');
       allow delete: if false;
     }
 
