@@ -215,6 +215,7 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
   <button data-tab="evidence" id="navEvidence" hidden>📁 My evidence file</button>
   <button data-tab="monitor" id="navMonitor" hidden>📊 Student monitor</button>
   <button data-tab="marking" id="navMarking" hidden>✍️ Marking <span class="badge" id="markBadge" hidden></span></button>
+  <button data-tab="tosign" id="navToSign" hidden>🖊️ To sign <span class="badge" id="signBadge" hidden></span></button>
   <button data-tab="codes" id="navCodes" hidden>🔑 Access codes</button>
   <button data-tab="setup" id="navSetup" hidden>🛠️ Course setup</button>
   <button data-tab="staffres" id="navStaffRes" hidden>📚 Staff resources</button>
@@ -426,6 +427,14 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. Questions only: model answers stay in your Assessor CONF file.</span></div>
     <div id="setMods" style="margin-top:12px;"></div>
     <div class="btnrow"><button class="btn" id="setSave" onclick="saveSetup()">Save course</button><span class="sm" id="setNote"></span></div>
+  </div>
+</section>
+<!-- ================= STAFF: TO SIGN ================= -->
+<section id="tab-tosign" hidden>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2>🖊️ PoE forms waiting for your signature</h2><span class="sm" id="tsWho"></span></div>
+    <p class="note">Every Portfolio of Evidence form that is waiting for <b>you</b>, for every student on every programme. Click <b>Fill in and sign</b>, complete the form, then click <b>✍️ Save and sign</b>. <b>Save without signing</b> keeps your work, but the form stays on this list and does not unlock the student's next step. A form leaves the list by itself once you have signed it.</p>
+    <div id="tsList"><p class="note">Loading…</p></div>
   </div>
 </section>
 <!-- ================= STAFF: STAFF RESOURCES ================= -->
@@ -793,7 +802,7 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','evidence','monitor','marking','codes','setup','staffres'];
+const TABS=['course','evidence','monitor','marking','tosign','codes','setup','staffres'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -805,6 +814,7 @@ function showTab(t){
   if(isMentor && t==='monitor') renderMonitor();
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
+  if(t==='tosign') renderToSign();
 }
 
 /* =========================================================
@@ -1970,14 +1980,15 @@ function startStaff(){
   $('nav').hidden=false; ['navMonitor','navMarking','navCodes'].forEach(i=>$(i).hidden=false);
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
+  startToSign();
   useCourse(PK); fillStaffCourses(); listenModules();
   showTab('monitor');
   const a=assessor(); $('asName').value=a.name; $('asReg').value=a.reg;
-  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); renderMonitor(); }, e=>console.warn('enrol',e)));
+  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); renderMonitor(); renderToSign(); }, e=>console.warn('enrol',e)));
   unsubs.push(onSnapshot(collection(db,'progress'), s=>{ S.prog={}; s.docs.forEach(d=>S.prog[d.id]=d.data()); renderMonitor(); renderMarking(); }, e=>console.warn('progress',e)));
-  unsubs.push(onSnapshot(collection(db,'results'), s=>{ S.res={}; s.docs.forEach(d=>S.res[d.id]=d.data()); S.resLoaded=true; renderMonitor(); renderMarking(); backfillEvReviews(); }, e=>console.warn('results',e)));
+  unsubs.push(onSnapshot(collection(db,'results'), s=>{ S.res={}; s.docs.forEach(d=>S.res[d.id]=d.data()); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('results',e)));
   unsubs.push(onSnapshot(query(collection(db,'invites'), where('cid','==',PK)), s=>{ S.invites=s.docs.map(d=>Object.assign({code:d.id},d.data())); S.invites.sort((a,b)=>ms(b.createdAt)-ms(a.createdAt)); renderCodes(); }, e=>console.warn('invites',e)));
-  unsubs.push(onSnapshot(collection(db,'choice'), s=>{ S.choice={}; s.docs.forEach(d=>S.choice[d.id]=d.data()); renderMonitor(); renderMarking(); }, e=>console.warn('choice',e)));
+  unsubs.push(onSnapshot(collection(db,'choice'), s=>{ S.choice={}; s.docs.forEach(d=>S.choice[d.id]=d.data()); renderMonitor(); renderMarking(); renderToSign(); }, e=>console.warn('choice',e)));
   unsubs.push(onSnapshot(collection(db,'agree'), s=>{ S.agree={}; s.docs.forEach(d=>S.agree[d.id]=d.data()); renderMonitor(); }, e=>console.warn('agree',e)));
   const since=Timestamp.fromMillis(Date.now()-90*86400000);
   unsubs.push(onSnapshot(query(collection(db,'sessions'), where('start','>=',since)), s=>{
@@ -3123,6 +3134,119 @@ function stuItemBtns(it, st, locked){
   if(it.id==='T-FORM'||it.id==='T-SUMM') return '';
   return '';
 }
+
+/* ---------- STAFF: "To sign" tab (Zeriah, 30 Nov 2026) ----------
+   One place where an assessor or moderator finds every PoE form waiting for their signature,
+   for every student on every programme, without going through the Student monitor.
+   Assessors see their forms (admin checklist, assessment plan, oral, observation, logbook, report,
+   appeal decisions); moderators see moderation reports once the assessor's report is signed.
+   Students whose work is the signed-in person's own, and (for moderation) learners they assessed,
+   are left out, as the Save and sign checks already require. */
+let TS={A:{}, L:{}, ready:0};
+function tsRoles(){ const a=assessor(); return {ass: staffRole==='assessor' || !!a.reg, mod: staffRole==='moderator' || !!a.mreg}; }
+function startToSign(){
+  const r=tsRoles(); $('navToSign').hidden=!(r.ass||r.mod); if(!(r.ass||r.mod)) return;
+  const w=(c,k)=>unsubs.push(onSnapshot(collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); renderToSign(); }, e=>console.warn('tosign '+c,e)));
+  w('poeA','A'); w('poeL','L');
+}
+// Did the signed-in person assess this learner on this unit standard (marks or the report)?
+function tsAssessedBy(uid, cid, A){
+  const hist=(S.res[cid+'_'+uid]||{}).hist||{}, mine=assessor().name||profile.name||'';
+  if(Object.values(hist).some(hs=>(hs||[]).some(h=>h.byUid===me.uid || samePerson(h.by, mine)))) return true;
+  const s=(A.rep||{}).sig; return !!(s && (s.uid===me.uid || samePerson(s.name, mine)));
+}
+const TS_WHY={
+  admin:'Section 1 of the PoE: confirms the ID, enrolment, agreement and entry requirements are on file. Signed once per student for the whole programme.',
+  plan:'The student cannot accept the assessment plan (the pre-assessment meeting) until you sign it.',
+  oral:'The student has finished the module tests. Record the oral questioning before you write the assessor report.',
+  obs:'The student has finished the module tests. Record the observed practical before you write the assessor report.',
+  log:'The student has finished the module tests. Review their Field Logbook before you write the assessor report.',
+  rep:'The student cannot see and accept the result, and moderation cannot start, until you sign the assessor report.',
+  mod:'The assessor has signed the report. Moderation confirms the decision before the result is final.',
+  appealDec:'The student has lodged an appeal. Decide it within 14 days.'
+};
+const TS_LATER={plan:'once the student opens this unit standard', oral:'once the student has passed the module tests', obs:'once the student has passed the module tests', log:'once the student has passed the module tests', rep:'once the final test is competent, or the oral, observation and logbook records are signed', mod:'once the assessor has signed the report'};
+// Every form for one student on one unit standard: {now:[...], later:[...]}
+function tsItems(e, cid, roles){
+  const u=poeUnit(cdef(cid).code); if(!u) return {now:[], later:[]};
+  const uid=e.uid, g=k=>((TS[k[0]][k[1]]||{}).f)||{};
+  const A=g(['A',poeKey(cid,uid)]), AP=g(['A',poeKey('prog',uid)]), L=g(['L',poeKey(cid,uid)]);
+  const ctx={u, L:TS.L[poeKey(cid,uid)]||{}, A:TS.A[poeKey(cid,uid)]||{}, LP:TS.L[poeKey('prog',uid)]||{}, AP:TS.A[poeKey('prog',uid)]||{},
+    res:S.res[cid+'_'+uid]||{}, ev:[], fb:[], resp:{}, ag:S.agree[uid], mids:stuSummary(e,cid).mids};
+  const st=id=>{ const it=u.items.find(x=>x.id===id); return it? itemStatus(it,ctx).s : 'todo'; };
+  const signed=F=>{ const fd=formDef(F)||{}; return !!(((fd.scope==='prog'?AP:A)[F]||{}).sig); };
+  const started=F=>{ const fd=formDef(F)||{}; const o=(fd.scope==='prog'?AP:A)[F]; return !!(o && o.v && !o.sig); };
+  const finalStage= st('T-FORM')==='done' || st('T-SUMM')!=='todo';
+  const now=[], later=[];
+  u.items.forEach(it=>{
+    const F=it.form;
+    if(it.kind==='learner' && F==='appeal'){
+      if((L.appeal||{}).sig && !(A.appealDec||{}).sig && (roles.ass||roles.mod)) now.push({F:'appealDec', title:'Appeal decision', why:TS_WHY.appealDec, urgent:true});
+      return;
+    }
+    if(it.kind!=='assessor' || F==='review' || signed(F)) return;
+    const isMod= F==='mod';
+    if(isMod? !roles.mod : !roles.ass) return;
+    if(isMod && tsAssessedBy(uid, cid, A)) return;
+    const row={F, title:it.title, why:TS_WHY[F]||'', prog:(formDef(F)||{}).scope==='prog'};
+    if(started(F)){ row.why='You (or another staff member) started this form but it is not signed yet. '+row.why; if(F==='plan') row.urgent=true; now.push(row); return; }
+    // A unit standard's plan is due once the student has opened that unit standard (the first one always).
+    const begun= cid===PK || !!(S.prog[cid+'_'+uid]||{}).lastSeen || !!(S.prog[cid+'_'+uid]||{}).current || Object.values(ctx.res.passed||{}).some(Boolean);
+    const due= F==='admin' ? true : F==='plan' ? begun
+      : ['oral','obs','log'].includes(F) ? finalStage
+      : F==='rep' ? (st('T-SUMM')==='done' || ['oral','obs','log'].every(signed))
+      : isMod ? signed('rep') : false;
+    if(due){ if(F==='plan') row.urgent=true; now.push(row); } else later.push(Object.assign(row,{when:TS_LATER[F]||''}));
+  });
+  return {now, later};
+}
+function tsAll(){
+  const roles=tsRoles(), out=[];
+  S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
+    let progDone=false;
+    const rows=[], later=[];
+    courseIds(true).filter(c=>allowedFor(e,c) && poeUnit(cdef(c).code)).forEach(c=>{
+      const r=tsItems(e, c, roles);
+      r.now.forEach(x=>{ if(x.prog){ if(progDone) return; progDone=true; } rows.push(Object.assign({cid:c},x)); });
+      r.later.forEach(x=>later.push(Object.assign({cid:c},x)));
+    });
+    if(rows.length||later.length) out.push({e, rows, later});
+  });
+  return out;
+}
+function renderToSign(){
+  if(!isMentor || !$('navToSign') || $('navToSign').hidden) return;
+  if(TS.ready!==3){ return; }
+  const list=tsAll(), n=list.reduce((a,x)=>a+x.rows.length,0);
+  $('signBadge').hidden=!n; $('signBadge').textContent=n; $('signBadge').title=n+' PoE form'+(n===1?'':'s')+' waiting for your signature';
+  if($('tab-tosign').hidden) return;
+  const roles=tsRoles(), a=assessor();
+  $('tsWho').innerHTML='Signing as <b>'+esc(a.name||profile.name||me.email||'')+'</b> · '+[roles.ass?'assessor'+(a.reg?' (reg. '+esc(a.reg)+')':''):'', roles.mod?'moderator'+(a.mreg?' (reg. '+esc(a.mreg)+')':''):''].filter(Boolean).join(' and ');
+  const blockA= roles.ass? regBlock(a.name||profile.name,'ass') : '', blockM= roles.mod? regBlock(a.name||profile.name,'mod') : '';
+  let h=(blockA||blockM)? '<p class="callout">⚠️ '+esc([blockA,blockM].filter(Boolean).join(' '))+'</p>' : '';
+  const now=list.filter(x=>x.rows.length);
+  h+= now.length? '' : '<p class="note">✔ Nothing is waiting for your signature right now.</p>';
+  now.forEach(({e,rows})=>{
+    rows.sort((x,y)=>(y.urgent?1:0)-(x.urgent?1:0));
+    h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'
+      +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div></div>'
+        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Fill in and sign</button></div></div>').join('');
+  });
+  const lat=list.filter(x=>x.later.length);
+  if(lat.length) h+='<details class="modset" style="margin-top:14px;"><summary style="cursor:pointer;"><b>Coming later</b> ('+lat.reduce((a,x)=>a+x.later.length,0)+' forms that are not ready to sign yet)</summary>'
+    +lat.map(({e,later})=>'<div style="margin:8px 0;"><b>'+esc(e.name||e.email||'')+'</b>'+later.map(r=>'<div class="sm" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px;"><span style="flex:1 1 260px;">'+usPill(r.cid)+' '+esc(r.title)+(r.when?': '+esc(r.when):'')+'</span><button class="btn small ghost" style="padding:3px 10px;" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Open early</button></div>').join('')+'</div>').join('')+'</details>';
+  $('tsList').innerHTML=h;
+}
+window.tsOpen = async (cid, uid, F)=>{
+  if(CID!==cid){
+    if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Try again when it has finished.'); return; }
+    useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses();
+  }
+  toast('Opening the form…');
+  await staffPoeLoad(uid);
+  if(!SP || SP.uid!==uid){ toast('Could not open this student\'s PoE.'); return; }
+  openPoeForm(F, null, uid);
+};
 
 /* ---------- uploads into a PoE task slot ---------- */
 let poeSlot=null;
