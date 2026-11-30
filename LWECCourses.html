@@ -3518,7 +3518,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   else if(fd.special==='log') h+=await logHtml(rec.v, ro, uid);
   else if(fd.special==='rep') h+=repHtml(rec.v, ro);
   else if(fd.special==='review'){ h+=reviewSnapHtml(rec.snap||reviewSnap(uid)); h+=fieldsHtml('pf-', fd.fields, rec.v||(sub?{}:{date:new Date().toISOString().slice(0,10)}), ro); }
-  if(fd.fields && !fd.special) h+=fieldsHtml('pf-', fd.fields, rec.v, ro);
+  if(fd.fields && !fd.special) h+=fieldsHtml('pf-', fd.fields, rec.v || (F==='induct'? {date:new Date().toISOString().slice(0,10)} : undefined), ro);
   if(fd.after) h+=textBlock(fd.after);
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
@@ -3642,6 +3642,9 @@ function adminSetup(uid, saved){
   const ev=(S.evidence||[]).filter(x=>x.uid===uid).map(x=>({name:x.name||'', where:'portal evidence file'+(x.us?' ('+usLabel(x.us)+')':''), title:x.title||''}));
   const evf=adminFind(ev.map(x=>({name:x.name+' '+x.title, where:x.where, file:x.name||x.title})));
   adminApply(evf);
+  // the online induction: the learner's signature is their entry in the induction attendance register
+  const ind=((SP.LP||{}).f||{}).induct;
+  if(ind && ind.sig) adminApply({induct:[{name:'Online induction', file:'Learner induction signed online '+fmtDT(ind.sig.at), where:'portal PoE, section 1'}]});
   // (2) the computer folder: straight away when this browser already has permission
   if(window.showDirectoryPicker) savedRoot().then(async h=>{ if(h && PF && PF.adm && await h.queryPermission({mode:'read'})==='granted') adminScanRoot(h); });
   adminSrcShow(saved);
@@ -3979,7 +3982,7 @@ window.printPoE = async uid=>{
 
   // 1. Learner administration
   if(U){
-    let b=prForm('popia', LP.popia)+prForm('cond', LP.cond)+prForm('needs', LP.needs);
+    let b=prForm('induct', LP.induct)+prForm('popia', LP.popia)+prForm('cond', LP.cond)+prForm('needs', LP.needs);
     b+='<h3>Administration documents on file</h3>'+(AP.admin&&AP.admin.v? '<table class="pr">'+formDef('admin').fields.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+(AP.admin.v[f.k]?'✔ On file'+((AP.admin.v.src||{})[f.k]?'<br><span style="font-size:8.5pt;">'+esc(AP.admin.v.src[f.k])+'</span>':''):'Not on file')+'</td></tr>').join('')+'</table>'+sigHtml(AP.admin.sig,'NOT SIGNED') : '<p class="prnote">Not checked yet.</p>');
     h+=prPage('1. Learner administration', sub, b);
   }
