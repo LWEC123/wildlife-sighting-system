@@ -1146,12 +1146,21 @@ function todoHTML(mid, st){
 }
 function feedbackBox(mk){
   if(!mk) return '';
-  const g=mk.good||'', f=mk.fix||mk.comment||'';
-  if(!g && !f) return '';
+  const g=mk.good||'', f=mk.fix||mk.comment||'', imp=mk.improve||[];
+  if(!g && !f && !imp.length) return '';
   return '<div class="sub-entry" style="margin-top:8px;"><b>📋 Assessor feedback</b> <span class="sm">'+esc(mk.by||'')+(mk.at?' · '+fmtD(mk.at):'')+'</span>'
     +(g?'<p class="note" style="margin-top:6px;"><b style="color:var(--ok)">✔ Done well:</b></p><div class="answer">'+esc(g)+'</div>':'')
     +(f?'<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p><div class="answer">'+esc(f)+'</div>':'')
+    +improveBox(imp)
     +(mk.outcome==='NYC' && mk.reassessBy? '<p class="note" style="margin-top:6px;">📅 <b>Reassessment: hand in by '+esc(fmtD(new Date(mk.reassessBy+'T12:00:00')))+'</b>'+((mk.redo||[]).length===1?' (only the '+esc(mk.redo[0])+' questions)':'')+'</p>':'')+'</div>';
+}
+/* "What to improve": one line per question where marks were lost, written by the AI pre-mark and
+   checked by the assessor. It says what was missing, never the memo answer (Zeriah, 30 Nov 2026). */
+function improveBox(imp){
+  if(!(imp||[]).length) return '';
+  return '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">📝 What to improve:</b></p><ul class="answer" style="margin:4px 0 0;padding-left:28px;">'
+    +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks): '+esc(x.tip||'')+'</li>').join('')+'</ul>'
+    +'<p class="sm" style="margin-top:4px;">These lines tell you what was missing, not the answers. Go back over that part of the module before you try again. If a line says no answer was found but you did answer that question, tell your assessor.</p>';
 }
 function itemRow(l,r){ return '<div class="item"><span class="lbl">'+l+'</span>'+r+'</div>'; }
 
@@ -1802,8 +1811,35 @@ async function fillMark(c, uid, m, att){
 window.sumMark = id=>{
   let t=0, mx=0; document.querySelectorAll('[id^="sc-'+id+'-"]').forEach(i=>{ t+=+i.value||0; mx+=+i.max||0; });
   const el=$('tot-'+id); if(el) el.textContent=t+' / '+mx+(mx?' ('+Math.round(t/mx*100)+'%)':'');
+  renderImprove(id);
   const pe=$('parts-'+id); if(pe){ const x=testParts(id); pe.innerHTML=[['Multiple choice',x.mc],['Written',x.wr]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
 };
+/* ---------- "What to improve" on the Marking page: the assessor checks the lines the student will see ---------- */
+window.TIPS=window.TIPS||{};
+function defaultTip(written, answered){
+  if(!answered) return 'No answer was found for this question.';
+  return written? 'Not all the points needed were given. Go back over this part of the module.' : 'The answer chosen was not correct. Go back over this part of the module.';
+}
+// qs: [{n, s, max, w}] (w '1' = written question). Returns the lines for every question below full marks.
+function improveRows(id, qs){
+  const [c,uid,m]=id.split('-'), pm=((S.prog[c+'_'+uid]||{}).mods||{})[m]||{}, pre=preFor(c,uid,m,pm);
+  const aq=(pre.status==='done' && pre.result && pre.result.questions)||[];
+  const an=pm.testAtt? ((AN[attKey(c,uid,m,pm.testAtt)]||{}).answers||{}) : null;
+  return qs.filter(q=>q.s!=null && +q.s<+q.max).sort((a,b)=>a.n-b.n).map(q=>{
+    const ai=aq.find(x=>+x.n===+q.n)||{}, k='tip-'+id+'-'+q.n, written=!an || q.w==='1';
+    const answered= an? (an[q.n]!=null && String(an[q.n]).trim()!=='') : !!String(ai.student_answer||'').trim() && !/^\(?not answered/i.test(String(ai.student_answer||'').trim());
+    const typed=(TIPS[k]!=null? String(TIPS[k]) : '').trim();
+    return {n:+q.n, s:+q.s, max:+q.max, tip:(typed || (written && ai.tip) || defaultTip(written, answered)).slice(0,300)};
+  });
+}
+function cardQs(id){ return [...document.querySelectorAll('[id^="sc-'+id+'-"]')].map(i=>({n:+i.id.slice(('sc-'+id+'-').length), s:i.value===''? null : +i.value, max:+i.max, w:i.dataset.w})); }
+function renderImprove(id){
+  const box=$('wi-'+id); if(!box) return;
+  const rows=improveRows(id, cardQs(id));
+  box.innerHTML= rows.length? '<p class="note" style="margin-top:8px;"><b>📝 What to improve</b> <span class="sm">(the student sees these lines once you confirm the mark; edit any line. Say what was missing, never the memo answer.)</span></p>'
+    +'<div class="tablewrap"><table class="t">'+rows.map(x=>'<tr><td style="white-space:nowrap;">Q'+x.n+' · '+x.s+' / '+x.max+'</td><td style="width:100%;"><input id="tip-'+id+'-'+x.n+'" value="'+esc(x.tip)+'" maxlength="300" style="width:100%;" oninput="TIPS[this.id]=this.value"></td></tr>').join('')+'</table></div>' : '';
+}
+
 // Online test: competence is needed in BOTH parts (multiple choice and written), each at the pass mark.
 function testParts(id){
   const ds=(($('pass-'+id)||{}).dataset||{}), pass=+ds.pass||70, mc={s:0,max:0}, wr={s:0,max:0};
@@ -2330,6 +2366,9 @@ window.ocSave=async m=>{
   const rec=Object.assign({}, last, {outcome:x.outcome, qa, total, max, parts:{mc:x.mc, wr:x.wr, pass:x.pass}, fix, by:name, reg:as.reg||'', byUid:me.uid, at:now, change});
   const mx=Object.assign({}, mk, {outcome:x.outcome, total, max, scores, fix, changed:change});
   delete mx.redo; delete mx.keep;
+  const oldTip={}; (mk.improve||[]).forEach(y=>oldTip[y.n]=y.tip);
+  mx.improve=qa.filter(q=>q.s<q.max).map(q=>({n:q.n, s:q.s, max:q.max, tip:(q.note||oldTip[q.n]||defaultTip(q.type!=='MC'&&q.type!=='TF', q.a!=null&&String(q.a).trim()!=='')).slice(0,300)}));
+  rec.improve=mx.improve;
   if(x.outcome==='NYC'){ mx.reassessBy=mk.reassessBy||reassessDefault(); rec.reassessBy=mx.reassessBy; if(x.redo.length===1){ mx.redo=x.redo; mx.keep= x.redo[0]==='written'? {mc:x.mc} : {wr:x.wr}; } }
   else { mx.reassessBy=''; rec.reassessBy=''; }
   const flips=(mk.outcome||'')!==x.outcome;
@@ -2752,6 +2791,7 @@ function renderMarking(){
       +(link?'<p style="margin-top:8px;"><a href="'+esc(link)+'" target="_blank" rel="noopener">📎 Open completed answer sheet</a></p>':'')
       +(pm.paper?'<p class="note" style="margin-top:6px;">📄 Student says the answer sheet was handed in on paper.</p>':'')
       +'<div id="ai-'+id+'">'+aiBox(c,e.uid,m,pm,id)+'</div>'
+      +'<div id="wi-'+id+'"></div>'
       +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
       +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea>'
       +'<label>Reassessment date (used only if Not yet competent)</label><input type="date" id="rd-'+id+'" value="'+reassessDefault()+'" style="max-width:220px;">'
@@ -2821,6 +2861,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     const ai={model:pre.model||'', at:pre.at||null, total:r.total, max:r.max_total, rec:r.recommendation, changed, agreed:r.recommendation===outcome, oneClick:!!opts.viaAI};
     rec.ai=ai; mx.ai=ai;
   }
+  if(rec.qa){ const imp=improveRows(id, rec.qa.map(x=>({n:x.n, s:x.s, max:x.max, w:x.type==='WRITTEN'?'1':'0'}))); rec.improve=imp; mx.improve=imp; }
   try{
     // set() with mergeFields replaces an arrayUnion field instead of adding to it, which would
     // drop earlier attempts from the PoE: create the doc if needed, then update() the fields.
@@ -4080,7 +4121,8 @@ window.printPoE = async uid=>{
         +(a.link?'<tr><th>Answer sheet link</th><td colspan="3">'+esc(a.link)+'</td></tr>':'')
         +(a.paper?'<tr><th>Paper</th><td colspan="3">Answer sheet handed in on paper: file it behind this page.</td></tr>':'')
         +'<tr><th>Feedback: done well</th><td colspan="3" style="white-space:pre-wrap;">'+esc(a.good||'')+'</td></tr>'
-        +'<tr><th>Feedback: needs correction</th><td colspan="3" style="white-space:pre-wrap;">'+esc(a.fix||a.comment||'')+'</td></tr></table>'
+        +'<tr><th>Feedback: needs correction</th><td colspan="3" style="white-space:pre-wrap;">'+esc(a.fix||a.comment||'')+'</td></tr>'
+        +((a.improve||[]).length? '<tr><th>What to improve</th><td colspan="3">'+a.improve.map(x=>'Question '+esc(x.n)+' ('+esc(x.s)+' / '+esc(x.max)+'): '+esc(x.tip||'')).join('<br>')+'</td></tr>' : '')+'</table>'
         +(a.form? '<p style="margin-top:3mm;font-size:10pt;"><b>Answers typed on screen in the portal</b> (headings, questions and names are added by the portal and cannot be changed by the learner)</p>'+formTable(a.form,true)
           : a.answers?'<div style="white-space:pre-wrap;border:1px solid #777;padding:4mm;margin-top:3mm;font-size:10pt;">'+esc(a.answers)+'</div>':'')
         +(a.qa? '<p style="margin-top:3mm;font-size:10pt;">Online test version '+esc(a.ver||'')+' · started '+fmtDT(a.startedAt)+' · handed in '+fmtDT(a.submittedAt)+' · score <b>'+a.total+' / '+a.max+' ('+(a.max?Math.round(a.total/a.max*100):0)+'%)</b></p>'
