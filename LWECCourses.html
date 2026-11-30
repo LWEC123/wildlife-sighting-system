@@ -192,6 +192,7 @@ table.aft th, table.aft td{border:1px solid #e3ddcc; padding:5px 7px; text-align
 .pmodal .phead b{flex:1;}
 .pmodal .pbody{padding:14px 16px 20px;}
 td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
+tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow td.avgcell{cursor:help;} tr.avgrow td.avgcell:hover{background:#dfeadb;}
 .sigbox{display:flex; gap:12px; align-items:center; border:1px solid #d8d0bc; border-radius:8px; padding:8px 10px; margin-top:6px; background:#fbf9f3; font-size:.85rem;}
 .sigbox img{height:46px; width:auto; background:#fff; border-bottom:1px solid #999;}
 .sigbox.empty{color:var(--muted); font-style:italic;}
@@ -2161,6 +2162,13 @@ function renderMonitor(){
 }
 // Hover text for one student's result on one outcome: the questions behind it and the answers given.
 function cut(t,n){ t=String(t==null?'':t).replace(/\s+/g,' ').trim(); return t.length>n? t.slice(0,n-1)+'…' : t; }
+// Class average tooltip (Zeriah, 30 Nov 2026): show how the class percentage was worked out.
+function avgTip(t,a,b,p,who,n){
+  let s='CLASS AVERAGE · '+tagLabel(t)+'\n'+a+' / '+b+' points = '+p+'%\n\nHow it is worked out: the marks of every student\'s latest marked test on the questions linked to this outcome are added together, then divided by the marks possible.\n\n'+who.length+' of '+n+' students have a marked test on this outcome:';
+  who.forEach(w=>{ const q=Math.round(w.x.s/w.x.max*100); s+='\n• '+w.name+': '+w.x.s+' / '+w.x.max+' ('+q+'%)'; });
+  if(who.length<n) s+='\n\nStudents with no marked test on this outcome are left out.';
+  return s;
+}
 function ocTip(t,x,p){
   let s=tagLabel(t)+': '+x.s+' / '+x.max+' ('+p+'%)';
   if(p<70) x.items.forEach(i=>{ s+='\n\n'+modTitle(i.m).split(':')[0]+', question '+i.n+' ('+i.s+' / '+i.max+'): '+cut(i.q,90)+'\nAnswer: '+(i.a==null?'(not answered)':cut(i.a,160)); });
@@ -2244,14 +2252,14 @@ window.ocSave=async m=>{
   }catch(e){ $('ocSave').disabled=false; toast('Could not save: '+e.code); }
 };
 function renderClassGrid(rows){
-  const per=rows.map(r=>({r, st:tagStats(r.r)})), tags=[...new Set(per.flatMap(x=>Object.keys(x.st)))].sort(sortTags), box=$('classGrid');
+  const per=rows.map(r=>{ const st=tagStats(r.r); r.st=st; return {r, st}; }), tags=[...new Set(per.flatMap(x=>Object.keys(x.st)))].sort(sortTags), box=$('classGrid');
   if(!tags.length){ box.hidden=true; return; }
   box.hidden=false;
   box.innerHTML='<h2>🎯 Outcomes: where students are strong or struggling ('+esc(course.code)+')</h2><p class="note">From the latest marked online test of every module. 🟢 70% or more · 🟠 50 to 69% · 🔴 below 50%. Hover over a code for its wording. Hover over a student\'s 🟠 or 🔴 to see their answers, or click any result to open the test.</p>'
     +'<div class="tablewrap"><table class="t"><tr><th>Student</th>'+tags.map(t=>'<th title="'+esc(tagLabel(t))+'">'+esc(t)+'</th>').join('')+'<th>Struggling with</th></tr>'
     +per.map(({r,st})=>'<tr><td><b>'+esc(r.e.name||r.e.email)+'</b></td>'+tags.map(t=>{ const x=st[t]; if(!x||!x.max) return '<td class="sm">·</td>'; const p=Math.round(x.s/x.max*100); return '<td class="ocell" title="'+esc(ocTip(t,x,p))+'" onclick="showOutcome(\''+r.e.uid+'\',\''+esc(t)+'\')">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')
       +'<td class="sm">'+(struggling(st).map(esc).join(', ')||'—')+'</td></tr>').join('')
-    +'<tr><td><b>Class</b></td>'+tags.map(t=>{ let a=0,b=0; per.forEach(({st})=>{ if(st[t]){ a+=st[t].s; b+=st[t].max; } }); const p=b?Math.round(a/b*100):null; return '<td>'+(p==null?'·':light(p)+' <span class="sm">'+p+'%</span>')+'</td>'; }).join('')+'<td></td></tr>'
+    +'<tr class="avgrow"><td><b>📊 Class average</b><br><span class="sm">all students together, not a student</span></td>'+tags.map(t=>{ let a=0,b=0; const who=[]; per.forEach(({r,st})=>{ const x=st[t]; if(x&&x.max){ a+=x.s; b+=x.max; who.push(r); } }); const p=b?Math.round(a/b*100):null; return p==null? '<td class="sm">·</td>' : '<td class="avgcell" title="'+esc(avgTip(t,a,b,p,who.map(r=>({name:r.e.name||r.e.email, x:r.st[t]})),per.length))+'">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')+'<td class="sm">Hover for the breakdown</td></tr>'
     +'</table></div>';
 }
 
