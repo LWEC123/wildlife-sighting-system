@@ -128,6 +128,17 @@ table.aft th, table.aft td{border:1px solid #e3ddcc; padding:5px 7px; text-align
 .codechip{font-family:Consolas,monospace; font-weight:700; letter-spacing:1.5px; background:var(--sand); padding:3px 8px; border-radius:6px;}
 .modset{border:1px solid #e3ddcc; border-radius:10px; padding:10px 12px; margin-bottom:10px;}
 .modset summary{cursor:pointer; font-weight:700; color:var(--green-deep);}
+/* observed practical: one card per criterion, big tap buttons for phones */
+.obsrow{border:1px solid #e3ddcc; border-radius:10px; padding:10px 12px; margin:10px 0; background:#fff;}
+.obsrow.focus{border-left:5px solid #c9a227; background:#fffdf3;}
+.obt{display:flex; gap:8px; align-items:center; justify-content:space-between; border-top:1px dashed #eee6d2; padding:6px 0;}
+.obtx{flex:1 1 auto; font-size:.92rem;}
+.obb{flex:0 0 auto; display:flex; gap:4px;}
+.tk{min-width:40px; min-height:38px; border:1px solid #cfd8cc; border-radius:8px; background:#f7f5ef; font-weight:700; font-size:1rem; cursor:pointer;}
+.tk.on.tk-y{background:#2e7d32; color:#fff; border-color:#2e7d32;}
+.tk.on.tk-q{background:#1565c0; color:#fff; border-color:#1565c0;}
+.tk.on.tk-n{background:#c62828; color:#fff; border-color:#c62828;}
+.tk:disabled{cursor:default; opacity:.85;}
 #authView{min-height:calc(100vh - 80px); display:flex; align-items:center; justify-content:center; padding:20px 14px;}
 .authbox{width:100%; max-width:420px;}
 .authbox .card{padding:24px 20px;}
@@ -177,6 +188,8 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
   .prtext p{font-size:9.5pt; margin:1.5mm 0;} .prnote{font-size:9.5pt; color:#444; font-style:italic;}
   .prsig{margin-top:3mm; font-size:9pt;} .sigbox{border:1px solid #999; padding:2mm; display:flex; gap:4mm; align-items:center; margin-top:2mm; page-break-inside:avoid; font-size:9pt;}
   .sigbox img{height:14mm; width:auto;} .pr-page h3{font-size:11pt; margin:4mm 0 1.5mm; color:#1e3a2a;}
+  @page land{size:A4 landscape;} .pr-page.land{page:land; padding:8mm;}
+  table.pr.att th, table.pr.att td{padding:1.5pt 2pt; font-size:7.5pt; text-align:center;} table.pr.att td.l, table.pr.att th.l{text-align:left;}
   .slip .c{font-family:Consolas,monospace; font-size:18pt; font-weight:700; letter-spacing:3px;}
 }
 /* protected viewing */
@@ -327,8 +340,10 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <div class="bar"><i id="cProgBar" style="width:0%"></i></div>
       <p class="note" style="margin-top:10px;">Work through the modules in order. The next module opens once your assessor marks your test as <b>competent</b>.</p>
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
+      <div id="mfCall"></div>
     </div>
     <div id="poeBox"></div>
+    <div id="attBox"></div>
     <div id="modList"></div>
   </div>
   <input type="file" id="poeFile" multiple hidden accept="image/*,.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx,.mp4,.mov,video/mp4,video/quicktime,audio/*" onchange="poeFileChosen(this)">
@@ -368,11 +383,21 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div class="btnrow">
       <button class="btn small ghost" onclick="exportCSV()">⬇️ Download as spreadsheet (CSV)</button>
       <button class="btn small ghost" onclick="printInductReg()">📋 Induction attendance register (PDF)</button>
+      <button class="btn small ghost" onclick="toggleAtt()">🗓️ Attendance registers</button>
       <span class="sm">"Online now" means active on the course in the last 2 minutes. Time is only counted while a student is actually using the page (it stops after 10 idle minutes).</span>
     </div>
   </div>
   <div class="card">
     <div class="tablewrap"><table class="t" id="monTable"></table></div>
+  </div>
+  <div class="card" id="attCard" hidden>
+    <h2>🗓️ Attendance registers</h2>
+    <p class="note">Learners study online, so the portal keeps their attendance by itself: every day they sign in, the time they started, their last activity, the time they were actively busy (it stops after 10 idle minutes) and the modules they worked on. Times come from the server, so they cannot be changed. Each learner confirms their own register online once a month is over, and you sign it here. No paper.</p>
+    <div class="btnrow"><label class="sm" for="attMonth" style="margin:0;"><b>Month</b></label><select id="attMonth" onchange="attShow()" style="width:auto;"></select>
+      <button class="btn small" onclick="printAtt('class')">📋 Class register (PDF)</button>
+      <button class="btn small secondary" onclick="printAtt('each')">📄 Each learner's register (PDF)</button>
+      <button class="btn small ghost" onclick="signAtt()">✍️ Sign this month's registers</button></div>
+    <div id="attPrev" style="margin-top:8px;"></div>
   </div>
   <div class="card" id="classGrid" hidden></div>
   <div class="card" id="stuDetail" hidden></div>
@@ -426,7 +451,9 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <p class="note">Give each module a title and add each file. Students only ever receive the links of modules they've unlocked. <b>Never paste a link to an assessor memo here.</b></p>
     <div class="callout"><b>Protected files:</b> anything uploaded here can only be opened by signed-in students of this qualification, inside the portal. Guides, presentations and tests must be <b>PDF</b> so students can view them without downloading (they see their name and email across every page). Videos must be <b>.mp4</b> so watching is tracked. The learner answer sheet may be Word: students download it to fill in. Pasted links to other websites (OneDrive, YouTube) are not protected.</div>
     <div class="callout"><b>Fastest way:</b> click <b>📂 Upload the whole course folder</b> and choose the unit standard's folder (e.g. <i>US 335815 - Conduct a guided biome experience</i>) on your computer. The portal matches every guide, presentation, video, test and learner answer sheet to its module by the M01, M02… file names, uses the PDF versions in <i>06 Portal PDFs</i> where they exist, uploads them, and saves the course. Anything in an Assessor, CONF or memo folder, and the Facilitator and Assessor Guide, is skipped automatically.
-      <div class="btnrow"><label class="btn secondary" id="bulkBtn" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<span id="bulkBtnUs"></span><input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div></div>
+      <div class="btnrow"><label class="btn secondary" id="bulkBtn" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<span id="bulkBtnUs"></span><input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div>
+      <div class="btnrow" style="margin-top:6px;"><label class="btn secondary" id="multiBtn" style="margin:0;cursor:pointer;">📚 Upload several unit standards at once<input type="file" id="multiDir" webkitdirectory directory multiple hidden onchange="multiPick(this)"></label><span class="sm">Choose the folder that holds the unit standard folders (e.g. <i>05 Training Material</i>). You can untick any you don't want, then each one is uploaded in turn.</span></div>
+      <div id="multiBox" class="sm" style="margin-top:6px;"></div></div>
     <div class="row">
       <div><label>Course title</label><input id="setTitle"></div>
       <div style="flex:0 1 160px;"><label>Number of modules</label><input id="setN" type="number" min="1" max="40"></div>
@@ -444,7 +471,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm">Tick this when every student must study every option (e.g. all nine provinces, 5A to 5I). Each option opens once the one before it is competent. After ticking, click <b>Save course</b> and then upload the course folder again, so the online tests follow the new order. You can still record each student's practical province in the Student monitor.</p>
     </details>
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load outcome descriptions (Tag_Key.txt)<input type="file" accept=".txt" hidden onchange="importTagKey(this)"></label><span class="sm" id="tagNote"></span></div>
-    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. Questions only: model answers stay in your Assessor CONF file.</span></div>
+    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt or Oral_Questions_with_Memo.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. With the memo file, the model answer shows under each question on the assessor's phone (staff only, never in the learner's record).</span></div>
     <div id="setMods" style="margin-top:12px;"></div>
     <div class="btnrow"><button class="btn" id="setSave" onclick="saveSetup()">Save course</button><span class="sm" id="setNote"></span></div>
   </div>
@@ -529,10 +556,12 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
          onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, deleteField, orderBy, limit
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
+import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES } from "./prac-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
 import { lpaDocx, saId, lpaCompare } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
+import { dayKey, monthRange, monthLabel, dayLabel, hhmm, monthsUpTo, monthOf, prevMonth, learnerDays, learnerActs, learnerSecs, totals as attTotals, REG_START } from "./attendance.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
@@ -730,6 +759,7 @@ let unsubs=[], resUnsubs={}, progUnsub=null, modUnsub=null;
 let S={enrol:[], prog:{}, res:{}, sessions:[], invites:[], modules:{}, evidence:[], agree:{}, choice:{}, pre:{}, memos:{}, aic:{}, clog:[]};
 let curStu=null;
 let myEvidence=[];
+let PL_CID=null;    // student: the unit standard whose poeL has loaded (module evaluation gate waits for it)
 
 function cdef(cid){
   const d=courses[cid]||{}, n=cid.replace(/^us/i,'');
@@ -951,6 +981,7 @@ function modStatus(mid){
   const unlocked = !prev || results.passed[prev]===true;
   if(results.passed[mid]===true) return 'passed';
   if(!unlocked) return 'locked';
+  if(evalBlocks(mid)) return 'eval';
   if(isSlot(mid)) return 'choose';
   const p=(progress.mods||{})[mid]||{}, mk=(results.marks||{})[mid];
   if(p.submittedAt && (!mk || ms(mk.at)<ms(p.submittedAt))) return 'waiting';
@@ -960,7 +991,7 @@ function modStatus(mid){
 const STATUS_PILL={
   passed:'<span class="pill ok">✔ Competent</span>', locked:'<span class="pill lock">🔒 Locked</span>',
   waiting:'<span class="pill wait">⏳ Test awaiting marking</span>', nyc:'<span class="pill bad">↻ Not yet competent: try again</span>',
-  open:'<span class="pill gold">Open</span>', choose:'<span class="pill gold">👉 Make your choice</span>'
+  open:'<span class="pill gold">Open</span>', eval:'<span class="pill gold">📝 Evaluate the module before first</span>', choose:'<span class="pill gold">👉 Make your choice</span>'
 };
 
 function renderCourse(){
@@ -982,15 +1013,16 @@ function renderCourse(){
   const done=MIDS.filter(m=>results.passed[m]===true).length;
   $('cProgTxt').textContent=done+' of '+NMODS+' modules competent'+(done===NMODS?' · unit standard complete 🎉':'');
   $('cProgBar').style.width=Math.round(done/NMODS*100)+'%';
+  keepInputs('mfCall', ()=>{ $('mfCall').innerHTML=mfCallout(); });
   const html=MIDS.map(mid=>{
-    const st=modStatus(mid), isOpen=openMid===mid && st!=='locked';
-    return '<div class="mod '+(st==='locked'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
+    const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval';
+    return '<div class="mod '+(st==='locked'||st==='eval'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
       +'<div class="mh" onclick="toggleMod(\''+mid+'\')"><b>'+esc(modTitle(mid))+'</b>'+STATUS_PILL[st]+'</div>'
       +(isOpen? '<div class="mb" id="mb-'+mid+'">'+modBody(mid,st)+'</div>' : '')
       +'</div>';
   }).join('');
   // keep a playing video alive: only re-render the list when nothing is playing
-  renderStuPoe();
+  renderStuPoe(); renderAttLearner();
   if(!anyPlaying()) { flushVideo(); players={}; keepInputs('modList', ()=>{ $('modList').innerHTML=html; });
     if(openMid){ mountPlayer(openMid); if($('af-'+openMid) && !AF[CID+'/'+openMid]) loadForm(openMid); if($('ot-'+openMid)){ if(OT[CID+'/'+openMid]) drawTest(openMid); else loadTest(openMid); } } }
 }
@@ -1035,6 +1067,7 @@ window.backToList = ()=>{
 
 window.toggleMod = async mid=>{
   if(modStatus(mid)==='locked') { toast('Finish the previous module (and pass its test) to open this one.'); return; }
+  if(modStatus(mid)==='eval') { toast('First tell us what you thought of '+modTitle(prevOf(mid)).split(':')[0]+' (1 minute). Then this module opens.'); openPoeForm('modEval', prevOf(mid)); return; }
   if(openMid===mid){ openMid=null; pauseAll(); flushVideo(); players={}; renderCourse(); return; }
   pauseAll(); flushVideo(); players={};
   openMid=mid;
@@ -1090,7 +1123,7 @@ function modBody(mid, st){
     const fin=baseOf(mid)===midsOf(CID).slice(-1)[0];
     h+='<h3>'+(fin? '🎓 Final assessment' : '📝 Module quiz')+'</h3>';
     h+=HELP_BTN;
-    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk)+feedbackBox(mk);
+    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk)+feedbackBox(mk)+mfBox(mid);
     else if(st==='waiting') h+='<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon.'+(fin?'':' The next module opens once it is marked competent.')+'</p>';
     else {
       if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk)+feedbackBox(mk);
@@ -1102,7 +1135,7 @@ function modBody(mid, st){
   h+='<h3>Hand in your test</h3>';
   h+=HELP_BTN;
   if(st==='passed'){
-    h+='<p class="note">Your assessor marked this module <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+feedbackBox(mk)+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
+    h+='<p class="note">Your assessor marked this module <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+feedbackBox(mk)+mfBox(mid)+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
   } else if(st==='waiting'){
     h+='<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon. The next module opens once it is marked competent.</p>'+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
   } else {
@@ -1125,7 +1158,14 @@ const HELP_BTN='<div class="btnrow" style="margin-top:4px;"><a class="btn small 
    forms, feedback links). It saves nothing of its own. */
 const TODO_HELP='<a class="btn small ghost" href="help/poe-checklist.jpg" target="_blank" rel="noopener">❓ How does this work? (picture guide)</a>';
 function todoSteps(mid){ const u=POE_STEPS[course.code]; return u? (u[baseOf(mid)]||[]) : []; }
+// Two steps at the end of every module's to-do list: answer the assessor's feedback, evaluate the module.
+const MF_STEPS=[{t:'mack', ico:'💬', what:'Answer your assessor\'s feedback', how:'Read the written feedback on this module, answer and sign it.', when:'Once your assessor has signed it (after the module is competent)'},
+  {t:'meval', ico:'📝', what:'Evaluate this module', how:'Rate the module and say what the college should improve (about a minute).', when:'As soon as the module is competent: the next module opens after it'}];
 function todoState(s, mid, st, ctx){
+  if(s.t==='mack'||s.t==='meval'){ if(PL_CID!==CID) return null; const x=stuMf(mid);
+    if(st!=='passed') return {s:'todo', t:'After the module is competent'};
+    if(s.t==='meval') return x.ev? {s:'done', t:'Evaluated'} : {s:'todo', t:'Not done yet'};
+    return x.ack? {s:'done', t:'Answered and signed'} : x.fb? {s:'todo', t:'Feedback ready for you'} : {s:'wait', t:'Your assessor is writing it'}; }
   const m=curMod(mid)||{};
   if(s.t==='watch'){ if(!MEDIA.some(k=>trackable(m[k]))) return null; return canHandIn(mid)? {s:'done', t:'Watched'} : {s:'todo', t:'Not watched yet'}; }
   if(s.t==='test'){ if(!srcOf(m.sheet) && !otOf(m) && !srcOf(m.test)) return {s:'todo', t:'Not open yet'};
@@ -1141,6 +1181,9 @@ function todoState(s, mid, st, ctx){
   return s.t==='wait'? {s:'wait', t:'Your assessor does this'} : sts[0];
 }
 function todoBtns(s, mid, st, ctx, locked){
+  if(s.t==='mack'||s.t==='meval'){ if(locked || st!=='passed') return ''; const x=stuMf(mid);
+    if(s.t==='meval') return x.ev? '' : '<button class="btn small" onclick="openPoeForm(\'modEval\',\''+mid+'\')">📝 Evaluate</button>';
+    return x.fb && !x.ack? '<button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer</button>' : ''; }
   if(s.t==='watch'||s.t==='test') return '<span class="sm">⬇️ Below</span>';
   if(s.t==='log') return '<a class="btn small secondary" href="LWECFieldLogbook.html" target="_blank" rel="noopener">📒 Open Field Logbook</a>';
   if(s.t==='up') return locked? '' : '<button class="btn small" onclick="poePickFile(\''+s.slot+'\',\''+mid+'\')">⬆️ Upload</button>';
@@ -1152,7 +1195,7 @@ const TODO_MARK={done:'✔', wait:'⏳'};
 function todoHTML(mid, st){
   const steps=todoSteps(mid), u=poeUnit(); if(!steps.length || !u) return '';
   const ctx=stuCtx(), locked=!!PL.locked;
-  const rows=steps.map(s=>[s, todoState(s, mid, st, ctx)]).filter(r=>r[1]);
+  const rows=steps.concat(MF_STEPS).map(s=>[s, todoState(s, mid, st, ctx)]).filter(r=>r[1]);
   const need=rows.filter(r=>r[1].s!=='log'), done=need.filter(r=>r[1].s==='done').length;
   let h='<div class="todo"><div class="todo-h"><b>✅ My to-do list for this module</b><span class="pill '+(done===need.length?'ok':'gold')+'">'+done+' of '+need.length+' done</span></div>'
     +'<p class="sm" style="margin:2px 0 8px;">Do these in order. They go into your Portfolio of Evidence (PoE) by themselves.</p>';
@@ -2056,7 +2099,8 @@ async function startTracking(){
     if(document.visibilityState!=='visible' && !v) return;
     if(Date.now()-lastAct>IDLE_MS && !v) return;
     if(sessRef) updateDoc(sessRef,{last:serverTimestamp(), sec:increment(BEAT_S)}).catch(e=>console.warn(e));
-    saveProg({lastSeen:serverTimestamp(), totalSec:increment(BEAT_S)});
+    // days.<SA date>.<module open, or _ for the course page>: active seconds, for the attendance register
+    saveProg({lastSeen:serverTimestamp(), totalSec:increment(BEAT_S), days:{[dayKey(Date.now())]:{[openMid||'_']:increment(BEAT_S)}}});
   }, BEAT_S*1000);
 }
 function stopTracking(){ if(beat){ clearInterval(beat); beat=null; } sessRef=null; tracking=false; }
@@ -2241,7 +2285,7 @@ function paintCourse(){
   if($('stPill')) $('stPill').textContent= all? (STAFF_PROG? 'All · '+progLabel() : 'All students') : usNum(CID);
   if($('bulkBtnUs')) $('bulkBtnUs').textContent=' to '+usNum(CID);
 }
-let BULK_BUSY=false;
+let BULK_BUSY=false, MOD_READY='';
 // While a whole-folder upload runs, the unit standard can't be changed and closing the page asks first.
 function bulkLock(on){
   BULK_BUSY=on; $('stCourse').disabled=on; $('stProg').disabled=on; $('bulkDir').disabled=on; $('bulkBtn').classList.toggle('busy',on);
@@ -2253,7 +2297,7 @@ function listenModules(){
   const cid=CID; S.modules={};
   modUnsub=onSnapshot(collection(db,'courses',cid,'modules'), s=>{
     if(cid!==CID) return;
-    S.modules={}; s.docs.forEach(d=>S.modules[d.id]=d.data());
+    S.modules={}; s.docs.forEach(d=>S.modules[d.id]=d.data()); MOD_READY=cid;
     migrateLinks(cid, s.docs);
     if(!$('tab-setup').hidden && !setupDirty) renderSetup();
   }, e=>console.warn('modules',e));
@@ -2492,11 +2536,11 @@ window.openStu = (uid, quiet)=>{
     +'<p class="note">'+esc(e.email||'')+' · joined '+fmtD(e.at)+' with code <span class="codechip">'+esc(fmtCode(e.code||''))+'</span> · '
     +(ag? '📜 learner agreement signed '+fmtDT(ag.at)+' as “'+esc(ag.name)+'”' : '<b style="color:var(--danger)">learner agreement not signed yet</b>')+'</p>'
     +'<div class="statgrid"><div class="stat"><b>'+x.done+'/'+NMODS+'</b><span>'+esc(course.code)+' modules competent</span></div><div class="stat"><b>'+fmtDur(x.allSec)+'</b><span>total time (all unit standards)</span></div><div class="stat"><b>'+x.sess.length+'</b><span>sessions (90 days)</span></div><div class="stat"><b>'+(x.online?'Now':esc(ago(x.lastSeen)))+'</b><span>last on</span></div></div>'
-    +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Access</th></tr>'
+    +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Practical</th><th>Access</th></tr>'
     +courseIds(true).map(c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
       if(!allowedFor(e,c) && !y.done && !y.cur) return '';
       return '<tr'+(c===CID?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')
-        +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td><td>'
+        +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td>'+pracCell(uid,c)+'<td>'
         +(off?'<span class="pill bad">Paused</span> ':'<span class="pill ok">Open</span> ')
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; }).join('')
     +'</table></div>'
@@ -2519,7 +2563,7 @@ window.openStu = (uid, quiet)=>{
   const tst=tagStats(x.r), str=struggling(tst);
   h+='<h3>🎯 Outcomes ('+esc(course.code)+')</h3>'+(str.length?'<div class="callout">Struggling with: <b>'+str.map(t=>esc(tagLabel(t))).join('; ')+'</b></div>':'')+gridOne(tst);
   h+='<h3>📁 Evidence file</h3>'+evGrouped(S.evidence.filter(v=>v.uid===uid), true);
-  $('stuDetail').innerHTML=h; $('stuDetail').hidden=false;
+  $('stuDetail').innerHTML=h; $('stuDetail').hidden=false; pracFill(uid);
   if(fresh) renderStaffUpload(e);
   if(fresh && SUP.uid!==uid) SUP={uid};
   renderSupport(e, x);
@@ -3210,11 +3254,49 @@ window.uploadCourseFile = async (inp,m,k)=>{
 const BULK_MAP=[ [/^01/, 'guide'], [/^02/, 'slides'], [/^03/, 'video'], [/^04/, 'test'], [/^05/, 'sheet'], [/^07/, 'otest'] ];
 // Which file wins when a module has several: PDF for viewing (guide, slides, test), Word for the answer sheet.
 function bulkRank(k,name){ const e=(name.split('.').pop()||'').toLowerCase(); if(k==='video') return isVideoExt(e)?2:0; if(k==='sheet') return /^docx?$/.test(e)?3:e==='pdf'?2:1; return e==='pdf'?3:/^(pptx?|docx?)$/.test(e)?1:0; }
-window.bulkUpload = async inp=>{
-  const files=[...inp.files]; inp.value='';
+window.bulkUpload = async inp=>{ const files=[...inp.files]; inp.value=''; return bulkRun(files, false); };
+// Several unit standards in one go (Zeriah, 30 Nov 2026): one folder pick, grouped by the "US 8478…",
+// "US335799…" folder names inside it, then each ticked unit standard is uploaded and saved in turn.
+let MULTI=[], MULTI_BUSY=false;
+window.multiPick = inp=>{
+  const files=[...inp.files]; inp.value=''; const g={};
+  files.forEach(f=>{
+    const parts=(f.webkitRelativePath||f.name).split('/');
+    const i=parts.slice(0,-1).findIndex(p=>/US\s*_?\d{4,6}/i.test(p)); if(i<0) return;
+    const num=parts[i].match(/US\s*_?(\d{4,6})/i)[1], cid='us'+num;
+    (g[cid]=g[cid]||{cid, folder:parts[i], depth:i, files:[]}).files.push(f);
+  });
+  MULTI=Object.values(g).filter(x=>courses[x.cid]||x.cid===PK).sort((a,b)=>cdef(a.cid).order-cdef(b.cid).order||a.cid.localeCompare(b.cid));
+  const unknown=Object.values(g).filter(x=>!(courses[x.cid]||x.cid===PK)).map(x=>x.folder);
+  if(!MULTI.length){ $('multiBox').innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ No unit standard folders found in that folder ('+files.length+' files looked at).</span>'; return; }
+  $('multiBox').innerHTML='<b>Found '+MULTI.length+' unit standard folder(s). Untick any you do not want to upload:</b>'
+    +MULTI.map((x,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:3px 0;"><input type="checkbox" id="mu_'+i+'" checked style="width:auto;"> '+usPill(x.cid)+' '+esc(x.folder)+' ('+x.files.length+' files) <span id="mus_'+i+'"></span></label>').join('')
+    +(unknown.length?'<div>Not on the portal, so skipped: '+unknown.map(esc).join(', ')+'</div>':'')
+    +'<div class="btnrow"><button class="btn" type="button" id="multiGo" onclick="multiGo()">⬆️ Upload the ticked unit standards</button></div>';
+};
+function waitFor(test, ms){ return new Promise(res=>{ const t0=Date.now(), iv=setInterval(()=>{ if(test()||Date.now()-t0>ms){ clearInterval(iv); res(test()); } },200); }); }
+window.multiGo = async ()=>{
+  if(MULTI_BUSY||BULK_BUSY) return;
+  const pick=MULTI.map((x,i)=>({x,i})).filter(o=>$('mu_'+o.i)&&$('mu_'+o.i).checked);
+  if(!pick.length){ toast('Tick at least one unit standard.'); return; }
+  if(!confirm('Upload '+pick.length+' unit standard(s): '+pick.map(o=>usNum(o.x.cid)).join(', ')+'?\n\nEach one is uploaded and saved in turn. Assessor memos are skipped. Keep this page open until all are finished (videos take a while).')) return;
+  MULTI_BUSY=true; $('multiGo').disabled=true; $('multiDir').disabled=true;
+  try{
+    for(const o of pick){
+      const st=$('mus_'+o.i); st.textContent=' ⏳ preparing…';
+      if(CID!==o.x.cid){ MOD_READY=''; pickStaffCourse(o.x.cid); }
+      await waitFor(()=>CID===o.x.cid && MOD_READY===o.x.cid && $('st-'+setupMids(CID)[0]+'-title'), 15000);
+      st.textContent=' ⏳ uploading…';
+      const ok=await bulkRun(o.x.files, true, f=>(f.webkitRelativePath||f.name).split('/').slice(o.x.depth).join('/'));
+      st.innerHTML= ok? ' ✔ '+esc($('bulkNote').textContent.replace(usNum(o.x.cid),'').trim()) : ' <b style="color:var(--danger);">⚠️ '+esc($('bulkNote').textContent)+'</b>';
+      if(!ok) break;
+    }
+  } finally { MULTI_BUSY=false; $('multiGo').disabled=false; $('multiDir').disabled=false; }
+};
+async function bulkRun(files, auto, relOf){
   const best={}, skipped=[], otests=[]; let tagKeyFile=null;
   files.forEach(f=>{
-    const rel=f.webkitRelativePath||f.name, parts=rel.split('/').slice(0,-1), top=parts.slice().reverse().find(p=>/^0[1-57]\b/.test(p))||'', name=f.name;
+    const rel=(relOf&&relOf(f))||f.webkitRelativePath||f.name, parts=rel.split('/').slice(0,-1), top=parts.slice().reverse().find(p=>/^0[1-57]\b/.test(p))||'', name=f.name;
     if(/^(~\$|\.)/.test(name)) return;
     if(/assessor|conf|memo|memorand|facilitator/i.test(rel)){ skipped.push(name); return; }
     const hit=BULK_MAP.find(([re])=>re.test(top)); if(!hit) return;
@@ -3236,15 +3318,15 @@ window.bulkUpload = async inp=>{
   const say=(t,html)=>{ last=html? t : esc(t); note.innerHTML=pill+last; };
   if(!plan.length && !otests.length){
     say('<span style="color:var(--danger);font-weight:700;">⚠️ No course files found in that folder ('+files.length+' files looked at). Choose the folder that holds 01 Guides, 02 Slides, 03 Videos, 04 Tests and 05 Answers.</span>', true);
-    return;
+    return false;
   }
   const count=k=>plan.filter(x=>x.k===k).length, pdfs=plan.filter(x=>/\.pdf$/i.test(x.f.name)).length;
   say('Found '+plan.length+' files: '+count('guide')+' guide, '+count('slides')+' presentations, '+count('video')+' videos, '+count('test')+' tests, '+count('sheet')+' answer sheets ('+pdfs+' as PDF).');
   const total=plan.reduce((a,x)=>a+x.f.size,0)||1;
   // Folder named for another unit standard (e.g. "US 8460 ..." while US 8440 is chosen)? Ask before uploading.
   const folder=((files[0]&&files[0].webkitRelativePath)||'').split('/')[0], fm=folder.match(/US\s*_?(\d{4,6})/i);
-  if(fm && 'us'+fm[1]!==cid && !confirm('⚠️ Check the unit standard!\n\nThe folder "'+folder+'" looks like US '+fm[1]+', but you are uploading to '+usNum(cid)+' ('+course.title+').\n\nClick Cancel, then choose the right unit standard at the top. Click OK only if this really is the right folder.')) { say('Cancelled: nothing uploaded.'); return; }
-  if(!confirm('Upload to '+usNum(cid)+'\n\n'+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return;
+  if(!auto && fm && 'us'+fm[1]!==cid && !confirm('⚠️ Check the unit standard!\n\nThe folder "'+folder+'" looks like US '+fm[1]+', but you are uploading to '+usNum(cid)+' ('+course.title+').\n\nClick Cancel, then choose the right unit standard at the top. Click OK only if this really is the right folder.')) { say('Cancelled: nothing uploaded.'); return false; }
+  if(!auto && !confirm('Upload to '+usNum(cid)+'\n\n'+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return false;
   bulkLock(true);
   try{
   let done=0, ok=0, failed=null;
@@ -3259,7 +3341,7 @@ window.bulkUpload = async inp=>{
   }
   if(failed){
     say('<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to Claude, or click Save course to keep what uploaded.</span>', true);
-    return;
+    return false;
   }
   say('✔ '+ok+' files uploaded to '+usNum(cid)+'. Saving the course…');
   await saveSetup(true);
@@ -3275,8 +3357,9 @@ window.bulkUpload = async inp=>{
     }
     say(last+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):''), true);
   }
+  return true;
   } finally { bulkLock(false); }
-};
+}
 window.saveSetup = async (quiet)=>{
   const b=writeBatch(db), titles=(course.titles||[]).slice(0,NMODS), otitles={}; let bad='';
   const allNew=!!$('setChAll').checked, chainL=setupMids(CID);
@@ -3499,6 +3582,10 @@ function itemStatus(it, ctx){
     return !ev.length? {s:'todo', t:'Nothing uploaded'} : ok? {s:'done', t:ok+' file'+(ok>1?'s':'')+' accepted'} : redo&&redo===ev.length? {s:'part', t:'Needs correction'} : {s:'part', t:ev.length+' uploaded, not reviewed yet'}; }
   if(it.kind==='third'){ const n=ctx.fb.filter(f=>f.type===it.ftype).reduce((a,f)=>a+((ctx.resp[f.id]||[]).length),0);
     return n>=(it.min||1)? {s:'done', t:n+' received'} : n? {s:'part', t:n+' of '+(it.min||1)+' received'} : {s:'todo', t:ctx.fb.some(f=>f.type===it.ftype)? 'Link created, none received yet' : 'No link yet'}; }
+  if(F==='modFb'||F==='modEval'){ const dm=mfDone(ctx.res, ctx.mids); if(!dm.length) return {s:'todo', t:'No module competent yet'};
+    if(F==='modEval'){ const n=dm.filter(m=>signed((L.modEval||{})[m])).length; return {s:n===dm.length?'done':n?'part':'todo', t:n+' of '+dm.length+' completed module'+(dm.length>1?'s':'')+' evaluated'}; }
+    const a=dm.filter(m=>signed((A.modFb||{})[m])).length, b=dm.filter(m=>signed((L.modAck||{})[m])).length;
+    return {s:a===dm.length&&b===dm.length?'done':(a||b)?'part':'todo', t:a+' of '+dm.length+' signed by the assessor, '+b+' answered by the learner'}; }
   if(F==='review'){ const rv=Object.entries((A.review||{}).items||{}); if(!rv.length) return {s:'todo', t:'No progress review yet'}; const ack=rv.filter(([id])=>signed(((L.revAck)||{})[id])).length; return {s:ack===rv.length?'done':'part', t:rv.length+' review'+(rv.length>1?'s':'')+', '+ack+' signed by the learner'}; }
   if(F==='appeal'){ if(!signed(L.appeal)) return {s:'na', t:'No appeal lodged'}; return signed(A.appealDec)? {s:'done', t:'Appeal decided'} : {s:'part', t:'Appeal lodged, waiting for a decision'}; }
   const scopeL= (formDef(F)||{}).scope==='prog'? LP : L, scopeA= (formDef(F)||{}).scope==='prog'? AP : A;
@@ -3514,10 +3601,12 @@ function stPill(st){ return ST_PILL[st.s]+esc(st.t)+'</span>'; }
 
 /* ---------- STUDENT: listeners and the PoE card ---------- */
 function stuPoeListen(cid){
-  poeUnsubs.forEach(u=>{try{u();}catch(e){}}); poeUnsubs=[]; PL={}; PA={};
-  const u=poeUnit(cdef(cid).code); if(!u) return;
-  const w=(ref, set)=>poeUnsubs.push(onSnapshot(ref, s=>{ set(s.exists()?s.data():{}); renderStuPoe(); }, e=>console.warn('poe',e)));
-  w(doc(db,'poeL',poeKey(cid,me.uid)), d=>PL=d); w(doc(db,'poeA',poeKey(cid,me.uid)), d=>PA=d);
+  poeUnsubs.forEach(u=>{try{u();}catch(e){}}); poeUnsubs=[]; PL={}; PA={}; PL_CID=null;
+  const u=poeUnit(cdef(cid).code);
+  // poeL/poeA are needed for module feedback and evaluations on every unit standard, PoE forms or not
+  const w=(ref, set)=>poeUnsubs.push(onSnapshot(ref, s=>{ set(s.exists()?s.data():{}); if(CID===cid) renderCourse(); else renderStuPoe(); }, e=>console.warn('poe',e)));
+  w(doc(db,'poeL',poeKey(cid,me.uid)), d=>{ PL=d; PL_CID=cid; }); w(doc(db,'poeA',poeKey(cid,me.uid)), d=>PA=d);
+  if(!u) return;
   w(doc(db,'poeL',poeKey('prog',me.uid)), d=>PLP=d); w(doc(db,'poeA',poeKey('prog',me.uid)), d=>PAP=d);
   poeUnsubs.push(onSnapshot(query(collection(db,'fb'), where('uid','==',me.uid)), async s=>{
     MYFB=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(f=>f.cid===cid);
@@ -3557,11 +3646,15 @@ function stuItemExtra(it, ctx){
       +'<div class="sm">'+(it.ftype==='client'?'Send the link to every tourist on your assessed tour (or let them scan the QR code on your phone). They fill it in on their phone; no login needed.':'Send the link to your mentor, supervisor or employer. They fill it in on their phone and sign with their finger.')+'</div>';
   }
   if(it.id==='A-LOG') return '<div class="sm">'+esc(ctx.u.logRule)+' Log them in your Field Logbook and ask your mentor to sign each one.</div>';
+  if(it.form==='modFb'||it.form==='modEval'){ const lk=!!PL.locked; return mfDone(ctx.res, ctx.mids).map(m=>{ const x=stuMf(m), nm=esc(modTitle(m).split(':')[0]);
+    return '<div class="sm" style="margin-top:3px;">'+nm+': '+(it.form==='modEval'? (x.ev? '✔ evaluated <a href="#" onclick="openPoeForm(\'modEval\',\''+m+'\');return false;">view</a>' : lk? 'not evaluated' : '<a href="#" onclick="openPoeForm(\'modEval\',\''+m+'\');return false;"><b>evaluate now</b></a>')
+      : (!x.fb? '⏳ your assessor is writing the feedback' : x.ack? '✔ feedback signed by both <a href="#" onclick="openPoeForm(\'modAck\',\''+m+'\');return false;">view</a>' : lk? 'feedback not answered' : '<a href="#" onclick="openPoeForm(\'modAck\',\''+m+'\');return false;"><b>read, answer and sign the feedback</b></a>'))+'</div>'; }).join(''); }
   if(it.form==='review'){ const rv=Object.entries(((ctx.A.f||{}).review||{}).items||{}).sort((a,b)=>ms(a[1].sig&&a[1].sig.at)-ms(b[1].sig&&b[1].sig.at)); return rv.map(([id,r])=>'<div class="sm">Review '+esc((r.v||{}).date||fmtD(r.sig&&r.sig.at))+': '+(((ctx.L.f||{}).revAck||{})[id]&&((ctx.L.f||{}).revAck||{})[id].sig?'signed by you':'<b>waiting for your signature</b>')+'</div>').join(''); }
   return '';
 }
 function stuItemBtns(it, st, locked){
   const F=it.form, fd=formDef(F)||{};
+  if(fd.perMod) return '';
   if(locked && it.kind!=='third') return (it.kind==='learner'&&st.s==='done')? '<button class="btn small ghost" onclick="openPoeForm(\''+F+'\')">View</button>' : '';
   if(it.kind==='learner'){
     if(F==='self'||fd.who==='learner'){ if(st.s==='wait') return ''; return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\')">'+(st.s==='done'?'View or change':(F==='appeal'?'Lodge an appeal':'Fill in and sign'))+'</button>'; }
@@ -3581,12 +3674,14 @@ function stuItemBtns(it, st, locked){
    appeal decisions); moderators see moderation reports once the assessor's report is signed.
    Students whose work is the signed-in person's own, and (for moderation) learners they assessed,
    are left out, as the Save and sign checks already require. */
-let TS={A:{}, L:{}, ready:0};
+let TS={A:{}, L:{}, D:null, ready:0};
 function tsRoles(){ const a=assessor(); return {ass: staffRole==='assessor' || !!a.reg, mod: staffRole==='moderator' || !!a.mreg}; }
 function startToSign(){
   const r=tsRoles(); $('navToSign').hidden=!(r.ass||r.mod); if(!(r.ass||r.mod)) return;
   const w=(c,k)=>unsubs.push(onSnapshot(collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); renderToSign(); }, e=>console.warn('tosign '+c,e)));
   w('poeA','A'); w('poeL','L');
+  // module feedback drafts (staff only); before the rules for modfb/ are published this just stays empty
+  unsubs.push(onSnapshot(collection(db,'modfb'), s=>{ TS.D={}; s.docs.forEach(d=>TS.D[d.id]=d.data()); renderToSign(); }, e=>{ console.warn('modfb',e); TS.D=TS.D||{}; }));
 }
 // Did the signed-in person assess this learner on this unit standard (marks or the report)?
 function tsAssessedBy(uid, cid, A){
@@ -3626,7 +3721,7 @@ function tsItems(e, cid, roles){
       return;
     }
     if(F==='lpaA'){ if(!lpaUps(uid).length && roles.ass) now.push({F, title:it.title, why:TS_WHY.lpaA, prog:true}); return; }
-    if(it.kind!=='assessor' || F==='review' || signed(F)) return;
+    if(it.kind!=='assessor' || F==='review' || F==='modFb' || signed(F)) return;
     const isMod= F==='mod';
     if(isMod? !roles.mod : !roles.ass) return;
     if(isMod && tsAssessedBy(uid, cid, A)) return;
@@ -3652,6 +3747,7 @@ function tsAll(){
       r.now.forEach(x=>{ if(x.prog){ if(progDone) return; progDone=true; } rows.push(Object.assign({cid:c},x)); });
       r.later.forEach(x=>later.push(Object.assign({cid:c},x)));
     });
+    if(roles.ass) rows.push(...mfRows(e));
     if(rows.length||later.length) out.push({e, rows, later});
   });
   return out;
@@ -3666,20 +3762,26 @@ function renderToSign(){
   $('tsWho').innerHTML='Signing as <b>'+esc(a.name||profile.name||me.email||'')+'</b> · '+[roles.ass?'assessor'+(a.reg?' (reg. '+esc(a.reg)+')':''):'', roles.mod?'moderator'+(a.mreg?' (reg. '+esc(a.mreg)+')':''):''].filter(Boolean).join(' and ');
   const blockA= roles.ass? regBlock(a.name||profile.name,'ass') : '', blockM= roles.mod? regBlock(a.name||profile.name,'mod') : '';
   let h=(blockA||blockM)? '<p class="callout">⚠️ '+esc([blockA,blockM].filter(Boolean).join(' '))+'</p>' : '';
+  // Module feedback: AI drafts for completed modules that have none yet (the backfill runs once by itself)
+  const miss=roles.ass? mfMissing() : [];
+  if(miss.length && !MF_AUTO && !MF_BUSY){ MF_AUTO=true; setTimeout(()=>mfDraftAll(true), 500); }
+  h+='<div class="btnrow" style="margin:0 0 10px;">'+(MF_BUSY? '<span class="sm">⏳ The AI is drafting feedback for completed modules. The drafts appear on this list as they are ready.</span>'
+      : miss.length? '<button class="btn small ghost" onclick="mfDraftAll()">🤖 Draft feedback for '+miss.length+' completed module'+(miss.length>1?'s':'')+'</button>' : '')
+    +'<button class="btn small ghost" onclick="mfSummary()">📊 Module evaluations by learners</button></div>';
   const now=list.filter(x=>x.rows.length);
   h+= now.length? '' : '<p class="note">✔ Nothing is waiting for your signature right now.</p>';
   now.forEach(({e,rows})=>{
     rows.sort((x,y)=>(y.urgent?1:0)-(x.urgent?1:0));
     h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'
       +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div></div>'
-        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Fill in and sign</button></div></div>').join('');
+        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\''+(r.sub?',\''+r.sub+'\'':'')+')">'+(r.F==='modFb'?'Read, change and sign':'Fill in and sign')+'</button></div></div>').join('');
   });
   const lat=list.filter(x=>x.later.length);
   if(lat.length) h+='<details class="modset" style="margin-top:14px;"><summary style="cursor:pointer;"><b>Coming later</b> ('+lat.reduce((a,x)=>a+x.later.length,0)+' forms that are not ready to sign yet)</summary>'
     +lat.map(({e,later})=>'<div style="margin:8px 0;"><b>'+esc(e.name||e.email||'')+'</b>'+later.map(r=>'<div class="sm" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px;"><span style="flex:1 1 260px;">'+usPill(r.cid)+' '+esc(r.title)+(r.when?': '+esc(r.when):'')+'</span><button class="btn small ghost" style="padding:3px 10px;" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Open early</button></div>').join('')+'</div>').join('')+'</details>';
   $('tsList').innerHTML=h;
 }
-window.tsOpen = async (cid, uid, F)=>{
+window.tsOpen = async (cid, uid, F, sub)=>{
   if(CID!==cid){
     if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Try again when it has finished.'); return; }
     useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses();
@@ -3687,8 +3789,180 @@ window.tsOpen = async (cid, uid, F)=>{
   toast('Opening the form…');
   await staffPoeLoad(uid);
   if(!SP || SP.uid!==uid){ toast('Could not open this student\'s PoE.'); return; }
-  openPoeForm(F, null, uid);
+  openPoeForm(F, sub||null, uid);
 };
+
+/* ---------- Module feedback and module evaluation (Zeriah, 30 Nov 2026) ----------
+   "Lack of feedback" was a finding at the previous CATHSSETA site visit. For every module marked competent:
+   1. The AI drafts the assessor's feedback from the marked test (Cloud Function modFeedbackOnResult, into
+      modfb/<cid>_<uid>_<mid>, staff only: the learner never sees a draft).
+   2. The assessor reads, changes and signs it on the To sign tab (poeA f.modFb.<mid>). Only then does the
+      learner see it.
+   3. The learner answers and signs it (poeL f.modAck.<mid>) and evaluates the module (poeL f.modEval.<mid>).
+      The next module opens only once the evaluation is done, unless the learner had already started it
+      (students who were busy before 30 Nov are never locked out of work they have open).
+   All of it goes into the PoE PDF on the module's page. */
+function mfDone(res, mids){ const p=(res&&res.passed)||{}, mk=(res&&res.marks)||{}; return (mids||[]).filter(m=>p[m]===true && mk[m]); }
+function mfSig(o){ return !!(o && o.sig); }
+function stuMf(mid){ const fb=(((PA.f||{}).modFb)||{})[mid]; return {fb: mfSig(fb)? fb : null, ack: mfSig((((PL.f||{}).modAck)||{})[mid]), ev: mfSig((((PL.f||{}).modEval)||{})[mid])}; }
+function modStarted(mid){
+  const pm=(progress.mods||{})[mid]; if(pm && Object.keys(pm).length) return true;
+  if((results.marks||{})[mid]) return true;
+  if(isSlot(mid) && myChoice[CID]) return true;
+  const c=progress.current; return !!(c && c.mid===mid);
+}
+// The module before this one is competent but not evaluated yet, and this one has not been started.
+function evalBlocks(mid){
+  const prev=prevOf(mid);
+  if(!prev || isMentor || PL_CID!==CID || PL.locked) return '';
+  if(!(results.marks||{})[prev] || results.passed[prev]!==true) return '';
+  return (!stuMf(prev).ev && !modStarted(mid))? prev : '';
+}
+function mfResult(mk){ if(!mk) return ''; return (mk.outcome==='C'?'Competent':'Not yet competent')+(mk.max? ' · '+mk.total+' / '+mk.max+' ('+Math.round(mk.total/mk.max*100)+'%)' : '')+(mk.prior?' · work done before the online portal':'')+(mk.at?' · marked '+fmtD(mk.at):''); }
+function mfFbTable(fb, mk){
+  const v=fb.v||{};
+  return '<table class="t">'+(mk?'<tr><th style="width:34%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')
+    +formDef('modFb').fields.filter(f=>v[f.k]).map(f=>'<tr><th style="width:34%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(v[f.k])+'</td></tr>').join('')+'</table>';
+}
+// Student: the box at the bottom of a competent module.
+function mfBox(mid){
+  if(PL_CID!==CID) return '';
+  const x=stuMf(mid), lk=!!PL.locked, last=mid===MIDS[MIDS.length-1];
+  let h='<div class="sub-entry" style="margin-top:12px;"><b>💬 Feedback and evaluation for this module</b>';
+  if(x.fb) h+='<p class="note" style="margin-top:6px;">Written feedback from your assessor:</p>'+mfFbTable(x.fb, (results.marks||{})[mid])+sigHtml(x.fb.sig)
+      +(x.ack? '<p class="sm" style="margin-top:6px;">✔ You answered and signed this feedback. <a href="#" onclick="openPoeForm(\'modAck\',\''+mid+'\');return false;">View</a></p>'
+        : lk? '' : '<div class="btnrow"><button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer and sign the feedback</button></div>');
+  else h+='<p class="sm" style="margin-top:6px;">⏳ Your assessor is writing your feedback on this module. It will appear here; then you answer and sign it.</p>';
+  h+= x.ev? '<p class="sm" style="margin-top:6px;">✔ You evaluated this module. Thank you!</p>'
+    : lk? '' : '<div class="btnrow"><button class="btn small'+(x.fb&&!x.ack?' secondary':'')+'" onclick="openPoeForm(\'modEval\',\''+mid+'\')">📝 Evaluate this module (1 minute)</button></div>'
+      +(last? '' : '<p class="sm">The next module opens once you have evaluated this one.</p>');
+  return h+'</div>';
+}
+// Student: everything still to do, above the module list (also for modules finished before 30 Nov).
+function mfCallout(){
+  if(PL_CID!==CID || PL.locked) return '';
+  const todo=[];
+  mfDone(results, MIDS).forEach(m=>{ const x=stuMf(m);
+    if(!x.ev) todo.push('<button class="btn small" onclick="openPoeForm(\'modEval\',\''+m+'\')">📝 Evaluate '+esc(modTitle(m).split(':')[0])+'</button>');
+    if(x.fb && !x.ack) todo.push('<button class="btn small secondary" onclick="openPoeForm(\'modAck\',\''+m+'\')">💬 Answer the feedback on '+esc(modTitle(m).split(':')[0])+'</button>'); });
+  if(!todo.length) return '';
+  return '<div class="callout" style="margin-top:10px;"><b>💬 Module feedback and evaluations: '+todo.length+' to do</b><br><span class="sm">For every module you finish, your assessor gives you written feedback and you tell us what you thought of the module. Both go into your Portfolio of Evidence.</span><div class="btnrow">'+todo.join('')+'</div></div>';
+}
+// Staff: the draft for one module (modfb/, staff only).
+async function mfDraft(cid, uid, mid){
+  const k=cid+'_'+uid+'_'+mid; if(TS.D && TS.D[k]) return TS.D[k];
+  try{ const s=await getDoc(doc(db,'modfb',k)); return s.exists()? s.data() : null; }catch(e){ return null; }
+}
+const MF_SRC={ai:'🤖 Drafted by the AI from the marked test and your marking comments. Read it, change anything, then sign.',
+  prior:'📋 This module was recorded as competent before the online portal, so there was no test for the AI to read. The draft is a short standard text: add your own feedback, then sign.',
+  plain:'📋 Filled in from your own marking comments. Check it, then sign.',
+  error:'⚠️ The AI could not draft this one, so your marking comments are filled in. You can try the AI again or write it yourself.'};
+async function mfStaffHtml(uid, mid, rec, ro){
+  const mk=((S.res[CID+'_'+uid]||{}).marks||{})[mid];
+  let h='<p class="note"><b>'+esc(modTitle(mid))+'</b>'+(mk?' · '+esc(mfResult(mk)):'')+'</p>';
+  let v=rec.v;
+  if(!ro){
+    const d=await mfDraft(CID, uid, mid);
+    if(!v){ v=Object.assign({how:formDef('modFb').fields[3].o[0]}, (d&&d.result)||{}); }
+    h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ The AI is drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No AI draft yet. Write the feedback yourself, or click "Draft with AI".')
+      +(rec.v? '<br><span class="sm">These boxes show what you saved earlier.</span>' : '')
+      +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn ghost small" onclick="mfRedraft(\''+CID+'\',\''+uid+'\',\''+mid+'\')">🤖 '+(d?'Draft with AI again':'Draft with AI')+'</button></div></div>';
+  }
+  return h+fieldsHtml('pf-', formDef('modFb').fields, v||{}, ro);
+}
+window.mfRedraft = async (cid, uid, mid)=>{
+  if(!confirm('Ask the AI for a new draft of this feedback? The boxes are replaced with the new draft (nothing is saved until you click Save).')) return;
+  toast('The AI is drafting the feedback (about a minute)…');
+  try{
+    const r=await httpsCallable(fns,'modFeedbackDraft',{timeout:300000})({cid, uid, mid});
+    if(r.data && r.data.status==='signed'){ toast('This feedback is already signed.'); return; }
+    const s=await getDoc(doc(db,'modfb',cid+'_'+uid+'_'+mid)), d=s.exists()? s.data() : null;
+    if(!d || !d.result){ toast('No draft came back: '+((r.data&&r.data.status)||'')); return; }
+    if(TS.D) TS.D[cid+'_'+uid+'_'+mid]=d;
+    if(PF && PF.F==='modFb' && PF.sub===mid && PF.uid===uid) ['good','develop','next'].forEach(k=>{ const el=$('pf-'+k); if(el) el.value=d.result[k]||''; });
+    toast(d.status==='error'? 'The AI could not draft it: '+(d.error||'') : 'New draft filled in. Check it, then Save and sign.');
+  }catch(e){ console.warn(e); toast('The AI draft failed: '+(e.code||e.message)); }
+};
+// Staff: every completed module without a draft, drafted on the server (the backfill).
+let MF_BUSY=false, MF_AUTO=false;
+function mfMissing(){
+  if(!TS.D) return [];
+  const out=[];
+  S.enrol.filter(e=>e.active!==false).forEach(e=>courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{
+    const A=((TS.A[poeKey(c,e.uid)]||{}).f||{}).modFb||{};
+    mfDone(S.res[c+'_'+e.uid], stuSummary(e,c).mids).forEach(m=>{ const d=TS.D[c+'_'+e.uid+'_'+m]; if(!mfSig(A[m]) && !(d && (d.status==='done'||d.status==='running'))) out.push(c+'_'+e.uid+'_'+m); });
+  }));
+  return out;
+}
+window.mfDraftAll = async quiet=>{
+  if(MF_BUSY) return; MF_BUSY=true; renderToSign();
+  try{
+    for(let i=0;i<6;i++){
+      const r=await httpsCallable(fns,'modFeedbackDraft',{timeout:560000})({all:true});
+      if(!r.data || !r.data.left) break;
+    }
+    if(!quiet) toast('AI drafts are ready on this list.');
+  }catch(e){ console.warn(e); if(!quiet) toast('The AI drafts failed: '+(e.code||e.message)); }
+  MF_BUSY=false; renderToSign();
+};
+// Staff: To sign rows for module feedback.
+function mfRows(e){
+  const rows=[];
+  courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{
+    const A=((TS.A[poeKey(c,e.uid)]||{}).f||{}).modFb||{};
+    mfDone(S.res[c+'_'+e.uid], stuSummary(e,c).mids).forEach(m=>{
+      if(mfSig(A[m])) return;
+      const d=(TS.D||{})[c+'_'+e.uid+'_'+m];
+      const why= A[m]&&A[m].v? 'You saved this feedback but have not signed it. The learner sees it only once you sign.'
+        : !d? 'No draft yet. The learner gets written feedback on this module once you sign it.'
+        : d.status==='running'? '⏳ The AI is drafting it.'
+        : d.status==='error'? 'The AI could not draft it; your marking comments are filled in. Check and sign.'
+        : d.source==='prior'? 'Module recorded as competent before the portal: add a few words of feedback and sign.'
+        : '🤖 AI draft ready from the marked test. Read it, change anything, then sign. The learner sees it only after you sign.';
+      rows.push({cid:c, F:'modFb', sub:m, title:'Module feedback: '+modTitle(m,c), why});
+    });
+  });
+  return rows;
+}
+// Staff: summary of all module evaluations (quality review and the site visit).
+window.mfSummary = async ()=>{
+  $('pfTitle').textContent='📊 Module evaluations by learners'; $('pfBody').innerHTML='<p class="note">Loading…</p>'; $('pfModal').hidden=false; PF=null;
+  let docs=[]; try{ const s=await getDocs(collection(db,'poeL')); docs=s.docs.map(d=>Object.assign({id:d.id}, d.data())); }catch(e){ $('pfBody').innerHTML='<p class="note">Could not load: '+esc(e.code||e.message)+'</p>'; return; }
+  const F=formDef('modEval').fields, R=F.filter(f=>f.t==='rate'), by={}, csv=[['Unit standard','Module','Learner','Date',...R.map(f=>f.l),'Best','Improve']];
+  docs.forEach(d=>{ const ev=((d.f||{}).modEval)||{}; const cid=d.cid||d.id.split('_')[0]; if(cid==='prog') return;
+    Object.entries(ev).forEach(([m,r])=>{ if(!r||!r.sig||!r.v) return; (by[cid]=by[cid]||{}); (by[cid][m]=by[cid][m]||[]).push({uid:d.uid, r});
+      const e=S.enrol.find(x=>x.uid===d.uid)||{};
+      csv.push([cdef(cid).code, modTitle(m,cid), e.name||e.email||'', fmtD(r.sig.at), ...R.map(f=>r.v[f.k]||''), r.v.best||'', r.v.better||'']); }); });
+  const avg=a=>{ const n=a.map(Number).filter(x=>x>0); return n.length? (n.reduce((s,x)=>s+x,0)/n.length) : null; };
+  const cell=x=>x==null? '—' : '<b style="color:'+(x>=4?'var(--ok)':x>=3?'var(--ink)':'var(--danger)')+'">'+x.toFixed(1)+'</b>';
+  let h='<p class="note">Every module evaluation the learners have signed, averaged per module (1 Poor to 5 Excellent), with their comments. Use it for the quality review and show it at the CATHSSETA site visit. <b>'+(csv.length-1)+'</b> evaluations so far.</p>'
+    +'<div class="btnrow"><button class="btn small ghost" onclick="mfCsv()">⬇️ Download all (spreadsheet)</button></div>';
+  window.__mfCsv=csv;
+  const cids=Object.keys(by).sort((a,b)=>cdef(a).order-cdef(b).order);
+  if(!cids.length) h+='<p class="note">No module evaluations yet. Learners fill one in after each module is marked competent.</p>';
+  cids.forEach(c=>{
+    const mids=Object.keys(by[c]).sort();
+    h+='<h3>'+usPill(c)+' '+esc(cdef(c).title)+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>Learners</th>'+R.map((f,i)=>'<th title="'+esc(f.l)+'">Q'+(i+1)+'</th>').join('')+'</tr>'
+      +mids.map(m=>{ const L=by[c][m]; return '<tr><td>'+esc(modTitle(m,c))+'</td><td>'+L.length+'</td>'+R.map(f=>'<td>'+cell(avg(L.map(x=>x.r.v[f.k])))+'</td>').join('')+'</tr>'; }).join('')+'</table></div>'
+      +'<p class="sm">'+R.map((f,i)=>'Q'+(i+1)+' = '+esc(f.l)).join(' · ')+'</p>';
+    const com=[]; mids.forEach(m=>by[c][m].forEach(x=>{ const e=S.enrol.find(y=>y.uid===x.uid)||{}; ['best','better'].forEach(k=>{ if((x.r.v[k]||'').trim()) com.push('<div class="sm" style="margin:3px 0;"><b>'+esc(modTitle(m,c).split(':')[0])+'</b> · '+esc(e.name||'')+' · '+(k==='best'?'👍 Best: ':'🛠 Improve: ')+esc(x.r.v[k])+'</div>'); }); }));
+    if(com.length) h+='<details class="modset"><summary>Comments ('+com.length+')</summary>'+com.join('')+'</details>';
+  });
+  $('pfBody').innerHTML=h;
+};
+window.mfCsv = ()=>{
+  const rows=window.__mfCsv||[]; const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')], {type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='LWEC module evaluations '+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+};
+// PoE PDF: the feedback, the learner's answer and the evaluation on the module's page.
+function prMf(m, A, L, mk){
+  const fb=(A.modFb||{})[m], ack=(L.modAck||{})[m], ev=(L.modEval||{})[m], fd=formDef('modFb');
+  let b='<h3>Assessor feedback on this module</h3>';
+  b+= fb && fb.v && fb.sig? '<table class="pr">'+(mk?'<tr><th style="width:38%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(fb.v[f.k]||'')+'</td></tr>').join('')+'</table>'
+      +'<div class="prsig"><i>'+esc(fd.sign)+'</i>'+sigHtml(fb.sig)+'</div>' : '<p class="prnote">Not signed by the assessor yet.</p>';
+  return b+prForm('modAck', ack, 'Learner response to the feedback')+prForm('modEval', ev, 'Learner evaluation of the module');
+}
 
 /* ---------- uploads into a PoE task slot ---------- */
 let poeSlot=null;
@@ -3744,23 +4018,30 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   let rec= ((store.f||{})[F])||{};
   if(F==='review') rec= sub? ((((store.f||{}).review||{}).items||{})[sub]||{}) : {};
   if(F==='revAck') rec= (((store.f||{}).revAck||{})[sub])||{};
+  if(fd.perMod) rec= ((((store.f||{})[F])||{})[sub])||{};
   const locked= !!(Ld.locked) && fd.who==='learner';
-  const ro= !mine || locked;
+  const ro= !mine || locked || (F==='prep' && !prepOpen(pracCtxOf(uid)));
   PF={F, sub, uid, cid, fd, ro};
   let h='<p class="note">'+esc(progSub(fd.intro||'', progFor(uid)))+'</p>'+textBlock((fd.text||[]).map(t=>progSub(t, progFor(uid))));
   if(fd.needs){ const need=((formDef(fd.needs).who==='learner'?Ld:Ad).f||{})[fd.needs]; if(need&&need.v) h+='<details class="modset" open><summary>'+esc(formDef(fd.needs).title)+'</summary>'+readOnlyForm(fd.needs, need)+'</details>'; }
   if(F==='revAck'){ const r=((((Ad.f||{}).review||{}).items||{})[sub])||{}; h+='<div class="modset">'+readOnlyForm('review', r)+'</div>'; }
+  if(fd.perMod && F!=='modFb') h+='<p class="note"><b>'+esc(modTitle(sub))+'</b></p>';
+  if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub]; const mk=staffUid? ((S.res[CID+'_'+uid]||{}).marks||{})[sub] : (results.marks||{})[sub];
+    if(!mfSig(fb)){ $('pfTitle').textContent=fd.title; $('pfBody').innerHTML='<p class="note">Your assessor has not signed the feedback on this module yet.</p>'; $('pfModal').hidden=false; return; }
+    h+='<div class="modset"><b>Your assessor\'s feedback</b>'+mfFbTable(fb, mk)+sigHtml(fb.sig)+'</div>'; }
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
+  else if(fd.special==='prep') h+=prepHtml(rec, ro);
   else if(fd.special==='log') h+=await logHtml(rec.v, ro, uid);
   else if(fd.special==='rep') h+=repHtml(rec.v, ro);
+  else if(fd.special==='modFb') h+=await mfStaffHtml(uid, sub, rec, ro);
   else if(fd.special==='review'){ h+=reviewSnapHtml(rec.snap||reviewSnap(uid)); h+=fieldsHtml('pf-', fd.fields, rec.v||(sub?{}:{date:new Date().toISOString().slice(0,10)}), ro); }
   if(fd.fields && !fd.special) h+=fieldsHtml('pf-', fd.fields, rec.v || inductDefaults(F, uid), ro);
   if(fd.after) h+=textBlock(fd.after);
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
-  $('pfTitle').textContent=fd.title+(staffUid? ' · '+(SP.name||'') : '');
+  $('pfTitle').textContent=fd.title+(fd.perMod? ' · '+modTitle(sub).split(':')[0] : '')+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
@@ -4035,6 +4316,184 @@ window.printInductReg = async ()=>{
   await Promise.all([...document.querySelectorAll('#slips img')].map(i=>i.complete?0:new Promise(r=>{ i.onload=i.onerror=r; setTimeout(r,8000); })));
   window.print();
 };
+/* ---------- Attendance registers (CATHSSETA finding: no attendance registers) ----------
+   Built from what the portal already records (attendance.js): sign-in sessions with server times,
+   module work and uploads. Staff print a class register (one line per learner, one column per day)
+   and each learner's register (one line per day) for a month. Each learner confirms their own month
+   online (poeL/prog_<uid>.att.<YYYY-MM>), and the facilitator signs once for all learners
+   (poeA/prog_<uid>.att.<YYYY-MM>). Months can be signed once they are over. */
+function attStudents(){ return S.enrol.filter(e=>!isOwnWork(e) && (!STAFF_PROG || progOf(e)===STAFF_PROG)).slice().sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email))); }
+function attModName(cid, mid){
+  if(cid==='ev') return 'Evidence file'+(mid&&mid!=='file'? ' ('+usNum(mid.replace(/^US/i,''))+')' : '');
+  if(!mid || mid==='_') return usNum(cid)+' (unit standard page)';
+  try{ return usNum(cid)+' '+modTitle(mid, cid); }catch(e){ return usNum(cid)+' '+mid; }
+}
+function attModsTxt(r){
+  const m=r.mods.filter(x=>x.cid);
+  return m.length? m.map(x=>esc(attModName(x.cid,x.mid))+(x.sec?' ('+fmtDur(x.sec)+')':'')+(x.what.length?': '+esc(x.what.join(', ')):'')).join('<br>')
+    : '<span style="color:#666">Signed in to the portal</span>';
+}
+function attRowsFor(uid, sess, ym){
+  const progs=Object.values(S.prog).filter(p=>p.uid===uid&&p.cid).map(p=>({cid:p.cid, p}));
+  const ev=S.evidence.filter(v=>v.uid===uid).map(v=>({at:ms(v.at), us:v.us, cid:v.cid, mid:v.mid}));
+  return learnerDays(sess.map(s=>({start:ms(s.start), last:ms(s.last), sec:s.sec||0, device:s.device})), learnerActs(progs, ev, ms, itemLabel), learnerSecs(progs), ym);
+}
+let ATT={ym:'', data:null};
+async function attData(ym){
+  const {from,to}=monthRange(ym);
+  let ss=[];
+  try{ const q=await getDocs(query(collection(db,'sessions'), where('start','>=',Timestamp.fromMillis(from)), where('start','<',Timestamp.fromMillis(to)))); ss=q.docs.map(d=>d.data()); }
+  catch(e){ console.warn('att sessions',e); toast('The sign-in records could not be read. Check your internet.'); }
+  const g=async (c,k)=>{ try{ const x=await getDoc(doc(db,c,k)); return x.exists()?x.data():{}; }catch(err){ return {}; } };
+  const data=await Promise.all(attStudents().map(async e=>{
+    const [u,L,A]=await Promise.all([g('users',e.uid), g('poeL',poeKey('prog',e.uid)), g('poeA',poeKey('prog',e.uid))]);
+    const rows=attRowsFor(e.uid, ss.filter(s=>s.uid===e.uid), ym);
+    return {e, u, rows, tot:attTotals(rows), ls:(L.att||{})[ym]||null, fs:(A.att||{})[ym]||null};
+  }));
+  ATT={ym, data}; return data;
+}
+const attPad=n=>String(n).padStart(2,'0');
+function attSigMini(s){ return s? (s.png?'<img src="'+esc(s.png)+'" style="height:18px;display:block;margin:auto;">':'')+'<span style="font-size:7pt;">'+esc(s.name||'')+'<br>'+fmtD(s.at)+'</span>' : '—'; }
+function attClassTable(ym, data, cls){
+  const {days}=monthRange(ym), cols=[...Array(days)].map((_,i)=>i+1);
+  const wk=d=>{ const x=new Date(Date.UTC(+ym.slice(0,4), +ym.slice(5)-1, d)).getUTCDay(); return x===0||x===6; };
+  return '<table class="'+cls+'"><tr><th class="l">#</th><th class="l">Learner</th>'+cols.map(d=>'<th'+(wk(d)?' style="background:#ddd6c2"':'')+'>'+d+'</th>').join('')+'<th>Days</th><th>Time</th><th class="l">Learner confirmed</th></tr>'
+    +data.map((r,i)=>{ const by={}; r.rows.forEach(x=>by[x.day]=x);
+      return '<tr><td>'+(i+1)+'</td><td class="l">'+esc(r.u.name||r.e.name||r.e.email)+'</td>'
+        +cols.map(d=>{ const x=by[ym+'-'+attPad(d)]; return '<td'+(wk(d)?' style="background:#f1ede2"':'')+'>'+(x? (x.sec>=60? Math.round(x.sec/60) : '✓') : '')+'</td>'; }).join('')
+        +'<td>'+r.tot.days+'</td><td>'+fmtDur(r.tot.sec)+'</td><td>'+attSigMini(r.ls)+'</td></tr>'; }).join('')
+    +'</table>';
+}
+function attFacSig(data){
+  const f=data.map(r=>r.fs).filter(Boolean); if(!f.length) return sigHtml(null,'Facilitator: not signed yet');
+  const by={}; f.forEach(s=>{ by[(s.name||'')+'|'+fmtD(s.at)]=s; });
+  return Object.values(by).map(s=>sigHtml(s)).join('')+(f.length<data.filter(r=>r.rows.length).length? '<p class="prnote">Some learners\' registers are not signed by the facilitator yet.</p>' : '');
+}
+const ATT_NOTE='Figures are minutes actively busy on the LWEC Learning Portal that day (time stops after 10 idle minutes and while the page is hidden). ✓ = activity recorded, under a minute of active time. Times are recorded by the server and cannot be changed. Records start on '+REG_START.split('-').reverse().join('/')+', the day the portal opened.';
+function attProgName(){ return STAFF_PROG? PROGS[STAFF_PROG].name : 'All programmes on the LWEC Learning Portal'; }
+function attClassPage(ym, data){
+  return '<div class="pr-page land"><div class="pr-h"><img src="icons/lwec-logo.png" style="height:40px;"><h1>Learner attendance register: '+esc(monthLabel(ym))+'</h1><div class="sub">'+esc(PROVIDER)+'</div></div>'
+    +'<table class="pr"><tr><th style="width:18%">Programme</th><td>'+esc(attProgName())+'</td><th style="width:12%">Learners</th><td>'+data.length+'</td></tr>'
+    +'<tr><th>Delivery</th><td colspan="3">Online, self-paced, on the LWEC Learning Portal (each learner on their own phone or computer). Practical and workplace days are recorded in the learner\'s Field Logbook and PoE.</td></tr></table>'
+    +attClassTable(ym, data, 'pr att')
+    +'<p style="font-size:8pt;margin-top:2mm;">'+esc(ATT_NOTE)+' Each learner\'s day-by-day register (sign-in times and modules) follows, or is in their PoE, section 1.</p>'
+    +'<h3>Facilitator</h3>'+attFacSig(data)
+    +'<p style="margin-top:2mm;font-size:8pt;">Compiled from the LWEC Learning Portal on '+new Date().toLocaleString('en-ZA')+'.</p></div>';
+}
+function attDayTable(rows){
+  const t=attTotals(rows);
+  return '<table class="pr"><tr><th>Date</th><th>Signed in</th><th>Last active</th><th>Active time</th><th>Modules and work done</th><th>Device</th></tr>'
+    +rows.map(x=>'<tr><td>'+esc(dayLabel(x.day))+'</td><td>'+esc(hhmm(x.first))+'</td><td>'+esc(hhmm(x.last))+'</td><td>'+(x.sec?fmtDur(x.sec):'✓')+'</td><td>'+attModsTxt(x)+'</td><td>'+esc(x.dev.join(', '))+'</td></tr>').join('')
+    +'<tr><th colspan="3">Total: '+t.days+' day'+(t.days===1?'':'s')+'</th><th>'+fmtDur(t.sec)+'</th><th colspan="2"></th></tr></table>';
+}
+function attLearnerPage(ym, r){
+  const e=r.e, u=r.u;
+  return '<div class="pr-page"><div class="pr-h"><img src="icons/lwec-logo.png" style="height:40px;"><h1>Learner attendance register</h1><div class="sub">'+esc(monthLabel(ym))+' · '+esc(PROVIDER)+'</div></div>'
+    +'<table class="pr"><tr><th>Learner</th><td>'+esc(u.name||e.name||e.email)+'</td><th>ID number</th><td>'+esc(u.idno||'')+'</td></tr><tr><th>Programme</th><td colspan="3">'+esc(PROGS[progOf(e)].name)+'</td></tr><tr><th>Delivery</th><td colspan="3">Online on the LWEC Learning Portal</td></tr></table>'
+    +(r.rows.length? attDayTable(r.rows) : '<p class="prnote">No attendance on the portal in this month.</p>')
+    +'<p style="font-size:8pt;">'+esc(ATT_NOTE)+'</p>'
+    +'<h3>Learner</h3>'+sigHtml(r.ls,'Learner: not confirmed yet')
+    +'<h3>Facilitator</h3>'+sigHtml(r.fs,'Facilitator: not signed yet')+'</div>';
+}
+window.toggleAtt = ()=>{
+  const c=$('attCard'); c.hidden=!c.hidden; if(c.hidden) return;
+  const sel=$('attMonth'), cur=sel.value;
+  sel.innerHTML=monthsUpTo(Date.now()).map(m=>'<option value="'+m+'">'+esc(monthLabel(m))+'</option>').join('');
+  if(cur) sel.value=cur;
+  attShow(); c.scrollIntoView({behavior:'smooth'});
+};
+window.attShow = async ()=>{
+  const ym=$('attMonth').value; $('attPrev').innerHTML='<p class="note">Loading '+esc(monthLabel(ym))+'…</p>';
+  const data=await attData(ym);
+  const on=data.filter(r=>r.rows.length), conf=on.filter(r=>r.ls).length, fac=on.filter(r=>r.fs).length;
+  $('attPrev').innerHTML='<p class="sm"><b>'+on.length+'</b> of '+data.length+' learners attended in '+esc(monthLabel(ym))+' · '+conf+' confirmed by the learner · '+fac+' signed by the facilitator'
+    +(ym>=monthOf(Date.now())? ' · <i>this month is not over yet, so it can be signed from the 1st of next month</i>' : '')+'</p>'
+    +'<div class="tablewrap"><style>#attPrev table.t td,#attPrev table.t th{padding:3px 4px;text-align:center;font-size:.78rem;}</style>'+attClassTable(ym, data, 't')+'</div><p class="sm">'+esc(ATT_NOTE)+'</p>';
+};
+window.printAtt = async kind=>{
+  const ym=$('attMonth').value; toast('Putting the register together…');
+  const data=ATT.ym===ym&&ATT.data? ATT.data : await attData(ym);
+  let h=attClassPage(ym, data);
+  if(kind==='each') h+=data.filter(r=>r.rows.length||r.ls).map(r=>attLearnerPage(ym, r)).join('');
+  $('slips').innerHTML=h;
+  await Promise.all([...document.querySelectorAll('#slips img')].map(i=>i.complete?0:new Promise(r=>{ i.onload=i.onerror=r; setTimeout(r,8000); })));
+  window.print();
+};
+window.signAtt = async ()=>{
+  const ym=$('attMonth').value;
+  if(ym>=monthOf(Date.now())){ toast('A month\'s registers can be signed once the month is over (from the 1st of next month).'); return; }
+  const data=await attData(ym), who=data.filter(r=>r.rows.length);
+  if(!who.length){ toast('No learner attended in '+monthLabel(ym)+'.'); return; }
+  const role=ROLE_LABEL[staffRole]||'Facilitator', reg=assessor().reg;
+  const s=await askSignature('I confirm that the attendance registers for '+monthLabel(ym)+' ('+who.length+' learner'+(who.length===1?'':'s')+') are a true record of the learners\' attendance on the LWEC Learning Portal.', role+(reg?' · Reg. '+reg:''));
+  if(!s) return;
+  const rec=sigRec(s, role+(reg?' (reg. '+reg+')':''));
+  try{
+    const b=writeBatch(db);
+    who.forEach(r=>b.set(doc(db,'poeA',poeKey('prog',r.e.uid)), {uid:r.e.uid, cid:'prog', att:{[ym]:Object.assign({days:r.tot.days, sec:r.tot.sec}, rec)}}, {merge:true}));
+    await b.commit(); toast('Signed: '+who.length+' register'+(who.length===1?'':'s')+' for '+monthLabel(ym)+'.'); attShow();
+  }catch(e){ console.warn('att sign',e); toast('Could not save the signature. Check your internet and try again.'); }
+};
+// Every day of one learner's attendance (all months), for the PoE PDF.
+async function attAllFor(uid){
+  let ss=[]; try{ const q=await getDocs(query(collection(db,'sessions'), where('uid','==',uid))); ss=q.docs.map(d=>d.data()); }catch(e){ console.warn('att sessions',e); }
+  return attRowsFor(uid, ss, '');
+}
+function attPoeHtml(rows, LPd, APd){
+  if(!rows.length) return '<p class="prnote">No attendance on the portal yet.</p>';
+  const by={}; rows.forEach(x=>{ (by[x.day.slice(0,7)]=by[x.day.slice(0,7)]||[]).push(x); });
+  return Object.keys(by).sort().map(ym=>'<h3>'+esc(monthLabel(ym))+'</h3>'+attDayTable(by[ym])
+    +'<div style="display:flex;gap:3mm;"><div style="flex:1">'+sigHtml(((LPd||{}).att||{})[ym],'Learner: not confirmed yet')+'</div><div style="flex:1">'+sigHtml(((APd||{}).att||{})[ym],'Facilitator: not signed yet')+'</div></div>').join('')
+    +'<p style="font-size:8pt;">'+esc(ATT_NOTE)+'</p>';
+}
+
+/* Learner: "My attendance register" on the unit standard page. The learner can read their own
+   progress documents (module time per day, what was opened and handed in) but not the sign-in list,
+   so their view shows days and module time; the staff register adds the sign-in times. */
+let ATTL={at:0, uid:'', progs:null, L:null, busy:false};
+async function attLoadLearner(){
+  ATTL.busy=true;
+  try{
+    const ids=courseIds(true);
+    const ps=await Promise.all(ids.map(async c=>{ try{ const x=await getDoc(doc(db,'progress',c+'_'+me.uid)); return x.exists()? {cid:c, p:x.data()} : null; }catch(e){ return null; } }));
+    let L={}; try{ const x=await getDoc(doc(db,'poeL',poeKey('prog',me.uid))); L=x.exists()?x.data():{}; }catch(e){}
+    ATTL={at:Date.now(), uid:me.uid, progs:ps.filter(Boolean), L, busy:false};
+  }catch(e){ console.warn('att learner',e); ATTL={at:Date.now(), uid:me.uid, progs:[], L:{}, busy:false}; }
+}
+function renderAttLearner(){
+  const box=$('attBox'); if(!box) return;
+  if(isMentor || !me || !enrol || !CID){ box.innerHTML=''; return; }
+  if((!ATTL.progs || ATTL.uid!==me.uid || Date.now()-ATTL.at>5*60000) && !ATTL.busy){ attLoadLearner().then(renderAttLearner); if(!ATTL.progs||ATTL.uid!==me.uid) return; }
+  if(!ATTL.progs) return;
+  const ev=(myEvidence||[]).map(v=>({at:ms(v.at), us:v.us, cid:v.cid, mid:v.mid}));
+  const rows=learnerDays([], learnerActs(ATTL.progs, ev, ms, itemLabel), learnerSecs(ATTL.progs), '');
+  if(!rows.length){ box.innerHTML=''; return; }
+  const by={}; rows.forEach(x=>{ (by[x.day.slice(0,7)]=by[x.day.slice(0,7)]||[]).push(x); });
+  const now=monthOf(Date.now()), att=(ATTL.L&&ATTL.L.att)||{};
+  const due=Object.keys(by).filter(m=>m<now && !att[m]);
+  let h='<details class="card" id="attDet"'+(window.__attOpen||due.length?' open':'')+' ontoggle="window.__attOpen=this.open"><summary style="cursor:pointer;"><h2 style="display:inline;">🗓️ My attendance register</h2>'
+    +(due.length? ' <span class="pill wait">'+due.length+' to sign</span>' : '')+'</summary>'
+    +'<p class="note" style="margin-top:8px;">The portal keeps your attendance by itself: the days you work on your course, and the time you spend on each module. Once a month is over, check it and sign it. It goes into your Portfolio of Evidence.</p>';
+  Object.keys(by).sort().reverse().forEach(m=>{
+    const t=attTotals(by[m]), s=att[m];
+    h+='<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+esc(monthLabel(m))+': '+t.days+' day'+(t.days===1?'':'s')+(t.sec?', '+fmtDur(t.sec)+' on modules':'')+'</div>'
+      +'<details><summary class="sm" style="cursor:pointer;">Show the days</summary><div class="sm">'+by[m].map(x=>'<div><b>'+esc(dayLabel(x.day))+'</b>: '+attModsTxt(x)+'</div>').join('')+'</div></details></div><div>'
+      +(s? '<span class="pill ok">✔ Signed '+fmtD(s.at)+'</span>' : m<now? '<button class="btn small" onclick="signAttL(\''+m+'\')">Check and sign</button>' : '<span class="pill">Sign from the 1st of next month</span>')+'</div></div>';
+  });
+  h+='</details>';
+  box.innerHTML=h;
+}
+window.signAttL = async ym=>{
+  const ev=(myEvidence||[]).map(v=>({at:ms(v.at), us:v.us, cid:v.cid, mid:v.mid}));
+  const rows=learnerDays([], learnerActs(ATTL.progs||[], ev, ms, itemLabel), learnerSecs(ATTL.progs||[]), ym), t=attTotals(rows);
+  const s=await askSignature('I confirm that I did my own learning on the LWEC Learning Portal on the '+t.days+' day'+(t.days===1?'':'s')+' shown in my attendance register for '+monthLabel(ym)+'.', 'Learner');
+  if(!s) return;
+  try{
+    await setDoc(doc(db,'poeL',poeKey('prog',me.uid)), {uid:me.uid, cid:'prog', att:{[ym]:Object.assign({days:t.days, sec:t.sec}, sigRec(s,'Learner'))}}, {merge:true});
+    toast('Thank you. Your attendance register for '+monthLabel(ym)+' is signed.');
+    ATTL.at=0; renderAttLearner();
+  }catch(e){ console.warn('att learner sign',e); toast('Could not save your signature. Check your internet and try again.'); }
+};
 /* Administration documents on file: the ticks fill in by themselves (poe-admin.js).
    Sources: (1) files in the learner's evidence file on the portal (any unit standard);
    (2) the learner's folder in 09 STUDENTS on the office computer: only the file NAMES are read,
@@ -4154,17 +4613,18 @@ window.savePoeForm = async sign=>{
   if(!PF) return; const {F, sub, uid, cid, fd}=PF;
   let v;
   if(fd.special==='self') v=readSelf(); else if(fd.special==='obs') v=readObs(); else if(fd.special==='oral') v=readOral();
+  else if(fd.special==='prep') v=prepSnap(uid);
   else if(fd.special==='log') v=readLog(); else if(fd.special==='rep') v=readRep(); else v=readFields('pf-', fd.fields||[]);
   if(F==='admin' && PF.adm) Object.assign(v, adminExtra(v));
   if(sign){
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
     if(fd.special==='rep' && !v.outcome){ toast('Choose the overall outcome.'); return; }
-    if(fd.special==='obs' && Object.values(v.rows||{}).some(r=>!r.r)){ toast('Mark every row C or NYC.'); return; }
+    if(fd.special==='obs'){ const m=obsCheck(v); if(m){ toast(m); return; } if(pracUnit() && !v.lsig && !confirm('The learner has not signed on your phone yet. Sign without the learner\'s signature?')) return; }
   }
   if(sign && isMentor){
     const stu=S.enrol.find(x=>x.uid===uid);
     if(isOwnWork(stu)){ toast('This is your own work. Another assessor or moderator must sign it.'); return; }
-    const rb= F==='mod'? regBlock(assessor().name||profile.name,'mod') : ['plan','oral','obs','log','rep','appealDec'].includes(F)? regBlock(assessor().name||profile.name,'ass') : '';
+    const rb= F==='mod'? regBlock(assessor().name||profile.name,'mod') : ['plan','oral','obs','log','rep','appealDec','modFb'].includes(F)? regBlock(assessor().name||profile.name,'ass') : '';
     if(rb){ toast(rb); return; }
     if(F==='mod'){
       const hist=(S.res[cid+'_'+uid]||{}).hist||{}, mine=assessor().name||profile.name||'';
@@ -4181,13 +4641,15 @@ window.savePoeForm = async sign=>{
   let patch;
   if(F==='review'){ const id=sub||('r'+Date.now().toString(36)); rec.snap=reviewSnap(uid); patch={f:{review:{items:{[id]:rec}}}}; PF.sub=id; }
   else if(F==='revAck') patch={f:{revAck:{[sub]:rec}}};
+  else if(fd.perMod) patch={f:{[F]:{[sub]:rec}}};
   else patch={f:{[F]:rec}};
   if(!sig) patch=JSON.parse(JSON.stringify(patch));
   try{
     // a full rewrite of the form so stale signatures never remain on changed content
     const ref=doc(db,coll,key);
     await setDoc(ref, Object.assign({uid, cid, updatedAt:serverTimestamp()}, patch), {merge:true});
-    if(!sig && F!=='review' && F!=='revAck') await updateDoc(ref, {['f.'+F+'.sig']:deleteField()}).catch(()=>{});
+    if(!sig && F!=='review' && F!=='revAck') await updateDoc(ref, {[fd.perMod? 'f.'+F+'.'+sub+'.sig' : 'f.'+F+'.sig']:deleteField()}).catch(()=>{});
+    if(F==='obs'){ try{ localStorage.removeItem(obsKeyLocal()); }catch(e){} }
     toast(sig? 'Signed and saved ✔' : 'Saved (not signed yet).');
     closePoeForm(); if(isMentor && SP.uid) staffPoeLoad(SP.uid);
   }catch(e){ console.warn(e); toast('Could not save: '+(e.code||e.message)); }
@@ -4200,7 +4662,7 @@ function selfHtml(v, ro){
     +u.outcomes.map(([c,t])=>'<tr><td><b>'+esc(c)+'</b> '+esc(t)+'</td><td><select id="sa-'+c+'"'+(ro?' disabled':'')+'><option value=""></option>'+['I can do this','I need more practice'].map(o=>'<option'+((v[c]||{}).a===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input id="se-'+c+'" value="'+esc((v[c]||{}).e||'')+'"'+(ro?' disabled':'')+'></td></tr>').join('')+'</table></div>';
 }
 function readSelf(){ const o={}; poeUnit().outcomes.forEach(([c])=>{ o[c]={a:$('sa-'+c).value, e:$('se-'+c).value.trim()}; }); return o; }
-function obsHtml(v, ro){
+function obsHtmlPlain(v, ro){
   const u=poeUnit(), fd=formDef('obs'); v=v||{}; const rows=v.rows||{};
   return fieldsHtml('pf-', fd.meta, v.meta, ro)
     +'<div class="tablewrap" style="margin-top:10px;"><table class="t"><tr><th>#</th><th>Criterion</th><th>Evidence indicators</th><th>What the learner said or did</th><th>C / NYC</th></tr>'
@@ -4208,12 +4670,305 @@ function obsHtml(v, ro){
     +'</table></div><label>Overall comment</label><textarea id="ob-c"'+(ro?' disabled':'')+'>'+esc(v.comment||'')+'</textarea>'
     +'<label>Practical outcome</label><select id="ob-o"'+(ro?' disabled':'')+'><option value=""></option>'+['Competent','Not yet competent'].map(o=>'<option'+(v.outcome===o?' selected':'')+'>'+o+'</option>').join('')+'</select>';
 }
-function readObs(){ const u=poeUnit(), rows={}; u.obs.forEach((r,i)=>{ rows[i]={e:$('ob-e-'+i).value.trim(), r:$('ob-r-'+i).value}; }); return {meta:readFields('pf-', formDef('obs').meta), rows, comment:$('ob-c').value.trim(), outcome:$('ob-o').value}; }
+/* ---------- observed practical (Zeriah, 30 Nov 2026; criteria in prac-defs.js) ----------
+   Per learner and unit standard:
+   - a personal preparation guide (learner form "prep"), built from the learner's own marked tests
+     (outcome scores, "What to improve" lines, earlier NYC attempts), the assessor's signed module
+     feedback, the learner's self-assessment, PoE items still open and the assessment plan;
+   - the observation sheet (assessor form "obs") on the assessor's phone: every criterion broken into
+     points to tick (seen / confirmed by questioning / not shown), the learner's focus areas marked,
+     the decision rules, feedback drafted from the ticks (and improved by the AI if switched on),
+     and both signatures on the spot (the learner signs on the assessor's phone);
+   - "🎯 Practical" on Student monitor: status per unit standard and the three buttons.
+   Nothing here shows model answers: the oral memo is staff-only (testkeys/oral_<cid>). */
+function pracUnit(){ const u=poeUnit(); return u && PRAC[u.code]? {u, P:PRAC[u.code]} : null; }
+function pracCtxOf(uid){ return isMentor? (SP.uid===uid? SP.ctx : null) : stuCtx(); }
+// The plan (signed or saved), with the suggested dates for what is still empty.
+function pracPlan(ctx){ const v=((((ctx||{}).A||{}).f||{}).plan||{}).v||{}; let d={}; try{ d=planDefaults(ctx.uid)||{}; }catch(e){} return Object.assign({}, d, Object.fromEntries(Object.entries(v).filter(([k,x])=>String(x||'').trim()))); }
+// Prep guide open for the learner: all module tests before the final one competent, or released by staff.
+function prepOpen(ctx){
+  if(!ctx) return false; const A=(ctx.A||{}).f||{};
+  if(A.prepRel && A.prepRel.at) return true;
+  const ms_=(ctx.mids||[]).slice(0,-1), p=(ctx.res&&ctx.res.passed)||{};
+  return ms_.length>0 && ms_.every(m=>p[m]===true);
+}
+function pracFocus(ctx){
+  const pu=pracUnit(); if(!pu || !ctx) return null; const {u,P}=pu;
+  const res=ctx.res||{}, A=(ctx.A||{}).f||{}, L=(ctx.L||{}).f||{};
+  const weak={}, add=(c,why)=>{ (weak[c]=weak[c]||[]).includes(why)||weak[c].push(why); };
+  const st=tagStats(res);
+  Object.entries(st).forEach(([t,x])=>{ if(x.max && x.s/x.max<0.7) add(t, 'tests '+Math.round(x.s/x.max*100)+'%'); });
+  Object.entries(((L.self||{}).v)||{}).forEach(([c,o])=>{ if(o && o.a==='I need more practice') add(c, 'your self-assessment'); });
+  const nyc=Object.entries(res.hist||{}).filter(([m,hs])=>(hs||[]).some(h=>h && !h.change && !h.prior && h.outcome==='NYC')).map(([m])=>m).sort();
+  const tips=[]; Object.entries(res.marks||{}).sort(([a],[b])=>a.localeCompare(b)).forEach(([m,mk])=>((mk&&mk.improve)||[]).forEach(x=>x&&x.tip&&tips.push({m, n:x.n, tip:x.tip})));
+  const fbs=Object.entries(A.modFb||{}).filter(([m,f])=>f&&f.sig&&f.v&&(f.v.develop||f.v.next)).sort(([a],[b])=>a.localeCompare(b)).map(([m,f])=>({m, d:f.v.develop||'', n:f.v.next||''}));
+  const rows=P.rows.map((r,i)=>({i, codes:r.codes.filter(c=>weak[c])})).filter(x=>x.codes.length);
+  const open=u.items.filter(x=>[4,5].includes(x.sec) && !x.optional && !['assessor','auto'].includes(x.kind) && !['L-PREP','L-REFL','X-CLIENT','L-DECL'].includes(x.id))
+    .map(x=>({x, st:itemStatus(x,ctx)})).filter(o=>o.st.s!=='done');
+  return {u, P, weak, rows, tips, fbs, nyc, open, plan:pracPlan(ctx)};
+}
+function pracWhy(f, i){ const r=f.rows.find(x=>x.i===i); return r? r.codes.map(c=>c+' ('+f.weak[c].join(', ')+')').join('; ') : ''; }
+// The focus box: for the learner ("Your focus areas") and on the assessor's sheet.
+function focusHtml(f, staff){
+  if(!f) return '';
+  const you=staff? 'this learner' : 'you', ul=a=>'<ul style="margin:4px 0 0;padding-left:22px;">'+a.join('')+'</ul>';
+  let h='';
+  if(f.rows.length) h+='<p style="margin:0;"><b>'+(staff?'Watch these criteria closely':'Practise these criteria most')+'</b> (from '+(staff?'the learner\'s':'your')+' test results and self-assessment):</p>'
+    +ul(f.rows.map(x=>'<li><b>'+(x.i+1)+'. '+esc(f.u.obs[x.i][0])+'</b> <span class="sm">'+esc(pracWhy(f,x.i))+'</span></li>'));
+  else h+='<p style="margin:0;">No weak outcome areas in '+(staff?'this learner\'s':'your')+' marked tests so far. '+(staff?'Observe every criterion as usual.':'Revise every criterion as usual.')+'</p>';
+  if(f.nyc.length) h+='<p style="margin:8px 0 0;"><b>Modules first found Not Yet Competent:</b> '+f.nyc.map(m=>esc(modTitle(m))).join('; ')+'</p>';
+  if(f.fbs.length) h+='<details style="margin-top:8px;"'+(staff?'':' open')+'><summary><b>'+(staff?'What the assessor\'s module feedback asked for':'What your assessor asked you to keep developing')+'</b> ('+f.fbs.length+')</summary>'
+    +ul(f.fbs.map(x=>'<li><b>'+esc(modTitle(x.m).split(':')[0])+':</b> '+esc(x.d)+(x.n?' <i>Next: '+esc(x.n)+'</i>':'')+'</li>'))+'</details>';
+  if(f.tips.length) h+='<details style="margin-top:8px;"><summary><b>"What to improve" from '+(staff?'the':'your')+' marked tests</b> ('+f.tips.length+')</summary>'
+    +ul(f.tips.map(x=>'<li><b>'+esc(modTitle(x.m).split(':')[0])+', question '+esc(x.n)+':</b> '+esc(x.tip)+'</li>'))+'</details>';
+  if(f.open.length) h+='<p style="margin:8px 0 0;"><b>'+(staff?'PoE items still open':'Still to do before the practical')+':</b></p>'+ul(f.open.map(o=>'<li>'+esc(o.x.title)+' <span class="sm">('+esc(o.st.t)+')</span></li>'));
+  return h;
+}
+function pracRulesHtml(){ return '<ul style="margin:4px 0 0;padding-left:22px;">'+['row','overall','stop','reassess','appeal'].map(k=>'<li>'+esc(PRAC_RULES[k])+'</li>').join('')+'</ul>'; }
+
+/* --- the learner's personal preparation guide --- */
+function prepBody(ctx, f, forPrint){
+  const P=f.P, u=f.u, plan=f.plan, e=enrolOf(ctx.uid)||{}, name=e.name||(isMentor?'':profile.name)||'';
+  const sec=(t,b)=> forPrint? '<h3>'+t+'</h3>'+b : '<details class="modset" open><summary><b>'+t+'</b></summary>'+b+'</details>';
+  const ul=a=>'<ul style="margin:4px 0 0;padding-left:22px;">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  let h='<table class="'+(forPrint?'pr':'t')+'"><tr><th style="width:34%">Learner</th><td>'+esc(name)+'</td></tr>'
+    +'<tr><th>Unit standard</th><td>'+esc(u.code.replace('US','US '))+': '+esc(u.title)+'</td></tr>'
+    +'<tr><th>'+esc(u.choice||'Choice')+' and site</th><td>'+esc(plan.choice||'')+'</td></tr>'
+    +'<tr><th>Practical date</th><td>'+esc(plan.prac||'To be agreed with your assessor')+(((ctx.A.f||{}).plan||{}).sig?'':' <span class="sm">(suggested; your assessor confirms it in your assessment plan)</span>')+'</td></tr>'
+    +'<tr><th>Venue or route</th><td>'+esc(plan.venue||'')+'</td></tr>'
+    +'<tr><th>Length</th><td>'+esc(P.minutes)+'</td></tr><tr><th>Clients</th><td>'+esc(P.clients)+'</td></tr>'
+    +'<tr><th>Assessor</th><td>'+esc(((((ctx.A.f||{}).plan||{}).sig)||{}).name||'E.Z. Wessels')+' (registered CATHSSETA assessor)</td></tr></table>';
+  h+=sec('⭐ 1. Your personal focus areas', focusHtml(f,false));
+  h+=sec('👀 2. What your assessor will observe, and how to prepare',
+    '<p class="sm" style="margin:0;">Your assessor ticks every point below. 👁 = must be seen on the day. ⭐ = a focus area for you.</p>'
+    +u.obs.map((r,i)=>{ const pr=P.rows[i], foc=f.rows.some(x=>x.i===i);
+      return '<div style="margin-top:8px;'+(foc?'border-left:4px solid #c9a227;padding-left:8px;':'')+'"><b>'+(i+1)+'. '+esc(r[0])+'</b>'+(foc?' ⭐':'')+(pr.crit?' <span class="sm">(critical)</span>':'')+' <span class="sm">'+esc(pr.codes.join(', '))+'</span>'
+        +ul(pr.ticks.map(t=>(t[0]==='!'?'👁 '+esc(t.slice(1)):esc(t))))+'<p style="margin:4px 0 0;"><b>Prepare:</b> '+esc(pr.prep)+'</p></div>'; }).join(''));
+  h+=sec('🎒 3. What to bring', ul(P.bring.map(esc)));
+  h+=sec('⛑️ 4. Safety rules you must apply', ul(P.safety.map(esc)));
+  h+=sec('🗓️ 5. On the day', '<ol style="margin:4px 0 0;padding-left:22px;">'+P.day.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+    +'<p style="margin:6px 0 0;">Your assessor will also ask oral questions on the outcomes of the unit standard, and to confirm that your work is your own.</p>');
+  h+=sec('⚖️ 6. How it is marked', pracRulesHtml()
+    +'<p style="margin:6px 0 0;">Your feedback will give: '+PRAC_FEEDBACK.map(x=>esc(x[0].toLowerCase())).join(', ')+'.</p>');
+  return h;
+}
+function prepHtml(rec, ro){
+  const ctx=pracCtxOf(PF.uid), f=pracFocus(ctx);
+  if(!f) return '<p class="note">There is no practical preparation guide for this unit standard yet.</p>';
+  const open=prepOpen(ctx);
+  let h='';
+  if(!open) h+='<div class="callout">'+(isMentor? 'The learner sees this guide when every module test before the final test is competent, or when you release it now. '
+      +'<button class="btn small" onclick="prepRelease(\''+PF.uid+'\')">🔓 Release it to the learner now</button>'
+    : 'Your personal guide opens when every module test before the final test is competent, or when your assessor releases it. You can read it already; you sign it when it opens.')+'</div>';
+  h+='<div class="btnrow" style="margin:0 0 8px;"><button class="btn small ghost" onclick="prepPrint(\''+PF.uid+'\')">📄 Save as PDF</button></div>';
+  return h+prepBody(ctx, f, false);
+}
+// What the learner signed for: the focus areas and dates shown to them at that moment.
+function prepSnap(uid){ const f=pracFocus(pracCtxOf(uid)); if(!f) return {read:true};
+  return {read:true, focus:f.rows.map(x=>(x.i+1)+'. '+f.u.obs[x.i][0]+' ('+x.codes.join(', ')+')'), open:f.open.map(o=>o.x.title), prac:f.plan.prac||'', venue:f.plan.venue||'', choice:f.plan.choice||''}; }
+window.prepRelease = async uid=>{
+  try{ await setDoc(doc(db,'poeA',poeKey(CID,uid)), {uid, cid:CID, updatedAt:serverTimestamp(), f:{prepRel:{at:serverTimestamp(), by:assessor().name||profile.name||'', uid:me.uid}}}, {merge:true});
+    toast('Released: the learner can read and sign the guide now.'); closePoeForm(); await staffPoeLoad(uid); }
+  catch(e){ toast('Could not release: '+(e.code||e.message)); }
+};
+window.prepPrint = uid=>{
+  const ctx=pracCtxOf(uid), f=pracFocus(ctx); if(!f) return;
+  const e=enrolOf(uid)||{}, name=e.name||(isMentor?'':profile.name)||'';
+  $('slips').innerHTML=prPage('My practical: personal preparation guide', esc(name)+' · '+esc(course.title), '<div style="font-size:10pt;">'+prepBody(ctx, f, true)+'</div>'
+    +'<p style="font-size:8.5pt;margin-top:4mm;">Made for this learner from the LWEC Learning Portal on '+new Date().toLocaleString('en-ZA')+'. It contains no model answers.</p>');
+  document.title=(name||'Learner')+' - '+course.code+' practical preparation'; window.print(); setTimeout(()=>{ document.title='LWEC Learning Portal'; },1500);
+};
+
+/* --- the observation sheet on the assessor's phone --- */
+function obsKeyLocal(){ return 'lwec_obs_'+(PF&&PF.cid)+'_'+(PF&&PF.uid); }
+function obsHtml(v, ro){
+  const u=poeUnit(), fd=formDef('obs'), pu=pracUnit(); v=v||{}; const rows=v.rows||{};
+  if(!pu) return obsHtmlPlain(v, ro);
+  const P=pu.P, ctx=pracCtxOf(PF.uid), f=pracFocus(ctx);
+  // a draft kept on this phone (no signal at the site) is offered back if it is newer than the saved sheet
+  if(!ro){ try{ const loc=JSON.parse(localStorage.getItem(obsKeyLocal())||'null'); if(loc && loc.v && (!v.savedAt || loc.at>v.savedAt) && confirm('This phone has an unsaved observation for this learner from '+new Date(loc.at).toLocaleString('en-ZA')+'. Use it?')) v=loc.v; }catch(e){} }
+  PF.obt=P.rows.map((r,i)=>((v.rows||{})[i]||{}).t ? [...v.rows[i].t] : r.ticks.map(()=>'')); PF.obMan={}; PF.lsig=v.lsig||null;
+  const d=ro?' disabled':'';
+  let h='';
+  if(isMentor && f) h+='<details class="modset"'+(f.rows.length?' open':'')+'><summary><b>⭐ Focus for this learner</b>'+(f.rows.length?' ('+f.rows.length+' criteria)':'')+'</summary>'+focusHtml(f,true)+'</details>';
+  h+='<details class="modset"><summary><b>⚖️ Decision rules</b></summary>'+pracRulesHtml()+'</details>';
+  h+=fieldsHtml('pf-', fd.meta, v.meta, ro);
+  h+='<p class="sm" style="margin-top:10px;">Tap a button on every point: <b>✓</b> seen or heard · <b>Q</b> confirmed by oral questioning · <b>✗</b> not shown. 👁 points must be seen (no Q). The criterion fills in by itself.</p>';
+  u.obs.forEach((r,i)=>{ const pr=P.rows[i], rr=rows[i]||{}, foc=f&&f.rows.some(x=>x.i===i);
+    h+='<div class="obsrow'+(foc?' focus':'')+'"><div><b>'+(i+1)+'. '+esc(r[0])+'</b>'+(pr.crit?' <span class="pill bad">critical</span>':'')+(foc?' <span class="pill wait">⭐ focus</span>':'')+'<div class="sm">'+esc(pr.codes.join(', '))+(foc?' · '+esc(pracWhy(f,i)):'')+'</div></div>'
+      +pr.ticks.map((tx,j)=>{ const must=tx[0]==='!';
+        return '<div class="obt"><span class="obtx">'+(must?'👁 ':'')+esc(must?tx.slice(1):tx)+'</span><span class="obb" id="obb-'+i+'-'+j+'">'+obButtons(i,j,must,ro)+'</span></div>'; }).join('')
+      +'<textarea id="ob-e-'+i+'" placeholder="What the learner said or did (needed for every Q and ✗)" style="min-height:48px;"'+d+' oninput="obLocal()">'+esc(rr.e||'')+'</textarea>'
+      +'<div style="display:flex;gap:8px;align-items:center;margin-top:4px;"><b>Criterion:</b><select id="ob-r-'+i+'" style="width:auto;"'+d+' onchange="obManual('+i+')"><option value=""></option>'+['C','NYC'].map(o=>'<option'+(rr.r===o?' selected':'')+'>'+o+'</option>').join('')+'</select><span class="sm" id="ob-s-'+i+'"></span></div></div>';
+  });
+  const fb=v.fb||{};
+  h+='<h3>Feedback to the learner</h3><p class="sm">Give it verbally now. Written feedback must have: '+PRAC_FEEDBACK.map(x=>esc(x[0].toLowerCase())).join(', ')+'.</p>'
+    +(ro?'':'<div class="btnrow"><button type="button" class="btn small secondary" onclick="obDraft()">📝 Draft the feedback from my ticks</button><button type="button" class="btn small ghost" onclick="obDraftAI()">✨ Improve the draft with AI</button></div>')
+    +'<label>Strengths, with what you saw or heard</label><textarea id="ob-fg"'+d+' oninput="obLocal()">'+esc(fb.good||'')+'</textarea>'
+    +'<label>Criteria not yet met (codes and the missing point)</label><textarea id="ob-fd"'+d+' oninput="obLocal()">'+esc(fb.dev||'')+'</textarea>'
+    +'<label>Action plan</label><textarea id="ob-fn"'+d+' oninput="obLocal()">'+esc(fb.next||'')+'</textarea>'
+    +'<label>Overall comment</label><textarea id="ob-c"'+d+' oninput="obLocal()">'+esc(v.comment||'')+'</textarea>'
+    +'<label>Practical outcome</label><select id="ob-o"'+d+' onchange="obLocal()"><option value=""></option>'+['Competent','Not yet competent'].map(o=>'<option'+(v.outcome===o?' selected':'')+'>'+o+'</option>').join('')+'</select> <span class="sm" id="ob-os"></span>'
+    +'<label>Reassessment date (only if Not yet competent)</label><input type="date" id="ob-rb" value="'+esc(fb.reBy||'')+'"'+d+' onchange="obLocal()">';
+  h+='<h3>Learner response and signature</h3><p class="sm">Hand your phone to the learner after the verbal feedback.</p><div id="ob-lsig">'+obLsigHtml(PF.lsig)+'</div>'
+    +(ro?'':'<label>Learner: do you understand the feedback?</label><select id="ob-la"><option>I understand the feedback and agree</option><option>I understand the feedback but do not agree (I may appeal)</option><option>I do not understand the feedback yet</option></select>'
+      +'<label>Learner\'s comment (optional)</label><textarea id="ob-lc" style="min-height:48px;"></textarea>'
+      +'<button type="button" class="btn small secondary" style="margin-top:6px;" onclick="obLearnerSign()">✍️ Learner signs on this phone</button>');
+  setTimeout(()=>{ u.obs.forEach((r,i)=>obRow(i,true)); obOverall(); },0);
+  return h;
+}
+function obButtons(i,j,must,ro){ const s=(PF.obt[i]||[])[j]||''; return TICK_STATES.filter(([k])=>!(must&&k==='q')).map(([k,lab,ti])=>'<button type="button" class="tk tk-'+k+(s===k?' on':'')+'" title="'+esc(ti)+'"'+(ro?' disabled':' onclick="obTick('+i+','+j+',\''+k+'\')"')+'>'+lab+'</button>').join(''); }
+function obLsigHtml(s){ if(!s) return '<p class="note">The learner has not signed yet.</p>';
+  return '<table class="t"><tr><th style="width:40%">Learner\'s response</th><td>'+esc(s.agree||'')+'</td></tr>'+(s.note?'<tr><th>Learner\'s comment</th><td style="white-space:pre-wrap;">'+esc(s.note)+'</td></tr>':'')+'<tr><th>Signed for</th><td>'+esc(s.seen||'')+'</td></tr></table>'+sigHtml(s); }
+window.obTick = (i,j,k)=>{ const t=PF.obt[i]; t[j]= t[j]===k? '' : k; const must=pracUnit().P.rows[i].ticks[j][0]==='!'; $('obb-'+i+'-'+j).innerHTML=obButtons(i,j,must,false); obRow(i); obOverall(); obLocal(); };
+window.obManual = i=>{ PF.obMan[i]=true; obRow(i,true); obOverall(); obLocal(); };
+// what the ticks say; the select follows the ticks unless the assessor chose NYC by hand
+function obSuggest(i){ const t=PF.obt[i]||[]; if(t.some(x=>x==='n')) return 'NYC'; if(t.length && t.every(x=>x==='y'||x==='q')) return 'C'; return ''; }
+function obRow(i, keep){
+  const sel=$('ob-r-'+i), s=obSuggest(i), t=PF.obt[i]||[], left=t.filter(x=>!x).length; if(!sel) return;
+  if(!keep && !PF.obMan[i] && s) sel.value=s;
+  if(!keep && !s && !PF.obMan[i]) sel.value='';
+  $('ob-s-'+i).textContent= left? left+' point'+(left>1?'s':'')+' to tick' : (sel.value==='C' && s==='NYC')? '⚠ a point is ✗: this must be NYC' : s? 'Ticks say '+s : '';
+}
+function obOverall(){ const u=poeUnit(), r=u.obs.map((x,i)=>($('ob-r-'+i)||{}).value||''); const el=$('ob-os'); if(!el) return;
+  el.textContent= r.some(x=>!x)? r.filter(x=>!x).length+' criteria not decided yet' : r.includes('NYC')? 'Criteria say: Not yet competent ('+r.filter(x=>x==='NYC').length+' NYC)' : 'Criteria say: Competent'; }
+let obTimer=null;
+window.obLocal = ()=>{ clearTimeout(obTimer); obTimer=setTimeout(()=>{ try{ localStorage.setItem(obsKeyLocal(), JSON.stringify({at:Date.now(), v:readObs()})); }catch(e){} }, 400); };
+function readObs(){
+  const u=poeUnit(), rows={};
+  if(!pracUnit()){ u.obs.forEach((r,i)=>{ rows[i]={e:$('ob-e-'+i).value.trim(), r:$('ob-r-'+i).value}; }); return {meta:readFields('pf-', formDef('obs').meta), rows, comment:$('ob-c').value.trim(), outcome:$('ob-o').value}; }
+  u.obs.forEach((r,i)=>{ rows[i]={e:$('ob-e-'+i).value.trim(), r:$('ob-r-'+i).value, t:[...(PF.obt[i]||[])]}; });
+  const o={meta:readFields('pf-', formDef('obs').meta), rows, comment:$('ob-c').value.trim(), outcome:$('ob-o').value,
+    fb:{good:$('ob-fg').value.trim(), dev:$('ob-fd').value.trim(), next:$('ob-fn').value.trim(), reBy:$('ob-rb').value}, savedAt:Date.now()};
+  if(PF.lsig) o.lsig=PF.lsig;
+  return o;
+}
+// Checks before the assessor signs. Returns a message, or '' when the sheet is complete and consistent.
+function obsCheck(v){
+  const pu=pracUnit(); if(!pu) return Object.values(v.rows||{}).some(r=>!r.r)? 'Mark every row C or NYC.' : '';
+  const u=pu.u, P=pu.P;
+  for(let i=0;i<u.obs.length;i++){ const r=v.rows[i]||{}, t=r.t||[], nm=(i+1)+'. '+u.obs[i][0];
+    if(t.some(x=>!x)) return 'Tick every point of '+nm+'.';
+    if(!r.r) return 'Choose C or NYC for '+nm+'.';
+    if(r.r==='C' && t.includes('n')) return nm+': a point is ✗ (not shown), so it is NYC.';
+    if((t.includes('n')||t.includes('q')||r.r==='NYC') && !r.e) return nm+': write what the learner said or did (needed for Q, ✗ and NYC).';
+    if(P.rows[i].ticks.some((x,j)=>x[0]==='!' && t[j]==='q')) return nm+': a 👁 point must be seen, not confirmed by questioning.';
+  }
+  const anyN=Object.values(v.rows).some(r=>r.r==='NYC');
+  if(!v.outcome) return 'Choose the practical outcome.';
+  if(anyN && v.outcome==='Competent') return 'A criterion is NYC, so the practical outcome is Not yet competent.';
+  if(!anyN && v.outcome!=='Competent') return 'Every criterion is C, so the practical outcome is Competent (or change a criterion to NYC and say why).';
+  if(!v.fb.good) return 'Write the strengths (tap "Draft the feedback from my ticks").';
+  if(anyN && (!v.fb.dev || !v.fb.next)) return 'Write the criteria not yet met and the action plan.';
+  if(anyN && !v.fb.reBy) return 'Choose the reassessment date.';
+  return '';
+}
+function obCollect(){
+  const pu=pracUnit(), u=pu.u, P=pu.P, v=readObs(), good=[], dev=[], next=[];
+  u.obs.forEach((r,i)=>{ const rr=v.rows[i], t=rr.t||[], pr=P.rows[i];
+    const tx=j=>pr.ticks[j].replace(/^!/,'');
+    if(rr.r==='C') good.push({i, title:r[0], codes:pr.codes, seen:t.map((x,j)=>x==='y'?tx(j):'').filter(Boolean), q:t.map((x,j)=>x==='q'?tx(j):'').filter(Boolean), note:rr.e});
+    else if(rr.r==='NYC'){ dev.push({i, title:r[0], codes:pr.codes, missing:t.map((x,j)=>x==='n'?tx(j):'').filter(Boolean), note:rr.e}); next.push({title:r[0], prep:pr.prep}); }
+  });
+  return {v, good, dev, next};
+}
+window.obDraft = ()=>{
+  const {v, good, dev, next}=obCollect(), f=pracFocus(pracCtxOf(PF.uid)), focI=new Set((f&&f.rows||[]).map(x=>x.i));
+  if(!good.length && !dev.length){ toast('Tick the points first, then draft the feedback.'); return; }
+  const g=[];
+  if(good.length) g.push('You were competent in '+good.length+' of '+(good.length+dev.length)+' criteria: '+good.map(x=>x.title).join(', ')+'.');
+  good.filter(x=>x.note).slice(0,4).forEach(x=>g.push(x.title+': '+x.note.replace(/\s+$/,'').replace(/([^.!?])$/,'$1.')));
+  const imp=good.filter(x=>focI.has(x.i)); if(imp.length) g.push('You improved on '+imp.map(x=>x.title).join(', ')+', which your earlier tests showed as a focus area. Well done.');
+  $('ob-fg').value=g.join('\n');
+  $('ob-fd').value= dev.length? dev.map(x=>x.title+' ('+x.codes.join(', ')+'): not yet shown: '+(x.missing.join('; ')||'see the comment')+'.').join('\n') : 'None: every criterion was met.';
+  const rb=$('ob-rb').value;
+  $('ob-fn').value= dev.length? next.map(x=>x.title+': '+x.prep).join('\n')+'\nYou will be reassessed only on '+(dev.length>1?'these criteria':'this criterion')+(rb?' on '+rb:'')+'. Ask your assessor or mentor for help before then.'
+    : 'Write your self-evaluation report in the portal within 24 hours, keep logging guided activities in your Field Logbook, and make sure every PoE item is complete.';
+  if(!$('ob-o').value) $('ob-o').value= dev.length? 'Not yet competent' : 'Competent';
+  obLocal(); toast('Draft written from your ticks. Read it and change anything.');
+};
+window.obDraftAI = async ()=>{
+  const {v, good, dev}=obCollect();
+  if(!good.length && !dev.length){ toast('Tick the points first.'); return; }
+  const f=pracFocus(pracCtxOf(PF.uid)), u=poeUnit();
+  toast('The AI is writing the feedback…');
+  try{
+    const r=await httpsCallable(fns,'practicalFeedbackDraft',{timeout:180000})({cid:PF.cid, uid:PF.uid, code:u.code, title:u.title,
+      good, dev, comment:v.comment, focus:(f&&f.rows||[]).map(x=>u.obs[x.i][0]), reBy:v.fb.reBy, meta:v.meta});
+    const d=r.data||{}; if(!d.good){ throw new Error('empty'); }
+    $('ob-fg').value=d.good; $('ob-fd').value=d.develop||(dev.length?'':'None: every criterion was met.'); $('ob-fn').value=d.next||'';
+    obLocal(); toast('AI draft ready. Read it, change anything, then sign. The AI never signs.');
+  }catch(e){ console.warn('practicalFeedbackDraft', e); obDraft(); toast('The AI is not switched on for this yet, so the draft comes from your ticks.'); }
+};
+// The learner signs on the assessor's phone: drawn signature only (never the assessor's saved ones).
+window.obLearnerSign = async ()=>{
+  const v=readObs(), u=poeUnit(), nC=Object.values(v.rows).filter(r=>r.r==='C').length, nN=Object.values(v.rows).filter(r=>r.r==='NYC').length;
+  if(!v.outcome){ toast('Choose the practical outcome first, and give the feedback.'); return; }
+  const e=enrolOf(PF.uid)||{};
+  const ag=$('ob-la').value, note=$('ob-lc').value||'';
+  const s=await askGuestSignature('I, the learner, was observed today and received verbal feedback. Result shown to me: '+v.outcome+' ('+nC+' criteria C, '+nN+' NYC).', e.name||'', 'Learner (signed on the assessor\'s device)');
+  if(!s) return;
+  PF.lsig={name:s.name, png:s.png, role:'Learner (signed on the assessor\'s device)', agree:ag, note:note.trim(), seen:v.outcome+' · '+nC+' C, '+nN+' NYC', email:e.email||'', uid:PF.uid, device:me.uid, at:Date.now(), atText:new Date().toLocaleString('en-ZA')};
+  $('ob-lsig').innerHTML=obLsigHtml(PF.lsig); obLocal();
+  toast('The learner signed. Now you sign: Save and sign.');
+};
+function askGuestSignature(statement, name, role){
+  return new Promise(res=>{
+    sigCb=r=>{ sgGuestOff(); res(r); }; SG_GUEST=true;
+    $('sg_stmt').textContent=statement||''; $('sg_name').value=name||''; $('sg_role').textContent=role||'';
+    $('sg_saved').hidden=true; $('sg_drawBtn').hidden=true; $('sg_drawBox').hidden=false; $('sg_keep').checked=false;
+    $('sg_keep').parentElement.hidden=true; $('sg_upHelp').hidden=true; $('sg_drawBtn').parentElement.hidden=true;
+    $('sigModal').hidden=false; sgInit(); setTimeout(sgSize,50);
+  });
+}
+let SG_GUEST=false;
+function sgGuestOff(){ SG_GUEST=false; $('sg_keep').parentElement.hidden=false; $('sg_upHelp').hidden=false; $('sg_drawBtn').parentElement.hidden=false; $('sg_keep').checked=true; }
+// For the PoE PDF: the sheet with the ticks.
+function obsPrint(U, ob, A){
+  const pu=PRAC[U.code];
+  if(!pu) return '<table class="pr"><tr><th>#</th><th>Criterion</th><th>Indicators</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(rw[0])+'</b><br>'+esc(rw[1])+'</td><td>'+esc(rw[2])+'</td><td style="white-space:pre-wrap;">'+esc(((ob.rows||{})[i]||{}).e||'')+'</td><td>'+esc(((ob.rows||{})[i]||{}).r||'')+'</td></tr>').join('')+'</table>';
+  const lab={y:'✓ seen', q:'Q questioned', n:'✗ not shown', '':'—'};
+  return '<table class="pr"><tr><th>#</th><th>Criterion and points observed</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>{ const r=(ob.rows||{})[i]||{}, t=r.t||[];
+    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(rw[0])+'</b> <span style="font-size:8pt;">'+esc(pu.rows[i].codes.join(', '))+'</span>'
+      +(t.length? '<div style="font-size:8.5pt;">'+pu.rows[i].ticks.map((x,j)=>esc(lab[t[j]||''])+': '+esc(x.replace(/^!/,''))).join('<br>')+'</div>' : '<div style="font-size:8.5pt;">'+esc(rw[2])+'</div>')
+      +'</td><td style="white-space:pre-wrap;">'+esc(r.e||'')+'</td><td>'+esc(r.r||'')+'</td></tr>'; }).join('')+'</table>'
+    +(ob.fb? '<table class="pr" style="margin-top:2mm;"><tr><th style="width:30%">Strengths</th><td style="white-space:pre-wrap;">'+esc(ob.fb.good||'')+'</td></tr><tr><th>Criteria not yet met</th><td style="white-space:pre-wrap;">'+esc(ob.fb.dev||'')+'</td></tr><tr><th>Action plan</th><td style="white-space:pre-wrap;">'+esc(ob.fb.next||'')+'</td></tr>'+(ob.fb.reBy?'<tr><th>Reassessment date</th><td>'+esc(ob.fb.reBy)+'</td></tr>':'')+'</table>' : '')
+    +(ob.lsig? '<h3>Learner response</h3>'+obLsigHtml(ob.lsig) : '<p class="prnote">The learner has not signed the observation sheet.</p>');
+}
+
+/* --- Student monitor: practical status per unit standard --- */
+async function pracStatus(uid, c){
+  const code=cdef(c).code; if(!PRAC[code]) return null;
+  const g=async k=>{ try{ const s=await getDoc(doc(db,k,poeKey(c,uid))); return s.exists()?s.data():{}; }catch(e){ return {}; } };
+  const [L,A]=await Promise.all([g('poeL'),g('poeA')]); const Lf=L.f||{}, Af=A.f||{};
+  const e=S.enrol.find(x=>x.uid===uid), y=stuSummary(e,c), form=y.mids.slice(0,-1), p=(y.r&&y.r.passed)||{};
+  const ready=(Af.prepRel&&Af.prepRel.at) || (form.length && form.every(m=>p[m]===true));
+  const obs=Af.obs||{}, plan=((Af.plan||{}).v)||{};
+  if(obs.sig) return {s:'done', t:'Signed: '+((obs.v||{}).outcome||'')+' '+fmtD(obs.sig.at)};
+  if(obs.v) return {s:'part', t:'Observed, not signed yet'};
+  if(Lf.prep && Lf.prep.sig) return {s:'part', t:'Prepared'+(plan.prac?' · booked '+plan.prac:'')};
+  if(ready) return {s:'wait', t:'Guide open, not read yet'+(plan.prac?' · booked '+plan.prac:'')};
+  return {s:'todo', t:'Learning: '+form.filter(m=>p[m]===true).length+' of '+form.length+' modules'};
+}
+window.openPractical = async (uid, c, what)=>{
+  if(c!==CID) stuCourse(uid, c);
+  await staffPoeLoad(uid); $('stuPoe').hidden=false;
+  if(what) openPoeForm(what, null, uid); else $('stuPoe').scrollIntoView({behavior:'smooth'});
+};
+function pracCell(uid, c){
+  if(!PRAC[cdef(c).code]) return '<td class="sm">—</td>';
+  const b=(w,l)=>'<button class="btn small ghost" style="padding:3px 8px;margin:2px 2px 0 0;" onclick="openPractical(\''+uid+'\',\''+c+'\',\''+w+'\')">'+l+'</button>';
+  return '<td><div id="prst-'+c+'" class="sm">…</div>'+b('prep','📘 Prep guide')+b('obs','📋 Observe')+b('oral','🗣️ Oral')+'</td>';
+}
+function pracFill(uid){ courseIds(true).filter(c=>PRAC[cdef(c).code]).forEach(async c=>{ const el=$('prst-'+c); if(!el) return; const s=await pracStatus(uid,c); if(s && $('prst-'+c)) $('prst-'+c).innerHTML=stPill(s); }); }
+
 async function oralHtml(v, ro){
   const u=poeUnit(); v=v||{}; let rows=v.rows;
   if(!rows||!rows.length){
     if(!ORALQ[CID]){ try{ const s=await getDoc(doc(db,'testkeys','oral_'+CID)); ORALQ[CID]=s.exists()?(s.data().qs||[]):[]; }catch(e){ ORALQ[CID]=[]; } }
     rows=(ORALQ[CID].length? ORALQ[CID] : [{code:'',q:''},{code:'',q:''},{code:'',q:''}]).map(q=>({c:q.code, q:q.q, a:'', r:''}));
+    // the learner's focus areas first (from their marked tests and self-assessment)
+    const fw=oralWeak(); if(fw.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>fw.has(c))})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
   }
   PF && (PF.oralN=rows.length);
   const codes=u.outcomes.map(o=>o[0]).concat(['Authenticity']);
@@ -4225,8 +4980,18 @@ function oralRow(i,r,ro,codes){
   codes=codes||poeUnit().outcomes.map(o=>o[0]).concat(['Authenticity']); const d=ro?' disabled':'';
   return '<div class="sub-entry"><div class="row"><div style="flex:0 1 180px;"><label>Outcome</label><input id="or-c-'+i+'" list="orCodes" value="'+esc(r.c||'')+'"'+d+'><datalist id="orCodes">'+codes.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></div>'
     +'<div><label>Question asked</label><input id="or-q-'+i+'" value="'+esc(r.q||'')+'"'+d+'></div></div>'
+    +oralMemo(r)
     +'<label>What the learner answered</label><textarea id="or-a-'+i+'" style="min-height:60px;"'+d+'>'+esc(r.a||'')+'</textarea>'
     +'<label>Judgement</label><select id="or-r-'+i+'" style="width:auto;"'+d+'><option value=""></option>'+['C','NYC','Not asked'].map(o=>'<option'+(r.r===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>';
+}
+function oralCodes(c){ return String(c||'').split(/[,;]/).map(normTag).filter(Boolean); }
+function oralWeak(){ try{ const f=isMentor? pracFocus(pracCtxOf(PF&&PF.uid)) : null; return new Set(f? Object.keys(f.weak) : []); }catch(e){ return new Set(); } }
+// Staff only: the model answer next to the question (from testkeys, never saved in the learner's record).
+function oralMemo(r){
+  if(!isMentor) return '';
+  const q=(ORALQ[CID]||[]).find(x=>x.q===r.q), fw=oralWeak(), foc=oralCodes(r.c).some(c=>fw.has(c));
+  return (foc? '<div class="sm" style="margin-top:4px;">⭐ Focus area for this learner ('+esc(oralCodes(r.c).filter(c=>fw.has(c)).join(', '))+')</div>' : '')
+    +(q&&q.m? '<details style="margin-top:4px;"><summary class="sm"><b>Memo: what a competent answer contains</b> (staff only)</summary><div class="sm" style="white-space:pre-wrap;padding:4px 0;">'+esc(q.m)+'</div></details>' : '');
 }
 window.addOralRow = ()=>{ const i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{},false)); };
 function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value}; if(r.q||r.a) rows.push(r); } return {rows}; }
@@ -4310,11 +5075,15 @@ function renderStaffPoe(){
 function staffItemExtra(it){
   if(it.kind==='third'){ const fs=SP.fb.filter(f=>f.type===it.ftype); return fs.map(f=>'<div class="sm">'+((SP.resp[f.id]||[]).length)+' received · <a href="#" onclick="showShare(\''+f.id+'\',\''+it.ftype+'\',\''+esc(SP.name).replace(/'/g,'')+'\');return false;">show link</a>'+((SP.resp[f.id]||[]).length?' · <a href="#" onclick="viewResp(\''+f.id+'\');return false;">read</a>':'')+'</div>').join(''); }
   if(it.kind==='upload'){ const ev=SP.ctx.ev.filter(e=>e.slot===it.id); return ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a> '+evReviewPill(e)+(e.review&&e.review.status?'':' <button class="btn small secondary" style="padding:3px 10px;" onclick="reviewEvidence(\''+e.id+'\',\'accepted\').then(()=>staffPoeLoad(SP.uid))">✔ Accept</button>')+'</div>').join(''); }
+  if(it.form==='modFb'||it.form==='modEval'){ const A=(SP.A.f||{}), L=(SP.L.f||{}); return mfDone(SP.ctx.res, SP.ctx.mids).map(m=>{ const nm=esc(modTitle(m).split(':')[0]), fb=(A.modFb||{})[m], ack=(L.modAck||{})[m], ev=(L.modEval||{})[m];
+    return '<div class="sm" style="margin-top:3px;">'+nm+': '+(it.form==='modEval'? (mfSig(ev)? '✔ <a href="#" onclick="openPoeForm(\'modEval\',\''+m+'\',\''+SP.uid+'\');return false;">evaluated '+fmtD(ev.sig.at)+'</a>' : 'not evaluated yet')
+      : '<a href="#" onclick="openPoeForm(\'modFb\',\''+m+'\',\''+SP.uid+'\');return false;">'+(mfSig(fb)? '✔ feedback signed '+fmtD(fb.sig.at) : '<b>feedback to sign</b>')+'</a> · learner '+(mfSig(ack)? '<a href="#" onclick="openPoeForm(\'modAck\',\''+m+'\',\''+SP.uid+'\');return false;">answered '+fmtD(ack.sig.at)+'</a>' : 'has not answered yet'))+'</div>'; }).join(''); }
   if(it.form==='review'){ const rv=Object.entries(((SP.A.f||{}).review||{}).items||{}); return rv.map(([id,r])=>'<div class="sm"><a href="#" onclick="openPoeForm(\'review\',\''+id+'\',\''+SP.uid+'\');return false;">Review '+esc((r.v||{}).date||'')+'</a> · learner '+((((SP.L.f||{}).revAck||{})[id]||{}).sig?'signed':'not signed yet')+'</div>').join(''); }
   return '';
 }
 function staffItemBtns(it, st){
   const F=it.form, fd=formDef(F)||{};
+  if(fd.perMod) return '';
   if(it.kind==='assessor' && F==='review') return '<button class="btn small" onclick="openPoeForm(\'review\',null,\''+SP.uid+'\')">+ New progress review</button>';
   if(it.kind==='assessor') return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\',null,\''+SP.uid+'\')">'+(st.s==='done'?'View or change':'Fill in and sign')+'</button>';
   if(it.kind==='learner' && F==='appeal') return ((SP.L.f||{}).appeal? '<button class="btn small ghost" onclick="openPoeForm(\'appeal\',null,\''+SP.uid+'\')">Read appeal</button><button class="btn small" onclick="openPoeForm(\'appealDec\',null,\''+SP.uid+'\')">Decide</button>' : '');
@@ -4354,9 +5123,9 @@ function mapGrid(u, ctx, print){
 /* ---------- staff: load oral questions (Assessor CONF\Oral_Questions.txt) ---------- */
 window.importOral = async input=>{
   const f=input.files[0]; if(!f) return;
-  const qs=(await f.text()).split(/\r?\n/).filter(l=>l.trim() && !l.startsWith('#') && l.includes('|')).map(l=>{ const i=l.indexOf('|'); return {code:l.slice(0,i).trim(), q:l.slice(i+1).trim()}; });
+  const qs=(await f.text()).split(/\r?\n/).filter(l=>l.trim() && !l.startsWith('#') && l.includes('|')).map(l=>{ const p=l.split('|').map(x=>x.trim()); const o={code:p[0], q:p[1]||''}; if(p.length>2 && p.slice(2).join(' | ')) o.m=p.slice(2).join(' | '); return o; });
   if(!qs.length){ toast('No questions found in that file.'); return; }
-  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code; toast('Oral questions loaded (staff only).'); }
+  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code+(qs.some(q=>q.m)?' (with the memo, staff only)':''); toast('Oral questions loaded (staff only).'); }
   catch(e){ toast('Could not load: '+e.code); }
   input.value='';
 };
@@ -4402,6 +5171,7 @@ window.printPoE = async uid=>{
     let b=prForm('induct', LP.induct)+prForm('inductA', AP.inductA)+prForm('popia', LP.popia)+prForm('cond', LP.cond)+prForm('needs', LP.needs);
     b+='<h3>Administration documents on file</h3>'+(AP.admin&&AP.admin.v? '<table class="pr">'+formDef('admin').fields.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+(AP.admin.v[f.k]?'✔ On file'+((AP.admin.v.src||{})[f.k]?'<br><span style="font-size:8.5pt;">'+esc(AP.admin.v.src[f.k])+'</span>':''):'Not on file')+'</td></tr>').join('')+'</table>'+sigHtml(AP.admin.sig,'NOT SIGNED') : '<p class="prnote">Not checked yet.</p>');
     h+=prPage('1. Learner administration', sub, b);
+    h+=prPage('1. Attendance register', sub, attPoeHtml(await attAllFor(uid), SP.LP, SP.AP));
   }
   if(ag) h+=prPage('1. Learning portal agreement', sub, String(ag.text||'').split('\n').map(t=>'<p style="margin-bottom:3mm;font-size:10pt;">'+esc(t)+'</p>').join('')
       +'<p style="margin-top:6mm;font-size:10pt;">Accepted online on <b>'+fmtDT(ag.at)+'</b>, signed by typing the name “<b>'+esc(ag.name)+'</b>”, from the account '+esc(ag.email||'')+'.</p>');
@@ -4443,6 +5213,7 @@ window.printPoE = async uid=>{
           +'<table class="pr"><tr><th>#</th><th>Question</th><th>Learner\'s answer</th><th>Outcomes</th><th>Mark</th></tr>'+a.qa.map(q=>'<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;">'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+(q.a==null?'(not answered)':esc(q.a))+(q.note?'<br><i>Assessor: '+esc(q.note)+'</i>':'')+'</td><td>'+esc((q.tags||[]).join(', '))+'</td><td>'+q.s+' / '+q.max+(q.s0!=null&&q.s0!==q.s?' (was '+q.s0+')':'')+'</td></tr>').join('')+'</table>' : '')
         +'<div class="prsig">'+sigHtml(sg? {name:a.by, png:sg.png, role:'Assessor'+(a.reg?' (reg. '+a.reg+')':''), at:a.at} : {name:a.by, role:'Assessor (marked online)', at:a.at})+'</div>';
     });
+    if(passed[m]===true) b+=prMf(m, A, L, (r.marks||{})[m]);
     return prPage((m===last?'4. Summative: ':'3. Formative: ')+modTitle(m), sub, b);
   };
   h+=prPage('3. Formative assessment: summary', sub, '<table class="pr"><tr><th>Module</th><th>First opened</th><th>Video watched</th><th>Attempts</th><th>Outcome</th><th>Date</th><th>Assessor</th></tr>'
@@ -4462,9 +5233,11 @@ window.printPoE = async uid=>{
     h+=prPage('4. Summative assessment', sub, b);
     // 5. Practical and workplace
     const ob=(A.obs||{}).v;
-    let c5='<h3>Observation checklist</h3>';
+    const pv=(L.prep||{}).v;
+    let c5= !PRAC[U.code]? '' : '<h3>Personal practical preparation guide (pre-practical briefing)</h3>'+(pv? '<table class="pr"><tr><th style="width:32%">Focus areas shown to the learner</th><td>'+esc((pv.focus||[]).join('; ')||'None: no weak outcome areas in the marked tests')+'</td></tr><tr><th>PoE items still open at the time</th><td>'+esc((pv.open||[]).join('; ')||'None')+'</td></tr><tr><th>Practical date and venue shown</th><td>'+esc([pv.prac,pv.venue].filter(Boolean).join(' · '))+'</td></tr></table><p class="prnote">'+esc(formDef('prep').sign)+'</p>'+sigHtml(L.prep.sig,'NOT SIGNED') : '<p class="prnote">Not read and signed yet.</p>');
+    c5+='<h3>Observation checklist</h3>';
     if(ob){ c5+='<table class="pr">'+formDef('obs').meta.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+esc((ob.meta||{})[f.k]||'')+'</td></tr>').join('')+'</table>'
-      +'<table class="pr"><tr><th>#</th><th>Criterion</th><th>Indicators</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(rw[0])+'</b><br>'+esc(rw[1])+'</td><td>'+esc(rw[2])+'</td><td style="white-space:pre-wrap;">'+esc(((ob.rows||{})[i]||{}).e||'')+'</td><td>'+esc(((ob.rows||{})[i]||{}).r||'')+'</td></tr>').join('')+'</table>'
+      +obsPrint(U, ob, A)
       +'<p style="font-size:9.5pt;margin-top:2mm;"><b>Overall comment:</b> '+esc(ob.comment||'')+'<br><b>Practical outcome:</b> '+esc(ob.outcome||'')+'</p>'+sigHtml(A.obs.sig,'NOT SIGNED'); }
     else c5+='<p class="prnote">Not observed yet.</p>';
     h+=prPage('5. Integrated final practical', sub, c5);

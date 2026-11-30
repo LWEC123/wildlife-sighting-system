@@ -4,6 +4,10 @@
 //  premarkNow       the staff button "Run AI pre-mark again" on the Marking page
 //  dailySummary     07:00 every day: summary email + Student monitor spreadsheet (daily.js)
 //  monitorReports   lets the college computer download the saved spreadsheets (key-protected)
+//  modFeedbackOnResult  when a module is marked Competent: AI draft of the assessor's module
+//                   feedback in modfb/ (staff only), for the assessor to edit and sign (modfb.js)
+//  modFeedbackDraft the staff buttons "Draft with AI again" and "Draft all missing" (backfill)
+//  practicalFeedbackDraft  "Improve the draft with AI" on the observed practical sheet (prac.js)
 //  helpChat         the student help chat on the portal and the college website (help.js)
 //                   + the daily website health check inside dailySummary (health.js)
 //
@@ -136,6 +140,43 @@ exports.premarkOnHandIn = onDocumentWritten(Object.assign({ document: 'progress/
       await whatsappAlert(after.cid, after.uid, mid);
     }
   }
+});
+
+// ---------- module feedback drafts (modfb.js) ----------
+const modfb = require('./modfb');
+function fbDeps() {
+  // Local test only (Firebase emulator): a stand-in for Claude.
+  if (process.env.FUNCTIONS_EMULATOR === 'true' && process.env.MODFB_FAKE === '1') {
+    return { db, now: () => FieldValue.serverTimestamp(), callClaude: async input => ({ model: 'fake', result: { good: 'You explained the savanna food web clearly (' + (input.match(/Module \d+/) || [''])[0] + ').', develop: 'Keep working on naming grasses.', next: 'Revise grasses before the final assessment and log a guided walk.' } }) };
+  }
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 5 * 60 * 1000 });
+  return { db, now: () => FieldValue.serverTimestamp(), callClaude: input => modfb.callClaudeFb(client, input) };
+}
+const FB_OPTS = { secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 540, memory: '512MiB' };
+exports.modFeedbackOnResult = onDocumentWritten(Object.assign({ document: 'results/{key}' }, FB_OPTS), async ev => {
+  const before = ev.data && ev.data.before && ev.data.before.exists ? ev.data.before.data() : null;
+  const after = ev.data && ev.data.after && ev.data.after.exists ? ev.data.after.data() : null;
+  if (!after) return;
+  const [cid, uid] = [after.cid || ev.params.key.split('_')[0], after.uid || ev.params.key.split('_')[1]];
+  if (!cid || !uid || ev.params.key !== cid + '_' + uid) return;
+  for (const mid of modfb.newlyDone(before, after)) await modfb.draftOne(fbDeps(), cid, uid, mid);
+});
+exports.modFeedbackDraft = onCall(FB_OPTS, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const { cid, uid, mid, all } = req.data || {};
+  if (all) return modfb.draftMissing(fbDeps());
+  if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
+  return modfb.draftOne(fbDeps(), cid, uid, mid, { force: true });
+});
+
+// Observed practical: the AI turns the assessor's ticks into a feedback draft (nothing stored; see prac.js).
+const prac = require('./prac');
+exports.practicalFeedbackDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {};
+  if (!/^US\d+$/.test(d.code || '') || (!Array.isArray(d.good) && !Array.isArray(d.dev))) throw new HttpsError('invalid-argument', 'Bad sheet.');
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 150 * 1000, maxRetries: 1 });
+  return prac.draftPractical(client, d);
 });
 
 async function isFullMentor(uid) {

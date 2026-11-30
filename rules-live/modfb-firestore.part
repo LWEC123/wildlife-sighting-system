@@ -1,0 +1,8 @@
+    // ---------- Module feedback drafts (30 Nov 2026) ----------
+    // modfb/<cid>_<uid>_<mid>: the AI draft of the assessor's feedback on one module, written only by
+    // the Cloud Functions modFeedbackOnResult and modFeedbackDraft. Staff read it on the To sign tab.
+    // Learners never read it: they see only the feedback the assessor signed (poeA f.modFb).
+    match /modfb/{id} {
+      allow read: if isCourseStaff();
+      allow write: if false;
+    }
