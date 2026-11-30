@@ -196,6 +196,12 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 .sigbox{display:flex; gap:12px; align-items:center; border:1px solid #d8d0bc; border-radius:8px; padding:8px 10px; margin-top:6px; background:#fbf9f3; font-size:.85rem;}
 .sigbox img{height:46px; width:auto; background:#fff; border-bottom:1px solid #999;}
 .sigbox.empty{color:var(--muted); font-style:italic;}
+.sglist{display:flex; flex-wrap:wrap; gap:8px;}
+.sgitem{position:relative; border:2px solid #d8d0bc; border-radius:8px; background:#fff; padding:6px 8px; cursor:pointer; min-width:150px; text-align:center;}
+.sgitem:hover,.sgitem:focus{border-color:var(--green); background:#f3f8f1; outline:none;}
+.sgitem img{height:52px; max-width:220px; width:auto; display:block; margin:0 auto;}
+.sgitem .sgk{font-size:.72rem; color:var(--muted);}
+.sgitem .sgdel{position:absolute; top:2px; right:4px; border:0; background:none; color:#8a2b2b; cursor:pointer; font-size:.9rem; padding:0 2px;}
 #sg_pad{width:100%; height:150px; border:1.5px dashed var(--green); border-radius:8px; background:#fff; touch-action:none;}
 #shareQr img,#shareQr canvas{margin:8px auto; display:block;}
 #staffBar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 16px;}
@@ -473,8 +479,10 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <p class="note" id="sg_stmt"></p>
   <label>Your full name</label><input id="sg_name" autocomplete="name">
   <p class="sm" id="sg_role" style="margin-top:4px;"></p>
-  <div id="sg_saved" hidden><label>Your saved signature</label><div class="sigbox"><img id="sg_savedImg" alt="signature"></div><p class="sm" style="margin-top:4px;"><a href="#" onclick="sgRedraw();return false;">Draw a new signature</a></p></div>
-  <div id="sg_drawBox"><label>Sign with your finger or mouse</label><canvas id="sg_pad"></canvas><p class="sm"><a href="#" onclick="sgClear();return false;">Clear</a> · Your signature is saved, so next time you sign with one click.</p></div>
+  <div id="sg_saved" hidden><label>Choose your signature</label><p class="sm" style="margin:0 0 4px;">Click a signature to sign with it straight away.</p><div id="sg_list" class="sglist"></div></div>
+  <div class="btnrow" style="margin-top:6px;"><button type="button" class="btn small ghost" id="sg_drawBtn" onclick="sgRedraw()">✏️ Draw a new signature</button><button type="button" class="btn small ghost" onclick="document.getElementById('sg_file').click()">📷 Upload a picture of my signature</button><input type="file" id="sg_file" accept="image/png,image/jpeg" hidden onchange="sgUpload(this)"></div>
+  <p class="sm" id="sg_upHelp" style="margin-top:2px;">Upload: sign on white paper with a dark pen, take a photo (PNG or JPG) and choose it. The white background is removed for you and the signature is saved to your profile.</p>
+  <div id="sg_drawBox" hidden><label>Sign with your finger or mouse</label><canvas id="sg_pad"></canvas><p class="sm"><a href="#" onclick="sgClear();return false;">Clear</a> · <label style="display:inline;font-weight:normal;"><input type="checkbox" id="sg_keep" checked style="width:auto;"> Save this signature to my profile for next time</label></p></div>
   <p class="sm" style="margin-top:8px;">Your name, signature, account and the date and time are recorded with this form. This is your electronic signature.</p>
   <div class="btnrow"><button class="btn" onclick="sgOk()">Sign</button><button class="btn ghost small" onclick="sgCancel()">Cancel</button></div>
 </div></div></div>
@@ -3044,8 +3052,12 @@ function fieldsHtml(pre, fields, vals, ro){
 function readFields(pre, fields){ const o={}; fields.forEach(f=>{ const el=$(pre+f.k); if(!el) return; o[f.k]= f.t==='check'? el.checked : el.value.trim(); }); return o; }
 function textBlock(t){ return (t||[]).length? '<div class="agree">'+t.map((p,i)=>'<p>'+(t.length>1?(i+1)+'. ':'')+esc(p)+'</p>').join('')+'</div>' : ''; }
 
-/* ---------- signature: draw once, reuse ---------- */
+/* ---------- signature: saved signatures, one-click signing, draw or upload ----------
+   sig/<uid> = {uid, name, png (the default one), list:[{id, png, kind:'draw'|'upload', at}], at}
+   The same pop-up is used by every learner and staff member. Only when the online save fails is a
+   copy kept on this device, until it can be saved online (so a shared computer keeps nothing). */
 let sigCb=null, sgDraw=false, sgInk=false;
+const SG_MAX=5, SG_LIM=110000;
 function sigPad(){ return $('sg_pad'); }
 function sgSize(){ const p=sigPad(), r=p.getBoundingClientRect(), c=p.getContext('2d'); p.width=r.width*2; p.height=r.height*2; c.setTransform(2,0,0,2,0,0); c.lineWidth=2.2; c.lineCap='round'; c.strokeStyle='#1e3a2a'; sgInk=false; }
 function sgPos(ev){ const r=sigPad().getBoundingClientRect(), t=ev.touches?ev.touches[0]:ev; return {x:t.clientX-r.left, y:t.clientY-r.top}; }
@@ -3057,7 +3069,43 @@ function sgInit(){
   p.addEventListener('mousedown',st); p.addEventListener('mousemove',mv); window.addEventListener('mouseup',en);
   p.addEventListener('touchstart',st,{passive:false}); p.addEventListener('touchmove',mv,{passive:false}); p.addEventListener('touchend',en);
 }
-async function loadMySig(){ if(MYSIG!==null) return MYSIG; try{ const s=await getDoc(doc(db,'sig',me.uid)); MYSIG=s.exists()?s.data():false; }catch(e){ MYSIG=false; } return MYSIG; }
+const sgKey=()=>'lwec_sig_'+me.uid;
+function sgLocal(){ try{ return JSON.parse(localStorage.getItem(sgKey())||'null'); }catch(e){ return null; } }
+function sgLocalDel(){ try{ localStorage.removeItem(sgKey()); }catch(e){} }
+function sgLocalSet(d){ try{ localStorage.setItem(sgKey(), JSON.stringify({name:d.name||'', png:d.png||'', list:d.list||[]})); }catch(e){} }
+// older records have only {png}: turn them into a list
+function sgNorm(d){
+  if(!d) return null;
+  const list=Array.isArray(d.list)? d.list.filter(x=>x&&x.png) : [];
+  if(d.png && !list.some(x=>x.png===d.png)) list.unshift({id:'s0', png:d.png, kind:'draw', at:0});
+  return list.length? {name:d.name||'', png:d.png||list[0].png, list} : (d.name? {name:d.name, png:'', list:[]} : null);
+}
+async function loadMySig(){
+  if(MYSIG) return MYSIG;              // only a found signature is cached; "none" is checked again next time
+  let d=null;
+  try{ const s=await getDoc(doc(db,'sig',me.uid)); if(s.exists()) d=sgNorm(s.data()); }catch(e){ console.warn('sig load',e); }
+  const loc=sgNorm(sgLocal());
+  if((!d || !d.list.length) && loc && loc.list.length){ d=loc; sgSave(d, true); }   // put the device copy back online
+  MYSIG=d||false; return MYSIG;
+}
+async function sgSave(d, quiet){
+  try{ await setDoc(doc(db,'sig',me.uid), {uid:me.uid, name:d.name||'', png:d.png||'', list:d.list||[], at:serverTimestamp()}); sgLocalDel(); return true; }
+  catch(e){ console.warn('sig save',e); sgLocalSet(d); if(!quiet) toast('Your signature is kept on this device, but could not be saved to your profile online. Check your internet.'); return false; }
+}
+function sgAdd(png, kind, name){
+  const d=MYSIG||{name:name||'', png:'', list:[]};
+  d.list=[{id:'s'+Date.now().toString(36), png, kind, at:Date.now()}].concat((d.list||[]).filter(x=>x.png!==png)).slice(0,SG_MAX);
+  d.png=png; if(name) d.name=name; MYSIG=d; return d;
+}
+function sgRender(){
+  const d=MYSIG, list=(d&&d.list)||[];
+  $('sg_saved').hidden=!list.length;
+  $('sg_list').innerHTML=list.map(x=>'<div class="sgitem" role="button" tabindex="0" title="Sign with this signature" onclick="sgPick(\''+x.id+'\')" onkeydown="if(event.key===\'Enter\')sgPick(\''+x.id+'\')">'
+    +'<button type="button" class="sgdel" title="Remove this saved signature" onclick="event.stopPropagation();sgDel(\''+x.id+'\')">✕</button>'
+    +'<img src="'+esc(x.png)+'" alt="saved signature"><div class="sgk">'+(x.png===d.png?'★ ':'')+(x.kind==='upload'?'Uploaded':'Drawn')+(x.at?' · '+new Date(x.at).toLocaleDateString('en-ZA'):'')+'</div></div>').join('');
+}
+function sgName(){ const n=$('sg_name').value.trim(); if(n.length<4 || !/\s/.test(n)){ toast('Type your full name (first name and surname).'); $('sg_name').focus(); return ''; } return n; }
+function sgDone(name, png, kind){ $('sigModal').hidden=true; const cb=sigCb; sigCb=null; if(cb) cb({name, png, kind}); }
 // Ask for a signature. statement = what the person confirms. Resolves {name, png} or null.
 function askSignature(statement, role){
   return new Promise(async res=>{
@@ -3065,27 +3113,80 @@ function askSignature(statement, role){
     sigCb=res; $('sg_stmt').textContent=statement||'';
     $('sg_name').value=(MYSIG&&MYSIG.name)||profile.name||(isMentor?assessor().name:'')||'';
     $('sg_role').textContent=role||'';
-    const has=!!(MYSIG&&MYSIG.png);
-    $('sg_saved').hidden=!has; $('sg_drawBox').hidden=has;
-    if(has) $('sg_savedImg').src=MYSIG.png;
+    const has=!!(MYSIG&&MYSIG.list.length);
+    sgRender(); $('sg_drawBox').hidden=has; $('sg_drawBtn').hidden=!has; $('sg_file').value='';
     $('sigModal').hidden=false; sgInit(); if(!has) setTimeout(sgSize,50);
   });
 }
-window.sgRedraw = ()=>{ $('sg_saved').hidden=true; $('sg_drawBox').hidden=false; setTimeout(sgSize,50); };
+window.sgPick = async id=>{
+  const name=sgName(); if(!name) return;
+  const x=((MYSIG&&MYSIG.list)||[]).find(y=>y.id===id); if(!x) return;
+  if(MYSIG.png!==x.png || MYSIG.name!==name){ MYSIG.png=x.png; MYSIG.name=name; sgSave(MYSIG, true); }
+  sgDone(name, x.png, x.kind);
+};
+window.sgDel = async id=>{
+  if(!MYSIG || !confirm('Remove this saved signature from your profile? Forms you already signed keep their signature.')) return;
+  MYSIG.list=MYSIG.list.filter(x=>x.id!==id);
+  if(!MYSIG.list.some(x=>x.png===MYSIG.png)) MYSIG.png=(MYSIG.list[0]||{}).png||'';
+  await sgSave(MYSIG); sgRender();
+  if(!MYSIG.list.length){ $('sg_drawBox').hidden=false; $('sg_drawBtn').hidden=true; setTimeout(sgSize,50); }
+};
+window.sgRedraw = ()=>{ $('sg_drawBox').hidden=false; $('sg_drawBtn').hidden=true; setTimeout(sgSize,50); };
 window.sgClear = ()=>sgSize();
 window.sgCancel = ()=>{ $('sigModal').hidden=true; if(sigCb) sigCb(null); sigCb=null; };
+// photo of a signature on paper -> cropped, white background made see-through, small PNG
+function sgClean(img){
+  const W=img.naturalWidth, H=img.naturalHeight, k=Math.min(1, 1400/Math.max(W,H));
+  const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k);
+  const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
+  const im=x.getImageData(0,0,c.width,c.height), p=im.data;
+  // the paper colour = a bright value from the image, so grey photos of white paper still clear
+  const lum=[]; for(let i=0;i<p.length;i+=16) lum.push(.299*p[i]+.587*p[i+1]+.114*p[i+2]); lum.sort((a,b)=>a-b);
+  const paper=lum[Math.floor(lum.length*.9)]||255, hi=paper-25, lo=Math.max(30, paper-110);
+  let x0=c.width, y0=c.height, x1=-1, y1=-1;
+  for(let i=0;i<p.length;i+=4){
+    const L=.299*p[i]+.587*p[i+1]+.114*p[i+2], a0=p[i+3]/255;
+    let a= L>=hi? 0 : L<=lo? 1 : (hi-L)/(hi-lo); a*=a0;
+    p[i+3]=Math.round(a*255);
+    if(a>.35){ const n=i/4, px=n%c.width, py=(n/c.width)|0; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; }
+  }
+  if(x1<0) return '';
+  x.putImageData(im,0,0);
+  const pad=6; x0=Math.max(0,x0-pad); y0=Math.max(0,y0-pad); x1=Math.min(c.width-1,x1+pad); y1=Math.min(c.height-1,y1+pad);
+  let w=x1-x0+1, h=y1-y0+1, s=Math.min(1, 600/w, 200/h), png='';
+  for(let t=0;t<5;t++){
+    const o=document.createElement('canvas'); o.width=Math.max(1,Math.round(w*s)); o.height=Math.max(1,Math.round(h*s));
+    o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height); png=o.toDataURL('image/png');
+    if(png.length<SG_LIM) return png; s*=.75;
+  }
+  return '';
+}
+window.sgUpload = inp=>{
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  if(!/^image\/(png|jpe?g)$/.test(f.type)){ toast('Choose a PNG or JPG picture.'); inp.value=''; return; }
+  if(f.size>15*1024*1024){ toast('That picture is too big (over 15 MB).'); inp.value=''; return; }
+  const url=URL.createObjectURL(f), img=new Image();
+  img.onload=async ()=>{
+    URL.revokeObjectURL(url); const png=sgClean(img); inp.value='';
+    if(!png){ toast('No signature found in that picture. Use dark ink on white paper and try again.'); return; }
+    sgAdd(png,'upload',$('sg_name').value.trim()); const ok=await sgSave(MYSIG);
+    sgRender(); $('sg_drawBox').hidden=true; $('sg_drawBtn').hidden=false;
+    toast(ok? 'Signature uploaded and saved to your profile. Click it to sign.' : 'Signature added. Click it to sign.');
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); inp.value=''; toast('That picture could not be opened. Try a PNG or JPG.'); };
+  img.src=url;
+};
 window.sgOk = async ()=>{
-  const name=$('sg_name').value.trim();
-  if(name.length<4 || !/\s/.test(name)){ toast('Type your full name (first name and surname).'); return; }
-  let png='';
+  const name=sgName(); if(!name) return;
   if(!$('sg_drawBox').hidden){
     if(!sgInk){ toast('Sign in the box with your finger or mouse.'); return; }
     // keep it small: draw onto a 360 x 120 canvas
-    const src=sigPad(), c=document.createElement('canvas'); c.width=360; c.height=120; c.getContext('2d').drawImage(src,0,0,360,120); png=c.toDataURL('image/png');
-    try{ await setDoc(doc(db,'sig',me.uid), {uid:me.uid, name, png, at:serverTimestamp()}); MYSIG={name, png}; }catch(e){ console.warn('sig',e); }
-  } else png=MYSIG.png;
-  if(MYSIG && MYSIG.name!==name){ try{ await setDoc(doc(db,'sig',me.uid), {uid:me.uid, name, png, at:serverTimestamp()}); MYSIG.name=name; }catch(e){} }
-  $('sigModal').hidden=true; const cb=sigCb; sigCb=null; if(cb) cb({name, png});
+    const src=sigPad(), c=document.createElement('canvas'); c.width=360; c.height=120; c.getContext('2d').drawImage(src,0,0,360,120); const png=c.toDataURL('image/png');
+    if($('sg_keep').checked){ sgAdd(png,'draw',name); await sgSave(MYSIG); }
+    sgDone(name, png, 'draw'); return;
+  }
+  if(MYSIG && MYSIG.png){ const x=MYSIG.list.find(y=>y.png===MYSIG.png); return sgPick(x.id); }
+  toast('Click your signature, draw a new one, or upload a picture of it.');
 };
 function sigRec(s, role){ return {name:s.name, png:s.png, role:role||'', email:me.email||'', uid:me.uid, at:serverTimestamp()}; }
 
