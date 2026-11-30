@@ -1025,7 +1025,7 @@ export const POE_FORMS = {
       {k:'goal', l:'Your goal: what do you want to do with this qualification?', t:'area'},
       {k:'support', l:'Where do you think you will need the most help?', t:'area'}],
     sign:'The information above is true.'},
-  admin: {who:'staff', scope:'prog', sec:1, title:'Administration documents on file', intro:'Tick each document that is in the learner\'s file (paper or scan in 09 STUDENTS).',
+  admin: {who:'staff', scope:'prog', sec:1, title:'Administration documents on file', intro:'Tick each document that is in the learner\'s file (paper or scan in 09 STUDENTS). The ticks fill in by themselves from the learner\'s files: check each one and untick anything that is wrong.',
     fields:[{"k": "reg", "l": "Learner registration (CATHSSETA learner or learnership registration proof)", "t": "check"}, {"k": "id", "l": "Certified copy of ID", "t": "check"}, {"k": "enrol", "l": "Enrolment form (signed)", "t": "check"}, {"k": "lpa", "l": "Learning programme agreement (signed)", "t": "check"}, {"k": "entry", "l": "Matric results or proof of entry requirements (NQF 3 Communication and Mathematical Literacy)", "t": "check"}, {"k": "cv", "l": "Learner CV", "t": "check"}, {"k": "induct", "l": "Induction attendance register", "t": "check"}, {"k": "firstaid", "l": "First aid certificate (valid)", "t": "check"}], sign:'Checked by the assessor.'},
 
   plan: {who:'staff', sec:2, title:'Assessment plan', intro:'Complete before the learner starts the summative work. The learner then accepts it online (pre-assessment briefing).',

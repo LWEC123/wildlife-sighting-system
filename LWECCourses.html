@@ -510,6 +510,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
+import { ADMIN_RULES, adminFind, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
@@ -3525,6 +3526,8 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
+  if(F==='admin' && !ro && isMentor) adminSetup(uid, rec.v||{});
+  else if(F==='admin') adminSrcShow(rec.v||{});
 };
 /* Assessment plan: the workplace schedule fills in by itself (poe-workplace.js) from the approved
    workplace, the supervisor or mentor, the college number, and activities per specific outcome dated
@@ -3621,6 +3624,107 @@ window.wplaceRefill = ()=>{
   if(ta.value.trim() && ta.value!==ta.dataset.auto && !confirm('Replace the workplace schedule with a new one from the dates above? Your own changes in this box will be lost.')) return;
   ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value; wplaceSync();
 };
+/* Administration documents on file: the ticks fill in by themselves (poe-admin.js).
+   Sources: (1) files in the learner's evidence file on the portal (any unit standard);
+   (2) the learner's folder in 09 STUDENTS on the office computer: only the file NAMES are read,
+   nothing is opened or uploaded. The 09 STUDENTS folder is chosen once and remembered in this browser.
+   A box is ticked only when it is not ticked yet and the assessor has not unticked it before.
+   What was found, and where, is shown under each box and saved with the form (v.src), and boxes
+   the assessor unticked are remembered (v.unt) so they are not ticked again. */
+const ADMIN_KEYS=Object.keys(ADMIN_RULES);
+function adminSetup(uid, saved){
+  const e=enrolOf(uid)||{};
+  PF.adm={uid, name:e.name||SP.name||'', saved, found:{}, ticked:{}};
+  const top=$('pfBody').querySelector('.note');
+  if(top) top.insertAdjacentHTML('afterend', '<div class="callout" id="admBox">📋 <b>Ticks fill in by themselves</b> from this learner\'s files: the evidence file on the portal, and their folder in <b>09 STUDENTS</b> on this computer (only the file <i>names</i> are read: nothing is opened or uploaded). Open each file to check it (certified, signed, valid), untick anything that is wrong, then sign.'
+    +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn small" id="admScan" onclick="adminScanPc()">📂 Check the student\'s folder in 09 STUDENTS</button><span class="sm" id="admMsg"></span></div><div id="admPick"></div></div>');
+  // (1) the portal evidence file
+  const ev=(S.evidence||[]).filter(x=>x.uid===uid).map(x=>({name:x.name||'', where:'portal evidence file'+(x.us?' ('+usLabel(x.us)+')':''), title:x.title||''}));
+  const evf=adminFind(ev.map(x=>({name:x.name+' '+x.title, where:x.where, file:x.name||x.title})));
+  adminApply(evf);
+  // (2) the computer folder: straight away when this browser already has permission
+  if(window.showDirectoryPicker) savedRoot().then(async h=>{ if(h && PF && PF.adm && await h.queryPermission({mode:'read'})==='granted') adminScanRoot(h); });
+  adminSrcShow(saved);
+}
+function adminApply(found){
+  const A=PF&&PF.adm; if(!A) return 0; let n=0;
+  const unt=(A.saved.unt)||{};
+  ADMIN_KEYS.forEach(k=>{
+    const hits=found[k]; if(!hits||!hits.length) return;
+    A.found[k]=(A.found[k]||[]).concat(hits.filter(h=>!(A.found[k]||[]).some(x=>x.where===h.where && (x.file||x.name)===(h.file||h.name))));
+    const el=$('pf-'+k); if(!el) return;
+    if(!el.checked && !unt[k]){ el.checked=true; A.ticked[k]=true; n++; }
+  });
+  adminSrcShow(A.saved);
+  return n;
+}
+function adminFoundText(k){
+  const A=PF&&PF.adm, hits=(A&&A.found[k])||[]; if(!hits.length) return '';
+  const h=hits[0]; return (h.file||h.name)+' ('+(h.where||'')+')'+(hits.length>1?' +'+(hits.length-1)+' more':'');
+}
+function adminSrcShow(saved){
+  ADMIN_KEYS.forEach(k=>{
+    const el=$('pf-'+k); if(!el) return; const lab=el.closest('label'); if(!lab) return;
+    let n=$('admSrc-'+k); if(!n){ lab.insertAdjacentHTML('afterend','<div class="sm" id="admSrc-'+k+'" style="margin:-2px 0 6px 26px;"></div>'); n=$('admSrc-'+k); }
+    const A=PF&&PF.adm, found=A? adminFoundText(k) : '', was=(saved.src||{})[k]||'', unt=(saved.unt||{})[k];
+    let t='';
+    if(found && A.ticked[k]) t='🔎 Ticked for you: found '+esc(found);
+    else if(found && unt && !el.checked) t='🔎 Found '+esc(found)+', but you unticked this before. Tick it if the document is right.';
+    else if(found) t='🔎 Found '+esc(found);
+    else if(was) t='📎 '+esc(was);
+    n.innerHTML=t;
+  });
+}
+// What is saved with the form besides the ticks: where each document was found, and boxes unticked by the assessor.
+function adminExtra(v){
+  const A=PF.adm, prevSrc=A.saved.src||{}, prevUnt=A.saved.unt||{}, src={}, unt={};
+  ADMIN_KEYS.forEach(k=>{
+    const f=adminFoundText(k);
+    src[k]= v[k]? (f||prevSrc[k]||'') : '';
+    unt[k]= !v[k] && (!!prevUnt[k] || !!f);
+  });
+  return {src, unt};
+}
+async function adminScanRoot(root){
+  const A=PF&&PF.adm; if(!A) return;
+  const msg=$('admMsg'); if(msg) msg.textContent='⏳ Looking in '+root.name+'…';
+  try{
+    // the chosen folder may be 09 STUDENTS (then find the learner's folder in it) or the learner's own folder
+    const dirs=[]; for await (const [nm,h] of root.entries()) if(h.kind==='directory') dirs.push(nm);
+    const pk=pickFolder(dirs, A.name);
+    let dir=root, label=root.name;
+    if(pickFolder([root.name], A.name).best) { /* the learner's own folder was chosen */ }
+    else if(pk.best || A.pickName){ const nm=A.pickName||pk.best; dir=await root.getDirectoryHandle(nm); label=root.name+'\\'+nm; }
+    else {
+      $('admPick').innerHTML='<label style="margin-top:6px;">Which folder is '+esc(A.name)+'\'s?</label><select id="admSel"><option value=""></option>'
+        +(pk.choices.length? pk.choices : dirs.slice().sort()).map(d=>'<option>'+esc(d)+'</option>').join('')+'</select>'
+        +'<div class="btnrow"><button type="button" class="btn small" onclick="adminPickGo()">Check this folder</button></div>';
+      A.root=root; if(msg) msg.textContent= pk.choices.length? 'More than one folder fits this name: choose one.' : 'No folder with this learner\'s surname: choose one.'; return;
+    }
+    $('admPick').innerHTML='';
+    const files=await listFiles(dir);
+    const found=adminFind(files.map(f=>({name:f.name, file:f.name, where:label+(f.where?'\\'+f.where:'')})));
+    const n=adminApply(found), have=ADMIN_KEYS.filter(k=>(A.found[k]||[]).length).length;
+    if(msg) msg.textContent='✔ Checked '+label+' ('+files.length+' files): '+have+' of '+ADMIN_KEYS.length+' documents found'+(n?', '+n+' ticked for you':'')+'.';
+  }catch(err){ console.warn(err); if(msg) msg.textContent='Could not read the folder: '+(err.message||err.name); }
+}
+window.adminPickGo = ()=>{ const A=PF&&PF.adm, v=$('admSel')&&$('admSel').value; if(!A||!v||!A.root) return; A.pickName=v; adminScanRoot(A.root); };
+window.adminScanPc = async ()=>{
+  const A=PF&&PF.adm; if(!A) return;
+  if(!window.showDirectoryPicker){
+    // other browsers: choose the learner's own folder (only the names are used)
+    const inp=document.createElement('input'); inp.type='file'; inp.webkitdirectory=true; inp.multiple=true;
+    inp.onchange=()=>{ const fs=[...inp.files]; const found=adminFind(fs.filter(f=>!/course material|blank/i.test(f.webkitRelativePath||'')).map(f=>({name:f.name, file:f.name, where:(f.webkitRelativePath||'').split('/').slice(0,-1).join('\\')})));
+      const n=adminApply(found); $('admMsg').textContent='✔ Checked '+fs.length+' files'+(n?', '+n+' ticked for you':'')+'.'; };
+    inp.click(); return;
+  }
+  try{
+    let h=await savedRoot();
+    if(h && await h.requestPermission({mode:'read'})!=='granted') h=null;
+    if(!h){ toast('Choose the 09 STUDENTS folder (OneDrive › Tourist Guiding 71549 › 09 STUDENTS).'); h=await window.showDirectoryPicker({id:'lwec-students', mode:'read'}); await saveRoot(h); }
+    A.pickName=''; await adminScanRoot(h);
+  }catch(err){ if(err && err.name!=='AbortError'){ console.warn(err); toast('Could not open the folder: '+(err.message||err.name)); } }
+};
 window.closePoeForm = ()=>{ $('pfModal').hidden=true; PF=null; };
 function readOnlyForm(F, rec){
   const fd=formDef(F); if(!rec||!rec.v) return '<p class="note">Not completed yet.</p>';
@@ -3631,6 +3735,7 @@ window.savePoeForm = async sign=>{
   let v;
   if(fd.special==='self') v=readSelf(); else if(fd.special==='obs') v=readObs(); else if(fd.special==='oral') v=readOral();
   else if(fd.special==='log') v=readLog(); else if(fd.special==='rep') v=readRep(); else v=readFields('pf-', fd.fields||[]);
+  if(F==='admin' && PF.adm) Object.assign(v, adminExtra(v));
   if(sign){
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
     if(fd.special==='rep' && !v.outcome){ toast('Choose the overall outcome.'); return; }
@@ -3875,7 +3980,7 @@ window.printPoE = async uid=>{
   // 1. Learner administration
   if(U){
     let b=prForm('popia', LP.popia)+prForm('cond', LP.cond)+prForm('needs', LP.needs);
-    b+='<h3>Administration documents on file</h3>'+(AP.admin&&AP.admin.v? '<table class="pr">'+formDef('admin').fields.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+(AP.admin.v[f.k]?'✔ On file':'Not on file')+'</td></tr>').join('')+'</table>'+sigHtml(AP.admin.sig,'NOT SIGNED') : '<p class="prnote">Not checked yet.</p>');
+    b+='<h3>Administration documents on file</h3>'+(AP.admin&&AP.admin.v? '<table class="pr">'+formDef('admin').fields.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+(AP.admin.v[f.k]?'✔ On file'+((AP.admin.v.src||{})[f.k]?'<br><span style="font-size:8.5pt;">'+esc(AP.admin.v.src[f.k])+'</span>':''):'Not on file')+'</td></tr>').join('')+'</table>'+sigHtml(AP.admin.sig,'NOT SIGNED') : '<p class="prnote">Not checked yet.</p>');
     h+=prPage('1. Learner administration', sub, b);
   }
   if(ag) h+=prPage('1. Learning portal agreement', sub, String(ag.text||'').split('\n').map(t=>'<p style="margin-bottom:3mm;font-size:10pt;">'+esc(t)+'</p>').join('')
