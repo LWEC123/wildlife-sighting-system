@@ -327,6 +327,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <div class="bar"><i id="cProgBar" style="width:0%"></i></div>
       <p class="note" style="margin-top:10px;">Work through the modules in order. The next module opens once your assessor marks your test as <b>competent</b>.</p>
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
+      <div id="mfCall"></div>
     </div>
     <div id="poeBox"></div>
     <div id="modList"></div>
@@ -730,6 +731,7 @@ let unsubs=[], resUnsubs={}, progUnsub=null, modUnsub=null;
 let S={enrol:[], prog:{}, res:{}, sessions:[], invites:[], modules:{}, evidence:[], agree:{}, choice:{}, pre:{}, memos:{}, aic:{}, clog:[]};
 let curStu=null;
 let myEvidence=[];
+let PL_CID=null;    // student: the unit standard whose poeL has loaded (module evaluation gate waits for it)
 
 function cdef(cid){
   const d=courses[cid]||{}, n=cid.replace(/^us/i,'');
@@ -951,6 +953,7 @@ function modStatus(mid){
   const unlocked = !prev || results.passed[prev]===true;
   if(results.passed[mid]===true) return 'passed';
   if(!unlocked) return 'locked';
+  if(evalBlocks(mid)) return 'eval';
   if(isSlot(mid)) return 'choose';
   const p=(progress.mods||{})[mid]||{}, mk=(results.marks||{})[mid];
   if(p.submittedAt && (!mk || ms(mk.at)<ms(p.submittedAt))) return 'waiting';
@@ -960,7 +963,7 @@ function modStatus(mid){
 const STATUS_PILL={
   passed:'<span class="pill ok">✔ Competent</span>', locked:'<span class="pill lock">🔒 Locked</span>',
   waiting:'<span class="pill wait">⏳ Test awaiting marking</span>', nyc:'<span class="pill bad">↻ Not yet competent: try again</span>',
-  open:'<span class="pill gold">Open</span>', choose:'<span class="pill gold">👉 Make your choice</span>'
+  open:'<span class="pill gold">Open</span>', eval:'<span class="pill gold">📝 Evaluate the module before first</span>', choose:'<span class="pill gold">👉 Make your choice</span>'
 };
 
 function renderCourse(){
@@ -982,9 +985,10 @@ function renderCourse(){
   const done=MIDS.filter(m=>results.passed[m]===true).length;
   $('cProgTxt').textContent=done+' of '+NMODS+' modules competent'+(done===NMODS?' · unit standard complete 🎉':'');
   $('cProgBar').style.width=Math.round(done/NMODS*100)+'%';
+  keepInputs('mfCall', ()=>{ $('mfCall').innerHTML=mfCallout(); });
   const html=MIDS.map(mid=>{
-    const st=modStatus(mid), isOpen=openMid===mid && st!=='locked';
-    return '<div class="mod '+(st==='locked'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
+    const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval';
+    return '<div class="mod '+(st==='locked'||st==='eval'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
       +'<div class="mh" onclick="toggleMod(\''+mid+'\')"><b>'+esc(modTitle(mid))+'</b>'+STATUS_PILL[st]+'</div>'
       +(isOpen? '<div class="mb" id="mb-'+mid+'">'+modBody(mid,st)+'</div>' : '')
       +'</div>';
@@ -1035,6 +1039,7 @@ window.backToList = ()=>{
 
 window.toggleMod = async mid=>{
   if(modStatus(mid)==='locked') { toast('Finish the previous module (and pass its test) to open this one.'); return; }
+  if(modStatus(mid)==='eval') { toast('First tell us what you thought of '+modTitle(prevOf(mid)).split(':')[0]+' (1 minute). Then this module opens.'); openPoeForm('modEval', prevOf(mid)); return; }
   if(openMid===mid){ openMid=null; pauseAll(); flushVideo(); players={}; renderCourse(); return; }
   pauseAll(); flushVideo(); players={};
   openMid=mid;
@@ -1090,7 +1095,7 @@ function modBody(mid, st){
     const fin=baseOf(mid)===midsOf(CID).slice(-1)[0];
     h+='<h3>'+(fin? '🎓 Final assessment' : '📝 Module quiz')+'</h3>';
     h+=HELP_BTN;
-    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk)+feedbackBox(mk);
+    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk)+feedbackBox(mk)+mfBox(mid);
     else if(st==='waiting') h+='<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon.'+(fin?'':' The next module opens once it is marked competent.')+'</p>';
     else {
       if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk)+feedbackBox(mk);
@@ -1102,7 +1107,7 @@ function modBody(mid, st){
   h+='<h3>Hand in your test</h3>';
   h+=HELP_BTN;
   if(st==='passed'){
-    h+='<p class="note">Your assessor marked this module <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+feedbackBox(mk)+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
+    h+='<p class="note">Your assessor marked this module <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+feedbackBox(mk)+mfBox(mid)+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
   } else if(st==='waiting'){
     h+='<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon. The next module opens once it is marked competent.</p>'+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
   } else {
@@ -1125,7 +1130,14 @@ const HELP_BTN='<div class="btnrow" style="margin-top:4px;"><a class="btn small 
    forms, feedback links). It saves nothing of its own. */
 const TODO_HELP='<a class="btn small ghost" href="help/poe-checklist.jpg" target="_blank" rel="noopener">❓ How does this work? (picture guide)</a>';
 function todoSteps(mid){ const u=POE_STEPS[course.code]; return u? (u[baseOf(mid)]||[]) : []; }
+// Two steps at the end of every module's to-do list: answer the assessor's feedback, evaluate the module.
+const MF_STEPS=[{t:'mack', ico:'💬', what:'Answer your assessor\'s feedback', how:'Read the written feedback on this module, answer and sign it.', when:'Once your assessor has signed it (after the module is competent)'},
+  {t:'meval', ico:'📝', what:'Evaluate this module', how:'Rate the module and say what the college should improve (about a minute).', when:'As soon as the module is competent: the next module opens after it'}];
 function todoState(s, mid, st, ctx){
+  if(s.t==='mack'||s.t==='meval'){ if(PL_CID!==CID) return null; const x=stuMf(mid);
+    if(st!=='passed') return {s:'todo', t:'After the module is competent'};
+    if(s.t==='meval') return x.ev? {s:'done', t:'Evaluated'} : {s:'todo', t:'Not done yet'};
+    return x.ack? {s:'done', t:'Answered and signed'} : x.fb? {s:'todo', t:'Feedback ready for you'} : {s:'wait', t:'Your assessor is writing it'}; }
   const m=curMod(mid)||{};
   if(s.t==='watch'){ if(!MEDIA.some(k=>trackable(m[k]))) return null; return canHandIn(mid)? {s:'done', t:'Watched'} : {s:'todo', t:'Not watched yet'}; }
   if(s.t==='test'){ if(!srcOf(m.sheet) && !otOf(m) && !srcOf(m.test)) return {s:'todo', t:'Not open yet'};
@@ -1141,6 +1153,9 @@ function todoState(s, mid, st, ctx){
   return s.t==='wait'? {s:'wait', t:'Your assessor does this'} : sts[0];
 }
 function todoBtns(s, mid, st, ctx, locked){
+  if(s.t==='mack'||s.t==='meval'){ if(locked || st!=='passed') return ''; const x=stuMf(mid);
+    if(s.t==='meval') return x.ev? '' : '<button class="btn small" onclick="openPoeForm(\'modEval\',\''+mid+'\')">📝 Evaluate</button>';
+    return x.fb && !x.ack? '<button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer</button>' : ''; }
   if(s.t==='watch'||s.t==='test') return '<span class="sm">⬇️ Below</span>';
   if(s.t==='log') return '<a class="btn small secondary" href="LWECFieldLogbook.html" target="_blank" rel="noopener">📒 Open Field Logbook</a>';
   if(s.t==='up') return locked? '' : '<button class="btn small" onclick="poePickFile(\''+s.slot+'\',\''+mid+'\')">⬆️ Upload</button>';
@@ -1152,7 +1167,7 @@ const TODO_MARK={done:'✔', wait:'⏳'};
 function todoHTML(mid, st){
   const steps=todoSteps(mid), u=poeUnit(); if(!steps.length || !u) return '';
   const ctx=stuCtx(), locked=!!PL.locked;
-  const rows=steps.map(s=>[s, todoState(s, mid, st, ctx)]).filter(r=>r[1]);
+  const rows=steps.concat(MF_STEPS).map(s=>[s, todoState(s, mid, st, ctx)]).filter(r=>r[1]);
   const need=rows.filter(r=>r[1].s!=='log'), done=need.filter(r=>r[1].s==='done').length;
   let h='<div class="todo"><div class="todo-h"><b>✅ My to-do list for this module</b><span class="pill '+(done===need.length?'ok':'gold')+'">'+done+' of '+need.length+' done</span></div>'
     +'<p class="sm" style="margin:2px 0 8px;">Do these in order. They go into your Portfolio of Evidence (PoE) by themselves.</p>';
@@ -3499,6 +3514,10 @@ function itemStatus(it, ctx){
     return !ev.length? {s:'todo', t:'Nothing uploaded'} : ok? {s:'done', t:ok+' file'+(ok>1?'s':'')+' accepted'} : redo&&redo===ev.length? {s:'part', t:'Needs correction'} : {s:'part', t:ev.length+' uploaded, not reviewed yet'}; }
   if(it.kind==='third'){ const n=ctx.fb.filter(f=>f.type===it.ftype).reduce((a,f)=>a+((ctx.resp[f.id]||[]).length),0);
     return n>=(it.min||1)? {s:'done', t:n+' received'} : n? {s:'part', t:n+' of '+(it.min||1)+' received'} : {s:'todo', t:ctx.fb.some(f=>f.type===it.ftype)? 'Link created, none received yet' : 'No link yet'}; }
+  if(F==='modFb'||F==='modEval'){ const dm=mfDone(ctx.res, ctx.mids); if(!dm.length) return {s:'todo', t:'No module competent yet'};
+    if(F==='modEval'){ const n=dm.filter(m=>signed((L.modEval||{})[m])).length; return {s:n===dm.length?'done':n?'part':'todo', t:n+' of '+dm.length+' completed module'+(dm.length>1?'s':'')+' evaluated'}; }
+    const a=dm.filter(m=>signed((A.modFb||{})[m])).length, b=dm.filter(m=>signed((L.modAck||{})[m])).length;
+    return {s:a===dm.length&&b===dm.length?'done':(a||b)?'part':'todo', t:a+' of '+dm.length+' signed by the assessor, '+b+' answered by the learner'}; }
   if(F==='review'){ const rv=Object.entries((A.review||{}).items||{}); if(!rv.length) return {s:'todo', t:'No progress review yet'}; const ack=rv.filter(([id])=>signed(((L.revAck)||{})[id])).length; return {s:ack===rv.length?'done':'part', t:rv.length+' review'+(rv.length>1?'s':'')+', '+ack+' signed by the learner'}; }
   if(F==='appeal'){ if(!signed(L.appeal)) return {s:'na', t:'No appeal lodged'}; return signed(A.appealDec)? {s:'done', t:'Appeal decided'} : {s:'part', t:'Appeal lodged, waiting for a decision'}; }
   const scopeL= (formDef(F)||{}).scope==='prog'? LP : L, scopeA= (formDef(F)||{}).scope==='prog'? AP : A;
@@ -3514,10 +3533,12 @@ function stPill(st){ return ST_PILL[st.s]+esc(st.t)+'</span>'; }
 
 /* ---------- STUDENT: listeners and the PoE card ---------- */
 function stuPoeListen(cid){
-  poeUnsubs.forEach(u=>{try{u();}catch(e){}}); poeUnsubs=[]; PL={}; PA={};
-  const u=poeUnit(cdef(cid).code); if(!u) return;
-  const w=(ref, set)=>poeUnsubs.push(onSnapshot(ref, s=>{ set(s.exists()?s.data():{}); renderStuPoe(); }, e=>console.warn('poe',e)));
-  w(doc(db,'poeL',poeKey(cid,me.uid)), d=>PL=d); w(doc(db,'poeA',poeKey(cid,me.uid)), d=>PA=d);
+  poeUnsubs.forEach(u=>{try{u();}catch(e){}}); poeUnsubs=[]; PL={}; PA={}; PL_CID=null;
+  const u=poeUnit(cdef(cid).code);
+  // poeL/poeA are needed for module feedback and evaluations on every unit standard, PoE forms or not
+  const w=(ref, set)=>poeUnsubs.push(onSnapshot(ref, s=>{ set(s.exists()?s.data():{}); if(CID===cid) renderCourse(); else renderStuPoe(); }, e=>console.warn('poe',e)));
+  w(doc(db,'poeL',poeKey(cid,me.uid)), d=>{ PL=d; PL_CID=cid; }); w(doc(db,'poeA',poeKey(cid,me.uid)), d=>PA=d);
+  if(!u) return;
   w(doc(db,'poeL',poeKey('prog',me.uid)), d=>PLP=d); w(doc(db,'poeA',poeKey('prog',me.uid)), d=>PAP=d);
   poeUnsubs.push(onSnapshot(query(collection(db,'fb'), where('uid','==',me.uid)), async s=>{
     MYFB=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(f=>f.cid===cid);
@@ -3557,11 +3578,15 @@ function stuItemExtra(it, ctx){
       +'<div class="sm">'+(it.ftype==='client'?'Send the link to every tourist on your assessed tour (or let them scan the QR code on your phone). They fill it in on their phone; no login needed.':'Send the link to your mentor, supervisor or employer. They fill it in on their phone and sign with their finger.')+'</div>';
   }
   if(it.id==='A-LOG') return '<div class="sm">'+esc(ctx.u.logRule)+' Log them in your Field Logbook and ask your mentor to sign each one.</div>';
+  if(it.form==='modFb'||it.form==='modEval'){ const lk=!!PL.locked; return mfDone(ctx.res, ctx.mids).map(m=>{ const x=stuMf(m), nm=esc(modTitle(m).split(':')[0]);
+    return '<div class="sm" style="margin-top:3px;">'+nm+': '+(it.form==='modEval'? (x.ev? '✔ evaluated <a href="#" onclick="openPoeForm(\'modEval\',\''+m+'\');return false;">view</a>' : lk? 'not evaluated' : '<a href="#" onclick="openPoeForm(\'modEval\',\''+m+'\');return false;"><b>evaluate now</b></a>')
+      : (!x.fb? '⏳ your assessor is writing the feedback' : x.ack? '✔ feedback signed by both <a href="#" onclick="openPoeForm(\'modAck\',\''+m+'\');return false;">view</a>' : lk? 'feedback not answered' : '<a href="#" onclick="openPoeForm(\'modAck\',\''+m+'\');return false;"><b>read, answer and sign the feedback</b></a>'))+'</div>'; }).join(''); }
   if(it.form==='review'){ const rv=Object.entries(((ctx.A.f||{}).review||{}).items||{}).sort((a,b)=>ms(a[1].sig&&a[1].sig.at)-ms(b[1].sig&&b[1].sig.at)); return rv.map(([id,r])=>'<div class="sm">Review '+esc((r.v||{}).date||fmtD(r.sig&&r.sig.at))+': '+(((ctx.L.f||{}).revAck||{})[id]&&((ctx.L.f||{}).revAck||{})[id].sig?'signed by you':'<b>waiting for your signature</b>')+'</div>').join(''); }
   return '';
 }
 function stuItemBtns(it, st, locked){
   const F=it.form, fd=formDef(F)||{};
+  if(fd.perMod) return '';
   if(locked && it.kind!=='third') return (it.kind==='learner'&&st.s==='done')? '<button class="btn small ghost" onclick="openPoeForm(\''+F+'\')">View</button>' : '';
   if(it.kind==='learner'){
     if(F==='self'||fd.who==='learner'){ if(st.s==='wait') return ''; return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\')">'+(st.s==='done'?'View or change':(F==='appeal'?'Lodge an appeal':'Fill in and sign'))+'</button>'; }
@@ -3581,12 +3606,14 @@ function stuItemBtns(it, st, locked){
    appeal decisions); moderators see moderation reports once the assessor's report is signed.
    Students whose work is the signed-in person's own, and (for moderation) learners they assessed,
    are left out, as the Save and sign checks already require. */
-let TS={A:{}, L:{}, ready:0};
+let TS={A:{}, L:{}, D:null, ready:0};
 function tsRoles(){ const a=assessor(); return {ass: staffRole==='assessor' || !!a.reg, mod: staffRole==='moderator' || !!a.mreg}; }
 function startToSign(){
   const r=tsRoles(); $('navToSign').hidden=!(r.ass||r.mod); if(!(r.ass||r.mod)) return;
   const w=(c,k)=>unsubs.push(onSnapshot(collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); renderToSign(); }, e=>console.warn('tosign '+c,e)));
   w('poeA','A'); w('poeL','L');
+  // module feedback drafts (staff only); before the rules for modfb/ are published this just stays empty
+  unsubs.push(onSnapshot(collection(db,'modfb'), s=>{ TS.D={}; s.docs.forEach(d=>TS.D[d.id]=d.data()); renderToSign(); }, e=>{ console.warn('modfb',e); TS.D=TS.D||{}; }));
 }
 // Did the signed-in person assess this learner on this unit standard (marks or the report)?
 function tsAssessedBy(uid, cid, A){
@@ -3626,7 +3653,7 @@ function tsItems(e, cid, roles){
       return;
     }
     if(F==='lpaA'){ if(!lpaUps(uid).length && roles.ass) now.push({F, title:it.title, why:TS_WHY.lpaA, prog:true}); return; }
-    if(it.kind!=='assessor' || F==='review' || signed(F)) return;
+    if(it.kind!=='assessor' || F==='review' || F==='modFb' || signed(F)) return;
     const isMod= F==='mod';
     if(isMod? !roles.mod : !roles.ass) return;
     if(isMod && tsAssessedBy(uid, cid, A)) return;
@@ -3652,6 +3679,7 @@ function tsAll(){
       r.now.forEach(x=>{ if(x.prog){ if(progDone) return; progDone=true; } rows.push(Object.assign({cid:c},x)); });
       r.later.forEach(x=>later.push(Object.assign({cid:c},x)));
     });
+    if(roles.ass) rows.push(...mfRows(e));
     if(rows.length||later.length) out.push({e, rows, later});
   });
   return out;
@@ -3666,20 +3694,26 @@ function renderToSign(){
   $('tsWho').innerHTML='Signing as <b>'+esc(a.name||profile.name||me.email||'')+'</b> · '+[roles.ass?'assessor'+(a.reg?' (reg. '+esc(a.reg)+')':''):'', roles.mod?'moderator'+(a.mreg?' (reg. '+esc(a.mreg)+')':''):''].filter(Boolean).join(' and ');
   const blockA= roles.ass? regBlock(a.name||profile.name,'ass') : '', blockM= roles.mod? regBlock(a.name||profile.name,'mod') : '';
   let h=(blockA||blockM)? '<p class="callout">⚠️ '+esc([blockA,blockM].filter(Boolean).join(' '))+'</p>' : '';
+  // Module feedback: AI drafts for completed modules that have none yet (the backfill runs once by itself)
+  const miss=roles.ass? mfMissing() : [];
+  if(miss.length && !MF_AUTO && !MF_BUSY){ MF_AUTO=true; setTimeout(()=>mfDraftAll(true), 500); }
+  h+='<div class="btnrow" style="margin:0 0 10px;">'+(MF_BUSY? '<span class="sm">⏳ The AI is drafting feedback for completed modules. The drafts appear on this list as they are ready.</span>'
+      : miss.length? '<button class="btn small ghost" onclick="mfDraftAll()">🤖 Draft feedback for '+miss.length+' completed module'+(miss.length>1?'s':'')+'</button>' : '')
+    +'<button class="btn small ghost" onclick="mfSummary()">📊 Module evaluations by learners</button></div>';
   const now=list.filter(x=>x.rows.length);
   h+= now.length? '' : '<p class="note">✔ Nothing is waiting for your signature right now.</p>';
   now.forEach(({e,rows})=>{
     rows.sort((x,y)=>(y.urgent?1:0)-(x.urgent?1:0));
     h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'
       +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div></div>'
-        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Fill in and sign</button></div></div>').join('');
+        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\''+(r.sub?',\''+r.sub+'\'':'')+')">'+(r.F==='modFb'?'Read, change and sign':'Fill in and sign')+'</button></div></div>').join('');
   });
   const lat=list.filter(x=>x.later.length);
   if(lat.length) h+='<details class="modset" style="margin-top:14px;"><summary style="cursor:pointer;"><b>Coming later</b> ('+lat.reduce((a,x)=>a+x.later.length,0)+' forms that are not ready to sign yet)</summary>'
     +lat.map(({e,later})=>'<div style="margin:8px 0;"><b>'+esc(e.name||e.email||'')+'</b>'+later.map(r=>'<div class="sm" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px;"><span style="flex:1 1 260px;">'+usPill(r.cid)+' '+esc(r.title)+(r.when?': '+esc(r.when):'')+'</span><button class="btn small ghost" style="padding:3px 10px;" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Open early</button></div>').join('')+'</div>').join('')+'</details>';
   $('tsList').innerHTML=h;
 }
-window.tsOpen = async (cid, uid, F)=>{
+window.tsOpen = async (cid, uid, F, sub)=>{
   if(CID!==cid){
     if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Try again when it has finished.'); return; }
     useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses();
@@ -3687,8 +3721,180 @@ window.tsOpen = async (cid, uid, F)=>{
   toast('Opening the form…');
   await staffPoeLoad(uid);
   if(!SP || SP.uid!==uid){ toast('Could not open this student\'s PoE.'); return; }
-  openPoeForm(F, null, uid);
+  openPoeForm(F, sub||null, uid);
 };
+
+/* ---------- Module feedback and module evaluation (Zeriah, 30 Nov 2026) ----------
+   "Lack of feedback" was a finding at the previous CATHSSETA site visit. For every module marked competent:
+   1. The AI drafts the assessor's feedback from the marked test (Cloud Function modFeedbackOnResult, into
+      modfb/<cid>_<uid>_<mid>, staff only: the learner never sees a draft).
+   2. The assessor reads, changes and signs it on the To sign tab (poeA f.modFb.<mid>). Only then does the
+      learner see it.
+   3. The learner answers and signs it (poeL f.modAck.<mid>) and evaluates the module (poeL f.modEval.<mid>).
+      The next module opens only once the evaluation is done, unless the learner had already started it
+      (students who were busy before 30 Nov are never locked out of work they have open).
+   All of it goes into the PoE PDF on the module's page. */
+function mfDone(res, mids){ const p=(res&&res.passed)||{}, mk=(res&&res.marks)||{}; return (mids||[]).filter(m=>p[m]===true && mk[m]); }
+function mfSig(o){ return !!(o && o.sig); }
+function stuMf(mid){ const fb=(((PA.f||{}).modFb)||{})[mid]; return {fb: mfSig(fb)? fb : null, ack: mfSig((((PL.f||{}).modAck)||{})[mid]), ev: mfSig((((PL.f||{}).modEval)||{})[mid])}; }
+function modStarted(mid){
+  const pm=(progress.mods||{})[mid]; if(pm && Object.keys(pm).length) return true;
+  if((results.marks||{})[mid]) return true;
+  if(isSlot(mid) && myChoice[CID]) return true;
+  const c=progress.current; return !!(c && c.mid===mid);
+}
+// The module before this one is competent but not evaluated yet, and this one has not been started.
+function evalBlocks(mid){
+  const prev=prevOf(mid);
+  if(!prev || isMentor || PL_CID!==CID || PL.locked) return '';
+  if(!(results.marks||{})[prev] || results.passed[prev]!==true) return '';
+  return (!stuMf(prev).ev && !modStarted(mid))? prev : '';
+}
+function mfResult(mk){ if(!mk) return ''; return (mk.outcome==='C'?'Competent':'Not yet competent')+(mk.max? ' · '+mk.total+' / '+mk.max+' ('+Math.round(mk.total/mk.max*100)+'%)' : '')+(mk.prior?' · work done before the online portal':'')+(mk.at?' · marked '+fmtD(mk.at):''); }
+function mfFbTable(fb, mk){
+  const v=fb.v||{};
+  return '<table class="t">'+(mk?'<tr><th style="width:34%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')
+    +formDef('modFb').fields.filter(f=>v[f.k]).map(f=>'<tr><th style="width:34%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(v[f.k])+'</td></tr>').join('')+'</table>';
+}
+// Student: the box at the bottom of a competent module.
+function mfBox(mid){
+  if(PL_CID!==CID) return '';
+  const x=stuMf(mid), lk=!!PL.locked, last=mid===MIDS[MIDS.length-1];
+  let h='<div class="sub-entry" style="margin-top:12px;"><b>💬 Feedback and evaluation for this module</b>';
+  if(x.fb) h+='<p class="note" style="margin-top:6px;">Written feedback from your assessor:</p>'+mfFbTable(x.fb, (results.marks||{})[mid])+sigHtml(x.fb.sig)
+      +(x.ack? '<p class="sm" style="margin-top:6px;">✔ You answered and signed this feedback. <a href="#" onclick="openPoeForm(\'modAck\',\''+mid+'\');return false;">View</a></p>'
+        : lk? '' : '<div class="btnrow"><button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer and sign the feedback</button></div>');
+  else h+='<p class="sm" style="margin-top:6px;">⏳ Your assessor is writing your feedback on this module. It will appear here; then you answer and sign it.</p>';
+  h+= x.ev? '<p class="sm" style="margin-top:6px;">✔ You evaluated this module. Thank you!</p>'
+    : lk? '' : '<div class="btnrow"><button class="btn small'+(x.fb&&!x.ack?' secondary':'')+'" onclick="openPoeForm(\'modEval\',\''+mid+'\')">📝 Evaluate this module (1 minute)</button></div>'
+      +(last? '' : '<p class="sm">The next module opens once you have evaluated this one.</p>');
+  return h+'</div>';
+}
+// Student: everything still to do, above the module list (also for modules finished before 30 Nov).
+function mfCallout(){
+  if(PL_CID!==CID || PL.locked) return '';
+  const todo=[];
+  mfDone(results, MIDS).forEach(m=>{ const x=stuMf(m);
+    if(!x.ev) todo.push('<button class="btn small" onclick="openPoeForm(\'modEval\',\''+m+'\')">📝 Evaluate '+esc(modTitle(m).split(':')[0])+'</button>');
+    if(x.fb && !x.ack) todo.push('<button class="btn small secondary" onclick="openPoeForm(\'modAck\',\''+m+'\')">💬 Answer the feedback on '+esc(modTitle(m).split(':')[0])+'</button>'); });
+  if(!todo.length) return '';
+  return '<div class="callout" style="margin-top:10px;"><b>💬 Module feedback and evaluations: '+todo.length+' to do</b><br><span class="sm">For every module you finish, your assessor gives you written feedback and you tell us what you thought of the module. Both go into your Portfolio of Evidence.</span><div class="btnrow">'+todo.join('')+'</div></div>';
+}
+// Staff: the draft for one module (modfb/, staff only).
+async function mfDraft(cid, uid, mid){
+  const k=cid+'_'+uid+'_'+mid; if(TS.D && TS.D[k]) return TS.D[k];
+  try{ const s=await getDoc(doc(db,'modfb',k)); return s.exists()? s.data() : null; }catch(e){ return null; }
+}
+const MF_SRC={ai:'🤖 Drafted by the AI from the marked test and your marking comments. Read it, change anything, then sign.',
+  prior:'📋 This module was recorded as competent before the online portal, so there was no test for the AI to read. The draft is a short standard text: add your own feedback, then sign.',
+  plain:'📋 Filled in from your own marking comments. Check it, then sign.',
+  error:'⚠️ The AI could not draft this one, so your marking comments are filled in. You can try the AI again or write it yourself.'};
+async function mfStaffHtml(uid, mid, rec, ro){
+  const mk=((S.res[CID+'_'+uid]||{}).marks||{})[mid];
+  let h='<p class="note"><b>'+esc(modTitle(mid))+'</b>'+(mk?' · '+esc(mfResult(mk)):'')+'</p>';
+  let v=rec.v;
+  if(!ro){
+    const d=await mfDraft(CID, uid, mid);
+    if(!v){ v=Object.assign({how:formDef('modFb').fields[3].o[0]}, (d&&d.result)||{}); }
+    h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ The AI is drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No AI draft yet. Write the feedback yourself, or click "Draft with AI".')
+      +(rec.v? '<br><span class="sm">These boxes show what you saved earlier.</span>' : '')
+      +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn ghost small" onclick="mfRedraft(\''+CID+'\',\''+uid+'\',\''+mid+'\')">🤖 '+(d?'Draft with AI again':'Draft with AI')+'</button></div></div>';
+  }
+  return h+fieldsHtml('pf-', formDef('modFb').fields, v||{}, ro);
+}
+window.mfRedraft = async (cid, uid, mid)=>{
+  if(!confirm('Ask the AI for a new draft of this feedback? The boxes are replaced with the new draft (nothing is saved until you click Save).')) return;
+  toast('The AI is drafting the feedback (about a minute)…');
+  try{
+    const r=await httpsCallable(fns,'modFeedbackDraft',{timeout:300000})({cid, uid, mid});
+    if(r.data && r.data.status==='signed'){ toast('This feedback is already signed.'); return; }
+    const s=await getDoc(doc(db,'modfb',cid+'_'+uid+'_'+mid)), d=s.exists()? s.data() : null;
+    if(!d || !d.result){ toast('No draft came back: '+((r.data&&r.data.status)||'')); return; }
+    if(TS.D) TS.D[cid+'_'+uid+'_'+mid]=d;
+    if(PF && PF.F==='modFb' && PF.sub===mid && PF.uid===uid) ['good','develop','next'].forEach(k=>{ const el=$('pf-'+k); if(el) el.value=d.result[k]||''; });
+    toast(d.status==='error'? 'The AI could not draft it: '+(d.error||'') : 'New draft filled in. Check it, then Save and sign.');
+  }catch(e){ console.warn(e); toast('The AI draft failed: '+(e.code||e.message)); }
+};
+// Staff: every completed module without a draft, drafted on the server (the backfill).
+let MF_BUSY=false, MF_AUTO=false;
+function mfMissing(){
+  if(!TS.D) return [];
+  const out=[];
+  S.enrol.filter(e=>e.active!==false).forEach(e=>courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{
+    const A=((TS.A[poeKey(c,e.uid)]||{}).f||{}).modFb||{};
+    mfDone(S.res[c+'_'+e.uid], stuSummary(e,c).mids).forEach(m=>{ const d=TS.D[c+'_'+e.uid+'_'+m]; if(!mfSig(A[m]) && !(d && (d.status==='done'||d.status==='running'))) out.push(c+'_'+e.uid+'_'+m); });
+  }));
+  return out;
+}
+window.mfDraftAll = async quiet=>{
+  if(MF_BUSY) return; MF_BUSY=true; renderToSign();
+  try{
+    for(let i=0;i<6;i++){
+      const r=await httpsCallable(fns,'modFeedbackDraft',{timeout:560000})({all:true});
+      if(!r.data || !r.data.left) break;
+    }
+    if(!quiet) toast('AI drafts are ready on this list.');
+  }catch(e){ console.warn(e); if(!quiet) toast('The AI drafts failed: '+(e.code||e.message)); }
+  MF_BUSY=false; renderToSign();
+};
+// Staff: To sign rows for module feedback.
+function mfRows(e){
+  const rows=[];
+  courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{
+    const A=((TS.A[poeKey(c,e.uid)]||{}).f||{}).modFb||{};
+    mfDone(S.res[c+'_'+e.uid], stuSummary(e,c).mids).forEach(m=>{
+      if(mfSig(A[m])) return;
+      const d=(TS.D||{})[c+'_'+e.uid+'_'+m];
+      const why= A[m]&&A[m].v? 'You saved this feedback but have not signed it. The learner sees it only once you sign.'
+        : !d? 'No draft yet. The learner gets written feedback on this module once you sign it.'
+        : d.status==='running'? '⏳ The AI is drafting it.'
+        : d.status==='error'? 'The AI could not draft it; your marking comments are filled in. Check and sign.'
+        : d.source==='prior'? 'Module recorded as competent before the portal: add a few words of feedback and sign.'
+        : '🤖 AI draft ready from the marked test. Read it, change anything, then sign. The learner sees it only after you sign.';
+      rows.push({cid:c, F:'modFb', sub:m, title:'Module feedback: '+modTitle(m,c), why});
+    });
+  });
+  return rows;
+}
+// Staff: summary of all module evaluations (quality review and the site visit).
+window.mfSummary = async ()=>{
+  $('pfTitle').textContent='📊 Module evaluations by learners'; $('pfBody').innerHTML='<p class="note">Loading…</p>'; $('pfModal').hidden=false; PF=null;
+  let docs=[]; try{ const s=await getDocs(collection(db,'poeL')); docs=s.docs.map(d=>Object.assign({id:d.id}, d.data())); }catch(e){ $('pfBody').innerHTML='<p class="note">Could not load: '+esc(e.code||e.message)+'</p>'; return; }
+  const F=formDef('modEval').fields, R=F.filter(f=>f.t==='rate'), by={}, csv=[['Unit standard','Module','Learner','Date',...R.map(f=>f.l),'Best','Improve']];
+  docs.forEach(d=>{ const ev=((d.f||{}).modEval)||{}; const cid=d.cid||d.id.split('_')[0]; if(cid==='prog') return;
+    Object.entries(ev).forEach(([m,r])=>{ if(!r||!r.sig||!r.v) return; (by[cid]=by[cid]||{}); (by[cid][m]=by[cid][m]||[]).push({uid:d.uid, r});
+      const e=S.enrol.find(x=>x.uid===d.uid)||{};
+      csv.push([cdef(cid).code, modTitle(m,cid), e.name||e.email||'', fmtD(r.sig.at), ...R.map(f=>r.v[f.k]||''), r.v.best||'', r.v.better||'']); }); });
+  const avg=a=>{ const n=a.map(Number).filter(x=>x>0); return n.length? (n.reduce((s,x)=>s+x,0)/n.length) : null; };
+  const cell=x=>x==null? '—' : '<b style="color:'+(x>=4?'var(--ok)':x>=3?'var(--ink)':'var(--danger)')+'">'+x.toFixed(1)+'</b>';
+  let h='<p class="note">Every module evaluation the learners have signed, averaged per module (1 Poor to 5 Excellent), with their comments. Use it for the quality review and show it at the CATHSSETA site visit. <b>'+(csv.length-1)+'</b> evaluations so far.</p>'
+    +'<div class="btnrow"><button class="btn small ghost" onclick="mfCsv()">⬇️ Download all (spreadsheet)</button></div>';
+  window.__mfCsv=csv;
+  const cids=Object.keys(by).sort((a,b)=>cdef(a).order-cdef(b).order);
+  if(!cids.length) h+='<p class="note">No module evaluations yet. Learners fill one in after each module is marked competent.</p>';
+  cids.forEach(c=>{
+    const mids=Object.keys(by[c]).sort();
+    h+='<h3>'+usPill(c)+' '+esc(cdef(c).title)+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>Learners</th>'+R.map((f,i)=>'<th title="'+esc(f.l)+'">Q'+(i+1)+'</th>').join('')+'</tr>'
+      +mids.map(m=>{ const L=by[c][m]; return '<tr><td>'+esc(modTitle(m,c))+'</td><td>'+L.length+'</td>'+R.map(f=>'<td>'+cell(avg(L.map(x=>x.r.v[f.k])))+'</td>').join('')+'</tr>'; }).join('')+'</table></div>'
+      +'<p class="sm">'+R.map((f,i)=>'Q'+(i+1)+' = '+esc(f.l)).join(' · ')+'</p>';
+    const com=[]; mids.forEach(m=>by[c][m].forEach(x=>{ const e=S.enrol.find(y=>y.uid===x.uid)||{}; ['best','better'].forEach(k=>{ if((x.r.v[k]||'').trim()) com.push('<div class="sm" style="margin:3px 0;"><b>'+esc(modTitle(m,c).split(':')[0])+'</b> · '+esc(e.name||'')+' · '+(k==='best'?'👍 Best: ':'🛠 Improve: ')+esc(x.r.v[k])+'</div>'); }); }));
+    if(com.length) h+='<details class="modset"><summary>Comments ('+com.length+')</summary>'+com.join('')+'</details>';
+  });
+  $('pfBody').innerHTML=h;
+};
+window.mfCsv = ()=>{
+  const rows=window.__mfCsv||[]; const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')], {type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='LWEC module evaluations '+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+};
+// PoE PDF: the feedback, the learner's answer and the evaluation on the module's page.
+function prMf(m, A, L, mk){
+  const fb=(A.modFb||{})[m], ack=(L.modAck||{})[m], ev=(L.modEval||{})[m], fd=formDef('modFb');
+  let b='<h3>Assessor feedback on this module</h3>';
+  b+= fb && fb.v && fb.sig? '<table class="pr">'+(mk?'<tr><th style="width:38%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(fb.v[f.k]||'')+'</td></tr>').join('')+'</table>'
+      +'<div class="prsig"><i>'+esc(fd.sign)+'</i>'+sigHtml(fb.sig)+'</div>' : '<p class="prnote">Not signed by the assessor yet.</p>';
+  return b+prForm('modAck', ack, 'Learner response to the feedback')+prForm('modEval', ev, 'Learner evaluation of the module');
+}
 
 /* ---------- uploads into a PoE task slot ---------- */
 let poeSlot=null;
@@ -3744,23 +3950,29 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   let rec= ((store.f||{})[F])||{};
   if(F==='review') rec= sub? ((((store.f||{}).review||{}).items||{})[sub]||{}) : {};
   if(F==='revAck') rec= (((store.f||{}).revAck||{})[sub])||{};
+  if(fd.perMod) rec= ((((store.f||{})[F])||{})[sub])||{};
   const locked= !!(Ld.locked) && fd.who==='learner';
   const ro= !mine || locked;
   PF={F, sub, uid, cid, fd, ro};
   let h='<p class="note">'+esc(progSub(fd.intro||'', progFor(uid)))+'</p>'+textBlock((fd.text||[]).map(t=>progSub(t, progFor(uid))));
   if(fd.needs){ const need=((formDef(fd.needs).who==='learner'?Ld:Ad).f||{})[fd.needs]; if(need&&need.v) h+='<details class="modset" open><summary>'+esc(formDef(fd.needs).title)+'</summary>'+readOnlyForm(fd.needs, need)+'</details>'; }
   if(F==='revAck'){ const r=((((Ad.f||{}).review||{}).items||{})[sub])||{}; h+='<div class="modset">'+readOnlyForm('review', r)+'</div>'; }
+  if(fd.perMod && F!=='modFb') h+='<p class="note"><b>'+esc(modTitle(sub))+'</b></p>';
+  if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub]; const mk=staffUid? ((S.res[CID+'_'+uid]||{}).marks||{})[sub] : (results.marks||{})[sub];
+    if(!mfSig(fb)){ $('pfTitle').textContent=fd.title; $('pfBody').innerHTML='<p class="note">Your assessor has not signed the feedback on this module yet.</p>'; $('pfModal').hidden=false; return; }
+    h+='<div class="modset"><b>Your assessor\'s feedback</b>'+mfFbTable(fb, mk)+sigHtml(fb.sig)+'</div>'; }
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
   else if(fd.special==='log') h+=await logHtml(rec.v, ro, uid);
   else if(fd.special==='rep') h+=repHtml(rec.v, ro);
+  else if(fd.special==='modFb') h+=await mfStaffHtml(uid, sub, rec, ro);
   else if(fd.special==='review'){ h+=reviewSnapHtml(rec.snap||reviewSnap(uid)); h+=fieldsHtml('pf-', fd.fields, rec.v||(sub?{}:{date:new Date().toISOString().slice(0,10)}), ro); }
   if(fd.fields && !fd.special) h+=fieldsHtml('pf-', fd.fields, rec.v || inductDefaults(F, uid), ro);
   if(fd.after) h+=textBlock(fd.after);
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
-  $('pfTitle').textContent=fd.title+(staffUid? ' · '+(SP.name||'') : '');
+  $('pfTitle').textContent=fd.title+(fd.perMod? ' · '+modTitle(sub).split(':')[0] : '')+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
@@ -4159,7 +4371,7 @@ window.savePoeForm = async sign=>{
   if(sign && isMentor){
     const stu=S.enrol.find(x=>x.uid===uid);
     if(isOwnWork(stu)){ toast('This is your own work. Another assessor or moderator must sign it.'); return; }
-    const rb= F==='mod'? regBlock(assessor().name||profile.name,'mod') : ['plan','oral','obs','log','rep','appealDec'].includes(F)? regBlock(assessor().name||profile.name,'ass') : '';
+    const rb= F==='mod'? regBlock(assessor().name||profile.name,'mod') : ['plan','oral','obs','log','rep','appealDec','modFb'].includes(F)? regBlock(assessor().name||profile.name,'ass') : '';
     if(rb){ toast(rb); return; }
     if(F==='mod'){
       const hist=(S.res[cid+'_'+uid]||{}).hist||{}, mine=assessor().name||profile.name||'';
@@ -4176,13 +4388,14 @@ window.savePoeForm = async sign=>{
   let patch;
   if(F==='review'){ const id=sub||('r'+Date.now().toString(36)); rec.snap=reviewSnap(uid); patch={f:{review:{items:{[id]:rec}}}}; PF.sub=id; }
   else if(F==='revAck') patch={f:{revAck:{[sub]:rec}}};
+  else if(fd.perMod) patch={f:{[F]:{[sub]:rec}}};
   else patch={f:{[F]:rec}};
   if(!sig) patch=JSON.parse(JSON.stringify(patch));
   try{
     // a full rewrite of the form so stale signatures never remain on changed content
     const ref=doc(db,coll,key);
     await setDoc(ref, Object.assign({uid, cid, updatedAt:serverTimestamp()}, patch), {merge:true});
-    if(!sig && F!=='review' && F!=='revAck') await updateDoc(ref, {['f.'+F+'.sig']:deleteField()}).catch(()=>{});
+    if(!sig && F!=='review' && F!=='revAck') await updateDoc(ref, {[fd.perMod? 'f.'+F+'.'+sub+'.sig' : 'f.'+F+'.sig']:deleteField()}).catch(()=>{});
     toast(sig? 'Signed and saved ✔' : 'Saved (not signed yet).');
     closePoeForm(); if(isMentor && SP.uid) staffPoeLoad(SP.uid);
   }catch(e){ console.warn(e); toast('Could not save: '+(e.code||e.message)); }
@@ -4305,11 +4518,15 @@ function renderStaffPoe(){
 function staffItemExtra(it){
   if(it.kind==='third'){ const fs=SP.fb.filter(f=>f.type===it.ftype); return fs.map(f=>'<div class="sm">'+((SP.resp[f.id]||[]).length)+' received · <a href="#" onclick="showShare(\''+f.id+'\',\''+it.ftype+'\',\''+esc(SP.name).replace(/'/g,'')+'\');return false;">show link</a>'+((SP.resp[f.id]||[]).length?' · <a href="#" onclick="viewResp(\''+f.id+'\');return false;">read</a>':'')+'</div>').join(''); }
   if(it.kind==='upload'){ const ev=SP.ctx.ev.filter(e=>e.slot===it.id); return ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a> '+evReviewPill(e)+(e.review&&e.review.status?'':' <button class="btn small secondary" style="padding:3px 10px;" onclick="reviewEvidence(\''+e.id+'\',\'accepted\').then(()=>staffPoeLoad(SP.uid))">✔ Accept</button>')+'</div>').join(''); }
+  if(it.form==='modFb'||it.form==='modEval'){ const A=(SP.A.f||{}), L=(SP.L.f||{}); return mfDone(SP.ctx.res, SP.ctx.mids).map(m=>{ const nm=esc(modTitle(m).split(':')[0]), fb=(A.modFb||{})[m], ack=(L.modAck||{})[m], ev=(L.modEval||{})[m];
+    return '<div class="sm" style="margin-top:3px;">'+nm+': '+(it.form==='modEval'? (mfSig(ev)? '✔ <a href="#" onclick="openPoeForm(\'modEval\',\''+m+'\',\''+SP.uid+'\');return false;">evaluated '+fmtD(ev.sig.at)+'</a>' : 'not evaluated yet')
+      : '<a href="#" onclick="openPoeForm(\'modFb\',\''+m+'\',\''+SP.uid+'\');return false;">'+(mfSig(fb)? '✔ feedback signed '+fmtD(fb.sig.at) : '<b>feedback to sign</b>')+'</a> · learner '+(mfSig(ack)? '<a href="#" onclick="openPoeForm(\'modAck\',\''+m+'\',\''+SP.uid+'\');return false;">answered '+fmtD(ack.sig.at)+'</a>' : 'has not answered yet'))+'</div>'; }).join(''); }
   if(it.form==='review'){ const rv=Object.entries(((SP.A.f||{}).review||{}).items||{}); return rv.map(([id,r])=>'<div class="sm"><a href="#" onclick="openPoeForm(\'review\',\''+id+'\',\''+SP.uid+'\');return false;">Review '+esc((r.v||{}).date||'')+'</a> · learner '+((((SP.L.f||{}).revAck||{})[id]||{}).sig?'signed':'not signed yet')+'</div>').join(''); }
   return '';
 }
 function staffItemBtns(it, st){
   const F=it.form, fd=formDef(F)||{};
+  if(fd.perMod) return '';
   if(it.kind==='assessor' && F==='review') return '<button class="btn small" onclick="openPoeForm(\'review\',null,\''+SP.uid+'\')">+ New progress review</button>';
   if(it.kind==='assessor') return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\',null,\''+SP.uid+'\')">'+(st.s==='done'?'View or change':'Fill in and sign')+'</button>';
   if(it.kind==='learner' && F==='appeal') return ((SP.L.f||{}).appeal? '<button class="btn small ghost" onclick="openPoeForm(\'appeal\',null,\''+SP.uid+'\')">Read appeal</button><button class="btn small" onclick="openPoeForm(\'appealDec\',null,\''+SP.uid+'\')">Decide</button>' : '');
@@ -4438,6 +4655,7 @@ window.printPoE = async uid=>{
           +'<table class="pr"><tr><th>#</th><th>Question</th><th>Learner\'s answer</th><th>Outcomes</th><th>Mark</th></tr>'+a.qa.map(q=>'<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;">'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+(q.a==null?'(not answered)':esc(q.a))+(q.note?'<br><i>Assessor: '+esc(q.note)+'</i>':'')+'</td><td>'+esc((q.tags||[]).join(', '))+'</td><td>'+q.s+' / '+q.max+(q.s0!=null&&q.s0!==q.s?' (was '+q.s0+')':'')+'</td></tr>').join('')+'</table>' : '')
         +'<div class="prsig">'+sigHtml(sg? {name:a.by, png:sg.png, role:'Assessor'+(a.reg?' (reg. '+a.reg+')':''), at:a.at} : {name:a.by, role:'Assessor (marked online)', at:a.at})+'</div>';
     });
+    if(passed[m]===true) b+=prMf(m, A, L, (r.marks||{})[m]);
     return prPage((m===last?'4. Summative: ':'3. Formative: ')+modTitle(m), sub, b);
   };
   h+=prPage('3. Formative assessment: summary', sub, '<table class="pr"><tr><th>Module</th><th>First opened</th><th>Video watched</th><th>Attempts</th><th>Outcome</th><th>Date</th><th>Assessor</th></tr>'
