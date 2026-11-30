@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wildlife-sighting-v6';
+const CACHE_NAME = 'wildlife-sighting-v7';
 const urlsToCache = [
   './',
   './index.html',
@@ -58,16 +58,20 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (isLiveBackend(url)) return; // let Firebase and map tiles talk directly
 
+  // Our own pages AND our own code and data (.js, .css, .json, .webmanifest) are network-first.
+  // They change with every portal update, and a page must never run with an older cached copy of
+  // its modules (a new page importing from an old poe-*.js stops on the loading screen).
   const isPage = request.mode === 'navigate'
-    || url.pathname.endsWith('.html')
-    || url.pathname.endsWith('.htm')
+    || /\.(html?|m?js|css|json|webmanifest)$/i.test(url.pathname)
     || url.pathname.endsWith('/');
 
   if (url.origin === location.origin && isPage) {
-    // Network-first for our pages: students get updates immediately when
-    // online, and the cached copy when offline.
+    // Network-first: students get updates immediately when online, and the
+    // cached copy when offline.
+    // cache: 'no-cache' asks the server whether the file changed (a quick 304 if not), so the
+    // browser's own 10-minute copy is not used either.
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -82,7 +86,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Everything else (libraries, images): cache-first with background fill.
+  // Everything else (CDN libraries with fixed versions, images): cache-first with background fill.
   event.respondWith(
     caches.match(request).then(hit => {
       if (hit) return hit;
