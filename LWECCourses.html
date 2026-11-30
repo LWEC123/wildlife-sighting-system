@@ -801,6 +801,8 @@ function showTab(t){
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
   TABS.forEach(x=>{ $('tab-'+x).hidden=(x!==t); });
   $('staffBar').hidden=!(isMentor && (t==='monitor'||t==='setup'));
+  if(isMentor && (t==='monitor'||t==='setup')) fillStaffCourses();
+  if(isMentor && t==='monitor') renderMonitor();
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
 }
@@ -1991,9 +1993,16 @@ function startStaff(){
   monTimer=setInterval(()=>{ if(!$('tab-monitor').hidden) renderMonitor(); }, 30000);
 }
 let monTimer=null;
+// "All students" on the Student monitor (Zeriah, 30 Nov 2026): lists every student on every
+// programme with their progress on each of their unit standards. It is the monitor's default.
+// Course setup still needs one unit standard, so it keeps CID and never shows the All option.
+let MON_ALL=true;
+const ALL_COLOUR='#3a4149';
+function monAll(){ return MON_ALL && isMentor && !$('tab-monitor').hidden; }
 function fillStaffCourses(){
-  const sel=$('stCourse'), ids=courseIds(true);
-  sel.innerHTML=ids.map(c=>'<option value="'+c+'"'+(c===CID?' selected':'')+' style="color:'+usColour(c)+';font-weight:700;">● '+esc(cdef(c).title)+(cdef(c).published===false?' (hidden from students)':'')+'</option>').join('');
+  const sel=$('stCourse'), ids=courseIds(true), all=monAll();
+  sel.innerHTML=(!$('tab-monitor').hidden? '<option value="__all"'+(all?' selected':'')+' style="color:'+ALL_COLOUR+';font-weight:700;">● All students (every programme and unit standard)</option>' : '')
+    +ids.map(c=>'<option value="'+c+'"'+(c===CID&&!all?' selected':'')+' style="color:'+usColour(c)+';font-weight:700;">● '+esc(cdef(c).title)+(cdef(c).published===false?' (hidden from students)':'')+'</option>').join('');
   sel.disabled=BULK_BUSY; paintCourse();
 }
 // One colour per unit standard (all pass white-text contrast of 6:1 or better). Unknown ones get a stable colour from the spare list.
@@ -2005,8 +2014,9 @@ function usNum(cid){ return 'US '+String(cid||'').replace(/^us/i,''); }
 function usPill(cid){ return '<span class="uspill" style="background:'+usColour(cid)+'">'+esc(usNum(cid))+'</span>'; }
 function paintCourse(){
   if(!CID) return;
-  document.documentElement.style.setProperty('--us', usColour(CID));
-  if($('stPill')) $('stPill').textContent=usNum(CID);
+  const all=monAll();
+  document.documentElement.style.setProperty('--us', all? ALL_COLOUR : usColour(CID));
+  if($('stPill')) $('stPill').textContent= all? 'All students' : usNum(CID);
   if($('bulkBtnUs')) $('bulkBtnUs').textContent=' to '+usNum(CID);
 }
 let BULK_BUSY=false;
@@ -2037,7 +2047,8 @@ function migrateLinks(cid, docs){
 }
 window.pickStaffCourse = cid=>{
   if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Change the unit standard when it has finished.'); fillStaffCourses(); return; }
-  useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses(); $('stuPoe').hidden=true;
+  if(cid==='__all'){ MON_ALL=true; fillStaffCourses(); renderMonitor(); return; }
+  MON_ALL=false; useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses(); $('stuPoe').hidden=true;
   renderMonitor(); if(!$('tab-setup').hidden) renderSetup();
 };
 
@@ -2070,8 +2081,52 @@ function busyText(x){
   return 'Module '+n+(on?' ('+esc(on)+')':'')+' · '+esc(what)+' <span class="sm">('+ago(x.cur.at)+')</span>';
 }
 
+// One student's progress on every unit standard of their programme, as coloured pills.
+function allProg(e){
+  return courseIds(true).filter(c=>allowedFor(e,c)).map(c=>{ const x=stuSummary(e,c), n=x.mids.length||1, off=(e.paused||{})[c];
+    return '<div style="display:flex;align-items:center;gap:6px;margin:2px 0;white-space:nowrap;">'+usPill(c)+' <span class="sm">'+x.done+'/'+x.mids.length+(x.done&&x.done===x.mids.length?' 🎉':'')+(off?' (paused)':'')+'</span>'
+      +'<div class="bar" style="height:6px;width:60px;margin:0;"><i style="width:'+Math.round(x.done/n*100)+'%;background:'+usColour(c)+'"></i></div></div>'; }).join('') || '<span class="sm">No unit standard published for this programme yet</span>';
+}
+// What the student did last, on whichever unit standard that was.
+function allBusy(e){
+  let best=null;
+  courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{ const x=stuSummary(e,c); if(x.cur && x.cur.mid && (!best || ms(x.cur.at)>ms(best.cur.at))) best=x; });
+  return best? usPill(best.cid)+' '+busyText(best) : '<span class="sm">Not started yet</span>';
+}
+function renderMonitorAll(){
+  const rows=S.enrol.map(e=>{ const cs=courseIds(true).filter(c=>allowedFor(e,c)), xs=cs.map(c=>stuSummary(e,c));
+    return {e, cs, xs, x:xs[0]||stuSummary(e,PK), waiting:xs.reduce((a,x)=>a+x.waiting.length,0), newEv:(xs[0]||stuSummary(e,PK)).newEv,
+      allDone: cs.length && xs.every(x=>x.mids.length && x.done===x.mids.length)}; });
+  const waiting=rows.reduce((a,r)=>a+r.waiting,0);
+  const progs={}; S.enrol.forEach(e=>{ const p=progOf(e); progs[p]=(progs[p]||0)+1; });
+  $('monStats').innerHTML=[
+    [S.enrol.filter(e=>e.active).length,'students with access'],[rows.filter(r=>r.x.online&&r.e.active).length,'online now'],[rows.filter(r=>r.x.lastSeen>Date.now()-7*86400000).length,'active this week'],[waiting,'tests to mark (all unit standards)'],[rows.filter(r=>r.allDone).length,'finished their whole programme']
+  ].concat(Object.keys(PROGS).filter(p=>progs[p]).map(p=>[progs[p], esc(PROGS[p].label)])).map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
+  $('classGrid').hidden=true;
+  if(!rows.length){ $('monTable').innerHTML='<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
+  $('monTable').innerHTML='<tr><th>Student</th><th>Programme</th><th>Last on</th><th>Busy with (latest)</th><th>Progress per unit standard</th><th>This week (all courses)</th><th>Total time (all courses)</th><th>Sessions (all, 90 days)</th></tr>'
+    +rows.map(r=>'<tr class="click" onclick="openStuAll(\''+r.e.uid+'\')">'
+      +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
+      +'<td class="sm">'+esc(PROGS[progOf(r.e)].label)+'</td>'
+      +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
+      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+'</td>'
+      +'<td>'+allProg(r.e)+'</td>'
+      +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td></tr>').join('');
+  if(curStu) openStu(curStu, true);
+}
+// From the All view, open the student on the unit standard they worked on last (or their first one).
+window.openStuAll = uid=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  const cs=courseIds(true).filter(c=>allowedFor(e,c)); if(!cs.length){ toast('No unit standard of this student\'s programme is set up yet.'); return; }
+  let best=cs[0], t=-1; cs.forEach(c=>{ const x=stuSummary(e,c), a=x.cur&&x.cur.mid? ms(x.cur.at) : 0; if(a>t){ t=a; best=c; } });
+  if(best!==CID && !BULK_BUSY){ useCourse(best); setupDirty=false; listenModules(); $('stuPoe').hidden=true; }
+  openStu(uid);
+};
+// In the student's detail: show the modules of another unit standard without leaving All students.
+window.stuCourse = (uid,c)=>{ if(BULK_BUSY){ toast('Wait: the course folder is still uploading.'); return; } useCourse(c); setupDirty=false; listenModules(); $('stuPoe').hidden=true; if(!monAll()) fillStaffCourses(); openStu(uid); if(!monAll()) renderMonitor(); };
 function renderMonitor(){
   if(!isMentor || !CID) return;
+  if(monAll()) return renderMonitorAll();
   const rows=S.enrol.filter(e=>allowedFor(e,CID)).map(e=>Object.assign({e}, stuSummary(e)));
   const online=rows.filter(r=>r.online&&r.e.active).length;
   const waiting=courseIds(true).reduce((a,c)=>a+S.enrol.reduce((b,e)=>b+(allowedFor(e,c)? stuSummary(e,c).waiting.length : 0),0),0);
@@ -2201,7 +2256,9 @@ window.openStu = (uid, quiet)=>{
     +'<div class="statgrid"><div class="stat"><b>'+x.done+'/'+NMODS+'</b><span>'+esc(course.code)+' modules competent</span></div><div class="stat"><b>'+fmtDur(x.allSec)+'</b><span>total time (all unit standards)</span></div><div class="stat"><b>'+x.sess.length+'</b><span>sessions (90 days)</span></div><div class="stat"><b>'+(x.online?'Now':esc(ago(x.lastSeen)))+'</b><span>last on</span></div></div>'
     +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Access</th></tr>'
     +courseIds(true).map(c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
-      return '<tr><td>'+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td><td>'
+      if(!allowedFor(e,c) && !y.done && !y.cur) return '';
+      return '<tr'+(c===CID?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')
+        +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td><td>'
         +(off?'<span class="pill bad">Paused</span> ':'<span class="pill ok">Open</span> ')
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; }).join('')
     +'</table></div>'
@@ -3507,6 +3564,16 @@ window.printPoE = async uid=>{
 
 /* ---------- CSV ---------- */
 window.exportCSV = ()=>{
+  if(monAll()){
+    const cs=courseIds(true), lines=[['Student','Email','Programme','Access','Agreement signed','Last on','Tests to mark','Time this week, all courses (min)','Total time, all courses (min)','Sessions, all courses (90 days)'].concat(cs.map(c=>usNum(c)+' modules competent'))];
+    S.enrol.forEach(e=>{ const x=stuSummary(e,PK);
+      lines.push([e.name||'', e.email||'', PROGS[progOf(e)].label, e.active?'on':'paused', S.agree[e.uid]?fmtD(S.agree[e.uid].at):'no', x.lastSeen?new Date(x.lastSeen).toLocaleString('en-ZA'):'never',
+        cs.reduce((a,c)=>a+(allowedFor(e,c)?stuSummary(e,c).waiting.length:0),0), Math.round(x.weekSec/60), Math.round(x.allSec/60), x.sess.length]
+        .concat(cs.map(c=>{ if(!allowedFor(e,c)) return 'not on programme'; const y=stuSummary(e,c); return y.done+'/'+y.mids.length; }))); });
+    const csv=lines.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+    a.download='LWEC-student-monitor-all-students-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); return;
+  }
   const head=['Student','Email','Access','Agreement signed','Last on','Busy with','Modules competent','Tests to mark','Time this week, all courses (min)','Time on unit standard (min)','Sessions, all courses (90 days)'].concat(MIDS.map((m,i)=>'Module '+(i+1)));
   const lines=[head];
   S.enrol.filter(e=>allowedFor(e,CID)).forEach(e=>{
