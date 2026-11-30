@@ -177,6 +177,8 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
   .prtext p{font-size:9.5pt; margin:1.5mm 0;} .prnote{font-size:9.5pt; color:#444; font-style:italic;}
   .prsig{margin-top:3mm; font-size:9pt;} .sigbox{border:1px solid #999; padding:2mm; display:flex; gap:4mm; align-items:center; margin-top:2mm; page-break-inside:avoid; font-size:9pt;}
   .sigbox img{height:14mm; width:auto;} .pr-page h3{font-size:11pt; margin:4mm 0 1.5mm; color:#1e3a2a;}
+  @page land{size:A4 landscape;} .pr-page.land{page:land; padding:8mm;}
+  table.pr.att th, table.pr.att td{padding:1.5pt 2pt; font-size:7.5pt; text-align:center;} table.pr.att td.l, table.pr.att th.l{text-align:left;}
   .slip .c{font-family:Consolas,monospace; font-size:18pt; font-weight:700; letter-spacing:3px;}
 }
 /* protected viewing */
@@ -329,6 +331,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
     </div>
     <div id="poeBox"></div>
+    <div id="attBox"></div>
     <div id="modList"></div>
   </div>
   <input type="file" id="poeFile" multiple hidden accept="image/*,.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx,.mp4,.mov,video/mp4,video/quicktime,audio/*" onchange="poeFileChosen(this)">
@@ -368,11 +371,21 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div class="btnrow">
       <button class="btn small ghost" onclick="exportCSV()">⬇️ Download as spreadsheet (CSV)</button>
       <button class="btn small ghost" onclick="printInductReg()">📋 Induction attendance register (PDF)</button>
+      <button class="btn small ghost" onclick="toggleAtt()">🗓️ Attendance registers</button>
       <span class="sm">"Online now" means active on the course in the last 2 minutes. Time is only counted while a student is actually using the page (it stops after 10 idle minutes).</span>
     </div>
   </div>
   <div class="card">
     <div class="tablewrap"><table class="t" id="monTable"></table></div>
+  </div>
+  <div class="card" id="attCard" hidden>
+    <h2>🗓️ Attendance registers</h2>
+    <p class="note">Learners study online, so the portal keeps their attendance by itself: every day they sign in, the time they started, their last activity, the time they were actively busy (it stops after 10 idle minutes) and the modules they worked on. Times come from the server, so they cannot be changed. Each learner confirms their own register online once a month is over, and you sign it here. No paper.</p>
+    <div class="btnrow"><label class="sm" for="attMonth" style="margin:0;"><b>Month</b></label><select id="attMonth" onchange="attShow()" style="width:auto;"></select>
+      <button class="btn small" onclick="printAtt('class')">📋 Class register (PDF)</button>
+      <button class="btn small secondary" onclick="printAtt('each')">📄 Each learner's register (PDF)</button>
+      <button class="btn small ghost" onclick="signAtt()">✍️ Sign this month's registers</button></div>
+    <div id="attPrev" style="margin-top:8px;"></div>
   </div>
   <div class="card" id="classGrid" hidden></div>
   <div class="card" id="stuDetail" hidden></div>
@@ -533,6 +546,7 @@ import { POE_STEPS } from "./poe-steps.js";
 import { lpaDocx, saId, lpaCompare } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
+import { dayKey, monthRange, monthLabel, dayLabel, hhmm, monthsUpTo, monthOf, prevMonth, learnerDays, learnerActs, learnerSecs, totals as attTotals, REG_START } from "./attendance.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
@@ -990,7 +1004,7 @@ function renderCourse(){
       +'</div>';
   }).join('');
   // keep a playing video alive: only re-render the list when nothing is playing
-  renderStuPoe();
+  renderStuPoe(); renderAttLearner();
   if(!anyPlaying()) { flushVideo(); players={}; keepInputs('modList', ()=>{ $('modList').innerHTML=html; });
     if(openMid){ mountPlayer(openMid); if($('af-'+openMid) && !AF[CID+'/'+openMid]) loadForm(openMid); if($('ot-'+openMid)){ if(OT[CID+'/'+openMid]) drawTest(openMid); else loadTest(openMid); } } }
 }
@@ -2056,7 +2070,8 @@ async function startTracking(){
     if(document.visibilityState!=='visible' && !v) return;
     if(Date.now()-lastAct>IDLE_MS && !v) return;
     if(sessRef) updateDoc(sessRef,{last:serverTimestamp(), sec:increment(BEAT_S)}).catch(e=>console.warn(e));
-    saveProg({lastSeen:serverTimestamp(), totalSec:increment(BEAT_S)});
+    // days.<SA date>.<module open, or _ for the course page>: active seconds, for the attendance register
+    saveProg({lastSeen:serverTimestamp(), totalSec:increment(BEAT_S), days:{[dayKey(Date.now())]:{[openMid||'_']:increment(BEAT_S)}}});
   }, BEAT_S*1000);
 }
 function stopTracking(){ if(beat){ clearInterval(beat); beat=null; } sessRef=null; tracking=false; }
@@ -4030,6 +4045,184 @@ window.printInductReg = async ()=>{
   await Promise.all([...document.querySelectorAll('#slips img')].map(i=>i.complete?0:new Promise(r=>{ i.onload=i.onerror=r; setTimeout(r,8000); })));
   window.print();
 };
+/* ---------- Attendance registers (CATHSSETA finding: no attendance registers) ----------
+   Built from what the portal already records (attendance.js): sign-in sessions with server times,
+   module work and uploads. Staff print a class register (one line per learner, one column per day)
+   and each learner's register (one line per day) for a month. Each learner confirms their own month
+   online (poeL/prog_<uid>.att.<YYYY-MM>), and the facilitator signs once for all learners
+   (poeA/prog_<uid>.att.<YYYY-MM>). Months can be signed once they are over. */
+function attStudents(){ return S.enrol.filter(e=>!isOwnWork(e) && (!STAFF_PROG || progOf(e)===STAFF_PROG)).slice().sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email))); }
+function attModName(cid, mid){
+  if(cid==='ev') return 'Evidence file'+(mid&&mid!=='file'? ' ('+usNum(mid.replace(/^US/i,''))+')' : '');
+  if(!mid || mid==='_') return usNum(cid)+' (unit standard page)';
+  try{ return usNum(cid)+' '+modTitle(mid, cid); }catch(e){ return usNum(cid)+' '+mid; }
+}
+function attModsTxt(r){
+  const m=r.mods.filter(x=>x.cid);
+  return m.length? m.map(x=>esc(attModName(x.cid,x.mid))+(x.sec?' ('+fmtDur(x.sec)+')':'')+(x.what.length?': '+esc(x.what.join(', ')):'')).join('<br>')
+    : '<span style="color:#666">Signed in to the portal</span>';
+}
+function attRowsFor(uid, sess, ym){
+  const progs=Object.values(S.prog).filter(p=>p.uid===uid&&p.cid).map(p=>({cid:p.cid, p}));
+  const ev=S.evidence.filter(v=>v.uid===uid).map(v=>({at:ms(v.at), us:v.us, cid:v.cid, mid:v.mid}));
+  return learnerDays(sess.map(s=>({start:ms(s.start), last:ms(s.last), sec:s.sec||0, device:s.device})), learnerActs(progs, ev, ms, itemLabel), learnerSecs(progs), ym);
+}
+let ATT={ym:'', data:null};
+async function attData(ym){
+  const {from,to}=monthRange(ym);
+  let ss=[];
+  try{ const q=await getDocs(query(collection(db,'sessions'), where('start','>=',Timestamp.fromMillis(from)), where('start','<',Timestamp.fromMillis(to)))); ss=q.docs.map(d=>d.data()); }
+  catch(e){ console.warn('att sessions',e); toast('The sign-in records could not be read. Check your internet.'); }
+  const g=async (c,k)=>{ try{ const x=await getDoc(doc(db,c,k)); return x.exists()?x.data():{}; }catch(err){ return {}; } };
+  const data=await Promise.all(attStudents().map(async e=>{
+    const [u,L,A]=await Promise.all([g('users',e.uid), g('poeL',poeKey('prog',e.uid)), g('poeA',poeKey('prog',e.uid))]);
+    const rows=attRowsFor(e.uid, ss.filter(s=>s.uid===e.uid), ym);
+    return {e, u, rows, tot:attTotals(rows), ls:(L.att||{})[ym]||null, fs:(A.att||{})[ym]||null};
+  }));
+  ATT={ym, data}; return data;
+}
+const attPad=n=>String(n).padStart(2,'0');
+function attSigMini(s){ return s? (s.png?'<img src="'+esc(s.png)+'" style="height:18px;display:block;margin:auto;">':'')+'<span style="font-size:7pt;">'+esc(s.name||'')+'<br>'+fmtD(s.at)+'</span>' : '—'; }
+function attClassTable(ym, data, cls){
+  const {days}=monthRange(ym), cols=[...Array(days)].map((_,i)=>i+1);
+  const wk=d=>{ const x=new Date(Date.UTC(+ym.slice(0,4), +ym.slice(5)-1, d)).getUTCDay(); return x===0||x===6; };
+  return '<table class="'+cls+'"><tr><th class="l">#</th><th class="l">Learner</th>'+cols.map(d=>'<th'+(wk(d)?' style="background:#ddd6c2"':'')+'>'+d+'</th>').join('')+'<th>Days</th><th>Time</th><th class="l">Learner confirmed</th></tr>'
+    +data.map((r,i)=>{ const by={}; r.rows.forEach(x=>by[x.day]=x);
+      return '<tr><td>'+(i+1)+'</td><td class="l">'+esc(r.u.name||r.e.name||r.e.email)+'</td>'
+        +cols.map(d=>{ const x=by[ym+'-'+attPad(d)]; return '<td'+(wk(d)?' style="background:#f1ede2"':'')+'>'+(x? (x.sec>=60? Math.round(x.sec/60) : '✓') : '')+'</td>'; }).join('')
+        +'<td>'+r.tot.days+'</td><td>'+fmtDur(r.tot.sec)+'</td><td>'+attSigMini(r.ls)+'</td></tr>'; }).join('')
+    +'</table>';
+}
+function attFacSig(data){
+  const f=data.map(r=>r.fs).filter(Boolean); if(!f.length) return sigHtml(null,'Facilitator: not signed yet');
+  const by={}; f.forEach(s=>{ by[(s.name||'')+'|'+fmtD(s.at)]=s; });
+  return Object.values(by).map(s=>sigHtml(s)).join('')+(f.length<data.filter(r=>r.rows.length).length? '<p class="prnote">Some learners\' registers are not signed by the facilitator yet.</p>' : '');
+}
+const ATT_NOTE='Figures are minutes actively busy on the LWEC Learning Portal that day (time stops after 10 idle minutes and while the page is hidden). ✓ = activity recorded, under a minute of active time. Times are recorded by the server and cannot be changed. Records start on '+REG_START.split('-').reverse().join('/')+', the day the portal opened.';
+function attProgName(){ return STAFF_PROG? PROGS[STAFF_PROG].name : 'All programmes on the LWEC Learning Portal'; }
+function attClassPage(ym, data){
+  return '<div class="pr-page land"><div class="pr-h"><img src="icons/lwec-logo.png" style="height:40px;"><h1>Learner attendance register: '+esc(monthLabel(ym))+'</h1><div class="sub">'+esc(PROVIDER)+'</div></div>'
+    +'<table class="pr"><tr><th style="width:18%">Programme</th><td>'+esc(attProgName())+'</td><th style="width:12%">Learners</th><td>'+data.length+'</td></tr>'
+    +'<tr><th>Delivery</th><td colspan="3">Online, self-paced, on the LWEC Learning Portal (each learner on their own phone or computer). Practical and workplace days are recorded in the learner\'s Field Logbook and PoE.</td></tr></table>'
+    +attClassTable(ym, data, 'pr att')
+    +'<p style="font-size:8pt;margin-top:2mm;">'+esc(ATT_NOTE)+' Each learner\'s day-by-day register (sign-in times and modules) follows, or is in their PoE, section 1.</p>'
+    +'<h3>Facilitator</h3>'+attFacSig(data)
+    +'<p style="margin-top:2mm;font-size:8pt;">Compiled from the LWEC Learning Portal on '+new Date().toLocaleString('en-ZA')+'.</p></div>';
+}
+function attDayTable(rows){
+  const t=attTotals(rows);
+  return '<table class="pr"><tr><th>Date</th><th>Signed in</th><th>Last active</th><th>Active time</th><th>Modules and work done</th><th>Device</th></tr>'
+    +rows.map(x=>'<tr><td>'+esc(dayLabel(x.day))+'</td><td>'+esc(hhmm(x.first))+'</td><td>'+esc(hhmm(x.last))+'</td><td>'+(x.sec?fmtDur(x.sec):'✓')+'</td><td>'+attModsTxt(x)+'</td><td>'+esc(x.dev.join(', '))+'</td></tr>').join('')
+    +'<tr><th colspan="3">Total: '+t.days+' day'+(t.days===1?'':'s')+'</th><th>'+fmtDur(t.sec)+'</th><th colspan="2"></th></tr></table>';
+}
+function attLearnerPage(ym, r){
+  const e=r.e, u=r.u;
+  return '<div class="pr-page"><div class="pr-h"><img src="icons/lwec-logo.png" style="height:40px;"><h1>Learner attendance register</h1><div class="sub">'+esc(monthLabel(ym))+' · '+esc(PROVIDER)+'</div></div>'
+    +'<table class="pr"><tr><th>Learner</th><td>'+esc(u.name||e.name||e.email)+'</td><th>ID number</th><td>'+esc(u.idno||'')+'</td></tr><tr><th>Programme</th><td colspan="3">'+esc(PROGS[progOf(e)].name)+'</td></tr><tr><th>Delivery</th><td colspan="3">Online on the LWEC Learning Portal</td></tr></table>'
+    +(r.rows.length? attDayTable(r.rows) : '<p class="prnote">No attendance on the portal in this month.</p>')
+    +'<p style="font-size:8pt;">'+esc(ATT_NOTE)+'</p>'
+    +'<h3>Learner</h3>'+sigHtml(r.ls,'Learner: not confirmed yet')
+    +'<h3>Facilitator</h3>'+sigHtml(r.fs,'Facilitator: not signed yet')+'</div>';
+}
+window.toggleAtt = ()=>{
+  const c=$('attCard'); c.hidden=!c.hidden; if(c.hidden) return;
+  const sel=$('attMonth'), cur=sel.value;
+  sel.innerHTML=monthsUpTo(Date.now()).map(m=>'<option value="'+m+'">'+esc(monthLabel(m))+'</option>').join('');
+  if(cur) sel.value=cur;
+  attShow(); c.scrollIntoView({behavior:'smooth'});
+};
+window.attShow = async ()=>{
+  const ym=$('attMonth').value; $('attPrev').innerHTML='<p class="note">Loading '+esc(monthLabel(ym))+'…</p>';
+  const data=await attData(ym);
+  const on=data.filter(r=>r.rows.length), conf=on.filter(r=>r.ls).length, fac=on.filter(r=>r.fs).length;
+  $('attPrev').innerHTML='<p class="sm"><b>'+on.length+'</b> of '+data.length+' learners attended in '+esc(monthLabel(ym))+' · '+conf+' confirmed by the learner · '+fac+' signed by the facilitator'
+    +(ym>=monthOf(Date.now())? ' · <i>this month is not over yet, so it can be signed from the 1st of next month</i>' : '')+'</p>'
+    +'<div class="tablewrap"><style>#attPrev table.t td,#attPrev table.t th{padding:3px 4px;text-align:center;font-size:.78rem;}</style>'+attClassTable(ym, data, 't')+'</div><p class="sm">'+esc(ATT_NOTE)+'</p>';
+};
+window.printAtt = async kind=>{
+  const ym=$('attMonth').value; toast('Putting the register together…');
+  const data=ATT.ym===ym&&ATT.data? ATT.data : await attData(ym);
+  let h=attClassPage(ym, data);
+  if(kind==='each') h+=data.filter(r=>r.rows.length||r.ls).map(r=>attLearnerPage(ym, r)).join('');
+  $('slips').innerHTML=h;
+  await Promise.all([...document.querySelectorAll('#slips img')].map(i=>i.complete?0:new Promise(r=>{ i.onload=i.onerror=r; setTimeout(r,8000); })));
+  window.print();
+};
+window.signAtt = async ()=>{
+  const ym=$('attMonth').value;
+  if(ym>=monthOf(Date.now())){ toast('A month\'s registers can be signed once the month is over (from the 1st of next month).'); return; }
+  const data=await attData(ym), who=data.filter(r=>r.rows.length);
+  if(!who.length){ toast('No learner attended in '+monthLabel(ym)+'.'); return; }
+  const role=ROLE_LABEL[staffRole]||'Facilitator', reg=assessor().reg;
+  const s=await askSignature('I confirm that the attendance registers for '+monthLabel(ym)+' ('+who.length+' learner'+(who.length===1?'':'s')+') are a true record of the learners\' attendance on the LWEC Learning Portal.', role+(reg?' · Reg. '+reg:''));
+  if(!s) return;
+  const rec=sigRec(s, role+(reg?' (reg. '+reg+')':''));
+  try{
+    const b=writeBatch(db);
+    who.forEach(r=>b.set(doc(db,'poeA',poeKey('prog',r.e.uid)), {uid:r.e.uid, cid:'prog', att:{[ym]:Object.assign({days:r.tot.days, sec:r.tot.sec}, rec)}}, {merge:true}));
+    await b.commit(); toast('Signed: '+who.length+' register'+(who.length===1?'':'s')+' for '+monthLabel(ym)+'.'); attShow();
+  }catch(e){ console.warn('att sign',e); toast('Could not save the signature. Check your internet and try again.'); }
+};
+// Every day of one learner's attendance (all months), for the PoE PDF.
+async function attAllFor(uid){
+  let ss=[]; try{ const q=await getDocs(query(collection(db,'sessions'), where('uid','==',uid))); ss=q.docs.map(d=>d.data()); }catch(e){ console.warn('att sessions',e); }
+  return attRowsFor(uid, ss, '');
+}
+function attPoeHtml(rows, LPd, APd){
+  if(!rows.length) return '<p class="prnote">No attendance on the portal yet.</p>';
+  const by={}; rows.forEach(x=>{ (by[x.day.slice(0,7)]=by[x.day.slice(0,7)]||[]).push(x); });
+  return Object.keys(by).sort().map(ym=>'<h3>'+esc(monthLabel(ym))+'</h3>'+attDayTable(by[ym])
+    +'<div style="display:flex;gap:3mm;"><div style="flex:1">'+sigHtml(((LPd||{}).att||{})[ym],'Learner: not confirmed yet')+'</div><div style="flex:1">'+sigHtml(((APd||{}).att||{})[ym],'Facilitator: not signed yet')+'</div></div>').join('')
+    +'<p style="font-size:8pt;">'+esc(ATT_NOTE)+'</p>';
+}
+
+/* Learner: "My attendance register" on the unit standard page. The learner can read their own
+   progress documents (module time per day, what was opened and handed in) but not the sign-in list,
+   so their view shows days and module time; the staff register adds the sign-in times. */
+let ATTL={at:0, uid:'', progs:null, L:null, busy:false};
+async function attLoadLearner(){
+  ATTL.busy=true;
+  try{
+    const ids=courseIds(true);
+    const ps=await Promise.all(ids.map(async c=>{ try{ const x=await getDoc(doc(db,'progress',c+'_'+me.uid)); return x.exists()? {cid:c, p:x.data()} : null; }catch(e){ return null; } }));
+    let L={}; try{ const x=await getDoc(doc(db,'poeL',poeKey('prog',me.uid))); L=x.exists()?x.data():{}; }catch(e){}
+    ATTL={at:Date.now(), uid:me.uid, progs:ps.filter(Boolean), L, busy:false};
+  }catch(e){ console.warn('att learner',e); ATTL={at:Date.now(), uid:me.uid, progs:[], L:{}, busy:false}; }
+}
+function renderAttLearner(){
+  const box=$('attBox'); if(!box) return;
+  if(isMentor || !me || !enrol || !CID){ box.innerHTML=''; return; }
+  if((!ATTL.progs || ATTL.uid!==me.uid || Date.now()-ATTL.at>5*60000) && !ATTL.busy){ attLoadLearner().then(renderAttLearner); if(!ATTL.progs||ATTL.uid!==me.uid) return; }
+  if(!ATTL.progs) return;
+  const ev=(myEvidence||[]).map(v=>({at:ms(v.at), us:v.us, cid:v.cid, mid:v.mid}));
+  const rows=learnerDays([], learnerActs(ATTL.progs, ev, ms, itemLabel), learnerSecs(ATTL.progs), '');
+  if(!rows.length){ box.innerHTML=''; return; }
+  const by={}; rows.forEach(x=>{ (by[x.day.slice(0,7)]=by[x.day.slice(0,7)]||[]).push(x); });
+  const now=monthOf(Date.now()), att=(ATTL.L&&ATTL.L.att)||{};
+  const due=Object.keys(by).filter(m=>m<now && !att[m]);
+  let h='<details class="card" id="attDet"'+(window.__attOpen||due.length?' open':'')+' ontoggle="window.__attOpen=this.open"><summary style="cursor:pointer;"><h2 style="display:inline;">🗓️ My attendance register</h2>'
+    +(due.length? ' <span class="pill wait">'+due.length+' to sign</span>' : '')+'</summary>'
+    +'<p class="note" style="margin-top:8px;">The portal keeps your attendance by itself: the days you work on your course, and the time you spend on each module. Once a month is over, check it and sign it. It goes into your Portfolio of Evidence.</p>';
+  Object.keys(by).sort().reverse().forEach(m=>{
+    const t=attTotals(by[m]), s=att[m];
+    h+='<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+esc(monthLabel(m))+': '+t.days+' day'+(t.days===1?'':'s')+(t.sec?', '+fmtDur(t.sec)+' on modules':'')+'</div>'
+      +'<details><summary class="sm" style="cursor:pointer;">Show the days</summary><div class="sm">'+by[m].map(x=>'<div><b>'+esc(dayLabel(x.day))+'</b>: '+attModsTxt(x)+'</div>').join('')+'</div></details></div><div>'
+      +(s? '<span class="pill ok">✔ Signed '+fmtD(s.at)+'</span>' : m<now? '<button class="btn small" onclick="signAttL(\''+m+'\')">Check and sign</button>' : '<span class="pill">Sign from the 1st of next month</span>')+'</div></div>';
+  });
+  h+='</details>';
+  box.innerHTML=h;
+}
+window.signAttL = async ym=>{
+  const ev=(myEvidence||[]).map(v=>({at:ms(v.at), us:v.us, cid:v.cid, mid:v.mid}));
+  const rows=learnerDays([], learnerActs(ATTL.progs||[], ev, ms, itemLabel), learnerSecs(ATTL.progs||[]), ym), t=attTotals(rows);
+  const s=await askSignature('I confirm that I did my own learning on the LWEC Learning Portal on the '+t.days+' day'+(t.days===1?'':'s')+' shown in my attendance register for '+monthLabel(ym)+'.', 'Learner');
+  if(!s) return;
+  try{
+    await setDoc(doc(db,'poeL',poeKey('prog',me.uid)), {uid:me.uid, cid:'prog', att:{[ym]:Object.assign({days:t.days, sec:t.sec}, sigRec(s,'Learner'))}}, {merge:true});
+    toast('Thank you. Your attendance register for '+monthLabel(ym)+' is signed.');
+    ATTL.at=0; renderAttLearner();
+  }catch(e){ console.warn('att learner sign',e); toast('Could not save your signature. Check your internet and try again.'); }
+};
 /* Administration documents on file: the ticks fill in by themselves (poe-admin.js).
    Sources: (1) files in the learner's evidence file on the portal (any unit standard);
    (2) the learner's folder in 09 STUDENTS on the office computer: only the file NAMES are read,
@@ -4397,6 +4590,7 @@ window.printPoE = async uid=>{
     let b=prForm('induct', LP.induct)+prForm('inductA', AP.inductA)+prForm('popia', LP.popia)+prForm('cond', LP.cond)+prForm('needs', LP.needs);
     b+='<h3>Administration documents on file</h3>'+(AP.admin&&AP.admin.v? '<table class="pr">'+formDef('admin').fields.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+(AP.admin.v[f.k]?'✔ On file'+((AP.admin.v.src||{})[f.k]?'<br><span style="font-size:8.5pt;">'+esc(AP.admin.v.src[f.k])+'</span>':''):'Not on file')+'</td></tr>').join('')+'</table>'+sigHtml(AP.admin.sig,'NOT SIGNED') : '<p class="prnote">Not checked yet.</p>');
     h+=prPage('1. Learner administration', sub, b);
+    h+=prPage('1. Attendance register', sub, attPoeHtml(await attAllFor(uid), SP.LP, SP.AP));
   }
   if(ag) h+=prPage('1. Learning portal agreement', sub, String(ag.text||'').split('\n').map(t=>'<p style="margin-bottom:3mm;font-size:10pt;">'+esc(t)+'</p>').join('')
       +'<p style="margin-top:6mm;font-size:10pt;">Accepted online on <b>'+fmtDT(ag.at)+'</b>, signed by typing the name “<b>'+esc(ag.name)+'</b>”, from the account '+esc(ag.email||'')+'.</p>');
