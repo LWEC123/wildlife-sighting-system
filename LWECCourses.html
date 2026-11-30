@@ -529,8 +529,8 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
-import { lpaDocx, saId } from "./poe-lpa.js";
-import { ADMIN_RULES, adminFind, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
+import { lpaDocx, saId, lpaCompare } from "./poe-lpa.js";
+import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
@@ -3780,7 +3780,80 @@ async function lpaSetup(uid, saved, ro){
   (sig||$('pfBody').lastElementChild).insertAdjacentHTML('beforebegin', '<div class="callout" style="background:#eef3ec;"><b>The agreement</b>'
     +'<div class="btnrow"><button type="button" class="btn" onclick="lpaDownload()">📄 Download the agreement (Word)</button><button type="button" class="btn ghost" onclick="lpaUpload()">⬆️ Upload the signed agreement</button></div>'
     +'<div class="sm" id="lpaUps">'+(ups.length? 'Signed agreement on file: '+ups.map(e=>'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a>').join(', ') : 'No signed agreement uploaded yet.')+'</div>'
-    +'<p class="sm" style="margin-top:6px;">Still to write in by hand if empty: approval review date (7.6) and GPS coordinates (7.13, 8.11). Mark anything that does not apply "N/A". Attach the certified ID, certified highest qualification and the fixed-term contract (or confirmation of employment).</p></div>');
+    +'<p class="sm" style="margin-top:6px;">Still to write in by hand if empty: approval review date (7.6) and GPS coordinates (7.13, 8.11). Mark anything that does not apply "N/A". Attach the certified ID, certified highest qualification and the fixed-term contract (or confirmation of employment).</p></div>'
+    +'<div class="callout" style="background:#f3f0e6;"><b>CIMS helpers</b>'
+    +'<details id="lpaCopy" ontoggle="if(this.open) lpaCopyShow()"><summary style="cursor:pointer;margin-top:6px;">⧉ Copy for CIMS: each detail with a copy button</summary><div id="lpaCopyList" class="sm"></div></details>'
+    +'<div class="btnrow"><button type="button" class="btn ghost" onclick="lpaFind()">🔎 Find the signed agreement in the learner\'s folder</button><button type="button" class="btn ghost" onclick="lpaCheckPick()">🔍 Check a CIMS PDF against these details</button></div>'
+    +'<div class="sm" id="lpaFindMsg"></div><div id="lpaCheck" class="sm"></div></div>');
+}
+/* CIMS helpers. (1) Copy for CIMS: every detail on the form with a copy button, for typing the learner
+   into CIMS. (2) Find the signed agreement: looks in the learner's folder in 09 STUDENTS (the folder chosen
+   once on the admin documents form) for agreement files, offers one click to upload them (slot ADM-LPA).
+   (3) Check a CIMS PDF: reads the text of the agreement PDF that CIMS generates (pdf.js, nothing is
+   uploaded for this) and shows which portal details appear in it. A scan has no text: check it by eye. */
+const LPA_COPY=['name','idno','passport','dob','sex','race','raceOther','dis','disTxt','school','schoolYr','schoolArea','home','post','muni','urban','email','phone','lang','citizen','citTxt','gName','gId','gAddr','gPost','gTel','gEmail','ptype','start','end','amount','desig'];
+function lpaVals(){ const v=readFields('pf-', formDef('lpaA').fields); const parts=String(v.name||'').trim().split(/\s+/).filter(Boolean); v.surname= parts.length>1? parts[parts.length-1] : (parts[0]||''); v.names=parts.slice(0,-1).join(' '); return v; }
+window.lpaCopyShow = ()=>{
+  const v=lpaVals(), lab={}; formDef('lpaA').fields.forEach(f=>lab[f.k]=f.l.replace(/\s*\(.*$/,'')); lab.surname='Surname'; lab.names='First names';
+  const keys=['surname','names'].concat(LPA_COPY.filter(k=>k!=='name')).filter(k=>String(v[k]||'').trim());
+  window._lpaCopyV=v;
+  $('lpaCopyList').innerHTML= keys.length? '<table class="t">'+keys.map(k=>'<tr><th style="width:38%">'+esc(lab[k]||k)+'</th><td style="white-space:pre-wrap;">'+esc(v[k])+'</td><td style="width:1%"><button type="button" class="btn small ghost" title="Copy" onclick="lpaCopy(\''+k+'\')">⧉</button></td></tr>').join('')+'</table>'
+    +'<p class="sm">Changed a box above? Close and open this list again.</p>' : 'Fill in the details above first.';
+};
+window.lpaCopy = k=>{ const t=String((window._lpaCopyV||{})[k]||''); const ok=()=>toast('Copied: '+t.slice(0,40)); navigator.clipboard.writeText(t).then(ok,()=>{ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(e){ toast(t); } a.remove(); }); };
+async function lpaPut(uid, files){
+  const e=S.enrol.find(x=>x.uid===uid)||{}, by=val('asName')||assessor().name||profile.name||'';
+  toast('Uploading… keep this page open.');
+  try{ for(let n=0;n<files.length;n++) await putEvidence(uid, files[n], {us:'ADMIN', slot:'ADM-LPA', title:'Signed learning programme agreement (CATHSSETA, Annexure A)'+(files.length>1?' ('+(n+1)+')':''), note:'Signed in black ink with witnesses; original sent to CATHSSETA.', studentName:e.name||'',
+      byStaff:true, uploadedBy:me.uid, uploadedByName:by, review:{status:'accepted', comment:'Signed agreement filed by the assessor.', by, at:serverTimestamp()}}, ()=>{});
+    if($('lpaUps')) $('lpaUps').innerHTML='✔ Uploaded: '+files.map(f=>esc(f.name)).join(', ');
+    toast('Uploaded ✔ It now shows as done, and ticks the agreement on the admin documents form.'); return true; }catch(err){ console.warn(err); toast('Upload failed: '+(err.code||err.message)); return false; }
+}
+// Agreement files in a folder list: the lpa rule, PDF or picture (not the Word file), signed ones first.
+function lpaPick(files){
+  return files.filter(f=>/\.(pdf|jpe?g|png|heic|tiff?)$/i.test(f.name) && (adminMatch(f.name).includes('lpa') || /agreement|ooreenkoms/i.test(f.name) && /sign|scan|onderteken/i.test(f.name)))
+    .map(f=>({...f, s:(/sign|onderteken|scan/i.test(f.name)?2:0)+(/\.pdf$/i.test(f.name)?1:0)})).sort((a,b)=>b.s-a.s);
+}
+window.lpaFind = async ()=>{
+  const uid=PF&&PF.uid; if(!uid) return; const msg=$('lpaFindMsg'), nm=(S.enrol.find(x=>x.uid===uid)||{}).name||SP.name||'';
+  if(!window.showDirectoryPicker){ msg.textContent='This needs Chrome or Edge on the office computer. Use "Upload the signed agreement" instead.'; return; }
+  try{
+    let root=await savedRoot();
+    if(root && await root.requestPermission({mode:'read'})!=='granted') root=null;
+    if(!root){ toast('Choose the 09 STUDENTS folder (OneDrive › Tourist Guiding 71549 › 09 STUDENTS).'); root=await window.showDirectoryPicker({id:'lwec-students', mode:'read'}); await saveRoot(root); }
+    msg.textContent='⏳ Looking in '+root.name+'…';
+    let dir=root, label=root.name;
+    if(!pickFolder([root.name], nm).best){
+      const dirs=[]; for await (const [d,h] of root.entries()) if(h.kind==='directory') dirs.push(d);
+      const pk=pickFolder(dirs, nm), use=window._lpaDir||pk.best;
+      if(!use){ msg.innerHTML=(pk.choices.length? 'More than one folder fits this name' : 'No folder with this learner\'s surname')+': choose one. <select id="lpaDirSel" onchange="window._lpaDir=this.value; lpaFind();"><option value=""></option>'
+        +(pk.choices.length? pk.choices : dirs.slice().sort()).map(d=>'<option>'+esc(d)+'</option>').join('')+'</select>'; return; }
+      window._lpaDir=''; dir=await root.getDirectoryHandle(use); label+='\\'+use;
+    }
+    const all=await listFiles(dir), hits=lpaPick(all); window._lpaHits=hits;
+    if(!hits.length){ msg.textContent='No signed agreement found in '+label+' ('+all.length+' files). Save the scan in the learner\'s B Admin folder with "Signed Agreement" in its name, then press Find again.'; return; }
+    msg.innerHTML='Found in '+esc(label)+':'+hits.map((f,i)=>'<div style="margin-top:4px;"><label style="display:inline;font-weight:normal;"><input type="checkbox" id="lpaHit'+i+'"'+(i===0?' checked':'')+'> '+esc((f.where?f.where+'\\':'')+f.name)+'</label>'
+      +(/\.pdf$/i.test(f.name)? ' <button type="button" class="btn small ghost" onclick="lpaCheckHit('+i+')">🔍 Check</button>' : '')+'</div>').join('')
+      +'<div class="btnrow"><button type="button" class="btn small" onclick="lpaUpHits()">⬆️ Upload the ticked file(s)</button></div>';
+  }catch(err){ if(err && err.name!=='AbortError'){ console.warn(err); msg.textContent='Could not read the folder: '+(err.message||err.name); } }
+};
+window.lpaUpHits = async ()=>{
+  const uid=PF&&PF.uid, hits=window._lpaHits||[]; const pick=hits.filter((f,i)=>$('lpaHit'+i)&&$('lpaHit'+i).checked); if(!pick.length){ toast('Tick a file first.'); return; }
+  try{ const files=await Promise.all(pick.map(f=>f.h.getFile())); if(await lpaPut(uid, files)) $('lpaFindMsg').textContent='✔ Uploaded '+files.length+' file(s) from the learner\'s folder.'; }
+  catch(err){ console.warn(err); toast('Could not read the file: '+(err.message||err.name)); }
+};
+window.lpaCheckHit = async i=>{ const f=(window._lpaHits||[])[i]; if(f) lpaCheckFile(await f.h.getFile()); };
+window.lpaCheckPick = ()=>{ const i=document.createElement('input'); i.type='file'; i.accept='application/pdf'; i.onchange=()=>{ if(i.files[0]) lpaCheckFile(i.files[0]); }; i.click(); };
+async function lpaCheckFile(file){
+  const box=$('lpaCheck'); box.textContent='⏳ Reading '+file.name+'…';
+  try{
+    const lib=await loadPdfJs(), pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise; let text='';
+    for(let p=1;p<=pdf.numPages;p++){ const c=await (await pdf.getPage(p)).getTextContent(); text+=c.items.map(x=>x.str).join(' ')+'\n'; }
+    if(text.replace(/\s/g,'').length<200){ box.innerHTML='⚠ <b>'+esc(file.name)+'</b> has no readable text (it is a scan or photo), so it can\'t be checked here. Check the details by eye, or check the PDF that CIMS generated before it was printed.'; return; }
+    const rows=lpaCompare(text, lpaVals()), bad=rows.filter(r=>r.s!=='ok').length;
+    box.innerHTML='<b>'+esc(file.name)+'</b> ('+pdf.numPages+' pages): '+(bad? '⚠ '+bad+' of '+rows.length+' details not found. Check them in CIMS before you print.' : '✔ all '+rows.length+' details found.')
+      +'<table class="t">'+rows.map(r=>'<tr><td style="width:1%">'+(r.s==='ok'?'✔':'⚠')+'</td><th style="width:38%">'+esc(r.l)+'</th><td>'+esc(r.v)+(r.s==='ok'?'':' <span style="color:#a33;">not found in the PDF</span>')+'</td></tr>').join('')+'</table>';
+  }catch(err){ console.warn(err); box.textContent='Could not read the PDF: '+(err.message||err.name); }
 }
 window.lpaDownload = ()=>{
   if(!PF) return; const v=readFields('pf-', formDef('lpaA').fields);
@@ -3792,16 +3865,9 @@ window.lpaDownload = ()=>{
   toast('Downloaded. Press Save to keep the details for next time.');
 };
 window.lpaUpload = ()=>{
-  const uid=PF&&PF.uid; if(!uid) return; const e=S.enrol.find(x=>x.uid===uid)||{};
+  const uid=PF&&PF.uid; if(!uid) return;
   const i=document.createElement('input'); i.type='file'; i.accept='image/*,application/pdf'; i.multiple=true;
-  i.onchange=async ()=>{ const files=[...i.files]; if(!files.length) return;
-    const by=val('asName')||assessor().name||profile.name||'';
-    toast('Uploading… keep this page open.');
-    try{ for(let n=0;n<files.length;n++) await putEvidence(uid, files[n], {us:'ADMIN', slot:'ADM-LPA', title:'Signed learning programme agreement (CATHSSETA, Annexure A)'+(files.length>1?' ('+(n+1)+')':''), note:'Signed in black ink with witnesses; original sent to CATHSSETA.', studentName:e.name||'',
-        byStaff:true, uploadedBy:me.uid, uploadedByName:by, review:{status:'accepted', comment:'Signed agreement filed by the assessor.', by, at:serverTimestamp()}}, ()=>{});
-      if($('lpaUps')) $('lpaUps').innerHTML='✔ Uploaded: '+files.map(f=>esc(f.name)).join(', ');
-      toast('Uploaded ✔ It now shows as done, and ticks the agreement on the admin documents form.'); }catch(err){ console.warn(err); toast('Upload failed: '+(err.code||err.message)); }
-  };
+  i.onchange=()=>{ const files=[...i.files]; if(files.length) lpaPut(uid, files); };
   i.click();
 };
 /* CATHSSETA learning programme agreement (Annexure A, generated by CATHSSETA's CIMS and signed in black

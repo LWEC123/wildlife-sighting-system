@@ -251,3 +251,30 @@ export function lpaDocx(d){
   return zipStore([['[Content_Types].xml', ct], ['_rels/.rels', rels], ['word/document.xml', lpaDocXml(d)], ['word/_rels/document.xml.rels', drels], ['word/styles.xml', styles], ['word/settings.xml', settings],
     ['word/header0.xml', hdrXml(true)], ['word/header1.xml', hdrXml(false)], ['word/footer0.xml', ftrXml(true, who)], ['word/footer1.xml', ftrXml(false, who)], ['docProps/core.xml', core]]);
 }
+
+/* Checking the agreement PDF that CIMS generates against the portal details (text read with pdf.js). */
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+// Ways a dd/mm/yyyy date may be written in the PDF (after spaces and punctuation are removed).
+export function dateForms(s){
+  const m=String(s||'').match(/(\d{1,2})\D(\d{1,2})\D(\d{4})/); if(!m) return [];
+  const d=m[1].padStart(2,'0'), mo=m[2].padStart(2,'0'), y=m[3], mn=MONTHS[+mo-1]||'';
+  return [d+mo+y, y+mo+d, +m[1]+mn+y, d+mn+y, +m[1]+mn.slice(0,3)+y, d+mn.slice(0,3)+y];
+}
+// Compare the agreement text with the portal details. Returns rows {l, s:'ok'|'miss', v}.
+export function lpaCompare(text, v){
+  const t=String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), flat=t.replace(/[^a-z0-9@]/g,''), dig=t.replace(/\D/g,'');
+  const rows=[], add=(l, val, ok)=>{ if(String(val||'').trim()) rows.push({l, v:String(val), s: ok? 'ok' : 'miss'}); };
+  const nameW=String(v.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(w=>w.length>1);
+  add('Names and surname', v.name, nameW.length && nameW.every(w=>flat.includes(w)));
+  add('ID number', v.idno, String(v.idno||'').replace(/\D/g,'').length>=6 && dig.includes(String(v.idno).replace(/\D/g,'')));
+  add('Date of birth', v.dob, dateForms(v.dob).some(f=>flat.includes(f)));
+  add('Email', v.email, flat.includes(String(v.email||'').toLowerCase().replace(/[^a-z0-9@]/g,'')));
+  const ph=String(v.phone||'').split(/[\/,;]|\bor\b/).map(p=>p.replace(/\D/g,'')).filter(p=>p.length>=9);
+  add('Contact number', v.phone, ph.length && ph.every(p=>dig.includes(p.slice(-9))));
+  add('Agreement start date', v.start, dateForms(v.start).some(f=>flat.includes(f)));
+  add('Agreement end date', v.end, dateForms(v.end).some(f=>flat.includes(f)));
+  add('SAQA ID', '71549', flat.includes('71549'));
+  add('LWEC SDL number', LPA_FIXED.sdl, flat.includes(LPA_FIXED.sdl.toLowerCase()));
+  add('LWEC accreditation number', LPA_FIXED.accNo, flat.includes(LPA_FIXED.accNo.toLowerCase().replace(/[^a-z0-9]/g,'')));
+  return rows;
+}
