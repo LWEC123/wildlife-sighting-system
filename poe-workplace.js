@@ -134,19 +134,51 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 function pd(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'')); return m? new Date(+m[1], +m[2]-1, +m[3]) : null; }
 function fd(d){ return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(); }
 function add(d, n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+/* Days off: suggested dates never fall on a weekend, a South African public holiday or a college
+   break. COLLEGE_BREAKS: [first day off, last day off, why]. Add the next break here when it is known.
+   Zeriah, 30 Nov 2026: students are on holiday and back on 15 February 2027. */
+export const COLLEGE_BREAKS = [
+  ['2026-11-30', '2027-02-14', 'December holiday (students back 15 February 2027)']
+];
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function easter(y){ // Gregorian Easter Sunday (Meeus/Jones/Butcher)
+  const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3),
+    h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451);
+  return new Date(y, Math.floor((h+l-7*m+114)/31)-1, ((h+l-7*m+114)%31)+1); }
+const HOL={};
+// SA public holidays (Public Holidays Act 36 of 1994): a holiday on a Sunday moves to the Monday.
+export function saHolidays(y){
+  if(HOL[y]) return HOL[y];
+  const out=new Set();
+  [[1,1],[3,21],[4,27],[5,1],[6,16],[8,9],[9,24],[12,16],[12,25],[12,26]].forEach(([m,d])=>{
+    const x=new Date(y, m-1, d); out.add(iso(x)); if(x.getDay()===0) out.add(iso(add(x,1))); });
+  const es=easter(y); out.add(iso(add(es,-2))); out.add(iso(add(es,1)));   // Good Friday, Family Day
+  return HOL[y]=out;
+}
+export function isOffDay(d){
+  const day=d.getDay(); if(day===0 || day===6) return true;
+  const k=iso(d); if(saHolidays(d.getFullYear()).has(k)) return true;
+  return COLLEGE_BREAKS.some(b=>k>=b[0] && k<=b[1]);
+}
+export function nextOnDay(d){ let x=new Date(d); x.setHours(0,0,0,0); while(isOffDay(x)) x=add(x,1); return x; }
+export function addOnDays(d, n){ let x=new Date(d); x.setHours(0,0,0,0); let k=0; while(k<n){ x=add(x,1); if(!isOffDay(x)) k++; } return x; }
 function range(a, b){ return a.getTime()===b.getTime()? fd(a) : (a.getFullYear()===b.getFullYear()? (a.getMonth()===b.getMonth()? a.getDate() : a.getDate()+' '+MON[a.getMonth()]) : fd(a))+' to '+fd(b); }
 
 /* Build the schedule text.
    o = {code, v: plan values (start, end, summ, prac, venue, poe, choice), mentor, logRule, today}
-   Dates come from the plan's own date fields: the activities are spread evenly over the formative
-   period (start to end). Without dates, the schedule starts today and runs eight weeks. */
+   Dates come from the plan's own date fields: the activities are spread evenly over the working days
+   of the formative period (start, or today if later, to end). Without dates, eight working weeks. */
 export function workplaceSchedule(o){
   const code=o.code, tasks=WP_TASKS[code]; if(!tasks) return '';
   const v=o.v||{}, P=WP_PLACE, us=code.replace('US','US ');
   const today=o.today||new Date(); today.setHours(0,0,0,0);
-  let s=pd(v.start)||today, e=pd(v.end);
-  if(!e || e<s) e=add(s, 7*8-1);
-  const days=Math.round((e-s)/864e5)+1, n=tasks.length;
+  // Activities are planned from today (or the plan's start, if later) on working days only:
+  // no weekends, public holidays or college breaks.
+  let s=pd(v.start)||today; if(s<today) s=today; s=nextOnDay(s);
+  let e=pd(v.end); if(!e || e<s) e=addOnDays(s, 39);
+  const on=[]; for(let x=new Date(s); x<=e; x=add(x,1)) if(!isOffDay(x)) on.push(x);
+  if(!on.length) on.push(s);
+  const days=on.length, n=tasks.length;
   const site=(v.choice||'').split(':')[0].trim();   // 'Savanna Biome: ...' -> 'Savanna Biome'
   const L=[];
   L.push('Workplace: '+P.name+', '+P.where+'.'+(NOT_71549.includes(code)? '' : ' '+P.approval+'.'));
@@ -156,7 +188,7 @@ export function workplaceSchedule(o){
   L.push('');
   L.push('Workplace activities and dates ('+us+'):');
   tasks.forEach((t, i)=>{
-    const a=add(s, Math.floor(days*i/n)), b=add(s, Math.max(Math.floor(days*(i+1)/n)-1, Math.floor(days*i/n)));
+    const a=on[Math.floor(days*i/n)], b=on[Math.max(Math.floor(days*(i+1)/n)-1, Math.floor(days*i/n))];
     const act=t[2].split('{site}').join(site || (code==='US335802'? 'the chosen province' : 'biome at the workplace'));
     L.push((i+1)+'. '+range(a, b)+' · '+t[0]+', about '+t[1]+' h: '+act+' Evidence: '+t[3]+'.');
     L.push('');

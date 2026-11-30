@@ -511,7 +511,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
 import { ADMIN_RULES, adminFind, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
-import { workplaceSchedule, wpHtml } from "./poe-workplace.js";
+import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
@@ -3545,11 +3545,16 @@ function wplaceText(uid){
    - Formative from: the learner's first activity on this unit standard (opened, watched, handed in
      or marked), else the enrolment date, else today.
    - Formative by: when all module tests before the last one are competent, the date of the last one
-     marked; otherwise one week per module still to do from today (at least two weeks), on a Friday.
-   - Final test, observed practical and PoE: 5, 10 and 15 working days after that. */
+     marked; otherwise one working week per module still to do (at least two), ending on a Friday.
+   - Final test, observed practical and PoE: 5, 10 and 15 working days after that (not before today).
+   Working days skip weekends, SA public holidays and college breaks (COLLEGE_BREAKS). The
+   "Suggest the dates again" button redoes the dates on a saved plan. */
 const WP_SITE="Africa Expectation Safari's, Bandelierkop (Limpopo)";
 function isoDay(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function addWorkdays(d, n){ d=new Date(d); let k=0; while(k<n){ d.setDate(d.getDate()+1); if(d.getDay()!==0 && d.getDay()!==6) k++; } return d; }
+// Working days skip weekends, SA public holidays and college breaks (poe-workplace.js).
+function addWorkdays(d, n){ return addOnDays(d, n); }
+// Move to the Friday of that week, unless a day off comes first.
+function isOffDayNext(d){ const x=new Date(d); x.setDate(x.getDate()+1); return nextOnDay(x).getTime()!==x.getTime(); }
 function planDefaults(uid){
   const e=enrolOf(uid)||{}, u=poeUnit(); if(!u) return {};
   const x=isMentor? stuSummary(e, CID) : {p:progress||{}, r:results||{}, mids:MIDS||[], chosen:{opt:myChoice[CID]}};
@@ -3563,9 +3568,10 @@ function planDefaults(uid){
   const form=mids.slice(0,-1), left=form.filter(m=>passed[m]!==true).length;
   let end;
   if(form.length && !left){ const last=Math.max(...form.map(m=>ms((marks[m]||{}).at))); end= last? new Date(last) : today; }
-  else { end=new Date(today); end.setDate(end.getDate()+7*Math.max(2, left)); while(end.getDay()!==5) end.setDate(end.getDate()+1); }
+  else { end=addWorkdays(nextOnDay(today), 5*Math.max(2, left)-1); while(end.getDay()!==5 && !isOffDayNext(end)) end.setDate(end.getDate()+1); }
   if(end<start) end=new Date(start);
-  const summ=addWorkdays(end,5), prac=addWorkdays(end,10), poe=addWorkdays(end,15);
+  const base= end<today? today : end;   // the final test, practical and PoE are never in the past
+  const summ=addWorkdays(base,5), prac=addWorkdays(base,10), poe=addWorkdays(base,15);
   let choice, venue;
   if(u.code==='US335802'){
     const ch=choiceOf(CID), opt=x.chosen&&x.chosen.opt, prov=ch&&opt? (ch.options[LETTERS.indexOf(opt)]||'') : '';
@@ -3579,8 +3585,18 @@ function planDefaults(uid){
 function planPrefill(uid, saved){
   const d=planDefaults(uid); let n=0;
   Object.keys(d).forEach(k=>{ const el=$('pf-'+k); if(el && !String(saved[k]||'').trim() && !el.value.trim()){ el.value=d[k]; n++; } });
-  if(n){ const c=$('pf-choice'), lb=c&&c.previousElementSibling; if(lb) lb.insertAdjacentHTML('beforebegin', '<div class="callout" style="margin-bottom:8px;">📋 The empty boxes below are filled in from this learner\'s record on the portal (choice, first activity, progress). Check the dates, change what you need, then sign.</div>'); }
+  const c=$('pf-choice'), lb=c&&c.previousElementSibling;
+  if(lb) lb.insertAdjacentHTML('beforebegin', (n? '<div class="callout" style="margin-bottom:8px;">📋 The empty boxes below are filled in from this learner\'s record on the portal (choice, first activity, progress). Check the dates, change what you need, then sign.</div>' : '')
+    +'<div class="btnrow" style="margin:0 0 6px;"><button type="button" class="btn ghost small" onclick="planRedate()">📅 Suggest the dates again (skips weekends, public holidays and the student holiday)</button></div>');
 }
+window.planRedate = ()=>{
+  if(!PF || PF.F!=='plan') return;
+  if(!confirm('Suggest new dates for this plan? The date boxes and the workplace schedule are filled in again (skipping weekends, public holidays and the student holiday). Check them, then Save and sign.')) return;
+  const d=planDefaults(PF.uid);
+  ['start','end','summ','prac','poe'].forEach(k=>{ const el=$('pf-'+k); if(el && d[k]) el.value=d[k]; });
+  const ta=$('pf-wplace'); if(ta){ ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value; wplaceSync(); }
+  toast('New dates suggested. Check them, then Save and sign.');
+};
 function wplaceSetup(uid){
   const ta=$('pf-wplace'); if(!ta || !wplaceText(uid)) return;
   if(!ta.value.trim()){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; }
