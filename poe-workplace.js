@@ -147,12 +147,12 @@ export function workplaceSchedule(o){
   let s=pd(v.start)||today, e=pd(v.end);
   if(!e || e<s) e=add(s, 7*8-1);
   const days=Math.round((e-s)/864e5)+1, n=tasks.length;
-  const site=(v.choice||'').trim();
+  const site=(v.choice||'').split(':')[0].trim();   // 'Savanna Biome: ...' -> 'Savanna Biome'
   const L=[];
   L.push('Workplace: '+P.name+', '+P.where+'.'+(NOT_71549.includes(code)? '' : ' '+P.approval+'.'));
   L.push('Workplace supervisor / mentor: '+(o.mentor? o.mentor : P.supervisor+' (registered assessor, reg. '+P.supReg+')')+'.');
   L.push('Contact number: '+P.phone+'.');
-  if(site || v.venue) L.push('Practical site: '+[site, v.venue].filter(Boolean).join('; ')+'.');
+  if(v.venue || v.choice) L.push('Practical site: '+String(v.venue || v.choice).trim().replace(/\.$/,'')+'.');
   L.push('');
   L.push('Workplace activities and dates ('+us+'):');
   tasks.forEach((t, i)=>{
