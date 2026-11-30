@@ -55,13 +55,14 @@ export function pickFolder(names, learner){
   return { best, choices: sc.map(x => x.n) };
 }
 
-// All file names under a folder (File System Access API handle), with the path inside it.
+// All file names under a folder (File System Access API handle), with the path inside it and the file
+// handle (h), so that a file the assessor chooses (such as the signed agreement) can be uploaded.
 export async function listFiles(dir, max = 6000){
   const out = [];
   async function walk(d, path, depth){
     for await (const [name, h] of d.entries()){
       if(out.length >= max) return;
-      if(h.kind === 'file'){ if(!/^(~\$|\.|thumbs\.db$|desktop\.ini$)/i.test(name)) out.push({ name, where: path }); }
+      if(h.kind === 'file'){ if(!/^(~\$|\.|thumbs\.db$|desktop\.ini$)/i.test(name)) out.push({ name, where: path, h }); }
       else if(depth < 6 && !SKIP_DIR.test(name)) await walk(h, path ? path + '\\' + name : name, depth + 1);
     }
   }
