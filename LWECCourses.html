@@ -402,19 +402,6 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <!-- ================= STAFF: SETUP ================= -->
 <section id="tab-setup" hidden>
   <div class="card">
-    <h2>➕ Add a unit standard</h2>
-    <p class="note">Add the next unit standard here (SAQA 71549 or a Nature Site Guide skills programme). It stays hidden from students until you tick <b>Students can see this unit standard</b> below and save.</p>
-    <div class="row">
-      <div><label>Unit standard</label><select id="nu_us" onchange="nuPick()"></select></div>
-      <div id="nu_numBox" hidden><label>Unit standard number</label><input id="nu_num" inputmode="numeric" placeholder="e.g. 335814"></div>
-    </div>
-    <div class="row">
-      <div><label>Title</label><input id="nu_title"></div>
-      <div style="flex:0 1 160px;"><label>Number of modules</label><input id="nu_n" type="number" min="1" max="40" value="10"></div>
-    </div>
-    <div class="btnrow"><button class="btn secondary" onclick="addCourse()">Add unit standard</button></div>
-  </div>
-  <div class="card">
     <h2>🛠️ Course setup</h2>
     <p class="note">Give each module a title and add each file. Students only ever receive the links of modules they've unlocked. <b>Never paste a link to an assessor memo here.</b></p>
     <div class="callout"><b>Protected files:</b> anything uploaded here can only be opened by signed-in students of this qualification, inside the portal. Guides, presentations and tests must be <b>PDF</b> so students can view them without downloading (they see their name and email across every page). Videos must be <b>.mp4</b> so watching is tracked. The learner answer sheet may be Word: students download it to fill in. Pasted links to other websites (OneDrive, YouTube) are not protected.</div>
@@ -440,6 +427,20 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. Questions only: model answers stay in your Assessor CONF file.</span></div>
     <div id="setMods" style="margin-top:12px;"></div>
     <div class="btnrow"><button class="btn" id="setSave" onclick="saveSetup()">Save course</button><span class="sm" id="setNote"></span></div>
+  </div>
+  <div class="card" id="addUsCard" hidden>
+    <details id="addUsBox"><summary style="cursor:pointer;font-weight:600;">➕ Add another unit standard to the portal (admin only)</summary>
+    <p class="note" style="margin-top:8px;">Only needed when you set up a unit standard that is <b>not yet in the portal</b>. To work on an existing unit standard, choose it in the <b>Unit standard</b> bar at the top of this page instead. A new unit standard stays hidden from students until you tick <b>Students can see this unit standard</b> and save.</p>
+    <div class="row">
+      <div><label>Unit standard</label><select id="nu_us" onchange="nuPick()"></select></div>
+      <div id="nu_numBox" hidden><label>Unit standard number</label><input id="nu_num" inputmode="numeric" placeholder="e.g. 335814"></div>
+    </div>
+    <div class="row">
+      <div><label>Title</label><input id="nu_title"></div>
+      <div style="flex:0 1 160px;"><label>Number of modules</label><input id="nu_n" type="number" min="1" max="40" value="12"></div>
+    </div>
+    <div class="btnrow"><button class="btn secondary" onclick="addCourse()">Add unit standard</button></div>
+    </details>
   </div>
 </section>
 <!-- ================= STAFF: TO SIGN ================= -->
@@ -696,7 +697,7 @@ function ytId(u){ const m=String(u).match(/(?:v=|youtu\.be\/|embed\/|shorts\/|li
 function trackable(v){ const s=srcOf(v); if(!s) return false; if(isVideoExt(extOf(v))) return true; return s.kind==='url' && isYouTube(s.url) && !!ytId(s.url); }
 
 /* ================= state ================= */
-let me=null, profile={}, isMentor=false, mentorLevel=null, staffRole='facilitator', staffIsStudent=false;
+let me=null, profile={}, isMentor=false, mentorLevel=null, staffRole='facilitator', staffAdmin=false, staffIsStudent=false;
 let courses={};                         // cid -> course doc
 let CID=null, course={}, MIDS=[], NMODS=0;   // the course being looked at
 let enrol=null, agreed=null, resultsBy={}, results={passed:{},marks:{}}, progress={mods:{}};
@@ -822,6 +823,7 @@ onAuthStateChanged(auth, async user=>{
   // Staff role for the Staff resources tab (mentors/<uid>.role, set by the college; the
   // database rules check the same field). No role = facilitator.
   staffRole=(m.exists() && m.data().role)||'facilitator';
+  staffAdmin=!!(m.exists() && m.data().admin===true);
   if(isMentor && profile.role!=='mentor') updateDoc(doc(db,'users',user.uid), {role:'mentor', mlevel:mentorLevel}).catch(()=>{});
   $('whoName').textContent=(profile.name||user.email||'')+(isMentor?' · staff':'');
   listenCourses();
@@ -2862,11 +2864,19 @@ window.printSlips = ()=>{
 };
 
 /* ---------- course setup ---------- */
+// "Add a new unit standard" is for the college admin only (facilitators, assessors and
+// moderators just work on existing unit standards). Admin = the college owner's login, or
+// mentors/<uid>.admin === true set in Firebase.
+const ADMIN_EMAILS=['limpopowt@gmail.com'];
+function isCourseAdmin(){ return mentorLevel==='full' && (ADMIN_EMAILS.includes(((me&&me.email)||'').toLowerCase()) || staffAdmin); }
 let setupDirty=false;
 $('tab-setup').addEventListener('input', e=>{ if(e.target.closest('#setMods')||e.target.closest('#choiceBox')||e.target.id==='setTitle'||e.target.id==='setN') setupDirty=true; });
 function nuFill(){
   const have=new Set(courseIds(true).map(c=>cdef(c).code));
-  $('nu_us').innerHTML=US_LIST.filter(u=>!have.has(u.id)).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+'<option value="OTHER">Another unit standard (type the number)</option>';
+  $('addUsCard').hidden=!isCourseAdmin();
+  const keep=$('nu_us').value;
+  $('nu_us').innerHTML='<option value="">Choose…</option>'+US_LIST.filter(u=>!have.has(u.id)).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+'<option value="OTHER">Another unit standard (type the number)</option>';
+  if(keep && [...$('nu_us').options].some(o=>o.value===keep)) $('nu_us').value=keep;
   nuPick();
 }
 window.nuPick = ()=>{
@@ -2874,7 +2884,9 @@ window.nuPick = ()=>{
   const u=US_LIST.find(x=>x.id===v); $('nu_title').value=u? u.label : '';
 };
 window.addCourse = async ()=>{
+  if(!isCourseAdmin()){ toast('Only the college admin can add a unit standard.'); return; }
   let code=$('nu_us').value;
+  if(!code){ toast('Choose the unit standard first.'); return; }
   if(code==='OTHER'){ const n=val('nu_num').replace(/\D/g,''); if(n.length<5){ toast('Type the unit standard number.'); return; } code='US'+n; }
   const cid='us'+code.slice(2).toLowerCase(), title=val('nu_title')||('US '+code.slice(2)), n=Math.max(1,Math.min(40,parseInt(val('nu_n'),10)||10));
   if(courses[cid]||cid===PK){ toast('That unit standard is already added.'); return; }
