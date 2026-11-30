@@ -128,6 +128,17 @@ table.aft th, table.aft td{border:1px solid #e3ddcc; padding:5px 7px; text-align
 .codechip{font-family:Consolas,monospace; font-weight:700; letter-spacing:1.5px; background:var(--sand); padding:3px 8px; border-radius:6px;}
 .modset{border:1px solid #e3ddcc; border-radius:10px; padding:10px 12px; margin-bottom:10px;}
 .modset summary{cursor:pointer; font-weight:700; color:var(--green-deep);}
+/* observed practical: one card per criterion, big tap buttons for phones */
+.obsrow{border:1px solid #e3ddcc; border-radius:10px; padding:10px 12px; margin:10px 0; background:#fff;}
+.obsrow.focus{border-left:5px solid #c9a227; background:#fffdf3;}
+.obt{display:flex; gap:8px; align-items:center; justify-content:space-between; border-top:1px dashed #eee6d2; padding:6px 0;}
+.obtx{flex:1 1 auto; font-size:.92rem;}
+.obb{flex:0 0 auto; display:flex; gap:4px;}
+.tk{min-width:40px; min-height:38px; border:1px solid #cfd8cc; border-radius:8px; background:#f7f5ef; font-weight:700; font-size:1rem; cursor:pointer;}
+.tk.on.tk-y{background:#2e7d32; color:#fff; border-color:#2e7d32;}
+.tk.on.tk-q{background:#1565c0; color:#fff; border-color:#1565c0;}
+.tk.on.tk-n{background:#c62828; color:#fff; border-color:#c62828;}
+.tk:disabled{cursor:default; opacity:.85;}
 #authView{min-height:calc(100vh - 80px); display:flex; align-items:center; justify-content:center; padding:20px 14px;}
 .authbox{width:100%; max-width:420px;}
 .authbox .card{padding:24px 20px;}
@@ -460,7 +471,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm">Tick this when every student must study every option (e.g. all nine provinces, 5A to 5I). Each option opens once the one before it is competent. After ticking, click <b>Save course</b> and then upload the course folder again, so the online tests follow the new order. You can still record each student's practical province in the Student monitor.</p>
     </details>
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load outcome descriptions (Tag_Key.txt)<input type="file" accept=".txt" hidden onchange="importTagKey(this)"></label><span class="sm" id="tagNote"></span></div>
-    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. Questions only: model answers stay in your Assessor CONF file.</span></div>
+    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt or Oral_Questions_with_Memo.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. With the memo file, the model answer shows under each question on the assessor's phone (staff only, never in the learner's record).</span></div>
     <div id="setMods" style="margin-top:12px;"></div>
     <div class="btnrow"><button class="btn" id="setSave" onclick="saveSetup()">Save course</button><span class="sm" id="setNote"></span></div>
   </div>
@@ -545,6 +556,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
          onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, deleteField, orderBy, limit
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
+import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES } from "./prac-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
 import { lpaDocx, saId, lpaCompare } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
@@ -2524,11 +2536,11 @@ window.openStu = (uid, quiet)=>{
     +'<p class="note">'+esc(e.email||'')+' · joined '+fmtD(e.at)+' with code <span class="codechip">'+esc(fmtCode(e.code||''))+'</span> · '
     +(ag? '📜 learner agreement signed '+fmtDT(ag.at)+' as “'+esc(ag.name)+'”' : '<b style="color:var(--danger)">learner agreement not signed yet</b>')+'</p>'
     +'<div class="statgrid"><div class="stat"><b>'+x.done+'/'+NMODS+'</b><span>'+esc(course.code)+' modules competent</span></div><div class="stat"><b>'+fmtDur(x.allSec)+'</b><span>total time (all unit standards)</span></div><div class="stat"><b>'+x.sess.length+'</b><span>sessions (90 days)</span></div><div class="stat"><b>'+(x.online?'Now':esc(ago(x.lastSeen)))+'</b><span>last on</span></div></div>'
-    +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Access</th></tr>'
+    +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Practical</th><th>Access</th></tr>'
     +courseIds(true).map(c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
       if(!allowedFor(e,c) && !y.done && !y.cur) return '';
       return '<tr'+(c===CID?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')
-        +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td><td>'
+        +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td>'+pracCell(uid,c)+'<td>'
         +(off?'<span class="pill bad">Paused</span> ':'<span class="pill ok">Open</span> ')
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; }).join('')
     +'</table></div>'
@@ -2551,7 +2563,7 @@ window.openStu = (uid, quiet)=>{
   const tst=tagStats(x.r), str=struggling(tst);
   h+='<h3>🎯 Outcomes ('+esc(course.code)+')</h3>'+(str.length?'<div class="callout">Struggling with: <b>'+str.map(t=>esc(tagLabel(t))).join('; ')+'</b></div>':'')+gridOne(tst);
   h+='<h3>📁 Evidence file</h3>'+evGrouped(S.evidence.filter(v=>v.uid===uid), true);
-  $('stuDetail').innerHTML=h; $('stuDetail').hidden=false;
+  $('stuDetail').innerHTML=h; $('stuDetail').hidden=false; pracFill(uid);
   if(fresh) renderStaffUpload(e);
   if(fresh && SUP.uid!==uid) SUP={uid};
   renderSupport(e, x);
@@ -4008,7 +4020,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(F==='revAck') rec= (((store.f||{}).revAck||{})[sub])||{};
   if(fd.perMod) rec= ((((store.f||{})[F])||{})[sub])||{};
   const locked= !!(Ld.locked) && fd.who==='learner';
-  const ro= !mine || locked;
+  const ro= !mine || locked || (F==='prep' && !prepOpen(pracCtxOf(uid)));
   PF={F, sub, uid, cid, fd, ro};
   let h='<p class="note">'+esc(progSub(fd.intro||'', progFor(uid)))+'</p>'+textBlock((fd.text||[]).map(t=>progSub(t, progFor(uid))));
   if(fd.needs){ const need=((formDef(fd.needs).who==='learner'?Ld:Ad).f||{})[fd.needs]; if(need&&need.v) h+='<details class="modset" open><summary>'+esc(formDef(fd.needs).title)+'</summary>'+readOnlyForm(fd.needs, need)+'</details>'; }
@@ -4020,6 +4032,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
+  else if(fd.special==='prep') h+=prepHtml(rec, ro);
   else if(fd.special==='log') h+=await logHtml(rec.v, ro, uid);
   else if(fd.special==='rep') h+=repHtml(rec.v, ro);
   else if(fd.special==='modFb') h+=await mfStaffHtml(uid, sub, rec, ro);
@@ -4595,12 +4608,13 @@ window.savePoeForm = async sign=>{
   if(!PF) return; const {F, sub, uid, cid, fd}=PF;
   let v;
   if(fd.special==='self') v=readSelf(); else if(fd.special==='obs') v=readObs(); else if(fd.special==='oral') v=readOral();
+  else if(fd.special==='prep') v=prepSnap(uid);
   else if(fd.special==='log') v=readLog(); else if(fd.special==='rep') v=readRep(); else v=readFields('pf-', fd.fields||[]);
   if(F==='admin' && PF.adm) Object.assign(v, adminExtra(v));
   if(sign){
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
     if(fd.special==='rep' && !v.outcome){ toast('Choose the overall outcome.'); return; }
-    if(fd.special==='obs' && Object.values(v.rows||{}).some(r=>!r.r)){ toast('Mark every row C or NYC.'); return; }
+    if(fd.special==='obs'){ const m=obsCheck(v); if(m){ toast(m); return; } if(pracUnit() && !v.lsig && !confirm('The learner has not signed on your phone yet. Sign without the learner\'s signature?')) return; }
   }
   if(sign && isMentor){
     const stu=S.enrol.find(x=>x.uid===uid);
@@ -4630,6 +4644,7 @@ window.savePoeForm = async sign=>{
     const ref=doc(db,coll,key);
     await setDoc(ref, Object.assign({uid, cid, updatedAt:serverTimestamp()}, patch), {merge:true});
     if(!sig && F!=='review' && F!=='revAck') await updateDoc(ref, {[fd.perMod? 'f.'+F+'.'+sub+'.sig' : 'f.'+F+'.sig']:deleteField()}).catch(()=>{});
+    if(F==='obs'){ try{ localStorage.removeItem(obsKeyLocal()); }catch(e){} }
     toast(sig? 'Signed and saved ✔' : 'Saved (not signed yet).');
     closePoeForm(); if(isMentor && SP.uid) staffPoeLoad(SP.uid);
   }catch(e){ console.warn(e); toast('Could not save: '+(e.code||e.message)); }
@@ -4642,7 +4657,7 @@ function selfHtml(v, ro){
     +u.outcomes.map(([c,t])=>'<tr><td><b>'+esc(c)+'</b> '+esc(t)+'</td><td><select id="sa-'+c+'"'+(ro?' disabled':'')+'><option value=""></option>'+['I can do this','I need more practice'].map(o=>'<option'+((v[c]||{}).a===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input id="se-'+c+'" value="'+esc((v[c]||{}).e||'')+'"'+(ro?' disabled':'')+'></td></tr>').join('')+'</table></div>';
 }
 function readSelf(){ const o={}; poeUnit().outcomes.forEach(([c])=>{ o[c]={a:$('sa-'+c).value, e:$('se-'+c).value.trim()}; }); return o; }
-function obsHtml(v, ro){
+function obsHtmlPlain(v, ro){
   const u=poeUnit(), fd=formDef('obs'); v=v||{}; const rows=v.rows||{};
   return fieldsHtml('pf-', fd.meta, v.meta, ro)
     +'<div class="tablewrap" style="margin-top:10px;"><table class="t"><tr><th>#</th><th>Criterion</th><th>Evidence indicators</th><th>What the learner said or did</th><th>C / NYC</th></tr>'
@@ -4650,12 +4665,305 @@ function obsHtml(v, ro){
     +'</table></div><label>Overall comment</label><textarea id="ob-c"'+(ro?' disabled':'')+'>'+esc(v.comment||'')+'</textarea>'
     +'<label>Practical outcome</label><select id="ob-o"'+(ro?' disabled':'')+'><option value=""></option>'+['Competent','Not yet competent'].map(o=>'<option'+(v.outcome===o?' selected':'')+'>'+o+'</option>').join('')+'</select>';
 }
-function readObs(){ const u=poeUnit(), rows={}; u.obs.forEach((r,i)=>{ rows[i]={e:$('ob-e-'+i).value.trim(), r:$('ob-r-'+i).value}; }); return {meta:readFields('pf-', formDef('obs').meta), rows, comment:$('ob-c').value.trim(), outcome:$('ob-o').value}; }
+/* ---------- observed practical (Zeriah, 30 Nov 2026; criteria in prac-defs.js) ----------
+   Per learner and unit standard:
+   - a personal preparation guide (learner form "prep"), built from the learner's own marked tests
+     (outcome scores, "What to improve" lines, earlier NYC attempts), the assessor's signed module
+     feedback, the learner's self-assessment, PoE items still open and the assessment plan;
+   - the observation sheet (assessor form "obs") on the assessor's phone: every criterion broken into
+     points to tick (seen / confirmed by questioning / not shown), the learner's focus areas marked,
+     the decision rules, feedback drafted from the ticks (and improved by the AI if switched on),
+     and both signatures on the spot (the learner signs on the assessor's phone);
+   - "🎯 Practical" on Student monitor: status per unit standard and the three buttons.
+   Nothing here shows model answers: the oral memo is staff-only (testkeys/oral_<cid>). */
+function pracUnit(){ const u=poeUnit(); return u && PRAC[u.code]? {u, P:PRAC[u.code]} : null; }
+function pracCtxOf(uid){ return isMentor? (SP.uid===uid? SP.ctx : null) : stuCtx(); }
+// The plan (signed or saved), with the suggested dates for what is still empty.
+function pracPlan(ctx){ const v=((((ctx||{}).A||{}).f||{}).plan||{}).v||{}; let d={}; try{ d=planDefaults(ctx.uid)||{}; }catch(e){} return Object.assign({}, d, Object.fromEntries(Object.entries(v).filter(([k,x])=>String(x||'').trim()))); }
+// Prep guide open for the learner: all module tests before the final one competent, or released by staff.
+function prepOpen(ctx){
+  if(!ctx) return false; const A=(ctx.A||{}).f||{};
+  if(A.prepRel && A.prepRel.at) return true;
+  const ms_=(ctx.mids||[]).slice(0,-1), p=(ctx.res&&ctx.res.passed)||{};
+  return ms_.length>0 && ms_.every(m=>p[m]===true);
+}
+function pracFocus(ctx){
+  const pu=pracUnit(); if(!pu || !ctx) return null; const {u,P}=pu;
+  const res=ctx.res||{}, A=(ctx.A||{}).f||{}, L=(ctx.L||{}).f||{};
+  const weak={}, add=(c,why)=>{ (weak[c]=weak[c]||[]).includes(why)||weak[c].push(why); };
+  const st=tagStats(res);
+  Object.entries(st).forEach(([t,x])=>{ if(x.max && x.s/x.max<0.7) add(t, 'tests '+Math.round(x.s/x.max*100)+'%'); });
+  Object.entries(((L.self||{}).v)||{}).forEach(([c,o])=>{ if(o && o.a==='I need more practice') add(c, 'your self-assessment'); });
+  const nyc=Object.entries(res.hist||{}).filter(([m,hs])=>(hs||[]).some(h=>h && !h.change && !h.prior && h.outcome==='NYC')).map(([m])=>m).sort();
+  const tips=[]; Object.entries(res.marks||{}).sort(([a],[b])=>a.localeCompare(b)).forEach(([m,mk])=>((mk&&mk.improve)||[]).forEach(x=>x&&x.tip&&tips.push({m, n:x.n, tip:x.tip})));
+  const fbs=Object.entries(A.modFb||{}).filter(([m,f])=>f&&f.sig&&f.v&&(f.v.develop||f.v.next)).sort(([a],[b])=>a.localeCompare(b)).map(([m,f])=>({m, d:f.v.develop||'', n:f.v.next||''}));
+  const rows=P.rows.map((r,i)=>({i, codes:r.codes.filter(c=>weak[c])})).filter(x=>x.codes.length);
+  const open=u.items.filter(x=>[4,5].includes(x.sec) && !x.optional && !['assessor','auto'].includes(x.kind) && !['L-PREP','L-REFL','X-CLIENT','L-DECL'].includes(x.id))
+    .map(x=>({x, st:itemStatus(x,ctx)})).filter(o=>o.st.s!=='done');
+  return {u, P, weak, rows, tips, fbs, nyc, open, plan:pracPlan(ctx)};
+}
+function pracWhy(f, i){ const r=f.rows.find(x=>x.i===i); return r? r.codes.map(c=>c+' ('+f.weak[c].join(', ')+')').join('; ') : ''; }
+// The focus box: for the learner ("Your focus areas") and on the assessor's sheet.
+function focusHtml(f, staff){
+  if(!f) return '';
+  const you=staff? 'this learner' : 'you', ul=a=>'<ul style="margin:4px 0 0;padding-left:22px;">'+a.join('')+'</ul>';
+  let h='';
+  if(f.rows.length) h+='<p style="margin:0;"><b>'+(staff?'Watch these criteria closely':'Practise these criteria most')+'</b> (from '+(staff?'the learner\'s':'your')+' test results and self-assessment):</p>'
+    +ul(f.rows.map(x=>'<li><b>'+(x.i+1)+'. '+esc(f.u.obs[x.i][0])+'</b> <span class="sm">'+esc(pracWhy(f,x.i))+'</span></li>'));
+  else h+='<p style="margin:0;">No weak outcome areas in '+(staff?'this learner\'s':'your')+' marked tests so far. '+(staff?'Observe every criterion as usual.':'Revise every criterion as usual.')+'</p>';
+  if(f.nyc.length) h+='<p style="margin:8px 0 0;"><b>Modules first found Not Yet Competent:</b> '+f.nyc.map(m=>esc(modTitle(m))).join('; ')+'</p>';
+  if(f.fbs.length) h+='<details style="margin-top:8px;"'+(staff?'':' open')+'><summary><b>'+(staff?'What the assessor\'s module feedback asked for':'What your assessor asked you to keep developing')+'</b> ('+f.fbs.length+')</summary>'
+    +ul(f.fbs.map(x=>'<li><b>'+esc(modTitle(x.m).split(':')[0])+':</b> '+esc(x.d)+(x.n?' <i>Next: '+esc(x.n)+'</i>':'')+'</li>'))+'</details>';
+  if(f.tips.length) h+='<details style="margin-top:8px;"><summary><b>"What to improve" from '+(staff?'the':'your')+' marked tests</b> ('+f.tips.length+')</summary>'
+    +ul(f.tips.map(x=>'<li><b>'+esc(modTitle(x.m).split(':')[0])+', question '+esc(x.n)+':</b> '+esc(x.tip)+'</li>'))+'</details>';
+  if(f.open.length) h+='<p style="margin:8px 0 0;"><b>'+(staff?'PoE items still open':'Still to do before the practical')+':</b></p>'+ul(f.open.map(o=>'<li>'+esc(o.x.title)+' <span class="sm">('+esc(o.st.t)+')</span></li>'));
+  return h;
+}
+function pracRulesHtml(){ return '<ul style="margin:4px 0 0;padding-left:22px;">'+['row','overall','stop','reassess','appeal'].map(k=>'<li>'+esc(PRAC_RULES[k])+'</li>').join('')+'</ul>'; }
+
+/* --- the learner's personal preparation guide --- */
+function prepBody(ctx, f, forPrint){
+  const P=f.P, u=f.u, plan=f.plan, e=enrolOf(ctx.uid)||{}, name=e.name||(isMentor?'':profile.name)||'';
+  const sec=(t,b)=> forPrint? '<h3>'+t+'</h3>'+b : '<details class="modset" open><summary><b>'+t+'</b></summary>'+b+'</details>';
+  const ul=a=>'<ul style="margin:4px 0 0;padding-left:22px;">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  let h='<table class="'+(forPrint?'pr':'t')+'"><tr><th style="width:34%">Learner</th><td>'+esc(name)+'</td></tr>'
+    +'<tr><th>Unit standard</th><td>'+esc(u.code.replace('US','US '))+': '+esc(u.title)+'</td></tr>'
+    +'<tr><th>'+esc(u.choice||'Choice')+' and site</th><td>'+esc(plan.choice||'')+'</td></tr>'
+    +'<tr><th>Practical date</th><td>'+esc(plan.prac||'To be agreed with your assessor')+(((ctx.A.f||{}).plan||{}).sig?'':' <span class="sm">(suggested; your assessor confirms it in your assessment plan)</span>')+'</td></tr>'
+    +'<tr><th>Venue or route</th><td>'+esc(plan.venue||'')+'</td></tr>'
+    +'<tr><th>Length</th><td>'+esc(P.minutes)+'</td></tr><tr><th>Clients</th><td>'+esc(P.clients)+'</td></tr>'
+    +'<tr><th>Assessor</th><td>'+esc(((((ctx.A.f||{}).plan||{}).sig)||{}).name||'E.Z. Wessels')+' (registered CATHSSETA assessor)</td></tr></table>';
+  h+=sec('⭐ 1. Your personal focus areas', focusHtml(f,false));
+  h+=sec('👀 2. What your assessor will observe, and how to prepare',
+    '<p class="sm" style="margin:0;">Your assessor ticks every point below. 👁 = must be seen on the day. ⭐ = a focus area for you.</p>'
+    +u.obs.map((r,i)=>{ const pr=P.rows[i], foc=f.rows.some(x=>x.i===i);
+      return '<div style="margin-top:8px;'+(foc?'border-left:4px solid #c9a227;padding-left:8px;':'')+'"><b>'+(i+1)+'. '+esc(r[0])+'</b>'+(foc?' ⭐':'')+(pr.crit?' <span class="sm">(critical)</span>':'')+' <span class="sm">'+esc(pr.codes.join(', '))+'</span>'
+        +ul(pr.ticks.map(t=>(t[0]==='!'?'👁 '+esc(t.slice(1)):esc(t))))+'<p style="margin:4px 0 0;"><b>Prepare:</b> '+esc(pr.prep)+'</p></div>'; }).join(''));
+  h+=sec('🎒 3. What to bring', ul(P.bring.map(esc)));
+  h+=sec('⛑️ 4. Safety rules you must apply', ul(P.safety.map(esc)));
+  h+=sec('🗓️ 5. On the day', '<ol style="margin:4px 0 0;padding-left:22px;">'+P.day.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+    +'<p style="margin:6px 0 0;">Your assessor will also ask oral questions on the outcomes of the unit standard, and to confirm that your work is your own.</p>');
+  h+=sec('⚖️ 6. How it is marked', pracRulesHtml()
+    +'<p style="margin:6px 0 0;">Your feedback will give: '+PRAC_FEEDBACK.map(x=>esc(x[0].toLowerCase())).join(', ')+'.</p>');
+  return h;
+}
+function prepHtml(rec, ro){
+  const ctx=pracCtxOf(PF.uid), f=pracFocus(ctx);
+  if(!f) return '<p class="note">There is no practical preparation guide for this unit standard yet.</p>';
+  const open=prepOpen(ctx);
+  let h='';
+  if(!open) h+='<div class="callout">'+(isMentor? 'The learner sees this guide when every module test before the final test is competent, or when you release it now. '
+      +'<button class="btn small" onclick="prepRelease(\''+PF.uid+'\')">🔓 Release it to the learner now</button>'
+    : 'Your personal guide opens when every module test before the final test is competent, or when your assessor releases it. You can read it already; you sign it when it opens.')+'</div>';
+  h+='<div class="btnrow" style="margin:0 0 8px;"><button class="btn small ghost" onclick="prepPrint(\''+PF.uid+'\')">📄 Save as PDF</button></div>';
+  return h+prepBody(ctx, f, false);
+}
+// What the learner signed for: the focus areas and dates shown to them at that moment.
+function prepSnap(uid){ const f=pracFocus(pracCtxOf(uid)); if(!f) return {read:true};
+  return {read:true, focus:f.rows.map(x=>(x.i+1)+'. '+f.u.obs[x.i][0]+' ('+x.codes.join(', ')+')'), open:f.open.map(o=>o.x.title), prac:f.plan.prac||'', venue:f.plan.venue||'', choice:f.plan.choice||''}; }
+window.prepRelease = async uid=>{
+  try{ await setDoc(doc(db,'poeA',poeKey(CID,uid)), {uid, cid:CID, updatedAt:serverTimestamp(), f:{prepRel:{at:serverTimestamp(), by:assessor().name||profile.name||'', uid:me.uid}}}, {merge:true});
+    toast('Released: the learner can read and sign the guide now.'); closePoeForm(); await staffPoeLoad(uid); }
+  catch(e){ toast('Could not release: '+(e.code||e.message)); }
+};
+window.prepPrint = uid=>{
+  const ctx=pracCtxOf(uid), f=pracFocus(ctx); if(!f) return;
+  const e=enrolOf(uid)||{}, name=e.name||(isMentor?'':profile.name)||'';
+  $('slips').innerHTML=prPage('My practical: personal preparation guide', esc(name)+' · '+esc(course.title), '<div style="font-size:10pt;">'+prepBody(ctx, f, true)+'</div>'
+    +'<p style="font-size:8.5pt;margin-top:4mm;">Made for this learner from the LWEC Learning Portal on '+new Date().toLocaleString('en-ZA')+'. It contains no model answers.</p>');
+  document.title=(name||'Learner')+' - '+course.code+' practical preparation'; window.print(); setTimeout(()=>{ document.title='LWEC Learning Portal'; },1500);
+};
+
+/* --- the observation sheet on the assessor's phone --- */
+function obsKeyLocal(){ return 'lwec_obs_'+(PF&&PF.cid)+'_'+(PF&&PF.uid); }
+function obsHtml(v, ro){
+  const u=poeUnit(), fd=formDef('obs'), pu=pracUnit(); v=v||{}; const rows=v.rows||{};
+  if(!pu) return obsHtmlPlain(v, ro);
+  const P=pu.P, ctx=pracCtxOf(PF.uid), f=pracFocus(ctx);
+  // a draft kept on this phone (no signal at the site) is offered back if it is newer than the saved sheet
+  if(!ro){ try{ const loc=JSON.parse(localStorage.getItem(obsKeyLocal())||'null'); if(loc && loc.v && (!v.savedAt || loc.at>v.savedAt) && confirm('This phone has an unsaved observation for this learner from '+new Date(loc.at).toLocaleString('en-ZA')+'. Use it?')) v=loc.v; }catch(e){} }
+  PF.obt=P.rows.map((r,i)=>((v.rows||{})[i]||{}).t ? [...v.rows[i].t] : r.ticks.map(()=>'')); PF.obMan={}; PF.lsig=v.lsig||null;
+  const d=ro?' disabled':'';
+  let h='';
+  if(isMentor && f) h+='<details class="modset"'+(f.rows.length?' open':'')+'><summary><b>⭐ Focus for this learner</b>'+(f.rows.length?' ('+f.rows.length+' criteria)':'')+'</summary>'+focusHtml(f,true)+'</details>';
+  h+='<details class="modset"><summary><b>⚖️ Decision rules</b></summary>'+pracRulesHtml()+'</details>';
+  h+=fieldsHtml('pf-', fd.meta, v.meta, ro);
+  h+='<p class="sm" style="margin-top:10px;">Tap a button on every point: <b>✓</b> seen or heard · <b>Q</b> confirmed by oral questioning · <b>✗</b> not shown. 👁 points must be seen (no Q). The criterion fills in by itself.</p>';
+  u.obs.forEach((r,i)=>{ const pr=P.rows[i], rr=rows[i]||{}, foc=f&&f.rows.some(x=>x.i===i);
+    h+='<div class="obsrow'+(foc?' focus':'')+'"><div><b>'+(i+1)+'. '+esc(r[0])+'</b>'+(pr.crit?' <span class="pill bad">critical</span>':'')+(foc?' <span class="pill wait">⭐ focus</span>':'')+'<div class="sm">'+esc(pr.codes.join(', '))+(foc?' · '+esc(pracWhy(f,i)):'')+'</div></div>'
+      +pr.ticks.map((tx,j)=>{ const must=tx[0]==='!';
+        return '<div class="obt"><span class="obtx">'+(must?'👁 ':'')+esc(must?tx.slice(1):tx)+'</span><span class="obb" id="obb-'+i+'-'+j+'">'+obButtons(i,j,must,ro)+'</span></div>'; }).join('')
+      +'<textarea id="ob-e-'+i+'" placeholder="What the learner said or did (needed for every Q and ✗)" style="min-height:48px;"'+d+' oninput="obLocal()">'+esc(rr.e||'')+'</textarea>'
+      +'<div style="display:flex;gap:8px;align-items:center;margin-top:4px;"><b>Criterion:</b><select id="ob-r-'+i+'" style="width:auto;"'+d+' onchange="obManual('+i+')"><option value=""></option>'+['C','NYC'].map(o=>'<option'+(rr.r===o?' selected':'')+'>'+o+'</option>').join('')+'</select><span class="sm" id="ob-s-'+i+'"></span></div></div>';
+  });
+  const fb=v.fb||{};
+  h+='<h3>Feedback to the learner</h3><p class="sm">Give it verbally now. Written feedback must have: '+PRAC_FEEDBACK.map(x=>esc(x[0].toLowerCase())).join(', ')+'.</p>'
+    +(ro?'':'<div class="btnrow"><button type="button" class="btn small secondary" onclick="obDraft()">📝 Draft the feedback from my ticks</button><button type="button" class="btn small ghost" onclick="obDraftAI()">✨ Improve the draft with AI</button></div>')
+    +'<label>Strengths, with what you saw or heard</label><textarea id="ob-fg"'+d+' oninput="obLocal()">'+esc(fb.good||'')+'</textarea>'
+    +'<label>Criteria not yet met (codes and the missing point)</label><textarea id="ob-fd"'+d+' oninput="obLocal()">'+esc(fb.dev||'')+'</textarea>'
+    +'<label>Action plan</label><textarea id="ob-fn"'+d+' oninput="obLocal()">'+esc(fb.next||'')+'</textarea>'
+    +'<label>Overall comment</label><textarea id="ob-c"'+d+' oninput="obLocal()">'+esc(v.comment||'')+'</textarea>'
+    +'<label>Practical outcome</label><select id="ob-o"'+d+' onchange="obLocal()"><option value=""></option>'+['Competent','Not yet competent'].map(o=>'<option'+(v.outcome===o?' selected':'')+'>'+o+'</option>').join('')+'</select> <span class="sm" id="ob-os"></span>'
+    +'<label>Reassessment date (only if Not yet competent)</label><input type="date" id="ob-rb" value="'+esc(fb.reBy||'')+'"'+d+' onchange="obLocal()">';
+  h+='<h3>Learner response and signature</h3><p class="sm">Hand your phone to the learner after the verbal feedback.</p><div id="ob-lsig">'+obLsigHtml(PF.lsig)+'</div>'
+    +(ro?'':'<label>Learner: do you understand the feedback?</label><select id="ob-la"><option>I understand the feedback and agree</option><option>I understand the feedback but do not agree (I may appeal)</option><option>I do not understand the feedback yet</option></select>'
+      +'<label>Learner\'s comment (optional)</label><textarea id="ob-lc" style="min-height:48px;"></textarea>'
+      +'<button type="button" class="btn small secondary" style="margin-top:6px;" onclick="obLearnerSign()">✍️ Learner signs on this phone</button>');
+  setTimeout(()=>{ u.obs.forEach((r,i)=>obRow(i,true)); obOverall(); },0);
+  return h;
+}
+function obButtons(i,j,must,ro){ const s=(PF.obt[i]||[])[j]||''; return TICK_STATES.filter(([k])=>!(must&&k==='q')).map(([k,lab,ti])=>'<button type="button" class="tk tk-'+k+(s===k?' on':'')+'" title="'+esc(ti)+'"'+(ro?' disabled':' onclick="obTick('+i+','+j+',\''+k+'\')"')+'>'+lab+'</button>').join(''); }
+function obLsigHtml(s){ if(!s) return '<p class="note">The learner has not signed yet.</p>';
+  return '<table class="t"><tr><th style="width:40%">Learner\'s response</th><td>'+esc(s.agree||'')+'</td></tr>'+(s.note?'<tr><th>Learner\'s comment</th><td style="white-space:pre-wrap;">'+esc(s.note)+'</td></tr>':'')+'<tr><th>Signed for</th><td>'+esc(s.seen||'')+'</td></tr></table>'+sigHtml(s); }
+window.obTick = (i,j,k)=>{ const t=PF.obt[i]; t[j]= t[j]===k? '' : k; const must=pracUnit().P.rows[i].ticks[j][0]==='!'; $('obb-'+i+'-'+j).innerHTML=obButtons(i,j,must,false); obRow(i); obOverall(); obLocal(); };
+window.obManual = i=>{ PF.obMan[i]=true; obRow(i,true); obOverall(); obLocal(); };
+// what the ticks say; the select follows the ticks unless the assessor chose NYC by hand
+function obSuggest(i){ const t=PF.obt[i]||[]; if(t.some(x=>x==='n')) return 'NYC'; if(t.length && t.every(x=>x==='y'||x==='q')) return 'C'; return ''; }
+function obRow(i, keep){
+  const sel=$('ob-r-'+i), s=obSuggest(i), t=PF.obt[i]||[], left=t.filter(x=>!x).length; if(!sel) return;
+  if(!keep && !PF.obMan[i] && s) sel.value=s;
+  if(!keep && !s && !PF.obMan[i]) sel.value='';
+  $('ob-s-'+i).textContent= left? left+' point'+(left>1?'s':'')+' to tick' : (sel.value==='C' && s==='NYC')? '⚠ a point is ✗: this must be NYC' : s? 'Ticks say '+s : '';
+}
+function obOverall(){ const u=poeUnit(), r=u.obs.map((x,i)=>($('ob-r-'+i)||{}).value||''); const el=$('ob-os'); if(!el) return;
+  el.textContent= r.some(x=>!x)? r.filter(x=>!x).length+' criteria not decided yet' : r.includes('NYC')? 'Criteria say: Not yet competent ('+r.filter(x=>x==='NYC').length+' NYC)' : 'Criteria say: Competent'; }
+let obTimer=null;
+window.obLocal = ()=>{ clearTimeout(obTimer); obTimer=setTimeout(()=>{ try{ localStorage.setItem(obsKeyLocal(), JSON.stringify({at:Date.now(), v:readObs()})); }catch(e){} }, 400); };
+function readObs(){
+  const u=poeUnit(), rows={};
+  if(!pracUnit()){ u.obs.forEach((r,i)=>{ rows[i]={e:$('ob-e-'+i).value.trim(), r:$('ob-r-'+i).value}; }); return {meta:readFields('pf-', formDef('obs').meta), rows, comment:$('ob-c').value.trim(), outcome:$('ob-o').value}; }
+  u.obs.forEach((r,i)=>{ rows[i]={e:$('ob-e-'+i).value.trim(), r:$('ob-r-'+i).value, t:[...(PF.obt[i]||[])]}; });
+  const o={meta:readFields('pf-', formDef('obs').meta), rows, comment:$('ob-c').value.trim(), outcome:$('ob-o').value,
+    fb:{good:$('ob-fg').value.trim(), dev:$('ob-fd').value.trim(), next:$('ob-fn').value.trim(), reBy:$('ob-rb').value}, savedAt:Date.now()};
+  if(PF.lsig) o.lsig=PF.lsig;
+  return o;
+}
+// Checks before the assessor signs. Returns a message, or '' when the sheet is complete and consistent.
+function obsCheck(v){
+  const pu=pracUnit(); if(!pu) return Object.values(v.rows||{}).some(r=>!r.r)? 'Mark every row C or NYC.' : '';
+  const u=pu.u, P=pu.P;
+  for(let i=0;i<u.obs.length;i++){ const r=v.rows[i]||{}, t=r.t||[], nm=(i+1)+'. '+u.obs[i][0];
+    if(t.some(x=>!x)) return 'Tick every point of '+nm+'.';
+    if(!r.r) return 'Choose C or NYC for '+nm+'.';
+    if(r.r==='C' && t.includes('n')) return nm+': a point is ✗ (not shown), so it is NYC.';
+    if((t.includes('n')||t.includes('q')||r.r==='NYC') && !r.e) return nm+': write what the learner said or did (needed for Q, ✗ and NYC).';
+    if(P.rows[i].ticks.some((x,j)=>x[0]==='!' && t[j]==='q')) return nm+': a 👁 point must be seen, not confirmed by questioning.';
+  }
+  const anyN=Object.values(v.rows).some(r=>r.r==='NYC');
+  if(!v.outcome) return 'Choose the practical outcome.';
+  if(anyN && v.outcome==='Competent') return 'A criterion is NYC, so the practical outcome is Not yet competent.';
+  if(!anyN && v.outcome!=='Competent') return 'Every criterion is C, so the practical outcome is Competent (or change a criterion to NYC and say why).';
+  if(!v.fb.good) return 'Write the strengths (tap "Draft the feedback from my ticks").';
+  if(anyN && (!v.fb.dev || !v.fb.next)) return 'Write the criteria not yet met and the action plan.';
+  if(anyN && !v.fb.reBy) return 'Choose the reassessment date.';
+  return '';
+}
+function obCollect(){
+  const pu=pracUnit(), u=pu.u, P=pu.P, v=readObs(), good=[], dev=[], next=[];
+  u.obs.forEach((r,i)=>{ const rr=v.rows[i], t=rr.t||[], pr=P.rows[i];
+    const tx=j=>pr.ticks[j].replace(/^!/,'');
+    if(rr.r==='C') good.push({i, title:r[0], codes:pr.codes, seen:t.map((x,j)=>x==='y'?tx(j):'').filter(Boolean), q:t.map((x,j)=>x==='q'?tx(j):'').filter(Boolean), note:rr.e});
+    else if(rr.r==='NYC'){ dev.push({i, title:r[0], codes:pr.codes, missing:t.map((x,j)=>x==='n'?tx(j):'').filter(Boolean), note:rr.e}); next.push({title:r[0], prep:pr.prep}); }
+  });
+  return {v, good, dev, next};
+}
+window.obDraft = ()=>{
+  const {v, good, dev, next}=obCollect(), f=pracFocus(pracCtxOf(PF.uid)), focI=new Set((f&&f.rows||[]).map(x=>x.i));
+  if(!good.length && !dev.length){ toast('Tick the points first, then draft the feedback.'); return; }
+  const g=[];
+  if(good.length) g.push('You were competent in '+good.length+' of '+(good.length+dev.length)+' criteria: '+good.map(x=>x.title).join(', ')+'.');
+  good.filter(x=>x.note).slice(0,4).forEach(x=>g.push(x.title+': '+x.note.replace(/\s+$/,'').replace(/([^.!?])$/,'$1.')));
+  const imp=good.filter(x=>focI.has(x.i)); if(imp.length) g.push('You improved on '+imp.map(x=>x.title).join(', ')+', which your earlier tests showed as a focus area. Well done.');
+  $('ob-fg').value=g.join('\n');
+  $('ob-fd').value= dev.length? dev.map(x=>x.title+' ('+x.codes.join(', ')+'): not yet shown: '+(x.missing.join('; ')||'see the comment')+'.').join('\n') : 'None: every criterion was met.';
+  const rb=$('ob-rb').value;
+  $('ob-fn').value= dev.length? next.map(x=>x.title+': '+x.prep).join('\n')+'\nYou will be reassessed only on '+(dev.length>1?'these criteria':'this criterion')+(rb?' on '+rb:'')+'. Ask your assessor or mentor for help before then.'
+    : 'Write your self-evaluation report in the portal within 24 hours, keep logging guided activities in your Field Logbook, and make sure every PoE item is complete.';
+  if(!$('ob-o').value) $('ob-o').value= dev.length? 'Not yet competent' : 'Competent';
+  obLocal(); toast('Draft written from your ticks. Read it and change anything.');
+};
+window.obDraftAI = async ()=>{
+  const {v, good, dev}=obCollect();
+  if(!good.length && !dev.length){ toast('Tick the points first.'); return; }
+  const f=pracFocus(pracCtxOf(PF.uid)), u=poeUnit();
+  toast('The AI is writing the feedback…');
+  try{
+    const r=await httpsCallable(fns,'practicalFeedbackDraft',{timeout:180000})({cid:PF.cid, uid:PF.uid, code:u.code, title:u.title,
+      good, dev, comment:v.comment, focus:(f&&f.rows||[]).map(x=>u.obs[x.i][0]), reBy:v.fb.reBy, meta:v.meta});
+    const d=r.data||{}; if(!d.good){ throw new Error('empty'); }
+    $('ob-fg').value=d.good; $('ob-fd').value=d.develop||(dev.length?'':'None: every criterion was met.'); $('ob-fn').value=d.next||'';
+    obLocal(); toast('AI draft ready. Read it, change anything, then sign. The AI never signs.');
+  }catch(e){ console.warn('practicalFeedbackDraft', e); obDraft(); toast('The AI is not switched on for this yet, so the draft comes from your ticks.'); }
+};
+// The learner signs on the assessor's phone: drawn signature only (never the assessor's saved ones).
+window.obLearnerSign = async ()=>{
+  const v=readObs(), u=poeUnit(), nC=Object.values(v.rows).filter(r=>r.r==='C').length, nN=Object.values(v.rows).filter(r=>r.r==='NYC').length;
+  if(!v.outcome){ toast('Choose the practical outcome first, and give the feedback.'); return; }
+  const e=enrolOf(PF.uid)||{};
+  const ag=$('ob-la').value, note=$('ob-lc').value||'';
+  const s=await askGuestSignature('I, the learner, was observed today and received verbal feedback. Result shown to me: '+v.outcome+' ('+nC+' criteria C, '+nN+' NYC).', e.name||'', 'Learner (signed on the assessor\'s device)');
+  if(!s) return;
+  PF.lsig={name:s.name, png:s.png, role:'Learner (signed on the assessor\'s device)', agree:ag, note:note.trim(), seen:v.outcome+' · '+nC+' C, '+nN+' NYC', email:e.email||'', uid:PF.uid, device:me.uid, at:Date.now(), atText:new Date().toLocaleString('en-ZA')};
+  $('ob-lsig').innerHTML=obLsigHtml(PF.lsig); obLocal();
+  toast('The learner signed. Now you sign: Save and sign.');
+};
+function askGuestSignature(statement, name, role){
+  return new Promise(res=>{
+    sigCb=r=>{ sgGuestOff(); res(r); }; SG_GUEST=true;
+    $('sg_stmt').textContent=statement||''; $('sg_name').value=name||''; $('sg_role').textContent=role||'';
+    $('sg_saved').hidden=true; $('sg_drawBtn').hidden=true; $('sg_drawBox').hidden=false; $('sg_keep').checked=false;
+    $('sg_keep').parentElement.hidden=true; $('sg_upHelp').hidden=true; $('sg_drawBtn').parentElement.hidden=true;
+    $('sigModal').hidden=false; sgInit(); setTimeout(sgSize,50);
+  });
+}
+let SG_GUEST=false;
+function sgGuestOff(){ SG_GUEST=false; $('sg_keep').parentElement.hidden=false; $('sg_upHelp').hidden=false; $('sg_drawBtn').parentElement.hidden=false; $('sg_keep').checked=true; }
+// For the PoE PDF: the sheet with the ticks.
+function obsPrint(U, ob, A){
+  const pu=PRAC[U.code];
+  if(!pu) return '<table class="pr"><tr><th>#</th><th>Criterion</th><th>Indicators</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(rw[0])+'</b><br>'+esc(rw[1])+'</td><td>'+esc(rw[2])+'</td><td style="white-space:pre-wrap;">'+esc(((ob.rows||{})[i]||{}).e||'')+'</td><td>'+esc(((ob.rows||{})[i]||{}).r||'')+'</td></tr>').join('')+'</table>';
+  const lab={y:'✓ seen', q:'Q questioned', n:'✗ not shown', '':'—'};
+  return '<table class="pr"><tr><th>#</th><th>Criterion and points observed</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>{ const r=(ob.rows||{})[i]||{}, t=r.t||[];
+    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(rw[0])+'</b> <span style="font-size:8pt;">'+esc(pu.rows[i].codes.join(', '))+'</span>'
+      +(t.length? '<div style="font-size:8.5pt;">'+pu.rows[i].ticks.map((x,j)=>esc(lab[t[j]||''])+': '+esc(x.replace(/^!/,''))).join('<br>')+'</div>' : '<div style="font-size:8.5pt;">'+esc(rw[2])+'</div>')
+      +'</td><td style="white-space:pre-wrap;">'+esc(r.e||'')+'</td><td>'+esc(r.r||'')+'</td></tr>'; }).join('')+'</table>'
+    +(ob.fb? '<table class="pr" style="margin-top:2mm;"><tr><th style="width:30%">Strengths</th><td style="white-space:pre-wrap;">'+esc(ob.fb.good||'')+'</td></tr><tr><th>Criteria not yet met</th><td style="white-space:pre-wrap;">'+esc(ob.fb.dev||'')+'</td></tr><tr><th>Action plan</th><td style="white-space:pre-wrap;">'+esc(ob.fb.next||'')+'</td></tr>'+(ob.fb.reBy?'<tr><th>Reassessment date</th><td>'+esc(ob.fb.reBy)+'</td></tr>':'')+'</table>' : '')
+    +(ob.lsig? '<h3>Learner response</h3>'+obLsigHtml(ob.lsig) : '<p class="prnote">The learner has not signed the observation sheet.</p>');
+}
+
+/* --- Student monitor: practical status per unit standard --- */
+async function pracStatus(uid, c){
+  const code=cdef(c).code; if(!PRAC[code]) return null;
+  const g=async k=>{ try{ const s=await getDoc(doc(db,k,poeKey(c,uid))); return s.exists()?s.data():{}; }catch(e){ return {}; } };
+  const [L,A]=await Promise.all([g('poeL'),g('poeA')]); const Lf=L.f||{}, Af=A.f||{};
+  const e=S.enrol.find(x=>x.uid===uid), y=stuSummary(e,c), form=y.mids.slice(0,-1), p=(y.r&&y.r.passed)||{};
+  const ready=(Af.prepRel&&Af.prepRel.at) || (form.length && form.every(m=>p[m]===true));
+  const obs=Af.obs||{}, plan=((Af.plan||{}).v)||{};
+  if(obs.sig) return {s:'done', t:'Signed: '+((obs.v||{}).outcome||'')+' '+fmtD(obs.sig.at)};
+  if(obs.v) return {s:'part', t:'Observed, not signed yet'};
+  if(Lf.prep && Lf.prep.sig) return {s:'part', t:'Prepared'+(plan.prac?' · booked '+plan.prac:'')};
+  if(ready) return {s:'wait', t:'Guide open, not read yet'+(plan.prac?' · booked '+plan.prac:'')};
+  return {s:'todo', t:'Learning: '+form.filter(m=>p[m]===true).length+' of '+form.length+' modules'};
+}
+window.openPractical = async (uid, c, what)=>{
+  if(c!==CID) stuCourse(uid, c);
+  await staffPoeLoad(uid); $('stuPoe').hidden=false;
+  if(what) openPoeForm(what, null, uid); else $('stuPoe').scrollIntoView({behavior:'smooth'});
+};
+function pracCell(uid, c){
+  if(!PRAC[cdef(c).code]) return '<td class="sm">—</td>';
+  const b=(w,l)=>'<button class="btn small ghost" style="padding:3px 8px;margin:2px 2px 0 0;" onclick="openPractical(\''+uid+'\',\''+c+'\',\''+w+'\')">'+l+'</button>';
+  return '<td><div id="prst-'+c+'" class="sm">…</div>'+b('prep','📘 Prep guide')+b('obs','📋 Observe')+b('oral','🗣️ Oral')+'</td>';
+}
+function pracFill(uid){ courseIds(true).filter(c=>PRAC[cdef(c).code]).forEach(async c=>{ const el=$('prst-'+c); if(!el) return; const s=await pracStatus(uid,c); if(s && $('prst-'+c)) $('prst-'+c).innerHTML=stPill(s); }); }
+
 async function oralHtml(v, ro){
   const u=poeUnit(); v=v||{}; let rows=v.rows;
   if(!rows||!rows.length){
     if(!ORALQ[CID]){ try{ const s=await getDoc(doc(db,'testkeys','oral_'+CID)); ORALQ[CID]=s.exists()?(s.data().qs||[]):[]; }catch(e){ ORALQ[CID]=[]; } }
     rows=(ORALQ[CID].length? ORALQ[CID] : [{code:'',q:''},{code:'',q:''},{code:'',q:''}]).map(q=>({c:q.code, q:q.q, a:'', r:''}));
+    // the learner's focus areas first (from their marked tests and self-assessment)
+    const fw=oralWeak(); if(fw.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>fw.has(c))})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
   }
   PF && (PF.oralN=rows.length);
   const codes=u.outcomes.map(o=>o[0]).concat(['Authenticity']);
@@ -4667,8 +4975,18 @@ function oralRow(i,r,ro,codes){
   codes=codes||poeUnit().outcomes.map(o=>o[0]).concat(['Authenticity']); const d=ro?' disabled':'';
   return '<div class="sub-entry"><div class="row"><div style="flex:0 1 180px;"><label>Outcome</label><input id="or-c-'+i+'" list="orCodes" value="'+esc(r.c||'')+'"'+d+'><datalist id="orCodes">'+codes.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></div>'
     +'<div><label>Question asked</label><input id="or-q-'+i+'" value="'+esc(r.q||'')+'"'+d+'></div></div>'
+    +oralMemo(r)
     +'<label>What the learner answered</label><textarea id="or-a-'+i+'" style="min-height:60px;"'+d+'>'+esc(r.a||'')+'</textarea>'
     +'<label>Judgement</label><select id="or-r-'+i+'" style="width:auto;"'+d+'><option value=""></option>'+['C','NYC','Not asked'].map(o=>'<option'+(r.r===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>';
+}
+function oralCodes(c){ return String(c||'').split(/[,;]/).map(normTag).filter(Boolean); }
+function oralWeak(){ try{ const f=isMentor? pracFocus(pracCtxOf(PF&&PF.uid)) : null; return new Set(f? Object.keys(f.weak) : []); }catch(e){ return new Set(); } }
+// Staff only: the model answer next to the question (from testkeys, never saved in the learner's record).
+function oralMemo(r){
+  if(!isMentor) return '';
+  const q=(ORALQ[CID]||[]).find(x=>x.q===r.q), fw=oralWeak(), foc=oralCodes(r.c).some(c=>fw.has(c));
+  return (foc? '<div class="sm" style="margin-top:4px;">⭐ Focus area for this learner ('+esc(oralCodes(r.c).filter(c=>fw.has(c)).join(', '))+')</div>' : '')
+    +(q&&q.m? '<details style="margin-top:4px;"><summary class="sm"><b>Memo: what a competent answer contains</b> (staff only)</summary><div class="sm" style="white-space:pre-wrap;padding:4px 0;">'+esc(q.m)+'</div></details>' : '');
 }
 window.addOralRow = ()=>{ const i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{},false)); };
 function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value}; if(r.q||r.a) rows.push(r); } return {rows}; }
@@ -4800,9 +5118,9 @@ function mapGrid(u, ctx, print){
 /* ---------- staff: load oral questions (Assessor CONF\Oral_Questions.txt) ---------- */
 window.importOral = async input=>{
   const f=input.files[0]; if(!f) return;
-  const qs=(await f.text()).split(/\r?\n/).filter(l=>l.trim() && !l.startsWith('#') && l.includes('|')).map(l=>{ const i=l.indexOf('|'); return {code:l.slice(0,i).trim(), q:l.slice(i+1).trim()}; });
+  const qs=(await f.text()).split(/\r?\n/).filter(l=>l.trim() && !l.startsWith('#') && l.includes('|')).map(l=>{ const p=l.split('|').map(x=>x.trim()); const o={code:p[0], q:p[1]||''}; if(p.length>2 && p.slice(2).join(' | ')) o.m=p.slice(2).join(' | '); return o; });
   if(!qs.length){ toast('No questions found in that file.'); return; }
-  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code; toast('Oral questions loaded (staff only).'); }
+  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code+(qs.some(q=>q.m)?' (with the memo, staff only)':''); toast('Oral questions loaded (staff only).'); }
   catch(e){ toast('Could not load: '+e.code); }
   input.value='';
 };
@@ -4910,9 +5228,11 @@ window.printPoE = async uid=>{
     h+=prPage('4. Summative assessment', sub, b);
     // 5. Practical and workplace
     const ob=(A.obs||{}).v;
-    let c5='<h3>Observation checklist</h3>';
+    const pv=(L.prep||{}).v;
+    let c5= !PRAC[U.code]? '' : '<h3>Personal practical preparation guide (pre-practical briefing)</h3>'+(pv? '<table class="pr"><tr><th style="width:32%">Focus areas shown to the learner</th><td>'+esc((pv.focus||[]).join('; ')||'None: no weak outcome areas in the marked tests')+'</td></tr><tr><th>PoE items still open at the time</th><td>'+esc((pv.open||[]).join('; ')||'None')+'</td></tr><tr><th>Practical date and venue shown</th><td>'+esc([pv.prac,pv.venue].filter(Boolean).join(' · '))+'</td></tr></table><p class="prnote">'+esc(formDef('prep').sign)+'</p>'+sigHtml(L.prep.sig,'NOT SIGNED') : '<p class="prnote">Not read and signed yet.</p>');
+    c5+='<h3>Observation checklist</h3>';
     if(ob){ c5+='<table class="pr">'+formDef('obs').meta.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+esc((ob.meta||{})[f.k]||'')+'</td></tr>').join('')+'</table>'
-      +'<table class="pr"><tr><th>#</th><th>Criterion</th><th>Indicators</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(rw[0])+'</b><br>'+esc(rw[1])+'</td><td>'+esc(rw[2])+'</td><td style="white-space:pre-wrap;">'+esc(((ob.rows||{})[i]||{}).e||'')+'</td><td>'+esc(((ob.rows||{})[i]||{}).r||'')+'</td></tr>').join('')+'</table>'
+      +obsPrint(U, ob, A)
       +'<p style="font-size:9.5pt;margin-top:2mm;"><b>Overall comment:</b> '+esc(ob.comment||'')+'<br><b>Practical outcome:</b> '+esc(ob.outcome||'')+'</p>'+sigHtml(A.obs.sig,'NOT SIGNED'); }
     else c5+='<p class="prnote">Not observed yet.</p>';
     h+=prPage('5. Integrated final practical', sub, c5);
