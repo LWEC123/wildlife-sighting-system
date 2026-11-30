@@ -142,6 +142,24 @@ table.aft th, table.aft td{border:1px solid #e3ddcc; padding:5px 7px; text-align
 @keyframes sp{to{transform:rotate(360deg);}}
 .toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--green-deep); color:#fff; padding:10px 20px; border-radius:999px; font-size:.85rem; opacity:0; transition:opacity .3s; z-index:200; pointer-events:none; max-width:92vw; text-align:center;}
 .toast.show{opacity:1;}
+/* Test time limit (30 Nov 2026): notice before start, big clock that stays on screen, 5- and 1-minute warnings */
+.ot-limit{border:3px solid var(--danger); background:#fff4f1; border-radius:12px; padding:14px; margin:10px 0;}
+.ot-limit .big{font-size:1.6rem; font-weight:800; color:var(--danger); line-height:1.2;}
+.ot-limit ul{margin:8px 0 4px 20px; font-size:.92rem;} .ot-limit li{margin:3px 0;}
+.ot-limit label.tick{display:flex; gap:10px; align-items:flex-start; font-size:.95rem; font-weight:700; color:var(--ink); margin-top:10px; cursor:pointer;}
+.ot-limit label.tick input{width:22px; height:22px; flex:0 0 22px; margin-top:1px;}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+#otClock{position:fixed; top:0; left:0; right:0; z-index:150; display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; padding:8px 12px; background:var(--green-deep); color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.25); cursor:pointer; transition:background .4s;}
+#otClock .t{font-size:1.9rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.5px; line-height:1;}
+#otClock .l{font-size:.85rem; opacity:.95; max-width:50vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#otClock.warn{background:#d9731a;} #otClock.danger{background:#b3261e;}
+#otClock.last .t{animation:otPulse 1s infinite;}
+@keyframes otPulse{50%{opacity:.35;}}
+body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
+#otWarn{position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px;}
+#otWarn .box{background:#fff; border-top:8px solid #b3261e; border-radius:14px; padding:20px; max-width:420px; width:100%; text-align:center;}
+#otWarn .box .big{font-size:2rem; font-weight:800; color:#b3261e; margin-bottom:6px;}
+#otWarn .box p{font-size:1rem; margin:6px 0 14px;}
 #slips{display:none;}
 @media print{
   body *{visibility:hidden;}
@@ -1592,8 +1610,15 @@ function drawTest(mid){
     const kp=st.only&&st.keep? (st.only==='written'? st.keep.mc : st.keep.wr) : null;
     box.innerHTML='<div class="sub-entry"><b>📝 Online test'+(st.nextAtt>1?' (attempt '+st.nextAtt+': new questions)':'')+'</b>'
       +(st.only? '<p class="note" style="margin-top:6px;">This time you answer <b>only the '+(st.only==='written'?'written':'multiple-choice')+' questions</b>. You keep your '+(st.only==='written'?'multiple-choice':'written')+' mark from last time'+(kp?' ('+kp.s+'/'+kp.max+')':'')+'.</p>' : '')
-      +'<p class="note" style="margin-top:6px;">You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.'+(ot.time?' You have <b>'+ot.time+' minutes</b> from when you start; the test hands itself in when the time is up.':'')+' Make sure you have time and a good connection before you start.</p>'
-      +'<div class="btnrow"><button class="btn" onclick="startTest(\''+mid+'\')">Start the test</button></div></div>';
+      +(ot.time? '<div class="ot-limit"><div class="big">⏱ You have '+ot.time+' minutes</div>'
+          +'<ul><li>The clock starts when you press <b>Start the test</b> and keeps running even if you close the page.</li>'
+          +'<li>A big clock stays at the top of your screen. It turns <b style="color:#d9731a">orange</b> at 10 minutes and <b style="color:#b3261e">red</b> at 5 minutes. You get a warning at 5 minutes and at 1 minute.</li>'
+          +'<li>What you type is kept as you go. When the time runs out, the test saves your current answer and <b>hands itself in</b>.</li>'
+          +'<li>You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</li></ul>'
+          +'<label class="tick"><input type="checkbox" id="otOk-'+mid+'" onchange="$(\'otGo-'+mid+'\').disabled=!this.checked"> I understand: I have '+ot.time+' minutes, and I cannot go back to a saved answer.</label></div>'
+        : '<p class="note" style="margin-top:6px;">You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</p>')
+      +'<p class="note" style="margin-top:6px;">Make sure you have time and a good connection before you start.</p>'
+      +'<div class="btnrow"><button class="btn" id="otGo-'+mid+'"'+(ot.time?' disabled':'')+' onclick="startTest(\''+mid+'\')">Start the test</button></div></div>';
     return;
   }
   // doing
@@ -1612,7 +1637,8 @@ function drawTest(mid){
 }
 window.startTest = async mid=>{
   const st=OT[CID+'/'+mid], ot=otOf(curMod(mid)); if(!st||st.phase!=='start') return;
-  if(!confirm('Start the test now?'+(ot.time?'\n\nYou have '+ot.time+' minutes.':'')+'\nYou cannot go back to change an answer once it is saved.')) return;
+  if(ot.time){ const ok=$('otOk-'+mid); if(!ok||!ok.checked){ toast('Tick "I understand" first.'); return; } }
+  else if(!confirm('Start the test now?\nYou cannot go back to change an answer once it is saved.')) return;
   try{
     const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+st.ver));
     if(!ps.exists()){ toast('This test is not ready yet. Ask your assessor.'); return; }
@@ -1673,9 +1699,49 @@ setInterval(()=>{
     const st=OT[k]; if(st.phase!=='doing') return; const [cid,mid]=k.split('/'); if(cid!==CID) return;
     const left=timeLeft(st); if(left==null) return;
     const el=$('otT-'+mid); if(el) el.textContent=fmtLeft(left);
-    if(left<=0 && !st.timeUp){ st.timeUp=true; saveDraftThenHandIn(mid); }
+    otWarnCheck(st, mid, left);
+    if(left<=0 && !st.timeUp){ st.timeUp=true; otHideWarn(); saveDraftThenHandIn(mid); }
   });
+  otClockDraw();
 },1000);
+// The big clock (30 Nov 2026): one bar fixed to the top of the screen while a timed test runs in this course.
+// Green, orange from 10 minutes left, red from 5, blinking in the last minute. Tap it to go back to the question.
+function otClockDraw(){
+  let run=null;
+  Object.keys(OT).forEach(k=>{ const st=OT[k], [cid,mid]=k.split('/'); if(!run && cid===CID && st.phase==='doing'){ const left=timeLeft(st); if(left!=null) run={mid,left}; } });
+  let bar=$('otClock');
+  if(!run || !me){ if(bar){ bar.remove(); document.body.classList.remove('ot-on'); } return; }
+  if(!bar){
+    bar=document.createElement('div'); bar.id='otClock'; bar.title='Go to the question';
+    bar.innerHTML='<span class="l"></span><span class="t"></span><span class="l">left</span>';
+    bar.onclick=()=>{ const b=$('ot-'+bar.dataset.mid); if(b) b.scrollIntoView({behavior:'smooth', block:'center'}); };
+    document.body.appendChild(bar); document.body.classList.add('ot-on');
+  }
+  bar.dataset.mid=run.mid;
+  const m=run.left;
+  bar.className= m<=60000? 'danger last' : m<=300000? 'danger' : m<=600000? 'warn' : '';
+  bar.children[0].textContent='⏱ '+modTitle(run.mid).replace(/:.*/,'')+' test';
+  bar.children[1].textContent=fmtLeft(m);
+  document.body.style.setProperty('--otH', bar.offsetHeight+'px');
+}
+// Warnings at 5 minutes and at 1 minute, each shown once per attempt (also after a reload).
+function otWarnCheck(st, mid, left){
+  if(left<=0 || !me) return;
+  const ak=attKey(CID, me.uid, mid, st.att);
+  const seen=k=>{ if(st['w'+k]) return true; try{ return !!localStorage.getItem('lwec_otw_'+ak+'_'+k); }catch(e){ return false; } };
+  const mark=k=>{ st['w'+k]=1; try{ localStorage.setItem('lwec_otw_'+ak+'_'+k,'1'); }catch(e){} };
+  if(left<=60000){ if(!seen(1)){ mark(1); mark(5); otShowWarn('1 minute left', mid); } }
+  else if(left<=300000 && !seen(5)){ mark(5); otShowWarn('5 minutes left', mid); }
+}
+function otShowWarn(head, mid){
+  otHideWarn();
+  const w=document.createElement('div'); w.id='otWarn';
+  w.innerHTML='<div class="box" role="alertdialog" aria-live="assertive"><div class="big">⏱ '+head+'</div><p><b>Finish your current answer now.</b><br>When the time runs out, the test saves what you have typed and hands itself in.</p><button class="btn" id="otWarnOk">OK, back to my answer</button></div>';
+  document.body.appendChild(w);
+  $('otWarnOk').onclick=()=>{ otHideWarn(); const t=$('oq-'+mid+'-w'); if(t) t.focus(); };
+  try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
+}
+function otHideWarn(){ const w=$('otWarn'); if(w) w.remove(); }
 function scoreBox(mk){
   if(!mk || mk.total==null) return '';
   const pct=mk.max? Math.round(mk.total/mk.max*100) : 0;
