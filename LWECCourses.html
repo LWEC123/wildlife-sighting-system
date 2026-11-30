@@ -3762,6 +3762,9 @@ function renderToSign(){
   $('tsWho').innerHTML='Signing as <b>'+esc(a.name||profile.name||me.email||'')+'</b> · '+[roles.ass?'assessor'+(a.reg?' (reg. '+esc(a.reg)+')':''):'', roles.mod?'moderator'+(a.mreg?' (reg. '+esc(a.mreg)+')':''):''].filter(Boolean).join(' and ');
   const blockA= roles.ass? regBlock(a.name||profile.name,'ass') : '', blockM= roles.mod? regBlock(a.name||profile.name,'mod') : '';
   let h=(blockA||blockM)? '<p class="callout">⚠️ '+esc([blockA,blockM].filter(Boolean).join(' '))+'</p>' : '';
+  const noQ=roles.ass && !blockA? tsInductNoQ() : [];
+  if(noQ.length) h+='<div class="callout">🖊️ <b>'+noQ.length+' induction'+(noQ.length===1?'':'s')+' with no questions</b> waiting for your countersignature: '+noQ.map(x=>esc(x.e.name||x.e.email)).join(', ')
+    +'<div class="btnrow"><button type="button" class="btn small" onclick="tsSignInducts()">✍️ Sign all '+noQ.length+' with my saved signature</button></div></div>';
   // Module feedback: AI drafts for completed modules that have none yet (the backfill runs once by itself)
   const miss=roles.ass? mfMissing() : [];
   if(miss.length && !MF_AUTO && !MF_BUSY){ MF_AUTO=true; setTimeout(()=>mfDraftAll(true), 500); }
@@ -4046,6 +4049,10 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
   if(F==='lpaA' && isMentor) lpaSetup(uid, rec.v||{}, ro);
+  if(F==='inductA' && isMentor && !ro){ const lv=((((SP.LP||{}).f||{}).induct||{}).v)||{};
+    if(!inductNoQ(lv.q) && $('pf-qa')) $('pf-qa').insertAdjacentHTML('afterend','<div class="btnrow"><button type="button" class="btn small ghost" id="inductAiBtn" onclick="inductDraft()">🤖 Draft the answers with AI</button></div><p class="sm">The learner sees your signed answer on the portal (their induction form).</p>'); }
+  if(F==='induct' && !staffUid){ const A=((PAP||{}).f||{}).inductA;
+    if(A && A.sig && A.v && A.v.qa && A.v.qa!==NO_Q) $('pfBody').insertAdjacentHTML('beforeend','<div class="callout"><b>Your facilitator\'s answer to your questions</b><div style="white-space:pre-wrap;margin-top:4px;">'+esc(A.v.qa)+'</div><div class="sm">'+esc(A.v.fac||'')+(A.v.date?' · '+esc(A.v.date):'')+'</div></div>'); }
   if(F==='admin' && !ro && isMentor) adminSetup(uid, rec.v||{});
   else if(F==='admin') adminSrcShow(rec.v||{});
 };
@@ -4290,9 +4297,53 @@ function inductDefaults(F, uid){
   const today=new Date().toISOString().slice(0,10);
   if(F==='induct') return {date:today, idno:(profile&&profile.idno)||''};
   if(F==='inductA'){ const a=assessor(), L=((SP.LP||{}).f||{}).induct, lv=(L&&L.v)||{};
-    return {fac:(a.name||profile.name||'')+(a.reg?' (reg. '+a.reg+')':''), venue: /person/i.test(lv.how||'')? 'LWEC, Bandelierkop (Limpopo)' : /both/i.test(lv.how||'')? 'LWEC Learning Portal (online) and LWEC, Bandelierkop' : 'LWEC Learning Portal (online)', date:today}; }
+    return inductAVals(lv, today); }
   return undefined;
 }
+// The facilitator's countersign (inductA) for one learner's induction: who, where, when and, when the
+// learner wrote no questions, the questions box filled in. Used by the form and by "Sign all".
+const NO_Q='No questions raised by the learner.';
+function inductNoQ(q){ return !String(q||'').trim() || /^(no(ne)?|nope|n\/?a|nil|nothing|-+|\.+|no questions?\.?|geen|nee)\.?$/i.test(String(q).trim()); }
+function inductAVals(lv, today){
+  const a=assessor();
+  return {fac:(a.name||profile.name||'')+(a.reg?' (reg. '+a.reg+')':''), venue: /person/i.test(lv.how||'')? 'LWEC, Bandelierkop (Limpopo)' : /both/i.test(lv.how||'')? 'LWEC Learning Portal (online) and LWEC, Bandelierkop' : 'LWEC Learning Portal (online)', date:today, qa: inductNoQ(lv.q)? NO_Q : ''};
+}
+// "Draft answers with AI" on the countersign form: Claude drafts answers to the learner's questions
+// from the induction points (functions/induct.js). The facilitator checks and changes them, then signs.
+window.inductDraft = async ()=>{
+  const lv=((((SP.LP||{}).f||{}).induct||{}).v)||{}, box=$('pf-qa'), btn=$('inductAiBtn'); if(!box) return;
+  if(box.value.trim() && !confirm('Replace what is in the box with a new AI draft?')) return;
+  btn.disabled=true; btn.textContent='⏳ Drafting… (about 20 seconds)';
+  try{
+    const r=await httpsCallable(fns,'inductAnswerDraft',{timeout:110000})({q:lv.q||'', points:formDef('induct').text.map(t=>progSub(t, progFor(PF.uid))), prog:progFor(PF.uid)||''});
+    box.value=(r.data&&r.data.answer)||''; toast('Draft ready. Check and change it, then sign. The learner sees it on the portal.');
+  }catch(err){ console.warn(err); toast(/not-found|internal/i.test(err.code||'')? 'The AI helper is not switched on yet. Type the answer yourself.' : 'AI draft failed: '+(err.code||err.message)); }
+  btn.disabled=false; btn.textContent='🤖 Draft the answers again with AI';
+};
+// To sign: countersign every induction that has no questions, with one signature (each learner still
+// gets their own signed inductA, so each line of the induction register stays complete).
+function tsInductNoQ(){
+  const out=[]; S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
+    const L=(((TS.L[poeKey('prog',e.uid)]||{}).f)||{}).induct, A=(((TS.A[poeKey('prog',e.uid)]||{}).f)||{}).inductA;
+    if(L && L.sig && !(A && A.sig) && inductNoQ((L.v||{}).q)) out.push({e, lv:L.v||{}, old:(A&&A.v)||null});
+  });
+  return out;
+}
+window.tsSignInducts = async ()=>{
+  const list=tsInductNoQ(); if(!list.length){ toast('No inductions without questions are waiting.'); return; }
+  if(!confirm('Countersign the induction of these '+list.length+' students (no questions raised)?\n\n'+list.map(x=>'• '+(x.e.name||x.e.email)).join('\n'))) return;
+  const rg=assessor().reg, fd=formDef('inductA');
+  const s=await askSignature(fd.sign, 'Assessor'+(rg?' · Reg. '+rg:'')); if(!s) return;
+  const sig=sigRec(s, 'Assessor'+(rg?' (reg. '+rg+')':'')), today=new Date().toISOString().slice(0,10);
+  let ok=0;
+  for(const x of list){
+    const v=Object.assign(inductAVals(x.lv, today), x.old? Object.fromEntries(Object.entries(x.old).filter(([k,val])=>String(val||'').trim())) : {});
+    if(!String(v.qa||'').trim()) v.qa=NO_Q;
+    try{ await setDoc(doc(db,'poeA',poeKey('prog',x.e.uid)), {uid:x.e.uid, cid:'prog', updatedAt:serverTimestamp(), f:{inductA:{v, sig}}}, {merge:true}); ok++; }
+    catch(err){ console.warn(err); toast('Could not sign for '+(x.e.name||x.e.email)+': '+(err.code||err.message)); }
+  }
+  toast('Signed ✔ '+ok+' induction'+(ok===1?'':'s')+' countersigned.');
+};
 /* Induction attendance register for every student, printed or saved as PDF (Student monitor). */
 window.printInductReg = async ()=>{
   toast('Putting the induction register together…');
