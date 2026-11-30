@@ -159,14 +159,34 @@ export function workplaceSchedule(o){
     const a=add(s, Math.floor(days*i/n)), b=add(s, Math.max(Math.floor(days*(i+1)/n)-1, Math.floor(days*i/n)));
     const act=t[2].split('{site}').join(site || (code==='US335802'? 'the chosen province' : 'biome at the workplace'));
     L.push((i+1)+'. '+range(a, b)+' · '+t[0]+', about '+t[1]+' h: '+act+' Evidence: '+t[3]+'.');
+    L.push('');
   });
   let k=n;
-  if(o.logRule) L.push((++k)+'. Throughout ('+range(s, pd(v.prac)||e)+'): '+o.logRule);
+  if(o.logRule) L.push((++k)+'. Throughout ('+range(s, pd(v.prac)||e)+'): '+o.logRule, '');
   [[pd(v.summ), 'final written assessment.'],
    [pd(v.prac), 'observed practical'+(v.venue? ' at '+v.venue : '')+', observed by the assessor; mentor report requested the same day.'],
    [pd(v.poe), 'Portfolio of Evidence complete; logbook and activities signed off by the supervisor / mentor.']]
-    .filter(x=>x[0]).sort((x, y)=>x[0]-y[0]).forEach(x=>L.push((++k)+'. '+fd(x[0])+': '+x[1]));
-  L.push('');
+    .filter(x=>x[0]).sort((x, y)=>x[0]-y[0]).forEach(x=>L.push((++k)+'. '+fd(x[0])+': '+x[1], ''));
   L.push('Each activity is signed off in the Field Logbook or the portal by the supervisor / mentor when done.');
   return L.join('\n');
+}
+
+/* Show the schedule text formatted: headings and the "1. dates · task, hours:" part of every
+   activity in bold, a little space before each numbered activity. Works on any text, also on
+   schedules saved before the blank lines were added. Returns safe HTML. */
+export function wpHtml(text){
+  const esc=x=>String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const out=[]; let gap=false;
+  String(text||'').split('\n').forEach(line=>{
+    const t=line.trim(); if(!t){ gap=true; return; }
+    let m, h;
+    if(/:$/.test(t) && t.length<=120) h='<b>'+esc(t)+'</b>';
+    else if((m=/^(\d+\.\s[^:]{0,120}?:)(.*)$/.exec(t))) h='<b>'+esc(m[1])+'</b>'+esc(m[2]);
+    else if((m=/^([A-Z][A-Za-z /]{0,45}:)(.*)$/.exec(t))) h='<b>'+esc(m[1])+'</b>'+esc(m[2]);
+    else h=esc(t);
+    const num=/^\d+\.\s/.test(t), head=/:$/.test(t);
+    out.push('<div style="margin-top:'+(out.length && (gap||num||head)? (head? '12px' : '8px') : '0')+';">'+h+'</div>');
+    gap=false;
+  });
+  return out.join('');
 }
