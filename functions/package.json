@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node test/premark.test.js",
     "test:help": "node test/help.test.js",
-    "test:remind": "node test/remind.test.js && node test/daily.test.js"
+    "test:remind": "node test/remind.test.js && node test/daily.test.js",
+    "test:modfb": "node test/modfb.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",

@@ -1271,3 +1271,42 @@ export const FB_FORMS = {
       {k:'rec', l:'Would you recommend this guide?', t:'sel', o:['Yes','No'], req:true}],
     sign:'I agree that my feedback may be used for the guide\'s assessment.'},
 };
+
+/* Module feedback and module evaluation (Zeriah, 30 Nov 2026: "lack of feedback" was a finding at the
+   previous CATHSSETA site visit). For EVERY module marked competent:
+   - modFb (assessor): written feedback. The AI drafts it from the marked test (staff only, never shown to
+     the learner); the registered assessor edits and signs it on the To sign tab. Kept in poeA f.modFb.<mid>.
+   - modAck (learner): the learner reads the signed feedback, answers and signs. poeL f.modAck.<mid>.
+   - modEval (learner): the learner's evaluation of the module. The next module opens only once it is
+     done. poeL f.modEval.<mid>.
+   All three go into the PoE PDF on the module's page (section 3 or 4). */
+POE_FORMS.modFb = {who:'staff', sec:3, perMod:true, title:'Assessor feedback on the module', special:'modFb',
+  intro:'Written feedback to the learner on this module. The boxes were drafted by the AI from the marked test and your own marking comments: read them, change anything, then sign. The learner sees the feedback only after you sign, then answers it and signs.',
+  fields:[{k:'good', l:'What you did well', t:'area', req:true},
+          {k:'develop', l:'Areas to keep developing', t:'area'},
+          {k:'next', l:'Next steps', t:'area'},
+          {k:'how', l:'How the feedback is given', t:'sel', o:['Online on the portal (the learner can answer and ask for a meeting or call)','In person','Phone or video call'], req:true}],
+  sign:'Module feedback given by the assessor.'};
+POE_FORMS.modAck = {who:'learner', sec:3, perMod:true, title:'My response to the assessor\'s feedback', needsMod:'modFb',
+  intro:'Read your assessor\'s feedback on this module, then answer and sign.',
+  fields:[{k:'clear', l:'Do you understand the feedback?', t:'sel', o:['Yes, I understand it','Partly: I would like to talk to my assessor about it','No: I would like to talk to my assessor about it'], req:true},
+          {k:'note', l:'Your comments or questions about the feedback (optional)', t:'area'}],
+  sign:'I received this feedback from my assessor and had the chance to discuss it.'};
+POE_FORMS.modEval = {who:'learner', sec:3, perMod:true, title:'Module evaluation',
+  intro:'Tell the college what you thought of this module. It takes about a minute. Be honest: your answers help us improve and do not affect your result.',
+  fields:[{k:'r1', l:'The content of this module was clear and useful', t:'rate', req:true},
+          {k:'r2', l:'The video and the presentation helped me learn', t:'rate', req:true},
+          {k:'r3', l:'The test was fair and matched what the module taught', t:'rate', req:true},
+          {k:'r4', l:'I got the support I needed (assessor, facilitator, help chat)', t:'rate', req:true},
+          {k:'r5', l:'The marking and feedback were fair and helpful', t:'rate', req:true},
+          {k:'best', l:'What was best about this module? (optional)', t:'area'},
+          {k:'better', l:'What should the college improve in this module? (optional)', t:'area'}],
+  sign:'This is my honest evaluation of the module.'};
+// The two PoE items, in every unit standard, after the formative module tests.
+Object.values(POE_UNITS).forEach(u=>{
+  if(u.items.some(x=>x.id==='A-MODFB')) return;
+  const i=u.items.findIndex(x=>x.id==='T-FORM'), at= i<0? u.items.length : i+1;
+  u.items.splice(at, 0,
+    {id:'A-MODFB', sec:3, kind:'assessor', form:'modFb', title:'Assessor feedback on every module (signed by the assessor, answered and signed by the learner)', codes:[]},
+    {id:'L-MODEV', sec:3, kind:'learner', form:'modEval', title:'Learner evaluation of every module', codes:[]});
+});
