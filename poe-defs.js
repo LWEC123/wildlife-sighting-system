@@ -144,6 +144,14 @@ export const POE_UNITS = {
     "codes": []
    },
    {
+    "id": "A-INDUCT",
+    "sec": 1,
+    "kind": "assessor",
+    "form": "inductA",
+    "title": "Learner induction confirmed and countersigned by the facilitator",
+    "codes": []
+   },
+   {
     "id": "L-POPIA",
     "sec": 1,
     "kind": "learner",
@@ -642,6 +650,14 @@ export const POE_UNITS = {
     "codes": []
    },
    {
+    "id": "A-INDUCT",
+    "sec": 1,
+    "kind": "assessor",
+    "form": "inductA",
+    "title": "Learner induction confirmed and countersigned by the facilitator",
+    "codes": []
+   },
+   {
     "id": "L-POPIA",
     "sec": 1,
     "kind": "learner",
@@ -1038,10 +1054,19 @@ export const POE_FORMS = {
       "Your rights and duties. You have the right to fair and transparent assessment, support for a barrier to learning, and privacy (POPIA). You must hand in your own work, keep to the code of conduct and keep to your dates.",
       "Getting help. Use the 💬 Help chat on the portal, or email limpopowt@gmail.com. Your assessor is there to help you."],
     fields:[
+      {k:'idno', l:'Your ID number (or passport number)', t:'text', req:true},
       {k:'how', l:'How did you do your induction?', t:'sel', o:['Online on the LWEC Learning Portal','In person at LWEC (Bandelierkop)','Both'], req:true},
       {k:'date', l:'Date of your induction', t:'date', req:true},
       {k:'q', l:'Anything you still have questions about? (optional: your assessor will answer)', t:'area'}],
     sign:'I attended the LWEC learner induction and I understand each point above.'},
+  inductA: {who:'staff', scope:'prog', sec:1, title:'Learner induction: confirmed by the facilitator', needs:'induct',
+    intro:'Check the learner\'s induction above (ID number, date, how it was done and any questions), answer their questions, then countersign. Together the two signatures are the learner\'s line in the induction attendance register.',
+    fields:[
+      {k:'fac', l:'Facilitator (name and registration number)', t:'text', req:true},
+      {k:'venue', l:'Venue', t:'text', req:true},
+      {k:'date', l:'Date confirmed', t:'date', req:true},
+      {k:'qa', l:'Learner\'s questions answered (how, when)', t:'area'}],
+    sign:'I confirm that this learner completed the LWEC learner induction on the date shown.'},
   popia: {who:'learner', scope:'prog', sec:1, title:'POPIA consent', text:["I give Limpopo Wildlife Eco College (LWEC) permission to collect, keep and use my personal information (name, ID number, contact details, photos and videos of my assessments, test results and evidence) for my training, assessment and certification on SAQA 71549.", "I understand that LWEC may share this information only with CATHSSETA, the QCTO, SAQA (for the National Learners' Records Database), registered assessors and moderators, and as the law requires.", "I understand that LWEC keeps my records safely for at least five years, as the quality assurance bodies require, and that I may ask to see or correct my information at any time.", "I confirm that any clients, mentors or community members who appear in my photos, videos or recordings agreed to be recorded for my assessment."],
     sign:'I agree to the above (POPIA consent).'},
   cond: {who:'learner', scope:'prog', sec:1, title:'Learner code of conduct and disciplinary procedure', text:["I will act as an ambassador for South Africa and for LWEC: honest, courteous and professional with clients, hosts, staff and fellow learners.", "I will follow every safety briefing and instruction during field work and practicals, and I will not put myself or others at risk.", "I will respect nature, culture and heritage: no littering, collecting, feeding of animals, or disrespect of sacred places and customs.", "I will not use alcohol or drugs during training, field work or assessment.", "I will hand in only my own work, and I will not copy or share learning material or assessments.", "I understand that serious or repeated breaches may lead to my training being stopped."],
