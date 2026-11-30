@@ -3872,7 +3872,11 @@ async function lpaDefaults(uid){
   try{ const x=await getDoc(doc(db,'users',uid)); u=x.exists()?x.data():{}; }catch(err){}
   const nd=((((SP.LP||{}).f||{}).needs||{}).v)||{}, ind=((((SP.LP||{}).f||{}).induct||{}).v)||{};
   const idno=String(u.idno||ind.idno||'').replace(/\s/g,''), id=saId(idno);
-  const o={ptype:'Learnership', name:u.name||e.name||'', idno, email:e.email||u.email||'', lang:(nd.lang||'').split(/[,;(]/)[0].trim()};
+  // the profile name is sometimes only first names ("Jaysen Alexander"): use the enrolment name when the
+  // profile name does not hold the enrolment surname (CIMS shows the name as on the ID)
+  const enSur=String(e.name||'').trim().split(/\s+/).pop()||'', pn=String(u.name||'').trim();
+  const nm= pn && (!enSur || new RegExp('\\b'+enSur.replace(/[^\w]/g,'')+'\\b','i').test(pn))? pn : (e.name||pn);
+  const o={ptype:'Learnership', name:nm, idno, email:e.email||u.email||'', lang:(nd.lang||'').split(/[,;(]/)[0].trim()};
   const yr=String(nd.school||'').match(/\b(19|20)\d{2}\b/); if(yr) o.schoolYr=yr[0];
   if(id){ o.dob=id.dob; o.sex=id.sex; o.citizen=id.citizen; o.passport= id.citizen==='Yes'? 'N/A' : ''; const age=(Date.now()-new Date(id.iso))/31557600000; o.minor= age<18? 'Yes' : 'No'; }
   return o;
@@ -3937,8 +3941,9 @@ window.lpaFind = async ()=>{
     }
     const all=await listFiles(dir), hits=lpaPick(all); window._lpaHits=hits;
     if(!hits.length){ msg.textContent='No signed agreement found in '+label+' ('+all.length+' files). Save the scan in the learner\'s B Admin folder with "Signed Agreement" in its name, then press Find again.'; return; }
-    msg.innerHTML='Found in '+esc(label)+':'+hits.map((f,i)=>'<div style="margin-top:4px;"><label style="display:inline;font-weight:normal;"><input type="checkbox" id="lpaHit'+i+'"'+(i===0?' checked':'')+'> '+esc((f.where?f.where+'\\':'')+f.name)+'</label>'
+    msg.innerHTML='Found in '+esc(label)+':'+hits.map((f,i)=>'<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><input type="checkbox" style="width:auto;margin:0;" id="lpaHit'+i+'"'+(i===0&&f.s>=2?' checked':'')+'><label for="lpaHit'+i+'" style="display:inline;margin:0;font-weight:normal;">'+esc((f.where?f.where+'\\':'')+f.name)+'</label>'
       +(/\.pdf$/i.test(f.name)? ' <button type="button" class="btn small ghost" onclick="lpaCheckHit('+i+')">🔍 Check</button>' : '')+'</div>').join('')
+      +(hits[0].s>=2? '' : '<p class="sm">None of these has "Signed" in its name, so none is ticked. Tick the scan with all the signatures (use 🔍 Check to see what is in each one).</p>')
       +'<div class="btnrow"><button type="button" class="btn small" onclick="lpaUpHits()">⬆️ Upload the ticked file(s)</button></div>';
   }catch(err){ if(err && err.name!=='AbortError'){ console.warn(err); msg.textContent='Could not read the folder: '+(err.message||err.name); } }
 };
