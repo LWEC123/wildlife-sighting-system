@@ -511,6 +511,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
+import { lpaDocx, saId } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
 
@@ -3312,6 +3313,7 @@ function itemStatus(it, ctx){
   const L=(ctx.L.f||{}), A=(ctx.A.f||{}), LP=(ctx.LP.f||{}), AP=(ctx.AP.f||{});
   const signed=o=>!!(o&&o.sig);
   const F=it.form;
+  if(F==='lpaA'){ const n=lpaUps(ctx.uid).length, o=((ctx.AP||{}).f||{}).lpaA; return n? {s:'done', t:'Signed agreement uploaded'} : o&&o.v? {s:'part', t:'Details ready: download, sign in ink, upload'} : {s:'todo', t:'Not prepared yet'}; }
   if(it.id==='L-AGREE') return ctx.ag? {s:'done', t:'Signed '+fmtD(ctx.ag.at)} : {s:'todo', t:'Not signed'};
   if(it.id==='T-FORM'){ const ms=ctx.mids.filter(m=>m!==ctx.mids[ctx.mids.length-1]); const p=(ctx.res&&ctx.res.passed)||{}; const d=ms.filter(m=>p[m]===true).length; return {s:d===ms.length?'done':d?'part':'todo', t:d+' of '+ms.length+' module tests competent'}; }
   if(it.id==='T-SUMM'){ const m=ctx.mids[ctx.mids.length-1]; const p=(ctx.res&&ctx.res.passed)||{}, mk=((ctx.res&&ctx.res.marks)||{})[m]; return p[m]===true? {s:'done', t:'Competent '+fmtD(mk&&mk.at)} : mk&&mk.outcome==='NYC'? {s:'part', t:'Not yet competent: re-assess'} : {s:'todo', t:'Not written yet'}; }
@@ -3345,7 +3347,7 @@ function stuPoeListen(cid){
     renderStuPoe();
   }, e=>console.warn('fb',e)));
 }
-function stuCtx(){ return {u:poeUnit(), L:PL, A:PA, LP:PLP, AP:PAP, res:results, ev:myEvidence.filter(e=>e.us===course.code), fb:MYFB, resp:FBRESP, ag:agreed, mids:MIDS}; }
+function stuCtx(){ return {uid:me&&me.uid, u:poeUnit(), L:PL, A:PA, LP:PLP, AP:PAP, res:results, ev:myEvidence.filter(e=>e.us===course.code), fb:MYFB, resp:FBRESP, ag:agreed, mids:MIDS}; }
 function renderStuPoe(){
   const box=$('poeBox'); if(!box) return;
   const u=CID&&!isMentor? poeUnit() : null; if(!u){ box.innerHTML=''; return; }
@@ -3415,6 +3417,7 @@ function tsAssessedBy(uid, cid, A){
   const s=(A.rep||{}).sig; return !!(s && (s.uid===me.uid || samePerson(s.name, mine)));
 }
 const TS_WHY={
+  lpaA:'Download the pre-filled CATHSSETA agreement (Word), have it signed in black ink with witnesses, then upload the signed scan. It stays here until the scan is uploaded.',
   inductA:'The student signed the online induction. Your countersignature completes their line in the induction attendance register (CATHSSETA).',
   admin:'Section 1 of the PoE: confirms the ID, enrolment, agreement and entry requirements are on file. Signed once per student for the whole programme.',
   plan:'The student cannot accept the assessment plan (the pre-assessment meeting) until you sign it.',
@@ -3431,7 +3434,7 @@ function tsItems(e, cid, roles){
   const u=poeUnit(cdef(cid).code); if(!u) return {now:[], later:[]};
   const uid=e.uid, g=k=>((TS[k[0]][k[1]]||{}).f)||{};
   const A=g(['A',poeKey(cid,uid)]), AP=g(['A',poeKey('prog',uid)]), L=g(['L',poeKey(cid,uid)]);
-  const ctx={u, L:TS.L[poeKey(cid,uid)]||{}, A:TS.A[poeKey(cid,uid)]||{}, LP:TS.L[poeKey('prog',uid)]||{}, AP:TS.A[poeKey('prog',uid)]||{},
+  const ctx={uid, u, L:TS.L[poeKey(cid,uid)]||{}, A:TS.A[poeKey(cid,uid)]||{}, LP:TS.L[poeKey('prog',uid)]||{}, AP:TS.A[poeKey('prog',uid)]||{},
     res:S.res[cid+'_'+uid]||{}, ev:[], fb:[], resp:{}, ag:S.agree[uid], mids:stuSummary(e,cid).mids};
   const st=id=>{ const it=u.items.find(x=>x.id===id); return it? itemStatus(it,ctx).s : 'todo'; };
   const signed=F=>{ const fd=formDef(F)||{}; return !!(((fd.scope==='prog'?AP:A)[F]||{}).sig); };
@@ -3444,6 +3447,7 @@ function tsItems(e, cid, roles){
       if((L.appeal||{}).sig && !(A.appealDec||{}).sig && (roles.ass||roles.mod)) now.push({F:'appealDec', title:'Appeal decision', why:TS_WHY.appealDec, urgent:true});
       return;
     }
+    if(F==='lpaA'){ if(!lpaUps(uid).length && roles.ass) now.push({F, title:it.title, why:TS_WHY.lpaA, prog:true}); return; }
     if(it.kind!=='assessor' || F==='review' || signed(F)) return;
     const isMod= F==='mod';
     if(isMod? !roles.mod : !roles.ass) return;
@@ -3582,6 +3586,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
+  if(F==='lpaA' && isMentor) lpaSetup(uid, rec.v||{}, ro);
   if(F==='admin' && !ro && isMentor) adminSetup(uid, rec.v||{});
   else if(F==='admin') adminSrcShow(rec.v||{});
 };
@@ -3679,6 +3684,52 @@ window.wplaceRefill = ()=>{
   const ta=$('pf-wplace'); if(!ta || !PF) return;
   if(ta.value.trim() && ta.value!==ta.dataset.auto && !confirm('Replace the workplace schedule with a new one from the dates above? Your own changes in this box will be lost.')) return;
   ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value; wplaceSync();
+};
+/* The pre-filled CATHSSETA agreement (poe-lpa.js builds the Word file). Empty boxes on the lpaA form fill
+   in from the learner's portal record (profile, learner profile form) and SA ID number (date of birth, sex,
+   citizenship, under 18). The PoE item and the To sign row are done once the signed scan is uploaded. */
+function lpaUps(uid){ return (isMentor? (S.evidence||[]) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-LPA'); }
+async function lpaDefaults(uid){
+  const e=S.enrol.find(x=>x.uid===uid)||{}; let u={};
+  try{ const x=await getDoc(doc(db,'users',uid)); u=x.exists()?x.data():{}; }catch(err){}
+  const nd=((((SP.LP||{}).f||{}).needs||{}).v)||{}, ind=((((SP.LP||{}).f||{}).induct||{}).v)||{};
+  const idno=String(u.idno||ind.idno||'').replace(/\s/g,''), id=saId(idno);
+  const o={ptype:'Learnership', name:u.name||e.name||'', idno, email:e.email||u.email||'', lang:(nd.lang||'').split(/[,;(]/)[0].trim()};
+  const yr=String(nd.school||'').match(/\b(19|20)\d{2}\b/); if(yr) o.schoolYr=yr[0];
+  if(id){ o.dob=id.dob; o.sex=id.sex; o.citizen=id.citizen; o.passport= id.citizen==='Yes'? 'N/A' : ''; const age=(Date.now()-new Date(id.iso))/31557600000; o.minor= age<18? 'Yes' : 'No'; }
+  return o;
+}
+async function lpaSetup(uid, saved, ro){
+  if(!ro){ const d=await lpaDefaults(uid); let n=0; Object.keys(d).forEach(k=>{ const el=$('pf-'+k); if(el && !String(saved[k]||'').trim() && !el.value.trim() && d[k]){ el.value=d[k]; n++; } });
+    if(n) $('pfBody').querySelector('.note').insertAdjacentHTML('afterend','<div class="callout">📋 '+n+' empty boxes were filled in from the learner\'s portal record and ID number. Check them against the ID before you print.</div>'); }
+  const sig=[...$('pfBody').querySelectorAll('h3')].find(h=>h.textContent==='Signature');
+  const ups=lpaUps(uid);
+  (sig||$('pfBody').lastElementChild).insertAdjacentHTML('beforebegin', '<div class="callout" style="background:#eef3ec;"><b>The agreement</b>'
+    +'<div class="btnrow"><button type="button" class="btn" onclick="lpaDownload()">📄 Download the agreement (Word)</button><button type="button" class="btn ghost" onclick="lpaUpload()">⬆️ Upload the signed agreement</button></div>'
+    +'<div class="sm" id="lpaUps">'+(ups.length? 'Signed agreement on file: '+ups.map(e=>'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a>').join(', ') : 'No signed agreement uploaded yet.')+'</div>'
+    +'<p class="sm" style="margin-top:6px;">Still to write in by hand if empty: approval review date (7.6) and GPS coordinates (7.13, 8.11). Mark anything that does not apply "N/A". Attach the certified ID, certified highest qualification and the fixed-term contract (or confirmation of employment).</p></div>');
+}
+window.lpaDownload = ()=>{
+  if(!PF) return; const v=readFields('pf-', formDef('lpaA').fields);
+  const parts=String(v.name||'').trim().split(/\s+/); v.surname= parts.length>1? parts.pop() : (parts[0]||''); v.names=parts.join(' ');
+  const blob=new Blob([lpaDocx(v)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='CATHSSETA Learning Programme Agreement - '+(v.name||SP.name||'learner').replace(/[\\/:*?"<>|]/g,'')+'.docx'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('Downloaded. Press Save to keep the details for next time.');
+};
+window.lpaUpload = ()=>{
+  const uid=PF&&PF.uid; if(!uid) return; const e=S.enrol.find(x=>x.uid===uid)||{};
+  const i=document.createElement('input'); i.type='file'; i.accept='image/*,application/pdf'; i.multiple=true;
+  i.onchange=async ()=>{ const files=[...i.files]; if(!files.length) return;
+    const by=val('asName')||assessor().name||profile.name||'';
+    toast('Uploading… keep this page open.');
+    try{ for(let n=0;n<files.length;n++) await putEvidence(uid, files[n], {us:'ADMIN', slot:'ADM-LPA', title:'Signed learning programme agreement (CATHSSETA, Annexure A)'+(files.length>1?' ('+(n+1)+')':''), note:'Signed in black ink with witnesses; original sent to CATHSSETA.', studentName:e.name||'',
+        byStaff:true, uploadedBy:me.uid, uploadedByName:by, review:{status:'accepted', comment:'Signed agreement filed by the assessor.', by, at:serverTimestamp()}}, ()=>{});
+      if($('lpaUps')) $('lpaUps').innerHTML='✔ Uploaded: '+files.map(f=>esc(f.name)).join(', ');
+      toast('Uploaded ✔ It now shows as done, and ticks the agreement on the admin documents form.'); }catch(err){ console.warn(err); toast('Upload failed: '+(err.code||err.message)); }
+  };
+  i.click();
 };
 /* CATHSSETA learning programme agreement (Annexure A, generated by CATHSSETA's CIMS and signed in black
    ink with witnesses, so it is never signed on the portal). Staff enter the learner in CIMS, and upload
@@ -3984,7 +4035,7 @@ async function staffPoeLoad(uid){
   const resp={}; await Promise.all(fb.map(async f=>{ try{ const r=await getDocs(collection(db,'fb',f.id,'resp')); resp[f.id]=r.docs.map(d=>Object.assign({id:d.id},d.data())); }catch(err){ resp[f.id]=[]; } }));
   const x=stuSummary(e);
   SP={uid, name:e.name||e.email, L, A, LP, AP, fb, resp};
-  SP.ctx={u:poeUnit(), L, A, LP, AP, res:x.r, ev:S.evidence.filter(v=>v.uid===uid && v.us===course.code), fb, resp, ag:S.agree[uid], mids:x.mids};
+  SP.ctx={uid, u:poeUnit(), L, A, LP, AP, res:x.r, ev:S.evidence.filter(v=>v.uid===uid && v.us===course.code), fb, resp, ag:S.agree[uid], mids:x.mids};
   renderStaffPoe();
 }
 window.openStaffPoe = uid=>{ $('stuPoe').hidden=false; $('stuPoe').innerHTML='<p class="note">Loading the PoE…</p>'; staffPoeLoad(uid).then(()=>$('stuPoe').scrollIntoView({behavior:'smooth'})); };
