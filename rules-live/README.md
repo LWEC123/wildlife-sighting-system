@@ -23,3 +23,10 @@ Run in Google Cloud Shell, signed in as limpopowt@gmail.com:
 Programmes:
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-programme-rules.sh
+
+Adding a staff member (login + staff record + their own saved signature), e.g. Craig:
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/add-staff.sh africaexpectation@gmail.com "C.S. Wessels" facilitator wss/rules-live/signatures/cs-wessels.png
+
+A new login gets Firebase's "reset your password" email, so the person chooses their own
+password. The signature goes on that person's own profile only (sig/<uid>), never on anyone else's.
