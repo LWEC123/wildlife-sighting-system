@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wildlife-sighting-v6';
+const CACHE_NAME = 'wildlife-sighting-v7';
 const urlsToCache = [
   './',
   './index.html',
@@ -58,9 +58,16 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (isLiveBackend(url)) return; // let Firebase and map tiles talk directly
 
+  // Our own pages AND our own scripts/styles/data are network-first. Serving a
+  // cached .js module cache-first left browsers with an old poe-*.js next to a
+  // new page, so the portal stopped at "Opening..." after an update.
   const isPage = request.mode === 'navigate'
     || url.pathname.endsWith('.html')
     || url.pathname.endsWith('.htm')
+    || url.pathname.endsWith('.js')
+    || url.pathname.endsWith('.mjs')
+    || url.pathname.endsWith('.css')
+    || url.pathname.endsWith('.json')
     || url.pathname.endsWith('/');
 
   if (url.origin === location.origin && isPage) {
