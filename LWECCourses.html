@@ -528,7 +528,7 @@ const PROGS = {
     poe:'Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)', saqa:'CATHSSETA skills programme TG/CULTSITEGD/4/0031', label:'Culture Site Guide L4',
     courses:['us335802','us246740','us335801','us255914','us335803','us119869','us119877','us119870']}
 };
-const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us119877'];
+const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
@@ -570,6 +570,7 @@ const US_LIST = [
   {id:'US262305', label:'US 262305: Plan and implement minimum environmental impact practices'},
   {id:'US119869', label:'US 119869: Iron Age archaeology'},
   {id:'US119870', label:'US 119870: Research an archaeological site'},
+  {id:'US119877', label:'US 119877: Demonstrate knowledge of Stone Age archaeology'},
   {id:'US8518',   label:'US 8518: Track animals and spoor'},
   {id:'US119472', label:'US 119472: Fundamental: accommodate audience and context needs in oral communication'},
   {id:'US119457', label:'US 119457: Fundamental: interpret and use information from texts'},

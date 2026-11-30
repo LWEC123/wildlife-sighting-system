@@ -3,8 +3,7 @@
 # Storage rules that are LIVE right now, and publishes them. CSG2 students open the culture
 # version of US 8478 (its own course, us8478c, separate from the Nature Site Guide us8478) and
 # US 8438; SAQA 71549 and Nature Site Guide students never see either. CSG4 students open
-# US 335802, 246740, 335801, 255914, 335803, 119869, 119870 (shared with 71549) and US 119877
-# (CSG4 only, hidden from 71549).
+# US 335802, 246740, 335801, 255914, 335803, 119869, 119870 and 119877 (all shared with 71549).
 # Everything else that is live is kept exactly as it is. Safe to run twice.
 # Needs the programme rules (deploy-programme-rules.sh) to be live first.
 set -e
@@ -26,7 +25,7 @@ import sys
 OLD = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460']))
         || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
         || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803']);"""
-NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us119877']))
+NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438']))
         || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
         || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803'])
         || (p == 'CSG2' && cid in ['us8478c', 'us8438'])
