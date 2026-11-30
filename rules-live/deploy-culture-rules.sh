@@ -1,7 +1,8 @@
 #!/bin/bash
 # Adds the Culture Site Guide NQF 2 skills programme (CSG2, 30 Nov 2026) to the Firestore and
-# Storage rules that are LIVE right now, and publishes them. CSG2 students open US 8478 (shared
-# with Nature Site Guide NQF 2) and US 8438; SAQA 71549 students never see US 8438.
+# Storage rules that are LIVE right now, and publishes them. CSG2 students open the culture
+# version of US 8478 (its own course, us8478c, separate from the Nature Site Guide us8478) and
+# US 8438; SAQA 71549 and Nature Site Guide students never see either.
 # Everything else that is live is kept exactly as it is. Safe to run twice.
 # Needs the programme rules (deploy-programme-rules.sh) to be live first.
 set -e
@@ -23,10 +24,10 @@ import sys
 OLD = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460']))
         || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
         || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803']);"""
-NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8438']))
+NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438']))
         || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
         || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803'])
-        || (p == 'CSG2' && cid in ['us8478', 'us8438']);"""
+        || (p == 'CSG2' && cid in ['us8478c', 'us8438']);"""
 changed = False
 out = {}
 for what in ('firestore', 'storage'):

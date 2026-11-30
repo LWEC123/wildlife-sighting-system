@@ -523,9 +523,9 @@ const PROGS = {
     courses:['us335799','us246740','us335801','us255914','us335815','us335814','us335803']},
   CSG2:{name:'Skills programme: Culture Site Guide, NQF 2 (CATHSSETA TG/CULTSITEGD/2/0039)', short:'Culture Site Guide NQF 2 (TG/CULTSITEGD/2/0039)', nqf:2,
     poe:'Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)', saqa:'CATHSSETA skills programme TG/CULTSITEGD/2/0039', label:'Culture Site Guide L2',
-    courses:['us8478','us8438']}
+    courses:['us8478c','us8438']}
 };
-const NOT_71549 = ['us8478','us8440','us8460','us8438'];
+const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
@@ -583,7 +583,9 @@ const US_LIST = [
   {id:'US8478', label:'US 8478: Create a guided experience for customers'},
   {id:'US8440', label:'US 8440: Conduct a guided nature experience in a limited geographical area'},
   {id:'US8460', label:'US 8460: Track animals and identify spoor using easily recognisable spoor'},
-  // Culture Site Guide NQF 2 skills programme (US 8478 above + US 8438; not part of SAQA 71549).
+  // Culture Site Guide NQF 2 skills programme (not part of SAQA 71549): a culture version of US 8478
+  // (its own course, id us8478c, so it never mixes with the Nature Site Guide US 8478) + US 8438.
+  {id:'US8478C', label:'US 8478 (culture version): Create a guided experience for customers'},
   {id:'US8438', label:'US 8438: Create a guided cultural experience in a limited geographical area'}
 ];
 const EV_MAX = 500*1024*1024;
@@ -1916,7 +1918,7 @@ function evGrouped(list, staff){
     +groups[us].sort((a,b)=>ms(b.at)-ms(a.at)).map(e=>evCard(e,staff)).join('')).join('');
 }
 function usOptions(withOther, uid){ const p=isMentor&&!uid? null : progFor(uid||(me&&me.uid));
-  return US_LIST.filter(u=>!p || progAllows(p, 'us'+u.id.slice(2))).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
+  return US_LIST.filter(u=>!p || progAllows(p, 'us'+u.id.slice(2).toLowerCase())).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
 function renderMyEvidence(){
   const sel=$('ev_us'), pg=progOf(enrol);
   if(!sel.options.length || sel.dataset.p!==pg){ sel.innerHTML=usOptions(true); sel.dataset.p=pg; }
@@ -2710,7 +2712,7 @@ window.nuPick = ()=>{
 window.addCourse = async ()=>{
   let code=$('nu_us').value;
   if(code==='OTHER'){ const n=val('nu_num').replace(/\D/g,''); if(n.length<5){ toast('Type the unit standard number.'); return; } code='US'+n; }
-  const cid='us'+code.slice(2), title=val('nu_title')||('US '+code.slice(2)), n=Math.max(1,Math.min(40,parseInt(val('nu_n'),10)||10));
+  const cid='us'+code.slice(2).toLowerCase(), title=val('nu_title')||('US '+code.slice(2)), n=Math.max(1,Math.min(40,parseInt(val('nu_n'),10)||10));
   if(courses[cid]||cid===PK){ toast('That unit standard is already added.'); return; }
   const i=US_LIST.findIndex(u=>u.id===code);
   try{
