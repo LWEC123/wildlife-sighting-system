@@ -1310,3 +1310,14 @@ Object.values(POE_UNITS).forEach(u=>{
     {id:'A-MODFB', sec:3, kind:'assessor', form:'modFb', title:'Assessor feedback on every module (signed by the assessor, answered and signed by the learner)', codes:[]},
     {id:'L-MODEV', sec:3, kind:'learner', form:'modEval', title:'Learner evaluation of every module', codes:[]});
 });
+/* Observed practical (Zeriah, 30 Nov 2026): a personal preparation guide for every learner, built from
+   their own results, feedback and assessment plan (prac-defs.js has the criteria). The learner reads
+   it and signs that they know what to prepare; the signature is the record of the pre-practical briefing. */
+POE_FORMS.prep = {who:'learner', sec:5, title:'My practical: personal preparation guide', special:'prep',
+  intro:'This guide is made for you from your own test results, your assessor\'s feedback and your assessment plan. Read it all, prepare, and sign at the bottom that you know what to prepare. Ask your assessor about anything that is unclear.',
+  sign:'I have read my practical preparation guide. I know what will be assessed, what to bring and how it is marked.'};
+Object.entries(POE_UNITS).forEach(([code,u])=>{
+  if(!['US335815','US335802'].includes(code) || u.items.some(x=>x.id==='L-PREP')) return;
+  const i=u.items.findIndex(x=>x.sec===5);
+  u.items.splice(i<0? u.items.length : i, 0, {id:'L-PREP', sec:5, kind:'learner', form:'prep', title:'Personal practical preparation guide (read and signed by the learner)', codes:['EEK1','CCFO1']});
+});

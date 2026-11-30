@@ -7,6 +7,7 @@
 //  modFeedbackOnResult  when a module is marked Competent: AI draft of the assessor's module
 //                   feedback in modfb/ (staff only), for the assessor to edit and sign (modfb.js)
 //  modFeedbackDraft the staff buttons "Draft with AI again" and "Draft all missing" (backfill)
+//  practicalFeedbackDraft  "Improve the draft with AI" on the observed practical sheet (prac.js)
 //  helpChat         the student help chat on the portal and the college website (help.js)
 //                   + the daily website health check inside dailySummary (health.js)
 //
@@ -166,6 +167,16 @@ exports.modFeedbackDraft = onCall(FB_OPTS, async req => {
   if (all) return modfb.draftMissing(fbDeps());
   if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
   return modfb.draftOne(fbDeps(), cid, uid, mid, { force: true });
+});
+
+// Observed practical: the AI turns the assessor's ticks into a feedback draft (nothing stored; see prac.js).
+const prac = require('./prac');
+exports.practicalFeedbackDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {};
+  if (!/^US\d+$/.test(d.code || '') || (!Array.isArray(d.good) && !Array.isArray(d.dev))) throw new HttpsError('invalid-argument', 'Bad sheet.');
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 150 * 1000, maxRetries: 1 });
+  return prac.draftPractical(client, d);
 });
 
 async function isFullMentor(uid) {
