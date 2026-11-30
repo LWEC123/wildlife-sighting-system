@@ -366,9 +366,9 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
   <div class="card">
     <h2>🔑 Give students access</h2>
     <p class="note">Type each student's name on its own line and press <b>Create codes</b>. Give each student their own code (or print the slips). A student creates their account with their code, or enters it after signing in with their Logbook account. Each code works once, for one student.</p>
-    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), or the Nature Site Guide NQF 2 or NQF 4 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
+    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, or the Culture Site Guide NQF 2 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
     <label>Programme for these codes</label>
-    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option></select>
+    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option></select>
     <label>Student names (one per line)</label>
     <textarea id="newNames" placeholder="Full name&#10;Full name"></textarea>
     <div class="btnrow"><button class="btn" onclick="createCodes()">Create codes</button><button class="btn ghost small" onclick="printSlips()">🖨️ Print slips for unused codes</button></div>
@@ -509,7 +509,8 @@ const PROG = 'FETC: Tourist Guiding (SAQA ID 71549)';
 /* Programmes (29 Nov 2026). Every student still has ONE enrolment, enrol/us335815_<uid>;
    enrol.prog says which programme their access code was for ('SAQA71549' when missing).
    A skills programme opens only its own unit standards; the NQF 2 Nature Site Guide unit
-   standards are not part of SAQA 71549, so 71549 students never see them. The NQF 4
+   standards are not part of SAQA 71549, so 71549 students never see them. The Culture Site
+   Guide NQF 2 programme (30 Nov 2026) shares the US 8478 course doc with NSG2 and adds US 8438. The NQF 4
    unit standards are also 71549 unit standards, so those course docs are shared.
    KEEP THESE LISTS THE SAME AS progAllows() IN firestore.rules AND storage.rules. */
 const PROGS = {
@@ -519,9 +520,12 @@ const PROGS = {
     courses:['us8478','us8440','us8460']},
   NSG4:{name:'Skills programme: Nature Site Guide, NQF 4 (CATHSSETA TG/NATSITEGD/4/0032)', short:'Nature Site Guide NQF 4 (TG/NATSITEGD/4/0032)', nqf:4,
     poe:'Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)', saqa:'CATHSSETA skills programme TG/NATSITEGD/4/0032', label:'Nature Site Guide L4',
-    courses:['us335799','us246740','us335801','us255914','us335815','us335814','us335803']}
+    courses:['us335799','us246740','us335801','us255914','us335815','us335814','us335803']},
+  CSG2:{name:'Skills programme: Culture Site Guide, NQF 2 (CATHSSETA TG/CULTSITEGD/2/0039)', short:'Culture Site Guide NQF 2 (TG/CULTSITEGD/2/0039)', nqf:2,
+    poe:'Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)', saqa:'CATHSSETA skills programme TG/CULTSITEGD/2/0039', label:'Culture Site Guide L2',
+    courses:['us8478','us8438']}
 };
-const NOT_71549 = ['us8478','us8440','us8460'];
+const NOT_71549 = ['us8478','us8440','us8460','us8438'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
@@ -578,7 +582,9 @@ const US_LIST = [
   // Nature Site Guide NQF 2 skills programme (not part of SAQA 71549).
   {id:'US8478', label:'US 8478: Create a guided experience for customers'},
   {id:'US8440', label:'US 8440: Conduct a guided nature experience in a limited geographical area'},
-  {id:'US8460', label:'US 8460: Track animals and identify spoor using easily recognisable spoor'}
+  {id:'US8460', label:'US 8460: Track animals and identify spoor using easily recognisable spoor'},
+  // Culture Site Guide NQF 2 skills programme (US 8478 above + US 8438; not part of SAQA 71549).
+  {id:'US8438', label:'US 8438: Create a guided cultural experience in a limited geographical area'}
 ];
 const EV_MAX = 500*1024*1024;
 const IDLE_MS = 10*60*1000, BEAT_S = 60, ONLINE_MS = 2*60*1000;
@@ -3339,7 +3345,7 @@ window.printPoE = async uid=>{
   const sigs={}; const ids=new Set(); Object.values(hist).forEach(hs=>hs.forEach(a=>a.byUid&&ids.add(a.byUid)));
   await Promise.all([...ids].map(async id=>{ try{ const s=await getDoc(doc(db,'sig',id)); if(s.exists()) sigs[id]=s.data(); }catch(err){} }));
   const rep=A.rep||{}, mod=A.mod||{};
-  const stuLine='<table class="pr"><tr><th>Learner</th><td>'+name+'</td><th>ID number</th><td>'+esc(u.idno||'')+'</td></tr><tr><th>Student no.</th><td>'+esc(u.sno||'')+'</td><th>Email</th><td>'+esc(e.email||u.email||'')+'</td></tr><tr><th>'+(progOf(e)===QUAL?'Qualification':'Programme')+'</th><td colspan="3">'+esc(PROGS[progOf(e)].name)+'</td></tr><tr><th>Unit standard</th><td colspan="3">'+esc(course.title)+(U?' · NQF '+(progOf(e)==='NSG2'?2:4)+' · '+U.credits+' credits':'')+'</td></tr>'
+  const stuLine='<table class="pr"><tr><th>Learner</th><td>'+name+'</td><th>ID number</th><td>'+esc(u.idno||'')+'</td></tr><tr><th>Student no.</th><td>'+esc(u.sno||'')+'</td><th>Email</th><td>'+esc(e.email||u.email||'')+'</td></tr><tr><th>'+(progOf(e)===QUAL?'Qualification':'Programme')+'</th><td colspan="3">'+esc(PROGS[progOf(e)].name)+'</td></tr><tr><th>Unit standard</th><td colspan="3">'+esc(course.title)+(U?' · NQF '+PROGS[progOf(e)].nqf+' · '+U.credits+' credits':'')+'</td></tr>'
     +(ch? '<tr><th>'+esc(ch.title||'Choice')+'</th><td colspan="3">'+(x.chosen? esc(x.chosen.name||optName(ch.slot+x.chosen.opt)) : 'Not chosen')+'</td></tr>' : '')
     +'<tr><th>Provider</th><td colspan="3">'+esc(PROVIDER)+'</td></tr>'
     +'<tr><th>Assessor</th><td>'+esc((rep.sig&&rep.sig.name)||assessor().name)+'</td><th>Moderator</th><td>'+esc(((mod.v||{}).name)||'')+' '+esc(((mod.v||{}).reg)||'')+'</td></tr>'

@@ -8,6 +8,8 @@ does nothing the second time.
 - `deploy-programme-rules.sh`: separate programmes (FETC Tourist Guiding SAQA 71549, Nature Site
   Guide NQF 2 and NQF 4). The enrolment's `prog` comes from the access code and opens only that
   programme's unit standards.
+- `deploy-culture-rules.sh`: adds the Culture Site Guide NQF 2 programme (CSG2: US 8478 shared
+  with NSG2, plus US 8438). Run after `deploy-programme-rules.sh`.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 
@@ -23,3 +25,7 @@ Run in Google Cloud Shell, signed in as limpopowt@gmail.com:
 Programmes:
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-programme-rules.sh
+
+Culture Site Guide NQF 2:
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-culture-rules.sh

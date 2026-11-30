@@ -1,0 +1,50 @@
+#!/bin/bash
+# Adds the Culture Site Guide NQF 2 skills programme (CSG2, 30 Nov 2026) to the Firestore and
+# Storage rules that are LIVE right now, and publishes them. CSG2 students open US 8478 (shared
+# with Nature Site Guide NQF 2) and US 8438; SAQA 71549 students never see US 8438.
+# Everything else that is live is kept exactly as it is. Safe to run twice.
+# Needs the programme rules (deploy-programme-rules.sh) to be live first.
+set -e
+cd "$(dirname "$0")/.."
+P=lwec-field-logbook
+T=$(gcloud auth print-access-token)
+get() {
+  local rel
+  rel=$(curl -s -H "Authorization: Bearer $T" "https://firebaserules.googleapis.com/v1/projects/$P/releases/$1" \
+    | python3 -c 'import sys,json;print(json.load(sys.stdin)["rulesetName"])')
+  curl -s -H "Authorization: Bearer $T" "https://firebaserules.googleapis.com/v1/$rel" \
+    | python3 -c 'import sys,json;print(json.load(sys.stdin)["source"]["files"][0]["content"])'
+}
+mkdir -p .rules-out
+get cloud.firestore > .rules-out/live-firestore.rules
+get "firebase.storage/$P.firebasestorage.app" > .rules-out/live-storage.rules
+python3 - <<'PY'
+import sys
+OLD = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460']))
+        || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
+        || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803']);"""
+NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8438']))
+        || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
+        || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803'])
+        || (p == 'CSG2' && cid in ['us8478', 'us8438']);"""
+changed = False
+out = {}
+for what in ('firestore', 'storage'):
+    src = open('.rules-out/live-%s.rules' % what).read()
+    if "p == 'CSG2'" in src:
+        print('%s: Culture Site Guide already live, keeping it as it is.' % what.capitalize())
+    elif src.count(OLD) == 1:
+        src = src.replace(OLD, NEW); changed = True
+        print('%s: adding the Culture Site Guide NQF 2 programme.' % what.capitalize())
+    else:
+        sys.exit('STOPPED: the live %s rules do not look as expected (are the programme rules live?). Nothing was changed.' % what)
+    out[what] = src
+open('.rules-out/firestore.rules', 'w').write(out['firestore'])
+open('.rules-out/storage.rules', 'w').write(out['storage'])
+open('.rules-out/changed', 'w').write('1' if changed else '')
+PY
+if [ ! -s .rules-out/changed ]; then echo "Nothing to publish. CULTURE RULES DONE"; exit 0; fi
+echo "--- What changes in Firestore:"; diff .rules-out/live-firestore.rules .rules-out/firestore.rules | grep '^[<>]' || true
+echo "--- What changes in Storage:";   diff .rules-out/live-storage.rules .rules-out/storage.rules | grep '^[<>]' || true
+firebase deploy --config firebase.rules.json --project $P --only firestore:rules,storage
+echo "CULTURE RULES DONE"
