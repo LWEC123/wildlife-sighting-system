@@ -412,6 +412,7 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
     <div class="row">
       <div><label>Course title</label><input id="setTitle"></div>
       <div style="flex:0 1 160px;"><label>Number of modules</label><input id="setN" type="number" min="1" max="40"></div>
+      <div style="flex:0 1 160px;"><label>Course version</label><input id="setVer" placeholder="e.g. v2" maxlength="12" title="Shown in the watermark under videos and on PDFs, e.g. US 335802 v2"></div>
     </div>
     <label style="display:flex;gap:8px;align-items:center;font-weight:600;"><input type="checkbox" id="setPub" style="width:auto;"> Students can see this unit standard</label>
     <details class="modset" id="choiceBox" style="margin-top:10px;"><summary>Choose-one module (optional): e.g. each student chooses their province</summary>
@@ -1367,7 +1368,9 @@ function getMedia(path, onProg, noStore){
 async function clearMedia(){ try{ await caches.delete(CACHE); }catch(e){} Object.keys(MEM).forEach(k=>{ URL.revokeObjectURL(MEM[k]); delete MEM[k]; }); }
 function mediaErr(e){ return String(e&&e.message)==='no-access' ? "This file isn't open to you. If you think it should be, ask your assessor." : 'The file could not be loaded ('+esc(e&&e.message||e)+'). Check your connection and try again.'; }
 
-function wmText(){ return (enrol&&enrol.name||profile.name||'')+' · '+(me&&me.email||'')+' · '+new Date().toLocaleDateString('en-ZA')+' · LWEC'; }
+/* Watermark: who is viewing + which course and version. No date (Zeriah, 30 Nov 2026). */
+function wmCourse(){ const c=(course&&course.code||'').replace(/^US/,'US '), v=String(course&&course.version||'').trim(); return c? c+(v?' '+(/^v/i.test(v)?v:'v'+v):'') : ''; }
+function wmText(){ const c=wmCourse(); return (enrol&&enrol.name||profile.name||'')+' · '+(me&&me.email||'')+(c?' · '+c:'')+' · LWEC'; }
 function wmHTML(){ return '<div class="wm">'+esc(wmText())+'</div>'; }
 window.fullWrap = btn=>{
   const w=btn.parentElement;
@@ -2792,7 +2795,7 @@ window.printSlips = ()=>{
 
 /* ---------- course setup ---------- */
 let setupDirty=false;
-$('tab-setup').addEventListener('input', e=>{ if(e.target.closest('#setMods')||e.target.id==='setTitle'||e.target.id==='setN') setupDirty=true; });
+$('tab-setup').addEventListener('input', e=>{ if(e.target.closest('#setMods')||e.target.id==='setTitle'||e.target.id==='setN'||e.target.id==='setVer') setupDirty=true; });
 function nuFill(){
   const have=new Set(courseIds(true).map(c=>cdef(c).code));
   $('nu_us').innerHTML=US_LIST.filter(u=>!have.has(u.id)).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+'<option value="OTHER">Another unit standard (type the number)</option>';
@@ -2817,7 +2820,7 @@ window.addCourse = async ()=>{
 function renderSetup(){
   if(!CID) return;
   setupDirty=false; nuFill();
-  $('setTitle').value=course.title||''; $('setN').value=NMODS; $('setPub').checked=course.published!==false;
+  $('setTitle').value=course.title||''; $('setVer').value=course.version||''; $('setN').value=NMODS; $('setPub').checked=course.published!==false;
   const ch=choiceOf(CID);
   $('setChN').value=ch? parseInt(ch.slot.slice(1),10) : ''; $('setChT').value=ch? ch.title||'' : ''; $('setChO').value=ch? ch.options.join('\n') : '';
   $('choiceBox').open=!!ch;
@@ -2953,10 +2956,11 @@ window.saveSetup = async (quiet)=>{
     choice={slot:'m'+String(chN).padStart(2,'0'), title:val('setChT')||'Choose one', options:chO}; titles[chN-1]=choice.title; }
   for(let i=0;i<n;i++) if(titles[i]==null) titles[i]='';
   const chChanged=JSON.stringify(choice)!==JSON.stringify(choiceOf(CID)||null);
-  b.set(doc(db,'courses',CID), {title:val('setTitle')||course.title, code:course.code, titles:titles.slice(0,n), otitles, choice, nmods:n, published:$('setPub').checked, order:course.order, updatedAt:serverTimestamp()}, {merge:true});
+  b.set(doc(db,'courses',CID), {title:val('setTitle')||course.title, code:course.code, titles:titles.slice(0,n), otitles, choice, nmods:n, version:val('setVer'), published:$('setPub').checked, order:course.order, updatedAt:serverTimestamp()}, {merge:true});
   $('setSave').disabled=true;
   try{
     await b.commit(); setupDirty=false;
+    courses[CID]=Object.assign({}, courses[CID]||{}, {version:val('setVer')}); course.version=val('setVer');
     $('setNote').textContent='Saved '+new Date().toLocaleTimeString('en-ZA'); toast('Course saved.');
     if(quiet===true){ const sm=setupMids(CID); $('bulkNote').innerHTML=usPill(CID)+esc('✔ All done: '+sm.filter(m=>ITEMS.every(it=>val('st-'+m+'-'+it.k))).length+' of '+sm.length+' modules have all their files, and the course is saved.'); }
     if(n!==NMODS || chChanged){ courses[CID]=Object.assign({}, courses[CID]||{}, {nmods:n, choice}); useCourse(CID); setTimeout(renderSetup,300); }
