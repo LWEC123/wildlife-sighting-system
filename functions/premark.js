@@ -112,7 +112,10 @@ async function loadSheetMemo(deps, cid, mid) {
 
 // ---------- student work ----------
 
-async function studentFiles(deps, cid, uid, mid, pm, warnings) {
+// opts.since (ms): for an online test, files uploaded before the attempt started belong to an
+// earlier attempt or to the PowerPoint visual test (different question numbers), so they are
+// left out and the assessor is told (Reynhardt van Vuuren, 30 Nov 2026).
+async function studentFiles(deps, cid, uid, mid, pm, warnings, opts = {}) {
   const { db, bucket, sharp } = deps;
   let ev = [];
   if (Array.isArray(pm.sheets) && pm.sheets.length) {
@@ -123,7 +126,13 @@ async function studentFiles(deps, cid, uid, mid, pm, warnings) {
     ev = q.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(e => e.kind === 'sheet' && e.cid === cid);
   }
   ev = ev.filter(e => e.uid === uid && String(e.path || '').startsWith('evidence/' + uid + '/'))
-    .sort((a, b) => tsMs(a.at) - tsMs(b.at)).slice(0, MAX_FILES);
+    .sort((a, b) => tsMs(a.at) - tsMs(b.at));
+  if (opts.since) {
+    const old = ev.filter(e => tsMs(e.at) && tsMs(e.at) < opts.since);
+    old.forEach(e => warnings.push(e.name + ' was uploaded before this test attempt started, so it belongs to an earlier attempt or the PowerPoint visual test (its question numbers may not match). It was not used for this mark: open it yourself if the student says it holds an answer.'));
+    ev = ev.filter(e => !old.includes(e));
+  }
+  ev = ev.slice(0, MAX_FILES);
   const blocks = [], names = [];
   for (const e of ev) {
     const ext = extOf(e.path), type = String(e.type || '');
@@ -269,7 +278,7 @@ async function premark(deps, cid, uid, mid, opts = {}) {
       work = [{ type: 'text', text: 'Online test, version ' + ver + '. The learner typed these answers:\n\n' + written.map(q => 'Q' + q.n + ': ' + (ans[q.n] == null ? '(not answered)' : ans[q.n])).join('\n\n') }];
       files = ['online test answers'];
       // Files the learner uploaded for this test (e.g. a photo of rough work): read them with the answers.
-      const extra = await studentFiles(deps, cid, uid, mid, {}, warnings);
+      const extra = await studentFiles(deps, cid, uid, mid, {}, warnings, { since: tsMs((att.data() || {}).startedAt) });
       if (extra.blocks.length) {
         work.push({ type: 'text', text: 'The learner also uploaded these files with this test. They are extra evidence, not separate questions: use them only where they help you understand a written answer, and say briefly in notes what each file shows (or that it does not belong to this test).' });
         work.push(...extra.blocks); files.push(...extra.names);
