@@ -254,3 +254,96 @@ exports.helpChat = onRequest({ secrets: [ANTHROPIC_API_KEY, GMAIL_APP_PASSWORD, 
   const r = await handleChat(deps, req.body, ip);
   res.status(r.status).json({ reply: r.reply, sid: r.sid, actions: r.actions || [] });
 });
+
+// ---------- reminders to students who have not started or have gone quiet (remind.js) ----------
+// studentReminders: every day at 09:00 South African time. On weekends, SA public holidays and
+// college breaks it sends nothing (it only notes who came back after an earlier reminder).
+// sendReminder: the "Send reminder" button on the Student monitor (staff only), with a preview.
+// Every email is written to contactlog/ (the learner's "Learner support and communication" log).
+const { planReminders, buildEmail, whereNow, whereText, lastActive } = require('./remind');
+const { Timestamp } = require('firebase-admin/firestore');
+
+async function reminderData(uids) {
+  const now = Date.now();
+  const enrolQ = db.collection('enrol').where('cid', '==', 'us335815');
+  const [enrol, progress, sessions, log, courses] = await Promise.all([
+    enrolQ.get().then(s => s.docs.map(d => d.data())),
+    db.collection('progress').get().then(s => s.docs),
+    db.collection('sessions').where('start', '>=', new Date(now - 400 * 86400000)).get().then(s => s.docs.map(d => d.data())),
+    db.collection('contactlog').get().then(s => s.docs.map(d => Object.assign({ id: d.id }, d.data()))),
+    db.collection('courses').get().then(s => Object.fromEntries(s.docs.map(d => [d.id, d.data()])))
+  ]);
+  const prog = {};
+  progress.forEach(d => { const p = d.data(); prog[d.id] = { lastSeen: p.lastSeen, current: p.current ? { mid: p.current.mid, item: p.current.item, at: p.current.at } : null }; });
+  const data = {
+    enrol: enrol.filter(e => !uids || uids.includes(e.uid)).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, remindOff: !!e.remindOff, at: e.at })),
+    progress: prog, sessions: sessions.map(s => ({ uid: s.uid, start: s.start, last: s.last })),
+    log: log.map(l => ({ id: l.id, uid: l.uid, kind: l.kind, at: l.at, back: l.back, status: l.status })), courses, modTitles: {}
+  };
+  // Titles of the modules students are busy with.
+  const want = new Set();
+  data.enrol.forEach(e => { const w = whereNow(e.uid, data); if (w) want.add(w.cid + '/' + w.mid); });
+  await Promise.all([...want].map(async k => {
+    const [c, m] = k.split('/');
+    try { const s = await db.doc('courses/' + c + '/modules/' + m).get(); if (s.exists && s.data().title) data.modTitles[k] = s.data().title; } catch (e) { /* title is optional */ }
+  }));
+  return data;
+}
+
+const COLLEGE_FROM = 'Limpopo Wildlife Eco College <' + NOTIFY_FROM + '>';
+function mailer() {
+  // Local test only (Firebase emulator): pretend to send, so tests email nobody.
+  if (process.env.FUNCTIONS_EMULATOR === 'true' && process.env.REMIND_FAKE === '1') return { sendMail: async m => { console.log('FAKE EMAIL to ' + m.to + ': ' + m.subject); return { ok: 1 }; } };
+  const pass = GMAIL_APP_PASSWORD.value();
+  if (!pass || pass === 'none') return null;
+  return nodemailer.createTransport({ service: 'gmail', auth: { user: NOTIFY_FROM, pass: pass.replace(/\s+/g, '') } });
+}
+
+async function sendAndLog(tr, r, kind, mail, extra) {
+  const rec = Object.assign({
+    uid: r.uid, name: r.name, email: r.email, kind, step: r.step || 0, channel: 'email',
+    cid: r.cid || '', mid: r.mid || '', where: r.where || '', started: !!r.started,
+    lastSeen: r.lastSeen ? Timestamp.fromMillis(r.lastSeen) : null,
+    subject: mail.subject, text: mail.text, at: FieldValue.serverTimestamp(), back: null
+  }, extra || {});
+  try {
+    await tr.sendMail({ from: COLLEGE_FROM, to: r.email, replyTo: NOTIFY_FROM, subject: mail.subject, html: mail.html, text: mail.text });
+    rec.status = 'sent';
+  } catch (e) { rec.status = 'failed'; rec.error = String(e.message || e).slice(0, 300); console.error('reminder failed', r.uid, rec.error); }
+  const ref = await db.collection('contactlog').add(rec);
+  return { id: ref.id, status: rec.status, error: rec.error };
+}
+exports.studentReminders = onSchedule({ schedule: '0 9 * * *', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 300, memory: '512MiB', retryCount: 0 }, async () => {
+  const now = Date.now();
+  const data = await reminderData(null);
+  const plan = planReminders(data, now);
+  for (const x of plan.returns) {
+    try { await db.doc('contactlog/' + x.id).update({ back: Timestamp.fromMillis(x.back) }); } catch (e) { console.error('back', x.id, e.message); }
+  }
+  console.log('reminders', JSON.stringify({ today: plan.today, off: plan.off, due: plan.due.length, flagged: plan.flagged.length, returns: plan.returns.length }));
+  if (plan.off || !plan.due.length) return;
+  const tr = mailer(); if (!tr) { console.warn('no GMAIL_APP_PASSWORD, reminders not sent'); return; }
+  for (const r of plan.due) await sendAndLog(tr, r, 'auto', buildEmail(r, 'auto'), { by: 'Automatic reminder ' + r.step + ' (portal)' });
+});
+
+exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const { uid, preview } = req.data || {};
+  const note = String((req.data || {}).note || '').trim().slice(0, 1500);
+  if (!/^[A-Za-z0-9]+$/.test(uid || '')) throw new HttpsError('invalid-argument', 'Bad student.');
+  const data = await reminderData([uid]);
+  const e = data.enrol[0];
+  if (!e) throw new HttpsError('not-found', 'Student not found.');
+  if (!e.email) throw new HttpsError('failed-precondition', 'This student has no email address.');
+  const me = await getAuth().getUser(req.auth.uid);
+  const sig = (await db.doc('sig/' + req.auth.uid).get()).data() || {};
+  const by = String(req.data.by || sig.name || me.displayName || me.email || 'Your assessor').slice(0, 80);
+  const w = whereNow(uid, data), last = lastActive(uid, data);
+  const r = { uid, name: e.name || e.email, email: e.email, started: !!(last && w), where: whereText(w, data), cid: w ? w.cid : '', mid: w ? w.mid : '', lastSeen: last };
+  const mail = buildEmail(r, 'manual', note, by);
+  if (preview) return { to: e.email, subject: mail.subject, text: mail.text };
+  const tr = mailer(); if (!tr) throw new HttpsError('failed-precondition', 'The email password is not set up.');
+  const out = await sendAndLog(tr, r, 'manual', mail, { by, byUid: req.auth.uid, byEmail: me.email || '', note });
+  if (out.status !== 'sent') throw new HttpsError('internal', 'The email could not be sent: ' + out.error);
+  return { ok: true, id: out.id, to: e.email };
+});

@@ -1,0 +1,54 @@
+# Reminders to students, and the Learner support log
+
+Zeriah, 30 Nov 2026: remind students to start or to continue, and keep every reminder in their PoE.
+
+## What happens
+- **Automatic reminder 1**: a student who has not started (7 days after joining) or has done nothing
+  on the portal for **7 days** gets a friendly email naming the module they are on
+  (e.g. "US 335815 Module 3: The Forest Biome"), with a button to the portal.
+- **Automatic reminder 2**: still nothing after **14 days** (and at least 7 days after reminder 1).
+- After two emails there are no more automatic ones: the **07:00 daily summary** lists the student
+  under "Still away after two reminder emails: please phone them". Logging the call removes them.
+- Sent at **09:00 on working days only**: never on weekends, SA public holidays or during a college
+  break (`functions/offdays.js`, same list as `poe-workplace.js`; the test checks they match). Days in
+  a break do not count as quiet days, so students are not emailed the day they come back on 15 Feb 2027.
+- Emails come from `Limpopo Wildlife Eco College <limpopowt@gmail.com>`, replies go to the same
+  address, signed E.Z. (Zeriah) Wessels. Texts: `functions/remind.js` (`buildEmail`).
+
+## On the Student monitor (click a student)
+"📨 Learner support and communication":
+- **Send a reminder email now**: optional note, **Preview the email**, then **Send it**. Signed with
+  the assessor name saved on the Marking page.
+- **Log a phone call, WhatsApp or conversation**: how, date, what was said.
+- **Automatic reminder emails: ON / OFF** per student (for a student who finished, is on leave or stopped).
+- The log: date, how, by whom, the full message, and when the student **came back** to the portal.
+- On the monitor list a pill shows "📨 reminded 2 days ago" until the student is back.
+
+## In the PoE
+The full PoE PDF has a page **"2. Learner support and communication"** (after the progress reports)
+with every entry, the full email texts and whether the learner came back.
+
+## Data and safety
+- `contactlog/<auto id>`: written by the Cloud Functions (reminder emails: kind `auto` / `manual`)
+  or by staff in the portal (kind `note`). Staff read it; students cannot read it. Nothing can be
+  changed or deleted from the portal (rules in `rules-live/support-firestore.part`). `back` is filled
+  in by the daily job when the learner is next active.
+- `enrol/us335815_<uid>.remindOff`: true = no automatic reminders for that student.
+- Functions: `studentReminders` (europe-west1, daily 09:00; Cloud Scheduler is not offered in
+  africa-south1) and `sendReminder` (africa-south1, staff only). Both use the existing
+  `GMAIL_APP_PASSWORD` secret. At most 40 automatic emails per day.
+
+## Switch it on (Cloud Shell, signed in as limpopowt@gmail.com)
+```bash
+cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-support-rules.sh
+cd ~/wss/functions && npm ci && cd .. && firebase deploy --only functions:studentReminders,functions:sendReminder,functions:dailySummary --project lwec-field-logbook
+```
+
+## Testing locally
+```bash
+cd functions && npm ci && node test/remind.test.js && node test/daily.test.js && cd ..
+# UI check against the emulators (a copy of the portal wired to them served on 127.0.0.1:8765):
+REMIND_FAKE=1 firebase emulators:exec --config firebase.test.json --project demo-lwec \
+  --only functions,firestore,auth "node functions/test/remind-ui-check.js"
+```
+`REMIND_FAKE=1` makes the functions pretend to send, so tests email nobody.

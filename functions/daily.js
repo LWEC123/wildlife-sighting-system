@@ -13,6 +13,7 @@
 const DAY = 86400000;
 const QUIET_DAYS = 7;
 const PK = 'us335815';
+const { planReminders } = require('./remind');
 
 // Dates Zeriah must act on. Each shows from `from` days before, as a reminder line.
 const REMINDERS = [
@@ -95,6 +96,12 @@ function buildSummary(data, now) {
   const activeToday = rows.filter(r => r.last >= since);
   const quiet = rows.filter(r => r.last < now - QUIET_DAYS * DAY);
 
+  // 3b. Reminder emails to students (remind.js): sent in the last 24 hours, and who is still away
+  // after two of them (the assessor phones those).
+  const log = (data.log || []).filter(l => students.find(e => e.uid === l.uid));
+  const mailed = log.filter(l => ms(l.at) >= since);
+  const away = planReminders({ enrol: students, progress: data.progress, sessions: data.sessions, log }, now).flagged;
+
   // 4. Reminders.
   const reminders = REMINDERS.map(r => ({ r, left: Math.ceil((Date.parse(r.date + 'T00:00:00+02:00') - now) / DAY) }))
     .filter(x => x.left >= 0 && x.left <= x.r.from)
@@ -120,7 +127,14 @@ function buildSummary(data, now) {
 
   h.push('<h3 style="margin-bottom:2px">👥 Worked in the last 24 hours: ' + activeToday.length + ' of ' + rows.length + '</h3>');
   if (activeToday.length) h.push(li(activeToday.map(r => esc(r.name) + (r.mins ? ' (' + r.mins + ' min)' : '') + ' · ' + esc(r.prog))));
-  if (quiet.length) h.push('<p style="margin:0 0 2px"><b>Quiet for ' + QUIET_DAYS + '+ days</b> (maybe send a WhatsApp):</p>' + li(quiet.map(r => esc(r.name) + ' · last seen ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
+  if (quiet.length) h.push('<p style="margin:0 0 2px"><b>Quiet for ' + QUIET_DAYS + '+ days</b> (the portal emails them a reminder after 7 and 14 days, except on weekends, public holidays and the student holiday):</p>' + li(quiet.map(r => esc(r.name) + ' · last seen ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
+
+  if (mailed.length || away.length) {
+    h.push('<h3 style="margin-bottom:2px">📨 Reminder emails to students: ' + mailed.length + ' sent' + (away.length ? ', ' + away.length + ' still away' : '') + '</h3>');
+    if (mailed.length) h.push(li(mailed.map(l => esc(nameOf(l.uid)) + ' · ' + (l.kind === 'manual' ? 'sent by ' + esc(l.by || 'staff') : 'automatic reminder ' + (l.step || 1)) + (l.status === 'failed' ? ' · <b style="color:#a33">could not be sent</b>' : ''))));
+    if (away.length) h.push('<p style="margin:0 0 2px"><b>Still away after two reminder emails: please phone them</b> (then note the call on the Student monitor › the student › Learner support log):</p>'
+      + li(away.map(r => esc(r.name) + ' · ' + (r.lastSeen ? 'last seen ' + agoText(r.lastSeen, now) : 'never started') + ' · second reminder ' + agoText(r.second, now))));
+  }
 
   const others = rows.filter(r => r.last < since && r.last >= now - QUIET_DAYS * DAY);
   if (others.length) h.push('<p style="margin:0 0 2px">Others this week:</p>' + li(others.map(r => esc(r.name) + ' · ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
@@ -128,20 +142,20 @@ function buildSummary(data, now) {
   h.push('<p style="color:#888;font-size:12px">LWEC Learning Portal daily summary, sent at 07:00. It never contains memos or student answers. "US335815 3/12" means 3 of 12 modules competent.</p>');
 
   const subject = 'Portal today: ' + waiting.length + ' to mark, ' + newEv.length + ' new upload' + (newEv.length === 1 ? '' : 's') + ', ' + activeToday.length + ' active'
-    + (reminders.length ? ' · reminder' : '');
+    + (away.length ? ' · ' + away.length + ' to phone' : '') + (reminders.length ? ' · reminder' : '');
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:640px">' + h.join('') + '</div>';
   const text = html.replace(/<li>/g, '\n- ').replace(/<\/(p|h3|ul)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
-  return { subject, html, text, counts: { waiting: waiting.length, newEvidence: newEv.length, toReview: toReview.length, active: activeToday.length, quiet: quiet.length, students: rows.length } };
+  return { subject, html, text, counts: { waiting: waiting.length, newEvidence: newEv.length, toReview: toReview.length, active: activeToday.length, quiet: quiet.length, students: rows.length, mailed: mailed.length, away: away.length } };
 }
 
 // Reads everything the summary needs. Read-only: only .get() calls.
 async function loadData(db, now) {
   const all = async c => (await db.collection(c).get()).docs;
-  const [enrol, progress, results, premarks, evidence, sessions, courses, agree, choice] = await Promise.all([
+  const [enrol, progress, results, premarks, evidence, sessions, courses, agree, choice, contactlog] = await Promise.all([
     db.collection('enrol').where('cid', '==', PK).get().then(s => s.docs),
     all('progress'), all('results'), all('premarks'), all('evidence'),
     db.collection('sessions').where('start', '>=', new Date(now - 90 * DAY)).get().then(s => s.docs),
-    all('courses'), all('agree'), all('choice')
+    all('courses'), all('agree'), all('choice'), all('contactlog')
   ]);
   const map = docs => Object.fromEntries(docs.map(d => [d.id, d.data()]));
   const list = docs => docs.map(d => d.data());
@@ -151,7 +165,8 @@ async function loadData(db, now) {
   const res = {};
   results.forEach(d => { const r = d.data(); res[d.id] = { passed: r.passed || {}, marks: Object.fromEntries(Object.entries(r.marks || {}).map(([m, v]) => [m, { at: v && v.at }])) }; });
   return {
-    enrol: list(enrol).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, paused: e.paused || {} })),
+    enrol: list(enrol).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, paused: e.paused || {}, at: e.at })),
+    log: list(contactlog).map(l => ({ uid: l.uid, kind: l.kind, step: l.step, at: l.at, back: l.back, status: l.status, by: l.by })),
     progress: Object.fromEntries(progress.map(d => { const p = d.data(); return [d.id, { lastSeen: p.lastSeen, totalSec: p.totalSec, current: p.current ? { mid: p.current.mid, item: p.current.item, at: p.current.at } : null, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([m, v]) => [m, { submittedAt: v && v.submittedAt, opened: Object.fromEntries(Object.keys((v && v.opened) || {}).map(k => [k, 1])) }])) }]; })),
     results: res, premarks: pre,
     evidence: list(evidence).map(v => ({ uid: v.uid, us: v.us, at: v.at, review: v.review ? { status: v.review.status } : null })),
