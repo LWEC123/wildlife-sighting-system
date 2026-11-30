@@ -81,3 +81,16 @@ export const POE_STEPS = {
     m12: B12
   }
 };
+
+/* Every other unit standard (Nature and Culture Site Guide, and any future one): the same start,
+   practical and closing steps, with the two standard practical uploads (poe-defs.js stdUnit). */
+const GEN_PLAN = {t:'up', slot:'U-PLAN', min:1, ico:'🗺️', what:'Plan your practical', how:'Your plan or itinerary, route and risk assessment (or your research portfolio). One Word or PDF file, or clear photos.', when:'Before your practical'};
+const GEN_WB = {t:'up', slot:'U-WB', min:1, ico:'📗', what:'Hand in your workplace workbook', how:'Every workbook task done and signed by your mentor, with its photos or logs. Press Upload.', when:'Before the final module'};
+const GEN_MID = [W, T];
+export const GEN_STEPS = {
+  m01: [START, PLAN, W, T],
+  m02: GEN_MID, m03: GEN_MID, m04: GEN_MID, m05: GEN_MID, m06: GEN_MID, m07: GEN_MID, m08: GEN_MID, m09: GEN_MID,
+  m10: [W, GEN_PLAN, {t:'log', ico:'📒', what:'Log your workplace practice', how:'Log each practice day in the Field Logbook. Your mentor signs each one.', when:'Start now. Finish before the final module.'}, T],
+  m11: [W, GEN_WB, T],
+  m12: B12.filter(s=>s.slot!=='U-VIDEO').map(s=>s.ids&&s.ids[0]==='A-OBS'? Object.assign({}, s, {what:'Your assessor observes your practical', when:'On your practical day'}) : s)
+};

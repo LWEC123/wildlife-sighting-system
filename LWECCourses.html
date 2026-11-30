@@ -555,9 +555,9 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
          onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, deleteField, orderBy, limit
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
-import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES } from "./prac-defs.js";
-import { POE_STEPS } from "./poe-steps.js";
+import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems } from "./poe-defs.js";
+import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
+import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
 import { lpaDocx, saId, lpaCompare } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
@@ -1157,7 +1157,15 @@ const HELP_BTN='<div class="btnrow" style="margin-top:4px;"><a class="btn small 
    tick that comes from what the portal already stores (watch time, test status, uploads, signed
    forms, feedback links). It saves nothing of its own. */
 const TODO_HELP='<a class="btn small ghost" href="help/poe-checklist.jpg" target="_blank" rel="noopener">❓ How does this work? (picture guide)</a>';
-function todoSteps(mid){ const u=POE_STEPS[course.code]; return u? (u[baseOf(mid)]||[]) : []; }
+function todoSteps(mid){
+  if(POE_STEPS[course.code]) return POE_STEPS[course.code][baseOf(mid)]||[];
+  const pu=poeUnit(); if(!pu) return [];
+  const has=id=>pu.items.some(x=>x.id===id);   // the standard steps, without any the unit standard does not have
+  // by position, so a course with 8 or 14 modules still gets the practical steps in its last three modules
+  const bases=[...new Set(MIDS.map(baseOf))], k=bases.indexOf(baseOf(mid)), n=bases.length;
+  const key= k<0? '' : k===n-1? 'm12' : k===n-2? 'm11' : k===n-3? 'm10' : k===0? 'm01' : 'm02';
+  return (GEN_STEPS[key]||[]).filter(s=>(!s.slot || has(s.slot)) && (!s.ids || s.ids.every(has)));
+}
 // Two steps at the end of every module's to-do list: answer the assessor's feedback, evaluate the module.
 const MF_STEPS=[{t:'mack', ico:'💬', what:'Answer your assessor\'s feedback', how:'Read the written feedback on this module, answer and sign it.', when:'Once your assessor has signed it (after the module is competent)'},
   {t:'meval', ico:'📝', what:'Evaluate this module', how:'Rate the module and say what the college should improve (about a minute).', when:'As soon as the module is competent: the next module opens after it'}];
@@ -3203,6 +3211,7 @@ window.addCourse = async ()=>{
 function renderSetup(){
   if(!CID) return;
   setupDirty=false; nuFill();
+  setupPracNote(CID);
   $('setTitle').value=course.title||''; $('setN').value=NMODS; $('setPub').checked=course.published!==false;
   const ch=choiceOf(CID);
   $('setChN').value=ch? parseInt(ch.slot.slice(1),10) : ''; $('setChT').value=ch? ch.title||'' : ''; $('setChO').value=ch? ch.options.join('\n') : ''; $('setChAll').checked=!!(ch && ch.all);
@@ -3400,7 +3409,33 @@ window.saveSetup = async (quiet)=>{
    ========================================================= */
 window.hideEl = id=>{ $(id).hidden=true; };
 const POE_ITEM_ICON={learner:'✍️', assessor:'🧑‍🏫', upload:'⬆️', third:'🔗', auto:'💻'};
-function poeUnit(code){ return POE_UNITS[code||course.code]||null; }
+function poeUnit(code){ code=code||course.code; return POE_UNITS[code]||autoUnit(code); }
+/* A future unit standard with no PoE definition yet: build the standard PoE and a basic practical sheet
+   from the course's outcome list (Course setup → Tag key), so every learner still gets a personal
+   preparation guide and an observation sheet. Staff see a warning until tailored criteria are added. */
+const AUTO_UNITS={};
+function autoUnit(code){
+  if(!code) return null; if(AUTO_UNITS[code]) return AUTO_UNITS[code];
+  const cid=Object.keys(courses).find(c=>cdef(c).code===code), k=cid&&cdef(cid).tagkey;
+  if(!k || !Object.keys(k).length) return null;
+  const rk=c=>/^SO/.test(c)?0:/^EEK/.test(c)?1:/^CCFO/.test(c)?2:3;
+  const outcomes=Object.keys(k).sort((a,b)=>rk(a)-rk(b) || a.localeCompare(b,'en',{numeric:true})).map(c=>[c, String(k[c]).replace(/^(SO\d+[^:]{0,20}|EEK\d+|CCFO\d+):\s*/,'')]);
+  const grp={}; outcomes.forEach(([c,t])=>{ const g=/^SO\d+/.test(c)? c.split('-')[0] : /^EEK/.test(c)? 'EEK' : /^CCFO/.test(c)? 'CCFO' : 'Other'; (grp[g]=grp[g]||[]).push([c,t]); });
+  const name=g=>g==='EEK'? 'Essential knowledge' : g==='CCFO'? 'Critical cross-field outcomes' : g==='Other'? 'Other outcomes' : g+': '+((grp[g].find(([c])=>c===g)||[])[1]||'specific outcome');
+  const obs=Object.keys(grp).map(g=>{ const xs=grp[g].filter(([c])=>c!==g||grp[g].length===1); return [name(g), xs.map(x=>x[0]).join(', '), xs.map(x=>x[1].replace(/;/g,',')).join('; ')]; });
+  const d=cdef(cid);
+  return AUTO_UNITS[code]=addPracItems(stdUnit({cid, code, title:String(d.title||code).replace(/^US \d+[A-Z]?:\s*/,''), credits:d.credits||'', choice:'Site', outcomes, obs, auto:true,
+    logRule:'All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor.'}));
+}
+// Staff warning for a unit standard whose practical is not complete yet ('' when all is in place).
+function pracWarn(code, cid){
+  const u=poeUnit(code), P=u&&pracFor(code,u), w=[];
+  if(!u) return '';
+  if(u.auto) w.push('No tailored Portfolio of Evidence or practical criteria yet: the sheet is built automatically from the outcome list.');
+  else if(P&&P.auto) w.push('No tailored practical criteria yet: the sheet is built automatically from the observation rows.');
+  const q=ORALQ[cid||u.cid]; if(q && !q.some(x=>x.m)) w.push('No oral questions with a memo loaded yet (Course setup → Load oral questions).');
+  return w.join(' ');
+}
 function poeKey(cid, uid){ return cid+'_'+uid; }
 function formDef(k){ return POE_FORMS[k]; }
 let PL={}, PA={}, PLP={}, PAP={}, MYFB=[], MYSIG=null, poeUnsubs=[], FBRESP={};
@@ -4732,7 +4767,7 @@ function obsHtmlPlain(v, ro){
      and both signatures on the spot (the learner signs on the assessor's phone);
    - "🎯 Practical" on Student monitor: status per unit standard and the three buttons.
    Nothing here shows model answers: the oral memo is staff-only (testkeys/oral_<cid>). */
-function pracUnit(){ const u=poeUnit(); return u && PRAC[u.code]? {u, P:PRAC[u.code]} : null; }
+function pracUnit(){ const u=poeUnit(), P=u&&pracFor(u.code,u); return P? {u, P} : null; }
 function pracCtxOf(uid){ return isMentor? (SP.uid===uid? SP.ctx : null) : stuCtx(); }
 // The plan (signed or saved), with the suggested dates for what is still empty.
 function pracPlan(ctx){ const v=((((ctx||{}).A||{}).f||{}).plan||{}).v||{}; let d={}; try{ d=planDefaults(ctx.uid)||{}; }catch(e){} return Object.assign({}, d, Object.fromEntries(Object.entries(v).filter(([k,x])=>String(x||'').trim()))); }
@@ -4841,6 +4876,7 @@ function obsHtml(v, ro){
   PF.obt=P.rows.map((r,i)=>((v.rows||{})[i]||{}).t ? [...v.rows[i].t] : r.ticks.map(()=>'')); PF.obMan={}; PF.lsig=v.lsig||null;
   const d=ro?' disabled':'';
   let h='';
+  if(isMentor){ const w=pracWarn(u.code, u.cid); if(w) h+='<div class="callout">⚠️ '+esc(w)+' Ask Claude to build the tailored practical set for '+esc(u.code.replace('US','US '))+'.</div>'; }
   if(isMentor && f) h+='<details class="modset"'+(f.rows.length?' open':'')+'><summary><b>⭐ Focus for this learner</b>'+(f.rows.length?' ('+f.rows.length+' criteria)':'')+'</summary>'+focusHtml(f,true)+'</details>';
   h+='<details class="modset"><summary><b>⚖️ Decision rules</b></summary>'+pracRulesHtml()+'</details>';
   h+=fieldsHtml('pf-', fd.meta, v.meta, ro);
@@ -4976,7 +5012,7 @@ let SG_GUEST=false;
 function sgGuestOff(){ SG_GUEST=false; $('sg_keep').parentElement.hidden=false; $('sg_upHelp').hidden=false; $('sg_drawBtn').parentElement.hidden=false; $('sg_keep').checked=true; }
 // For the PoE PDF: the sheet with the ticks.
 function obsPrint(U, ob, A){
-  const pu=PRAC[U.code];
+  const pu=pracFor(U.code,U);
   if(!pu) return '<table class="pr"><tr><th>#</th><th>Criterion</th><th>Indicators</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(rw[0])+'</b><br>'+esc(rw[1])+'</td><td>'+esc(rw[2])+'</td><td style="white-space:pre-wrap;">'+esc(((ob.rows||{})[i]||{}).e||'')+'</td><td>'+esc(((ob.rows||{})[i]||{}).r||'')+'</td></tr>').join('')+'</table>';
   const lab={y:'✓ seen', q:'Q questioned', n:'✗ not shown', '':'—'};
   return '<table class="pr"><tr><th>#</th><th>Criterion and points observed</th><th>Evidence observed</th><th>C/NYC</th></tr>'+U.obs.map((rw,i)=>{ const r=(ob.rows||{})[i]||{}, t=r.t||[];
@@ -4989,7 +5025,7 @@ function obsPrint(U, ob, A){
 
 /* --- Student monitor: practical status per unit standard --- */
 async function pracStatus(uid, c){
-  const code=cdef(c).code; if(!PRAC[code]) return null;
+  const code=cdef(c).code; if(!pracFor(code,poeUnit(code))) return null;
   const g=async k=>{ try{ const s=await getDoc(doc(db,k,poeKey(c,uid))); return s.exists()?s.data():{}; }catch(e){ return {}; } };
   const [L,A]=await Promise.all([g('poeL'),g('poeA')]); const Lf=L.f||{}, Af=A.f||{};
   const e=S.enrol.find(x=>x.uid===uid), y=stuSummary(e,c), form=y.mids.slice(0,-1), p=(y.r&&y.r.passed)||{};
@@ -5007,11 +5043,18 @@ window.openPractical = async (uid, c, what)=>{
   if(what) openPoeForm(what, null, uid); else $('stuPoe').scrollIntoView({behavior:'smooth'});
 };
 function pracCell(uid, c){
-  if(!PRAC[cdef(c).code]) return '<td class="sm">—</td>';
+  const code=cdef(c).code; if(!pracFor(code,poeUnit(code))) return '<td class="sm">—</td>';
   const b=(w,l)=>'<button class="btn small ghost" style="padding:3px 8px;margin:2px 2px 0 0;" onclick="openPractical(\''+uid+'\',\''+c+'\',\''+w+'\')">'+l+'</button>';
   return '<td><div id="prst-'+c+'" class="sm">…</div>'+b('prep','📘 Prep guide')+b('obs','📋 Observe')+b('oral','🗣️ Oral')+'</td>';
 }
-function pracFill(uid){ courseIds(true).filter(c=>PRAC[cdef(c).code]).forEach(async c=>{ const el=$('prst-'+c); if(!el) return; const s=await pracStatus(uid,c); if(s && $('prst-'+c)) $('prst-'+c).innerHTML=stPill(s); }); }
+function pracFill(uid){ courseIds(true).filter(c=>pracFor(cdef(c).code,poeUnit(cdef(c).code))).forEach(async c=>{ const el=$('prst-'+c); if(!el) return; await oralLoad(c); const s=await pracStatus(uid,c), w=pracWarn(cdef(c).code,c); if(s && $('prst-'+c)) $('prst-'+c).innerHTML=stPill(s)+(w?' <span title="'+esc(w)+'" style="cursor:help;">⚠️</span>':''); }); }
+// Course setup: what the practical of this unit standard still needs (shown to staff only).
+async function setupPracNote(cid){
+  const el=$('oralNote'); if(!el) return; const q=await oralLoad(cid); if(cid!==CID) return;
+  const w=pracWarn(cdef(cid).code, cid), n=q.length, m=q.some(x=>x.m);
+  el.innerHTML=(n? '✔ '+n+' oral questions loaded'+(m?' with the memo (staff only).':'.') : 'No oral questions loaded yet.')+(w? ' <b style="color:#a8271b;">⚠️ '+esc(w)+'</b>' : '');
+}
+async function oralLoad(cid){ if(!ORALQ[cid]){ try{ const s=await getDoc(doc(db,'testkeys','oral_'+cid)); ORALQ[cid]=s.exists()?(s.data().qs||[]):[]; }catch(e){ ORALQ[cid]=[]; } } return ORALQ[cid]; }
 
 async function oralHtml(v, ro){
   const u=poeUnit(); v=v||{}; let rows=v.rows;
@@ -5023,7 +5066,8 @@ async function oralHtml(v, ro){
   }
   PF && (PF.oralN=rows.length);
   const codes=u.outcomes.map(o=>o[0]).concat(['Authenticity']);
-  return (ORALQ[CID]&&!ORALQ[CID].length&&!ro? '<div class="callout">Tip: load the oral questions once in <b>Course setup → Load oral questions</b> (file Oral_Questions.txt in the Assessor CONF folder) and they appear here ready to ask.</div>' : '')
+  return (ORALQ[CID]&&ORALQ[CID].length&&!ORALQ[CID].some(q=>q.m)&&!ro? '<div class="callout">⚠️ These oral questions have no memo yet. Load Oral_Questions_with_Memo.txt from the Assessor CONF folder in <b>Course setup → Load oral questions</b>.</div>' : '')
+    +(ORALQ[CID]&&!ORALQ[CID].length&&!ro? '<div class="callout">Tip: load the oral questions once in <b>Course setup → Load oral questions</b> (file Oral_Questions.txt in the Assessor CONF folder) and they appear here ready to ask.</div>' : '')
     +'<div id="oralRows">'+rows.map((r,i)=>oralRow(i,r,ro,codes)).join('')+'</div>'
     +(ro?'':'<button class="btn small ghost" onclick="addOralRow()">+ Add a question</button>');
 }
@@ -5285,7 +5329,7 @@ window.printPoE = async uid=>{
     // 5. Practical and workplace
     const ob=(A.obs||{}).v;
     const pv=(L.prep||{}).v;
-    let c5= !PRAC[U.code]? '' : '<h3>Personal practical preparation guide (pre-practical briefing)</h3>'+(pv? '<table class="pr"><tr><th style="width:32%">Focus areas shown to the learner</th><td>'+esc((pv.focus||[]).join('; ')||'None: no weak outcome areas in the marked tests')+'</td></tr><tr><th>PoE items still open at the time</th><td>'+esc((pv.open||[]).join('; ')||'None')+'</td></tr><tr><th>Practical date and venue shown</th><td>'+esc([pv.prac,pv.venue].filter(Boolean).join(' · '))+'</td></tr></table><p class="prnote">'+esc(formDef('prep').sign)+'</p>'+sigHtml(L.prep.sig,'NOT SIGNED') : '<p class="prnote">Not read and signed yet.</p>');
+    let c5= !pracFor(U.code,U)? '' : '<h3>Personal practical preparation guide (pre-practical briefing)</h3>'+(pv? '<table class="pr"><tr><th style="width:32%">Focus areas shown to the learner</th><td>'+esc((pv.focus||[]).join('; ')||'None: no weak outcome areas in the marked tests')+'</td></tr><tr><th>PoE items still open at the time</th><td>'+esc((pv.open||[]).join('; ')||'None')+'</td></tr><tr><th>Practical date and venue shown</th><td>'+esc([pv.prac,pv.venue].filter(Boolean).join(' · '))+'</td></tr></table><p class="prnote">'+esc(formDef('prep').sign)+'</p>'+sigHtml(L.prep.sig,'NOT SIGNED') : '<p class="prnote">Not read and signed yet.</p>');
     c5+='<h3>Observation checklist</h3>';
     if(ob){ c5+='<table class="pr">'+formDef('obs').meta.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+esc((ob.meta||{})[f.k]||'')+'</td></tr>').join('')+'</table>'
       +obsPrint(U, ob, A)
