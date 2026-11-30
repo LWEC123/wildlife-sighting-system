@@ -44,6 +44,16 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .row>div{flex:1 1 200px;}
 .btn{display:inline-block; border:none; border-radius:999px; padding:11px 22px; font-weight:700; font-size:.92rem; cursor:pointer; background:var(--gold); color:var(--green-deep); text-decoration:none;}
 .btn.secondary{background:var(--green); color:#fff;}
+/* Each unit standard has its own colour (Course setup bar, upload button and progress), so staff see which one they are uploading to. */
+#staffBar{background:var(--us,var(--green)); color:#fff; display:flex; align-items:center; gap:10px; flex-wrap:wrap; transition:background .3s;}
+#staffBar b{color:#fff !important;}
+#staffBar select{flex:1; min-width:200px; border:3px solid #fff; font-weight:700; color:var(--us,var(--green));}
+#staffBar .uspill{background:#fff; color:var(--us,var(--green));}
+#bulkBtn{background:var(--us,var(--green)); color:#fff;}
+#bulkBtn.busy{opacity:.6; cursor:not-allowed !important;}
+.uspill{display:inline-block; background:var(--us,var(--green)); color:#fff; font-weight:800; border-radius:999px; padding:2px 10px; margin-right:6px; white-space:nowrap;}
+#bulkNote{display:inline-block; border-left:6px solid var(--us,var(--green)); padding-left:8px; font-weight:700; color:var(--us,var(--green)); font-size:.9rem;}
+#bulkNote:empty{border:none; padding:0;}
 .btn.ghost{background:transparent; border:1.5px solid var(--green); color:var(--green);}
 .btn.danger{background:#fff; border:1.5px solid var(--danger); color:var(--danger);}
 .btn.small{padding:7px 14px; font-size:.8rem;}
@@ -182,13 +192,23 @@ table.aft th, table.aft td{border:1px solid #e3ddcc; padding:5px 7px; text-align
 .pmodal .phead b{flex:1;}
 .pmodal .pbody{padding:14px 16px 20px;}
 td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
+tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow td.avgcell{cursor:help;} tr.avgrow td.avgcell:hover{background:#dfeadb;}
 .sigbox{display:flex; gap:12px; align-items:center; border:1px solid #d8d0bc; border-radius:8px; padding:8px 10px; margin-top:6px; background:#fbf9f3; font-size:.85rem;}
 .sigbox img{height:46px; width:auto; background:#fff; border-bottom:1px solid #999;}
 .sigbox.empty{color:var(--muted); font-style:italic;}
+.sglist{display:flex; flex-wrap:wrap; gap:8px;}
+.sgitem{position:relative; border:2px solid #d8d0bc; border-radius:8px; background:#fff; padding:6px 8px; cursor:pointer; min-width:150px; text-align:center;}
+.sgitem:hover,.sgitem:focus{border-color:var(--green); background:#f3f8f1; outline:none;}
+.sgitem img{height:52px; max-width:220px; width:auto; display:block; margin:0 auto;}
+.sgitem .sgk{font-size:.72rem; color:var(--muted);}
+.sgitem .sgdel{position:absolute; top:2px; right:4px; border:0; background:none; color:#8a2b2b; cursor:pointer; font-size:.9rem; padding:0 2px;}
 #sg_pad{width:100%; height:150px; border:1.5px dashed var(--green); border-radius:8px; background:#fff; touch-action:none;}
 #shareQr img,#shareQr canvas{margin:8px auto; display:block;}
 #staffBar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 16px;}
 #staffBar select{flex:1 1 260px; width:auto;}
+/* Programme picker above the unit standard (Zeriah, 30 Nov 2026): its own row, labels lined up. */
+#staffBar .progrow{flex:1 1 100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+#staffBar .progrow b, #staffBar > b{min-width:7.2em;}
 </style>
 </head>
 <body>
@@ -205,6 +225,7 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
   <button data-tab="evidence" id="navEvidence" hidden>📁 My evidence file</button>
   <button data-tab="monitor" id="navMonitor" hidden>📊 Student monitor</button>
   <button data-tab="marking" id="navMarking" hidden>✍️ Marking <span class="badge" id="markBadge" hidden></span></button>
+  <button data-tab="tosign" id="navToSign" hidden>🖊️ To sign <span class="badge" id="signBadge" hidden></span></button>
   <button data-tab="codes" id="navCodes" hidden>🔑 Access codes</button>
   <button data-tab="setup" id="navSetup" hidden>🛠️ Course setup</button>
   <button data-tab="staffres" id="navStaffRes" hidden>📚 Staff resources</button>
@@ -315,8 +336,10 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
 </section>
 
 <div class="card" id="staffBar" hidden>
+  <div class="progrow"><b style="color:var(--green-deep);">Programme:</b><select id="stProg" onchange="pickStaffProg(this.value)" title="Show only the unit standards and students of one programme"></select></div>
   <b style="color:var(--green-deep);">Unit standard:</b>
   <select id="stCourse" onchange="pickStaffCourse(this.value)"></select>
+  <span class="uspill" id="stPill"></span>
 </div>
 
 <!-- ================= STAFF: MONITOR ================= -->
@@ -396,7 +419,7 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
     <p class="note">Give each module a title and add each file. Students only ever receive the links of modules they've unlocked. <b>Never paste a link to an assessor memo here.</b></p>
     <div class="callout"><b>Protected files:</b> anything uploaded here can only be opened by signed-in students of this qualification, inside the portal. Guides, presentations and tests must be <b>PDF</b> so students can view them without downloading (they see their name and email across every page). Videos must be <b>.mp4</b> so watching is tracked. The learner answer sheet may be Word: students download it to fill in. Pasted links to other websites (OneDrive, YouTube) are not protected.</div>
     <div class="callout"><b>Fastest way:</b> click <b>📂 Upload the whole course folder</b> and choose the unit standard's folder (e.g. <i>US 335815 - Conduct a guided biome experience</i>) on your computer. The portal matches every guide, presentation, video, test and learner answer sheet to its module by the M01, M02… file names, uses the PDF versions in <i>06 Portal PDFs</i> where they exist, uploads them, and saves the course. Anything in an Assessor, CONF or memo folder, and the Facilitator and Assessor Guide, is skipped automatically.
-      <div class="btnrow"><label class="btn secondary" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div></div>
+      <div class="btnrow"><label class="btn secondary" id="bulkBtn" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<span id="bulkBtnUs"></span><input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div></div>
     <div class="row">
       <div><label>Course title</label><input id="setTitle"></div>
       <div style="flex:0 1 160px;"><label>Number of modules</label><input id="setN" type="number" min="1" max="40"></div>
@@ -410,11 +433,21 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
       <label>Options, one per line, in the order of the file letters (A, B, C…)</label>
       <textarea id="setChO" placeholder="Limpopo&#10;Mpumalanga&#10;Western Cape&#10;Gauteng&#10;KwaZulu-Natal"></textarea>
       <p class="sm">Each option is its own module with its own files, named with a letter after the module number: M05A_Limpopo, M05B_Mpumalanga, and so on. A student clicks one option, works through only that module, and the next module opens once it is marked competent. Click <b>Save course</b> and the option modules appear below. Leave the module number empty for no choice.</p>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:6px;"><input type="checkbox" id="setChAll" style="width:auto;"> Students do ALL the options, in order (no choice)</label>
+      <p class="sm">Tick this when every student must study every option (e.g. all nine provinces, 5A to 5I). Each option opens once the one before it is competent. After ticking, click <b>Save course</b> and then upload the course folder again, so the online tests follow the new order. You can still record each student's practical province in the Student monitor.</p>
     </details>
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load outcome descriptions (Tag_Key.txt)<input type="file" accept=".txt" hidden onchange="importTagKey(this)"></label><span class="sm" id="tagNote"></span></div>
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. Questions only: model answers stay in your Assessor CONF file.</span></div>
     <div id="setMods" style="margin-top:12px;"></div>
     <div class="btnrow"><button class="btn" id="setSave" onclick="saveSetup()">Save course</button><span class="sm" id="setNote"></span></div>
+  </div>
+</section>
+<!-- ================= STAFF: TO SIGN ================= -->
+<section id="tab-tosign" hidden>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2>🖊️ PoE forms waiting for your signature</h2><span class="sm" id="tsWho"></span></div>
+    <p class="note">Every Portfolio of Evidence form that is waiting for <b>you</b>, for every student on every programme. Click <b>Fill in and sign</b>, complete the form, then click <b>✍️ Save and sign</b>. <b>Save without signing</b> keeps your work, but the form stays on this list and does not unlock the student's next step. A form leaves the list by itself once you have signed it.</p>
+    <div id="tsList"><p class="note">Loading…</p></div>
   </div>
 </section>
 <!-- ================= STAFF: STAFF RESOURCES ================= -->
@@ -448,8 +481,10 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
   <p class="note" id="sg_stmt"></p>
   <label>Your full name</label><input id="sg_name" autocomplete="name">
   <p class="sm" id="sg_role" style="margin-top:4px;"></p>
-  <div id="sg_saved" hidden><label>Your saved signature</label><div class="sigbox"><img id="sg_savedImg" alt="signature"></div><p class="sm" style="margin-top:4px;"><a href="#" onclick="sgRedraw();return false;">Draw a new signature</a></p></div>
-  <div id="sg_drawBox"><label>Sign with your finger or mouse</label><canvas id="sg_pad"></canvas><p class="sm"><a href="#" onclick="sgClear();return false;">Clear</a> · Your signature is saved, so next time you sign with one click.</p></div>
+  <div id="sg_saved" hidden><label>Choose your signature</label><p class="sm" style="margin:0 0 4px;">Click a signature to sign with it straight away.</p><div id="sg_list" class="sglist"></div></div>
+  <div class="btnrow" style="margin-top:6px;"><button type="button" class="btn small ghost" id="sg_drawBtn" onclick="sgRedraw()">✏️ Draw a new signature</button><button type="button" class="btn small ghost" onclick="document.getElementById('sg_file').click()">📷 Upload a picture of my signature</button><input type="file" id="sg_file" accept="image/png,image/jpeg" hidden onchange="sgUpload(this)"></div>
+  <p class="sm" id="sg_upHelp" style="margin-top:2px;">Upload: sign on white paper with a dark pen, take a photo (PNG or JPG) and choose it. The white background is removed for you and the signature is saved to your profile.</p>
+  <div id="sg_drawBox" hidden><label>Sign with your finger or mouse</label><canvas id="sg_pad"></canvas><p class="sm"><a href="#" onclick="sgClear();return false;">Clear</a> · <label style="display:inline;font-weight:normal;"><input type="checkbox" id="sg_keep" checked style="width:auto;"> Save this signature to my profile for next time</label></p></div>
   <p class="sm" style="margin-top:8px;">Your name, signature, account and the date and time are recorded with this form. This is your electronic signature.</p>
   <div class="btnrow"><button class="btn" onclick="sgOk()">Sign</button><button class="btn ghost small" onclick="sgCancel()">Cancel</button></div>
 </div></div></div>
@@ -474,6 +509,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
+import { workplaceSchedule, wpHtml } from "./poe-workplace.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
@@ -687,7 +723,15 @@ function cdef(cid){
 const LETTERS='abcdefghij';
 function choiceOf(cid){ const ch=cdef(cid).choice; return ch && ch.slot && (ch.options||[]).length? ch : null; }
 function midsOf(cid){ return Array.from({length:cdef(cid).nmods}, (_,i)=>'m'+String(i+1).padStart(2,'0')); }
-function stuMids(cid, opt){ const ch=choiceOf(cid); return midsOf(cid).map(m=> ch && m===ch.slot && opt? m+opt : m); }
+function stuMids(cid, opt){ const ch=choiceOf(cid); if(ch && ch.all) return setupMids(cid); return midsOf(cid).map(m=> ch && m===ch.slot && opt? m+opt : m); }
+// "Do all options" (Zeriah, 30 Nov 2026: SAQA 71549 learners study all nine provinces): every option
+// module is done in order (5A, 5B … 5I), each opening once the one before is passed; no choice to make.
+function allOpts(cid){ const ch=choiceOf(cid); return !!(ch && ch.all); }
+// The module a module waits for: the one before it in the course's list.
+// An option's result also counts for its module number (e.g. 5) when it is the student's only option,
+// or the last of the "do all options" chain.
+function optSetsBase(cid, m){ return m.length>3 && (!allOpts(cid) || m===setupMids(cid).slice(-1)[0]); }
+function prevMid(cid, mid){ if(allOpts(cid)){ const L=setupMids(cid), i=L.indexOf(mid); return i>0? L[i-1] : ''; } const base=midsOf(cid), i=base.indexOf(baseOf(mid)); return i>0? base[i-1] : ''; }
 function setupMids(cid){ const ch=choiceOf(cid); const out=[]; midsOf(cid).forEach(m=>{ if(ch && m===ch.slot) ch.options.forEach((o,i)=>out.push(m+LETTERS[i])); else out.push(m); }); return out; }
 function baseOf(mid){ return mid.slice(0,3); }
 function isSlot(mid, cid){ const ch=choiceOf(cid||CID); return !!ch && mid===ch.slot; }
@@ -788,13 +832,13 @@ function listenCourses(){
   unsubs.push(onSnapshot(collection(db,'courses'), s=>{
     courses={}; s.docs.forEach(d=>courses[d.id]=d.data());
     if(CID) useCourse(CID);
-    if(isMentor){ fillStaffCourses(); renderMonitor(); renderMarking(); if(!$('tab-setup').hidden && !setupDirty) renderSetup(); }
+    if(isMentor){ firstProgFit(); fillStaffCourses(); renderMonitor(); renderMarking(); if(!$('tab-setup').hidden && !setupDirty) renderSetup(); }
     else { syncResults(); renderCourse(); }
   }, e=>console.warn('courses',e)));
 }
 
 /* ================= tabs ================= */
-const TABS=['course','evidence','monitor','marking','codes','setup','staffres'];
+const TABS=['course','evidence','monitor','marking','tosign','codes','setup','staffres'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -802,8 +846,11 @@ function showTab(t){
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
   TABS.forEach(x=>{ $('tab-'+x).hidden=(x!==t); });
   $('staffBar').hidden=!(isMentor && (t==='monitor'||t==='setup'));
+  if(isMentor && (t==='monitor'||t==='setup')) fillStaffCourses();
+  if(isMentor && t==='monitor') renderMonitor();
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
+  if(t==='tosign') renderToSign();
 }
 
 /* =========================================================
@@ -1656,7 +1703,7 @@ function parseTest(txt, fname){
   return out;
 }
 async function saveTest(cid, mid, t){
-  const base=midsOf(cid), i=base.indexOf(baseOf(mid)), prev=i>0? base[i-1] : '', opt=mid.length>3? mid[3] : '';
+  const prev=prevMid(cid, mid), opt=mid.length>3 && !allOpts(cid)? mid[3] : '';
   const id=cid+'_'+mid+'_'+t.ver;
   const b=writeBatch(db);
   b.set(doc(db,'tests',id), {cid, mid, ver:t.ver, prev, opt, time:t.time||0, pass:t.pass||0, questions:t.questions, updatedAt:serverTimestamp()});
@@ -1969,14 +2016,15 @@ function startStaff(){
   $('nav').hidden=false; ['navMonitor','navMarking','navCodes'].forEach(i=>$(i).hidden=false);
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
-  useCourse(PK); fillStaffCourses(); listenModules();
+  startToSign();
+  useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
   showTab('monitor');
   const a=assessor(); $('asName').value=a.name; $('asReg').value=a.reg;
-  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); renderMonitor(); }, e=>console.warn('enrol',e)));
+  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); renderMonitor(); renderToSign(); }, e=>console.warn('enrol',e)));
   unsubs.push(onSnapshot(collection(db,'progress'), s=>{ S.prog={}; s.docs.forEach(d=>S.prog[d.id]=d.data()); renderMonitor(); renderMarking(); }, e=>console.warn('progress',e)));
-  unsubs.push(onSnapshot(collection(db,'results'), s=>{ S.res={}; s.docs.forEach(d=>S.res[d.id]=d.data()); S.resLoaded=true; renderMonitor(); renderMarking(); backfillEvReviews(); }, e=>console.warn('results',e)));
+  unsubs.push(onSnapshot(collection(db,'results'), s=>{ S.res={}; s.docs.forEach(d=>S.res[d.id]=d.data()); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('results',e)));
   unsubs.push(onSnapshot(query(collection(db,'invites'), where('cid','==',PK)), s=>{ S.invites=s.docs.map(d=>Object.assign({code:d.id},d.data())); S.invites.sort((a,b)=>ms(b.createdAt)-ms(a.createdAt)); renderCodes(); }, e=>console.warn('invites',e)));
-  unsubs.push(onSnapshot(collection(db,'choice'), s=>{ S.choice={}; s.docs.forEach(d=>S.choice[d.id]=d.data()); renderMonitor(); renderMarking(); }, e=>console.warn('choice',e)));
+  unsubs.push(onSnapshot(collection(db,'choice'), s=>{ S.choice={}; s.docs.forEach(d=>S.choice[d.id]=d.data()); renderMonitor(); renderMarking(); renderToSign(); }, e=>console.warn('choice',e)));
   unsubs.push(onSnapshot(collection(db,'agree'), s=>{ S.agree={}; s.docs.forEach(d=>S.agree[d.id]=d.data()); renderMonitor(); }, e=>console.warn('agree',e)));
   const since=Timestamp.fromMillis(Date.now()-90*86400000);
   unsubs.push(onSnapshot(query(collection(db,'sessions'), where('start','>=',since)), s=>{
@@ -1992,10 +2040,65 @@ function startStaff(){
   monTimer=setInterval(()=>{ if(!$('tab-monitor').hidden) renderMonitor(); }, 30000);
 }
 let monTimer=null;
-function fillStaffCourses(){
-  const sel=$('stCourse'), ids=courseIds(true);
-  sel.innerHTML=ids.map(c=>'<option value="'+c+'"'+(c===CID?' selected':'')+'>'+esc(cdef(c).title)+(cdef(c).published===false?' (hidden from students)':'')+'</option>').join('');
+// "All students" on the Student monitor (Zeriah, 30 Nov 2026): lists every student on every
+// programme with their progress on each of their unit standards. Optional, NOT the default:
+// Zeriah (30 Nov 2026) wants the monitor to open on a unit standard with the outcome grid, as before.
+// Course setup still needs one unit standard, so it keeps CID and never shows the All option.
+let MON_ALL=false;
+const ALL_COLOUR='#3a4149';
+function monAll(){ return MON_ALL && isMentor && !$('tab-monitor').hidden; }
+// Programme picker (Zeriah, 30 Nov 2026): above the unit standard box. Choosing a programme
+// keeps only its unit standards in the list (a US can be on more than one programme, e.g.
+// 335801 is on 71549 and Nature Site Guide L4) and only its students on the Student monitor.
+// '' = all programmes. Remembered on this computer across tabs and reloads.
+let STAFF_PROG=''; try{ STAFF_PROG=localStorage.getItem('lwec_staff_prog')||''; }catch(e){}
+if(!PROGS[STAFF_PROG]) STAFF_PROG='';
+let PROG_FITTED=false;
+function onStaffProg(e){ return !STAFF_PROG || progOf(e)===STAFF_PROG; }
+function progCourses(ids){ return STAFF_PROG? ids.filter(c=>progAllows(STAFF_PROG,c)) : ids; }
+function progLabel(){ return STAFF_PROG? PROGS[STAFF_PROG].label : ''; }
+// If the open unit standard is not on the chosen programme, open the programme's first one.
+function fitProgCourse(){
+  if(!CID || BULK_BUSY) return;
+  const f=progCourses(courseIds(true));
+  if(f.length && !f.includes(CID)){ useCourse(f[0]); setupDirty=false; listenModules(); $('stuPoe').hidden=true; if(!$('tab-setup').hidden) renderSetup(); }
 }
+function firstProgFit(){ if(PROG_FITTED || !CID || !Object.keys(courses).length) return; PROG_FITTED=true; fitProgCourse(); }
+window.pickStaffProg = p=>{
+  if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Change the programme when it has finished.'); fillStaffCourses(); return; }
+  STAFF_PROG=PROGS[p]? p : ''; try{ localStorage.setItem('lwec_staff_prog', STAFF_PROG); }catch(e){}
+  fitProgCourse(); fillStaffCourses(); renderMonitor();
+};
+function fillStaffCourses(){
+  const sel=$('stCourse'), all=monAll(), ids=progCourses(courseIds(true));
+  if(CID && !all && !ids.includes(CID)) ids.unshift(CID);
+  $('stProg').innerHTML='<option value="">● All programmes</option>'+Object.keys(PROGS).map(p=>'<option value="'+p+'"'+(p===STAFF_PROG?' selected':'')+'>● '+esc(PROGS[p].short)+'</option>').join('');
+  $('stProg').disabled=BULK_BUSY;
+  sel.innerHTML=(!$('tab-monitor').hidden? '<option value="__all"'+(all?' selected':'')+' style="color:'+ALL_COLOUR+';font-weight:700;">● '+(STAFF_PROG? 'All students on this programme ('+esc(progLabel())+')' : 'All students (every programme and unit standard)')+'</option>' : '')
+    +ids.map(c=>'<option value="'+c+'"'+(c===CID&&!all?' selected':'')+' style="color:'+usColour(c)+';font-weight:700;">● '+esc(cdef(c).title)+(cdef(c).published===false?' (hidden from students)':'')+'</option>').join('');
+  sel.disabled=BULK_BUSY; paintCourse();
+}
+// One colour per unit standard (all pass white-text contrast of 6:1 or better). Unknown ones get a stable colour from the spare list.
+const US_COLOURS={ us335815:'#1f6b3f', us335802:'#8a3b12', us335799:'#1b5e8a', us335801:'#6a2c91', us335803:'#9c2d55', us335814:'#0f6466',
+  us246740:'#6e5200', us255914:'#a8271b', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417' };
+const US_SPARE=['#5b3a7a','#7a2e2e','#245e5e','#3d4f8a','#80460f'];
+function usColour(cid){ cid=String(cid||'').toLowerCase(); if(US_COLOURS[cid]) return US_COLOURS[cid]; let h=0; for(const ch of cid) h=(h*31+ch.charCodeAt(0))>>>0; return US_SPARE[h%US_SPARE.length]; }
+function usNum(cid){ return 'US '+String(cid||'').replace(/^us/i,''); }
+function usPill(cid){ return '<span class="uspill" style="background:'+usColour(cid)+'">'+esc(usNum(cid))+'</span>'; }
+function paintCourse(){
+  if(!CID) return;
+  const all=monAll();
+  document.documentElement.style.setProperty('--us', all? ALL_COLOUR : usColour(CID));
+  if($('stPill')) $('stPill').textContent= all? (STAFF_PROG? 'All · '+progLabel() : 'All students') : usNum(CID);
+  if($('bulkBtnUs')) $('bulkBtnUs').textContent=' to '+usNum(CID);
+}
+let BULK_BUSY=false;
+// While a whole-folder upload runs, the unit standard can't be changed and closing the page asks first.
+function bulkLock(on){
+  BULK_BUSY=on; $('stCourse').disabled=on; $('stProg').disabled=on; $('bulkDir').disabled=on; $('bulkBtn').classList.toggle('busy',on);
+  $('stCourse').title= on? 'Locked while the course folder uploads.' : '';
+}
+window.addEventListener('beforeunload', e=>{ if(BULK_BUSY){ e.preventDefault(); e.returnValue=''; } });
 function listenModules(){
   if(modUnsub) modUnsub();
   const cid=CID; S.modules={};
@@ -2016,7 +2119,9 @@ function migrateLinks(cid, docs){
   });
 }
 window.pickStaffCourse = cid=>{
-  useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses(); $('stuPoe').hidden=true;
+  if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Change the unit standard when it has finished.'); fillStaffCourses(); return; }
+  if(cid==='__all'){ MON_ALL=true; fillStaffCourses(); renderMonitor(); return; }
+  MON_ALL=false; useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses(); $('stuPoe').hidden=true;
   renderMonitor(); if(!$('tab-setup').hidden) renderSetup();
 };
 
@@ -2049,19 +2154,65 @@ function busyText(x){
   return 'Module '+n+(on?' ('+esc(on)+')':'')+' · '+esc(what)+' <span class="sm">('+ago(x.cur.at)+')</span>';
 }
 
+// One student's progress on every unit standard of their programme, as coloured pills.
+function allProg(e){
+  return courseIds(true).filter(c=>allowedFor(e,c)).map(c=>{ const x=stuSummary(e,c), n=x.mids.length||1, off=(e.paused||{})[c];
+    return '<div style="display:flex;align-items:center;gap:6px;margin:2px 0;white-space:nowrap;">'+usPill(c)+' <span class="sm">'+x.done+'/'+x.mids.length+(x.done&&x.done===x.mids.length?' 🎉':'')+(off?' (paused)':'')+'</span>'
+      +'<div class="bar" style="height:6px;width:60px;margin:0;"><i style="width:'+Math.round(x.done/n*100)+'%;background:'+usColour(c)+'"></i></div></div>'; }).join('') || '<span class="sm">No unit standard published for this programme yet</span>';
+}
+// What the student did last, on whichever unit standard that was.
+function allBusy(e){
+  let best=null;
+  courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{ const x=stuSummary(e,c); if(x.cur && x.cur.mid && (!best || ms(x.cur.at)>ms(best.cur.at))) best=x; });
+  return best? usPill(best.cid)+' '+busyText(best) : '<span class="sm">Not started yet</span>';
+}
+function renderMonitorAll(){
+  const ens=S.enrol.filter(onStaffProg);
+  const rows=ens.map(e=>{ const cs=courseIds(true).filter(c=>allowedFor(e,c)), xs=cs.map(c=>stuSummary(e,c));
+    return {e, cs, xs, x:xs[0]||stuSummary(e,PK), waiting:xs.reduce((a,x)=>a+x.waiting.length,0), newEv:(xs[0]||stuSummary(e,PK)).newEv,
+      allDone: cs.length && xs.every(x=>x.mids.length && x.done===x.mids.length)}; });
+  const waiting=rows.reduce((a,r)=>a+r.waiting,0);
+  const progs={}; ens.forEach(e=>{ const p=progOf(e); progs[p]=(progs[p]||0)+1; });
+  $('monStats').innerHTML=[
+    [ens.filter(e=>e.active).length,'students with access'],[rows.filter(r=>r.x.online&&r.e.active).length,'online now'],[rows.filter(r=>r.x.lastSeen>Date.now()-7*86400000).length,'active this week'],[waiting,'tests to mark (all unit standards)'],[rows.filter(r=>r.allDone).length,'finished their whole programme']
+  ].concat(Object.keys(PROGS).filter(p=>progs[p]).map(p=>[progs[p], esc(PROGS[p].label)])).map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
+  $('classGrid').hidden=true;
+  if(!rows.length){ $('monTable').innerHTML= S.enrol.length? '<tr><td class="note">No students on '+esc(progLabel())+' yet. Choose <b>All programmes</b> above to see everyone.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
+  $('monTable').innerHTML='<tr><th>Student</th><th>Programme</th><th>Last on</th><th>Busy with (latest)</th><th>Progress per unit standard</th><th>This week (all courses)</th><th>Total time (all courses)</th><th>Sessions (all, 90 days)</th></tr>'
+    +rows.map(r=>'<tr class="click" onclick="openStuAll(\''+r.e.uid+'\')">'
+      +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
+      +'<td class="sm">'+esc(PROGS[progOf(r.e)].label)+'</td>'
+      +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
+      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+'</td>'
+      +'<td>'+allProg(r.e)+'</td>'
+      +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td></tr>').join('');
+  if(curStu) openStu(curStu, true);
+}
+// From the All view, open the student on the unit standard they worked on last (or their first one).
+window.openStuAll = uid=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  const cs=courseIds(true).filter(c=>allowedFor(e,c)); if(!cs.length){ toast('No unit standard of this student\'s programme is set up yet.'); return; }
+  let best=cs[0], t=-1; cs.forEach(c=>{ const x=stuSummary(e,c), a=x.cur&&x.cur.mid? ms(x.cur.at) : 0; if(a>t){ t=a; best=c; } });
+  if(best!==CID && !BULK_BUSY){ useCourse(best); setupDirty=false; listenModules(); $('stuPoe').hidden=true; }
+  openStu(uid);
+};
+// In the student's detail: show the modules of another unit standard without leaving All students.
+window.stuCourse = (uid,c)=>{ if(BULK_BUSY){ toast('Wait: the course folder is still uploading.'); return; } useCourse(c); setupDirty=false; listenModules(); $('stuPoe').hidden=true; if(!monAll()) fillStaffCourses(); openStu(uid); if(!monAll()) renderMonitor(); };
 function renderMonitor(){
   if(!isMentor || !CID) return;
-  const rows=S.enrol.filter(e=>allowedFor(e,CID)).map(e=>Object.assign({e}, stuSummary(e)));
+  if(monAll()) return renderMonitorAll();
+  const rows=S.enrol.filter(e=>allowedFor(e,CID) && onStaffProg(e)).map(e=>Object.assign({e}, stuSummary(e)));
   const online=rows.filter(r=>r.online&&r.e.active).length;
-  const waiting=courseIds(true).reduce((a,c)=>a+S.enrol.reduce((b,e)=>b+(allowedFor(e,c)? stuSummary(e,c).waiting.length : 0),0),0);
+  const waitOf=list=>courseIds(true).reduce((a,c)=>a+list.reduce((b,e)=>b+(allowedFor(e,c)? stuSummary(e,c).waiting.length : 0),0),0);
+  const waiting=waitOf(S.enrol), waitProg=STAFF_PROG? waitOf(S.enrol.filter(onStaffProg)) : waiting;
   const finished=rows.filter(r=>r.done===NMODS).length;
   const active7=rows.filter(r=>r.lastSeen>Date.now()-7*86400000).length;
   $('monStats').innerHTML=[
-    [S.enrol.filter(e=>e.active).length,'students with access'],[online,'online now'],[active7,'active this week'],[waiting,'tests to mark (all unit standards)'],[finished,'finished '+esc(course.code||'')]
+    [S.enrol.filter(e=>e.active && onStaffProg(e)).length,'students with access'+(STAFF_PROG?' ('+esc(progLabel())+')':'')],[online,'online now'],[active7,'active this week'],[waitProg,STAFF_PROG?'tests to mark (this programme)':'tests to mark (all unit standards)'],[finished,'finished '+esc(course.code||'')]
   ].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
   const aiReady=courseIds(true).reduce((a,c)=>a+S.enrol.reduce((b,e)=>{ if(!allowedFor(e,c)) return b; const x=stuSummary(e,c); return b+x.waiting.filter(m=>preFor(c,e.uid,m,(x.p.mods||{})[m]).status==='done').length; },0),0);
   $('markBadge').hidden=!waiting; $('markBadge').textContent=waiting+(aiReady?' · 🤖'+aiReady:''); $('markBadge').title=waiting+' to mark'+(aiReady?', '+aiReady+' pre-marked by AI and ready to check':'');
-  if(!rows.length){ $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on a programme that includes '+esc(course.code||'this unit standard')+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
+  if(!rows.length){ $('classGrid').hidden=true; $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on '+(STAFF_PROG? esc(progLabel())+' is on '+esc(course.code||'this unit standard') : 'a programme that includes '+esc(course.code||'this unit standard'))+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
   $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days, all unit standards">Sessions (all, 90 days)</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
@@ -2074,6 +2225,13 @@ function renderMonitor(){
 }
 // Hover text for one student's result on one outcome: the questions behind it and the answers given.
 function cut(t,n){ t=String(t==null?'':t).replace(/\s+/g,' ').trim(); return t.length>n? t.slice(0,n-1)+'…' : t; }
+// Class average tooltip (Zeriah, 30 Nov 2026): show how the class percentage was worked out.
+function avgTip(t,a,b,p,who,n){
+  let s='CLASS AVERAGE · '+tagLabel(t)+'\n'+a+' / '+b+' points = '+p+'%\n\nHow it is worked out: the marks of every student\'s latest marked test on the questions linked to this outcome are added together, then divided by the marks possible.\n\n'+who.length+' of '+n+' students have a marked test on this outcome:';
+  who.forEach(w=>{ const q=Math.round(w.x.s/w.x.max*100); s+='\n• '+w.name+': '+w.x.s+' / '+w.x.max+' ('+q+'%)'; });
+  if(who.length<n) s+='\n\nStudents with no marked test on this outcome are left out.';
+  return s;
+}
 function ocTip(t,x,p){
   let s=tagLabel(t)+': '+x.s+' / '+x.max+' ('+p+'%)';
   if(p<70) x.items.forEach(i=>{ s+='\n\n'+modTitle(i.m).split(':')[0]+', question '+i.n+' ('+i.s+' / '+i.max+'): '+cut(i.q,90)+'\nAnswer: '+(i.a==null?'(not answered)':cut(i.a,160)); });
@@ -2150,21 +2308,21 @@ window.ocSave=async m=>{
   $('ocSave').disabled=true;
   try{
     const up={['passed.'+m]:x.outcome==='C', ['marks.'+m]:mx, ['hist.'+m]:arrayUnion(rec)};
-    if(m.length>3) up['passed.'+baseOf(m)]=x.outcome==='C';
+    if(optSetsBase(CID,m)) up['passed.'+baseOf(m)]=x.outcome==='C';
     await updateDoc(doc(db,'results',CID+'_'+uid), up);
     toast(flips? 'Saved. The result is now '+(x.outcome==='C'?'competent':'not yet competent')+'.' : 'Saved. The change is in the PoE.');
     OC.edit=''; setTimeout(()=>showOutcome(uid,OC.t),400);
   }catch(e){ $('ocSave').disabled=false; toast('Could not save: '+e.code); }
 };
 function renderClassGrid(rows){
-  const per=rows.map(r=>({r, st:tagStats(r.r)})), tags=[...new Set(per.flatMap(x=>Object.keys(x.st)))].sort(sortTags), box=$('classGrid');
+  const per=rows.map(r=>{ const st=tagStats(r.r); r.st=st; return {r, st}; }), tags=[...new Set(per.flatMap(x=>Object.keys(x.st)))].sort(sortTags), box=$('classGrid');
   if(!tags.length){ box.hidden=true; return; }
   box.hidden=false;
   box.innerHTML='<h2>🎯 Outcomes: where students are strong or struggling ('+esc(course.code)+')</h2><p class="note">From the latest marked online test of every module. 🟢 70% or more · 🟠 50 to 69% · 🔴 below 50%. Hover over a code for its wording. Hover over a student\'s 🟠 or 🔴 to see their answers, or click any result to open the test.</p>'
     +'<div class="tablewrap"><table class="t"><tr><th>Student</th>'+tags.map(t=>'<th title="'+esc(tagLabel(t))+'">'+esc(t)+'</th>').join('')+'<th>Struggling with</th></tr>'
     +per.map(({r,st})=>'<tr><td><b>'+esc(r.e.name||r.e.email)+'</b></td>'+tags.map(t=>{ const x=st[t]; if(!x||!x.max) return '<td class="sm">·</td>'; const p=Math.round(x.s/x.max*100); return '<td class="ocell" title="'+esc(ocTip(t,x,p))+'" onclick="showOutcome(\''+r.e.uid+'\',\''+esc(t)+'\')">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')
       +'<td class="sm">'+(struggling(st).map(esc).join(', ')||'—')+'</td></tr>').join('')
-    +'<tr><td><b>Class</b></td>'+tags.map(t=>{ let a=0,b=0; per.forEach(({st})=>{ if(st[t]){ a+=st[t].s; b+=st[t].max; } }); const p=b?Math.round(a/b*100):null; return '<td>'+(p==null?'·':light(p)+' <span class="sm">'+p+'%</span>')+'</td>'; }).join('')+'<td></td></tr>'
+    +'<tr class="avgrow"><td><b>📊 Class average</b><br><span class="sm">all students together, not a student</span></td>'+tags.map(t=>{ let a=0,b=0; const who=[]; per.forEach(({r,st})=>{ const x=st[t]; if(x&&x.max){ a+=x.s; b+=x.max; who.push(r); } }); const p=b?Math.round(a/b*100):null; return p==null? '<td class="sm">·</td>' : '<td class="avgcell" title="'+esc(avgTip(t,a,b,p,who.map(r=>({name:r.e.name||r.e.email, x:r.st[t]})),per.length))+'">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')+'<td class="sm">Hover for the breakdown</td></tr>'
     +'</table></div>';
 }
 
@@ -2180,7 +2338,9 @@ window.openStu = (uid, quiet)=>{
     +'<div class="statgrid"><div class="stat"><b>'+x.done+'/'+NMODS+'</b><span>'+esc(course.code)+' modules competent</span></div><div class="stat"><b>'+fmtDur(x.allSec)+'</b><span>total time (all unit standards)</span></div><div class="stat"><b>'+x.sess.length+'</b><span>sessions (90 days)</span></div><div class="stat"><b>'+(x.online?'Now':esc(ago(x.lastSeen)))+'</b><span>last on</span></div></div>'
     +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Access</th></tr>'
     +courseIds(true).map(c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
-      return '<tr><td>'+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td><td>'
+      if(!allowedFor(e,c) && !y.done && !y.cur) return '';
+      return '<tr'+(c===CID?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')
+        +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td><td>'
         +(off?'<span class="pill bad">Paused</span> ':'<span class="pill ok">Open</span> ')
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; }).join('')
     +'</table></div>'
@@ -2221,7 +2381,7 @@ window.setFacilitator = async uid=>{
 function choiceLine(e,x){
   const ch=choiceOf(x.cid); if(!ch) return '';
   const cur=x.chosen&&x.chosen.opt||'';
-  return '<div class="callout">'+esc(ch.title||'Choice')+': <b>'+(cur? esc(ch.options[LETTERS.indexOf(cur)]||cur)+'</b> <span class="sm">(chosen '+fmtDT(x.chosen.at)+(x.chosen.by?', set by '+esc(x.chosen.by):'')+')</span>' : 'not chosen yet</b>')
+  return '<div class="callout">'+esc(ch.all? 'Practical province' : (ch.title||'Choice'))+': <b>'+(cur? esc(ch.options[LETTERS.indexOf(cur)]||cur)+'</b> <span class="sm">('+(ch.all?'recorded ':'chosen ')+fmtDT(x.chosen.at)+(x.chosen.by?', set by '+esc(x.chosen.by):'')+')</span>' : (ch.all?'not recorded yet':'not chosen yet')+'</b>')
     +' <select id="chg-'+e.uid+'" style="width:auto;display:inline-block;padding:5px;margin-left:6px;"><option value="">Change to…</option>'+ch.options.map((o,i)=>'<option value="'+LETTERS[i]+'">'+esc(o)+'</option>').join('')+'</select>'
     +' <button class="btn small ghost" onclick="setChoice(\''+e.uid+'\')">Save</button></div>';
 }
@@ -2638,7 +2798,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     // drop earlier attempts from the PoE: create the doc if needed, then update() the fields.
     const rref=doc(db,'results',c+'_'+uid), bw=writeBatch(db);
     const up={['passed.'+m]: outcome==='C', ['marks.'+m]: Object.assign({outcome, good, fix, by:as.name, reg:as.reg, byUid:me.uid, at:serverTimestamp(), reassessBy}, mx), ['hist.'+m]: arrayUnion(rec)};
-    if(m.length>3) up['passed.'+baseOf(m)]=outcome==='C';
+    if(optSetsBase(c,m)) up['passed.'+baseOf(m)]=outcome==='C';
     bw.set(rref, {uid, cid:c}, {merge:true}); bw.update(rref, up); await bw.commit();
     // Files the student uploaded for this module's test are assessed with it: record that, so they
     // no longer show as "new upload" on the Student monitor and go into the PoE (Zeriah, 27 Nov 2026).
@@ -2666,7 +2826,7 @@ window.priorCompetent = async (uid,m)=>{
   const good='Competent before the online portal (work completed earlier, recorded by the assessor).';
   const now=Timestamp.now(), up={};
   todo.forEach(k=>{
-    up['passed.'+k]=true; if(k.length>3) up['passed.'+baseOf(k)]=true;
+    up['passed.'+k]=true; if(optSetsBase(CID,k)) up['passed.'+baseOf(k)]=true;
     up['marks.'+k]={outcome:'C', good, fix:'', by:as.name, reg:as.reg, byUid:me.uid, at:serverTimestamp(), prior:true};
     up['hist.'+k]=arrayUnion({outcome:'C', good, fix:'', by:as.name, reg:as.reg, byUid:me.uid, at:now, submittedAt:null, answers:'', link:'', paper:false, prior:true});
   });
@@ -2703,7 +2863,7 @@ window.printSlips = ()=>{
 
 /* ---------- course setup ---------- */
 let setupDirty=false;
-$('tab-setup').addEventListener('input', e=>{ if(e.target.closest('#setMods')||e.target.id==='setTitle'||e.target.id==='setN') setupDirty=true; });
+$('tab-setup').addEventListener('input', e=>{ if(e.target.closest('#setMods')||e.target.closest('#choiceBox')||e.target.id==='setTitle'||e.target.id==='setN') setupDirty=true; });
 function nuFill(){
   const have=new Set(courseIds(true).map(c=>cdef(c).code));
   $('nu_us').innerHTML=US_LIST.filter(u=>!have.has(u.id)).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+'<option value="OTHER">Another unit standard (type the number)</option>';
@@ -2730,7 +2890,7 @@ function renderSetup(){
   setupDirty=false; nuFill();
   $('setTitle').value=course.title||''; $('setN').value=NMODS; $('setPub').checked=course.published!==false;
   const ch=choiceOf(CID);
-  $('setChN').value=ch? parseInt(ch.slot.slice(1),10) : ''; $('setChT').value=ch? ch.title||'' : ''; $('setChO').value=ch? ch.options.join('\n') : '';
+  $('setChN').value=ch? parseInt(ch.slot.slice(1),10) : ''; $('setChT').value=ch? ch.title||'' : ''; $('setChO').value=ch? ch.options.join('\n') : ''; $('setChAll').checked=!!(ch && ch.all);
   $('choiceBox').open=!!ch;
   $('setMods').innerHTML=setupMids(CID).map((m,i)=>{
     const n=parseInt(m.slice(1,3),10), opt=m.length>3, d=S.modules[m]||{};
@@ -2801,31 +2961,38 @@ window.bulkUpload = async inp=>{
     const key=m+'|'+k; if(!best[key] || r>best[key].r) best[key]={f,m,k,r};
   });
   const plan=Object.values(best).sort((a,b)=>(a.m==='all'?-1:0)-(b.m==='all'?-1:0) || a.m.localeCompare(b.m));
-  const note=$('bulkNote');
+  const note=$('bulkNote'), cid=CID, pill=usPill(cid); let last='';
+  const say=(t,html)=>{ last=html? t : esc(t); note.innerHTML=pill+last; };
   if(!plan.length && !otests.length){
-    note.innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ No course files found in that folder ('+files.length+' files looked at). Choose the folder that holds 01 Guides, 02 Slides, 03 Videos, 04 Tests and 05 Answers.</span>';
+    say('<span style="color:var(--danger);font-weight:700;">⚠️ No course files found in that folder ('+files.length+' files looked at). Choose the folder that holds 01 Guides, 02 Slides, 03 Videos, 04 Tests and 05 Answers.</span>', true);
     return;
   }
   const count=k=>plan.filter(x=>x.k===k).length, pdfs=plan.filter(x=>/\.pdf$/i.test(x.f.name)).length;
-  note.textContent='Found '+plan.length+' files: '+count('guide')+' guide, '+count('slides')+' presentations, '+count('video')+' videos, '+count('test')+' tests, '+count('sheet')+' answer sheets ('+pdfs+' as PDF).';
+  say('Found '+plan.length+' files: '+count('guide')+' guide, '+count('slides')+' presentations, '+count('video')+' videos, '+count('test')+' tests, '+count('sheet')+' answer sheets ('+pdfs+' as PDF).');
   const total=plan.reduce((a,x)=>a+x.f.size,0)||1;
-  if(!confirm('Upload '+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return;
+  // Folder named for another unit standard (e.g. "US 8460 ..." while US 8440 is chosen)? Ask before uploading.
+  const folder=((files[0]&&files[0].webkitRelativePath)||'').split('/')[0], fm=folder.match(/US\s*_?(\d{4,6})/i);
+  if(fm && 'us'+fm[1]!==cid && !confirm('⚠️ Check the unit standard!\n\nThe folder "'+folder+'" looks like US '+fm[1]+', but you are uploading to '+usNum(cid)+' ('+course.title+').\n\nClick Cancel, then choose the right unit standard at the top. Click OK only if this really is the right folder.')) { say('Cancelled: nothing uploaded.'); return; }
+  if(!confirm('Upload to '+usNum(cid)+'\n\n'+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return;
+  bulkLock(true);
+  try{
   let done=0, ok=0, failed=null;
   for(const x of plan){
     const path='course/'+CID+'/'+(x.m==='all'?'shared':x.m)+'/'+x.k+'_'+rnd()+'_'+safeName(x.f.name);
     try{
       const task=uploadBytesResumable(sref(storage,path), x.f, {contentType:typeOf(x.f)||'application/octet-stream'});
-      await new Promise((res,rej)=>task.on('state_changed', t=>{ $('bulkNote').textContent='Uploading '+x.f.name+' ('+Math.round((done+t.bytesTransferred)/total*100)+'% of everything)'; }, rej, res));
+      await new Promise((res,rej)=>task.on('state_changed', t=>{ say('Uploading to '+usNum(cid)+': '+x.f.name+' ('+Math.round((done+t.bytesTransferred)/total*100)+'% of everything)'); }, rej, res));
       (x.m==='all'? setupMids(CID) : [x.m]).forEach(m=>{ const el=$('st-'+m+'-'+x.k); if(el) el.value='storage:'+path; });
       done+=x.f.size; ok++; setupDirty=true;
     }catch(e){ console.warn(e); failed=x.f.name+': '+(e.code||e.message); break; }
   }
   if(failed){
-    note.innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to Claude, or click Save course to keep what uploaded.</span>';
+    say('<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to Claude, or click Save course to keep what uploaded.</span>', true);
     return;
   }
-  note.textContent='✔ '+ok+' files uploaded. Saving the course…';
+  say('✔ '+ok+' files uploaded to '+usNum(cid)+'. Saving the course…');
   await saveSetup(true);
+  last=note.innerHTML.startsWith(pill)? note.innerHTML.slice(pill.length) : note.innerHTML;
   if(otests.length || tagKeyFile){
     const msgs=[]; let okT=0;
     if(tagKeyFile){ const k=parseTagKey(await tagKeyFile.text()); if(Object.keys(k).length){ try{ await setDoc(doc(db,'courses',CID), {tagkey:k}, {merge:true}); msgs.push(Object.keys(k).length+' outcome descriptions'); }catch(e){ msgs.push('⚠️ Tag_Key.txt not saved'); } } }
@@ -2835,16 +3002,18 @@ window.bulkUpload = async inp=>{
       try{ await saveTest(CID, x.m, t); S.modules[x.m]=Object.assign({}, S.modules[x.m]||{}, {otest:{vers:[...new Set([...((otOf(S.modules[x.m])||{}).vers||[]), t.ver])].sort(), time:t.time||0}}); okT++; }
       catch(e){ msgs.push('⚠️ '+esc(x.f.name)+': '+esc(e.code||e.message)); }
     }
-    note.innerHTML=esc(note.textContent)+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):'');
+    say(last+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):''), true);
   }
+  } finally { bulkLock(false); }
 };
 window.saveSetup = async (quiet)=>{
   const b=writeBatch(db), titles=(course.titles||[]).slice(0,NMODS), otitles={}; let bad='';
-  const base=midsOf(CID), prevBase=m=>{ const i=base.indexOf(baseOf(m)); return i>0? base[i-1] : ''; };
+  const allNew=!!$('setChAll').checked, chainL=setupMids(CID);
+  const base=midsOf(CID), prevBase=m=>{ if(allNew){ const i=chainL.indexOf(m); return i>0? chainL[i-1] : ''; } const i=base.indexOf(baseOf(m)); return i>0? base[i-1] : ''; };
   setupMids(CID).forEach(m=>{
     if(!$('st-'+m+'-title')) return;
     const n=parseInt(m.slice(1,3),10), d={n, prev:prevBase(m), title:val('st-'+m+'-title')};
-    if(m.length>3){ d.opt=m[3]; otitles[m]=d.title; } else titles[n-1]=d.title;
+    if(m.length>3){ d.opt=allNew? '' : m[3]; otitles[m]=d.title; } else titles[n-1]=d.title;
     ITEMS.forEach(it=>{ const v=val('st-'+m+'-'+it.k); const sv=storeVal(v); if(v && !sv) bad='Module '+m.slice(1).toUpperCase()+' '+itemLabel(it.k); d[it.k]=sv; });
     b.set(doc(db,'courses',CID,'modules',m), d, {merge:true});
   });
@@ -2853,7 +3022,7 @@ window.saveSetup = async (quiet)=>{
   const chN=parseInt(val('setChN'),10), chO=$('setChO').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,LETTERS.length);
   let choice=null;
   if(chN){ if(chN>n){ toast('The choose-one module number is higher than the number of modules.'); return; } if(chO.length<2){ toast('Type at least two options for the choose-one module, one per line.'); return; }
-    choice={slot:'m'+String(chN).padStart(2,'0'), title:val('setChT')||'Choose one', options:chO}; titles[chN-1]=choice.title; }
+    choice={slot:'m'+String(chN).padStart(2,'0'), title:val('setChT')||'Choose one', options:chO}; if(allNew) choice.all=true; titles[chN-1]=choice.title; }
   for(let i=0;i<n;i++) if(titles[i]==null) titles[i]='';
   const chChanged=JSON.stringify(choice)!==JSON.stringify(choiceOf(CID)||null);
   b.set(doc(db,'courses',CID), {title:val('setTitle')||course.title, code:course.code, titles:titles.slice(0,n), otitles, choice, nmods:n, published:$('setPub').checked, order:course.order, updatedAt:serverTimestamp()}, {merge:true});
@@ -2861,10 +3030,10 @@ window.saveSetup = async (quiet)=>{
   try{
     await b.commit(); setupDirty=false;
     $('setNote').textContent='Saved '+new Date().toLocaleTimeString('en-ZA'); toast('Course saved.');
-    if(quiet===true){ const sm=setupMids(CID); $('bulkNote').textContent='✔ All done: '+sm.filter(m=>ITEMS.every(it=>val('st-'+m+'-'+it.k))).length+' of '+sm.length+' modules have all their files, and the course is saved.'; }
+    if(quiet===true){ const sm=setupMids(CID); $('bulkNote').innerHTML=usPill(CID)+esc('✔ All done: '+sm.filter(m=>ITEMS.every(it=>val('st-'+m+'-'+it.k))).length+' of '+sm.length+' modules have all their files, and the course is saved.'); }
     if(n!==NMODS || chChanged){ courses[CID]=Object.assign({}, courses[CID]||{}, {nmods:n, choice}); useCourse(CID); setTimeout(renderSetup,300); }
   }
-  catch(e){ toast('Could not save: '+e.code+' (only full mentors can change the course).'); if(quiet===true) $('bulkNote').innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ Files uploaded but the course could not be saved ('+esc(e.code||'')+').</span>'; }
+  catch(e){ toast('Could not save: '+e.code+' (only full mentors can change the course).'); if(quiet===true) $('bulkNote').innerHTML=usPill(CID)+'<span style="color:var(--danger);font-weight:700;">⚠️ Files uploaded but the course could not be saved ('+esc(e.code||'')+').</span>'; }
   $('setSave').disabled=false;
 };
 
@@ -2884,6 +3053,8 @@ let PL={}, PA={}, PLP={}, PAP={}, MYFB=[], MYSIG=null, poeUnsubs=[], FBRESP={};
 let ORALQ={};   // cid -> [{code,q}] (staff only, from testkeys/oral_<cid>)
 
 /* ---------- small helpers ---------- */
+// A field's value as HTML for read-only and print views (the workplace schedule is formatted).
+function fHtml(f, v){ return f.fmt==='sched' && v? wpHtml(v) : esc(fVal(f, v)); }
 function fVal(f, v){ if(v==null||v==='') return ''; if(f.t==='check') return v? '✔ On file' : ''; if(f.t==='yn') return v; if(f.t==='rate') return RATE5[(+v||0)-1]||v; return v; }
 function sigHtml(s, label){
   if(!s) return '<div class="sigbox empty">'+esc(label||'Not signed yet')+'</div>';
@@ -2904,8 +3075,12 @@ function fieldsHtml(pre, fields, vals, ro){
 function readFields(pre, fields){ const o={}; fields.forEach(f=>{ const el=$(pre+f.k); if(!el) return; o[f.k]= f.t==='check'? el.checked : el.value.trim(); }); return o; }
 function textBlock(t){ return (t||[]).length? '<div class="agree">'+t.map((p,i)=>'<p>'+(t.length>1?(i+1)+'. ':'')+esc(p)+'</p>').join('')+'</div>' : ''; }
 
-/* ---------- signature: draw once, reuse ---------- */
+/* ---------- signature: saved signatures, one-click signing, draw or upload ----------
+   sig/<uid> = {uid, name, png (the default one), list:[{id, png, kind:'draw'|'upload', at}], at}
+   The same pop-up is used by every learner and staff member. Only when the online save fails is a
+   copy kept on this device, until it can be saved online (so a shared computer keeps nothing). */
 let sigCb=null, sgDraw=false, sgInk=false;
+const SG_MAX=5, SG_LIM=110000;
 function sigPad(){ return $('sg_pad'); }
 function sgSize(){ const p=sigPad(), r=p.getBoundingClientRect(), c=p.getContext('2d'); p.width=r.width*2; p.height=r.height*2; c.setTransform(2,0,0,2,0,0); c.lineWidth=2.2; c.lineCap='round'; c.strokeStyle='#1e3a2a'; sgInk=false; }
 function sgPos(ev){ const r=sigPad().getBoundingClientRect(), t=ev.touches?ev.touches[0]:ev; return {x:t.clientX-r.left, y:t.clientY-r.top}; }
@@ -2917,7 +3092,43 @@ function sgInit(){
   p.addEventListener('mousedown',st); p.addEventListener('mousemove',mv); window.addEventListener('mouseup',en);
   p.addEventListener('touchstart',st,{passive:false}); p.addEventListener('touchmove',mv,{passive:false}); p.addEventListener('touchend',en);
 }
-async function loadMySig(){ if(MYSIG!==null) return MYSIG; try{ const s=await getDoc(doc(db,'sig',me.uid)); MYSIG=s.exists()?s.data():false; }catch(e){ MYSIG=false; } return MYSIG; }
+const sgKey=()=>'lwec_sig_'+me.uid;
+function sgLocal(){ try{ return JSON.parse(localStorage.getItem(sgKey())||'null'); }catch(e){ return null; } }
+function sgLocalDel(){ try{ localStorage.removeItem(sgKey()); }catch(e){} }
+function sgLocalSet(d){ try{ localStorage.setItem(sgKey(), JSON.stringify({name:d.name||'', png:d.png||'', list:d.list||[]})); }catch(e){} }
+// older records have only {png}: turn them into a list
+function sgNorm(d){
+  if(!d) return null;
+  const list=Array.isArray(d.list)? d.list.filter(x=>x&&x.png) : [];
+  if(d.png && !list.some(x=>x.png===d.png)) list.unshift({id:'s0', png:d.png, kind:'draw', at:0});
+  return list.length? {name:d.name||'', png:d.png||list[0].png, list} : (d.name? {name:d.name, png:'', list:[]} : null);
+}
+async function loadMySig(){
+  if(MYSIG) return MYSIG;              // only a found signature is cached; "none" is checked again next time
+  let d=null;
+  try{ const s=await getDoc(doc(db,'sig',me.uid)); if(s.exists()) d=sgNorm(s.data()); }catch(e){ console.warn('sig load',e); }
+  const loc=sgNorm(sgLocal());
+  if((!d || !d.list.length) && loc && loc.list.length){ d=loc; sgSave(d, true); }   // put the device copy back online
+  MYSIG=d||false; return MYSIG;
+}
+async function sgSave(d, quiet){
+  try{ await setDoc(doc(db,'sig',me.uid), {uid:me.uid, name:d.name||'', png:d.png||'', list:d.list||[], at:serverTimestamp()}); sgLocalDel(); return true; }
+  catch(e){ console.warn('sig save',e); sgLocalSet(d); if(!quiet) toast('Your signature is kept on this device, but could not be saved to your profile online. Check your internet.'); return false; }
+}
+function sgAdd(png, kind, name){
+  const d=MYSIG||{name:name||'', png:'', list:[]};
+  d.list=[{id:'s'+Date.now().toString(36), png, kind, at:Date.now()}].concat((d.list||[]).filter(x=>x.png!==png)).slice(0,SG_MAX);
+  d.png=png; if(name) d.name=name; MYSIG=d; return d;
+}
+function sgRender(){
+  const d=MYSIG, list=(d&&d.list)||[];
+  $('sg_saved').hidden=!list.length;
+  $('sg_list').innerHTML=list.map(x=>'<div class="sgitem" role="button" tabindex="0" title="Sign with this signature" onclick="sgPick(\''+x.id+'\')" onkeydown="if(event.key===\'Enter\')sgPick(\''+x.id+'\')">'
+    +'<button type="button" class="sgdel" title="Remove this saved signature" onclick="event.stopPropagation();sgDel(\''+x.id+'\')">✕</button>'
+    +'<img src="'+esc(x.png)+'" alt="saved signature"><div class="sgk">'+(x.png===d.png?'★ ':'')+(x.kind==='upload'?'Uploaded':'Drawn')+(x.at?' · '+new Date(x.at).toLocaleDateString('en-ZA'):'')+'</div></div>').join('');
+}
+function sgName(){ const n=$('sg_name').value.trim(); if(n.length<4 || !/\s/.test(n)){ toast('Type your full name (first name and surname).'); $('sg_name').focus(); return ''; } return n; }
+function sgDone(name, png, kind){ $('sigModal').hidden=true; const cb=sigCb; sigCb=null; if(cb) cb({name, png, kind}); }
 // Ask for a signature. statement = what the person confirms. Resolves {name, png} or null.
 function askSignature(statement, role){
   return new Promise(async res=>{
@@ -2925,27 +3136,80 @@ function askSignature(statement, role){
     sigCb=res; $('sg_stmt').textContent=statement||'';
     $('sg_name').value=(MYSIG&&MYSIG.name)||profile.name||(isMentor?assessor().name:'')||'';
     $('sg_role').textContent=role||'';
-    const has=!!(MYSIG&&MYSIG.png);
-    $('sg_saved').hidden=!has; $('sg_drawBox').hidden=has;
-    if(has) $('sg_savedImg').src=MYSIG.png;
+    const has=!!(MYSIG&&MYSIG.list.length);
+    sgRender(); $('sg_drawBox').hidden=has; $('sg_drawBtn').hidden=!has; $('sg_file').value='';
     $('sigModal').hidden=false; sgInit(); if(!has) setTimeout(sgSize,50);
   });
 }
-window.sgRedraw = ()=>{ $('sg_saved').hidden=true; $('sg_drawBox').hidden=false; setTimeout(sgSize,50); };
+window.sgPick = async id=>{
+  const name=sgName(); if(!name) return;
+  const x=((MYSIG&&MYSIG.list)||[]).find(y=>y.id===id); if(!x) return;
+  if(MYSIG.png!==x.png || MYSIG.name!==name){ MYSIG.png=x.png; MYSIG.name=name; sgSave(MYSIG, true); }
+  sgDone(name, x.png, x.kind);
+};
+window.sgDel = async id=>{
+  if(!MYSIG || !confirm('Remove this saved signature from your profile? Forms you already signed keep their signature.')) return;
+  MYSIG.list=MYSIG.list.filter(x=>x.id!==id);
+  if(!MYSIG.list.some(x=>x.png===MYSIG.png)) MYSIG.png=(MYSIG.list[0]||{}).png||'';
+  await sgSave(MYSIG); sgRender();
+  if(!MYSIG.list.length){ $('sg_drawBox').hidden=false; $('sg_drawBtn').hidden=true; setTimeout(sgSize,50); }
+};
+window.sgRedraw = ()=>{ $('sg_drawBox').hidden=false; $('sg_drawBtn').hidden=true; setTimeout(sgSize,50); };
 window.sgClear = ()=>sgSize();
 window.sgCancel = ()=>{ $('sigModal').hidden=true; if(sigCb) sigCb(null); sigCb=null; };
+// photo of a signature on paper -> cropped, white background made see-through, small PNG
+function sgClean(img){
+  const W=img.naturalWidth, H=img.naturalHeight, k=Math.min(1, 1400/Math.max(W,H));
+  const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k);
+  const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
+  const im=x.getImageData(0,0,c.width,c.height), p=im.data;
+  // the paper colour = a bright value from the image, so grey photos of white paper still clear
+  const lum=[]; for(let i=0;i<p.length;i+=16) lum.push(.299*p[i]+.587*p[i+1]+.114*p[i+2]); lum.sort((a,b)=>a-b);
+  const paper=lum[Math.floor(lum.length*.9)]||255, hi=paper-25, lo=Math.max(30, paper-110);
+  let x0=c.width, y0=c.height, x1=-1, y1=-1;
+  for(let i=0;i<p.length;i+=4){
+    const L=.299*p[i]+.587*p[i+1]+.114*p[i+2], a0=p[i+3]/255;
+    let a= L>=hi? 0 : L<=lo? 1 : (hi-L)/(hi-lo); a*=a0;
+    p[i+3]=Math.round(a*255);
+    if(a>.35){ const n=i/4, px=n%c.width, py=(n/c.width)|0; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; }
+  }
+  if(x1<0) return '';
+  x.putImageData(im,0,0);
+  const pad=6; x0=Math.max(0,x0-pad); y0=Math.max(0,y0-pad); x1=Math.min(c.width-1,x1+pad); y1=Math.min(c.height-1,y1+pad);
+  let w=x1-x0+1, h=y1-y0+1, s=Math.min(1, 600/w, 200/h), png='';
+  for(let t=0;t<5;t++){
+    const o=document.createElement('canvas'); o.width=Math.max(1,Math.round(w*s)); o.height=Math.max(1,Math.round(h*s));
+    o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height); png=o.toDataURL('image/png');
+    if(png.length<SG_LIM) return png; s*=.75;
+  }
+  return '';
+}
+window.sgUpload = inp=>{
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  if(!/^image\/(png|jpe?g)$/.test(f.type)){ toast('Choose a PNG or JPG picture.'); inp.value=''; return; }
+  if(f.size>15*1024*1024){ toast('That picture is too big (over 15 MB).'); inp.value=''; return; }
+  const url=URL.createObjectURL(f), img=new Image();
+  img.onload=async ()=>{
+    URL.revokeObjectURL(url); const png=sgClean(img); inp.value='';
+    if(!png){ toast('No signature found in that picture. Use dark ink on white paper and try again.'); return; }
+    sgAdd(png,'upload',$('sg_name').value.trim()); const ok=await sgSave(MYSIG);
+    sgRender(); $('sg_drawBox').hidden=true; $('sg_drawBtn').hidden=false;
+    toast(ok? 'Signature uploaded and saved to your profile. Click it to sign.' : 'Signature added. Click it to sign.');
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); inp.value=''; toast('That picture could not be opened. Try a PNG or JPG.'); };
+  img.src=url;
+};
 window.sgOk = async ()=>{
-  const name=$('sg_name').value.trim();
-  if(name.length<4 || !/\s/.test(name)){ toast('Type your full name (first name and surname).'); return; }
-  let png='';
+  const name=sgName(); if(!name) return;
   if(!$('sg_drawBox').hidden){
     if(!sgInk){ toast('Sign in the box with your finger or mouse.'); return; }
     // keep it small: draw onto a 360 x 120 canvas
-    const src=sigPad(), c=document.createElement('canvas'); c.width=360; c.height=120; c.getContext('2d').drawImage(src,0,0,360,120); png=c.toDataURL('image/png');
-    try{ await setDoc(doc(db,'sig',me.uid), {uid:me.uid, name, png, at:serverTimestamp()}); MYSIG={name, png}; }catch(e){ console.warn('sig',e); }
-  } else png=MYSIG.png;
-  if(MYSIG && MYSIG.name!==name){ try{ await setDoc(doc(db,'sig',me.uid), {uid:me.uid, name, png, at:serverTimestamp()}); MYSIG.name=name; }catch(e){} }
-  $('sigModal').hidden=true; const cb=sigCb; sigCb=null; if(cb) cb({name, png});
+    const src=sigPad(), c=document.createElement('canvas'); c.width=360; c.height=120; c.getContext('2d').drawImage(src,0,0,360,120); const png=c.toDataURL('image/png');
+    if($('sg_keep').checked){ sgAdd(png,'draw',name); await sgSave(MYSIG); }
+    sgDone(name, png, 'draw'); return;
+  }
+  if(MYSIG && MYSIG.png){ const x=MYSIG.list.find(y=>y.png===MYSIG.png); return sgPick(x.id); }
+  toast('Click your signature, draw a new one, or upload a picture of it.');
 };
 function sigRec(s, role){ return {name:s.name, png:s.png, role:role||'', email:me.email||'', uid:me.uid, at:serverTimestamp()}; }
 
@@ -3038,6 +3302,119 @@ function stuItemBtns(it, st, locked){
   return '';
 }
 
+/* ---------- STAFF: "To sign" tab (Zeriah, 30 Nov 2026) ----------
+   One place where an assessor or moderator finds every PoE form waiting for their signature,
+   for every student on every programme, without going through the Student monitor.
+   Assessors see their forms (admin checklist, assessment plan, oral, observation, logbook, report,
+   appeal decisions); moderators see moderation reports once the assessor's report is signed.
+   Students whose work is the signed-in person's own, and (for moderation) learners they assessed,
+   are left out, as the Save and sign checks already require. */
+let TS={A:{}, L:{}, ready:0};
+function tsRoles(){ const a=assessor(); return {ass: staffRole==='assessor' || !!a.reg, mod: staffRole==='moderator' || !!a.mreg}; }
+function startToSign(){
+  const r=tsRoles(); $('navToSign').hidden=!(r.ass||r.mod); if(!(r.ass||r.mod)) return;
+  const w=(c,k)=>unsubs.push(onSnapshot(collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); renderToSign(); }, e=>console.warn('tosign '+c,e)));
+  w('poeA','A'); w('poeL','L');
+}
+// Did the signed-in person assess this learner on this unit standard (marks or the report)?
+function tsAssessedBy(uid, cid, A){
+  const hist=(S.res[cid+'_'+uid]||{}).hist||{}, mine=assessor().name||profile.name||'';
+  if(Object.values(hist).some(hs=>(hs||[]).some(h=>h.byUid===me.uid || samePerson(h.by, mine)))) return true;
+  const s=(A.rep||{}).sig; return !!(s && (s.uid===me.uid || samePerson(s.name, mine)));
+}
+const TS_WHY={
+  admin:'Section 1 of the PoE: confirms the ID, enrolment, agreement and entry requirements are on file. Signed once per student for the whole programme.',
+  plan:'The student cannot accept the assessment plan (the pre-assessment meeting) until you sign it.',
+  oral:'The student has finished the module tests. Record the oral questioning before you write the assessor report.',
+  obs:'The student has finished the module tests. Record the observed practical before you write the assessor report.',
+  log:'The student has finished the module tests. Review their Field Logbook before you write the assessor report.',
+  rep:'The student cannot see and accept the result, and moderation cannot start, until you sign the assessor report.',
+  mod:'The assessor has signed the report. Moderation confirms the decision before the result is final.',
+  appealDec:'The student has lodged an appeal. Decide it within 14 days.'
+};
+const TS_LATER={plan:'once the student opens this unit standard', oral:'once the student has passed the module tests', obs:'once the student has passed the module tests', log:'once the student has passed the module tests', rep:'once the final test is competent, or the oral, observation and logbook records are signed', mod:'once the assessor has signed the report'};
+// Every form for one student on one unit standard: {now:[...], later:[...]}
+function tsItems(e, cid, roles){
+  const u=poeUnit(cdef(cid).code); if(!u) return {now:[], later:[]};
+  const uid=e.uid, g=k=>((TS[k[0]][k[1]]||{}).f)||{};
+  const A=g(['A',poeKey(cid,uid)]), AP=g(['A',poeKey('prog',uid)]), L=g(['L',poeKey(cid,uid)]);
+  const ctx={u, L:TS.L[poeKey(cid,uid)]||{}, A:TS.A[poeKey(cid,uid)]||{}, LP:TS.L[poeKey('prog',uid)]||{}, AP:TS.A[poeKey('prog',uid)]||{},
+    res:S.res[cid+'_'+uid]||{}, ev:[], fb:[], resp:{}, ag:S.agree[uid], mids:stuSummary(e,cid).mids};
+  const st=id=>{ const it=u.items.find(x=>x.id===id); return it? itemStatus(it,ctx).s : 'todo'; };
+  const signed=F=>{ const fd=formDef(F)||{}; return !!(((fd.scope==='prog'?AP:A)[F]||{}).sig); };
+  const started=F=>{ const fd=formDef(F)||{}; const o=(fd.scope==='prog'?AP:A)[F]; return !!(o && o.v && !o.sig); };
+  const finalStage= st('T-FORM')==='done' || st('T-SUMM')!=='todo';
+  const now=[], later=[];
+  u.items.forEach(it=>{
+    const F=it.form;
+    if(it.kind==='learner' && F==='appeal'){
+      if((L.appeal||{}).sig && !(A.appealDec||{}).sig && (roles.ass||roles.mod)) now.push({F:'appealDec', title:'Appeal decision', why:TS_WHY.appealDec, urgent:true});
+      return;
+    }
+    if(it.kind!=='assessor' || F==='review' || signed(F)) return;
+    const isMod= F==='mod';
+    if(isMod? !roles.mod : !roles.ass) return;
+    if(isMod && tsAssessedBy(uid, cid, A)) return;
+    const row={F, title:it.title, why:TS_WHY[F]||'', prog:(formDef(F)||{}).scope==='prog'};
+    if(started(F)){ row.why='You (or another staff member) started this form but it is not signed yet. '+row.why; if(F==='plan') row.urgent=true; now.push(row); return; }
+    // A unit standard's plan is due once the student has opened that unit standard (the first one always).
+    const begun= cid===PK || !!(S.prog[cid+'_'+uid]||{}).lastSeen || !!(S.prog[cid+'_'+uid]||{}).current || Object.values(ctx.res.passed||{}).some(Boolean);
+    const due= F==='admin' ? true : F==='plan' ? begun
+      : ['oral','obs','log'].includes(F) ? finalStage
+      : F==='rep' ? (st('T-SUMM')==='done' || ['oral','obs','log'].every(signed))
+      : isMod ? signed('rep') : false;
+    if(due){ if(F==='plan') row.urgent=true; now.push(row); } else later.push(Object.assign(row,{when:TS_LATER[F]||''}));
+  });
+  return {now, later};
+}
+function tsAll(){
+  const roles=tsRoles(), out=[];
+  S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
+    let progDone=false;
+    const rows=[], later=[];
+    courseIds(true).filter(c=>allowedFor(e,c) && poeUnit(cdef(c).code)).forEach(c=>{
+      const r=tsItems(e, c, roles);
+      r.now.forEach(x=>{ if(x.prog){ if(progDone) return; progDone=true; } rows.push(Object.assign({cid:c},x)); });
+      r.later.forEach(x=>later.push(Object.assign({cid:c},x)));
+    });
+    if(rows.length||later.length) out.push({e, rows, later});
+  });
+  return out;
+}
+function renderToSign(){
+  if(!isMentor || !$('navToSign') || $('navToSign').hidden) return;
+  if(TS.ready!==3){ return; }
+  const list=tsAll(), n=list.reduce((a,x)=>a+x.rows.length,0);
+  $('signBadge').hidden=!n; $('signBadge').textContent=n; $('signBadge').title=n+' PoE form'+(n===1?'':'s')+' waiting for your signature';
+  if($('tab-tosign').hidden) return;
+  const roles=tsRoles(), a=assessor();
+  $('tsWho').innerHTML='Signing as <b>'+esc(a.name||profile.name||me.email||'')+'</b> · '+[roles.ass?'assessor'+(a.reg?' (reg. '+esc(a.reg)+')':''):'', roles.mod?'moderator'+(a.mreg?' (reg. '+esc(a.mreg)+')':''):''].filter(Boolean).join(' and ');
+  const blockA= roles.ass? regBlock(a.name||profile.name,'ass') : '', blockM= roles.mod? regBlock(a.name||profile.name,'mod') : '';
+  let h=(blockA||blockM)? '<p class="callout">⚠️ '+esc([blockA,blockM].filter(Boolean).join(' '))+'</p>' : '';
+  const now=list.filter(x=>x.rows.length);
+  h+= now.length? '' : '<p class="note">✔ Nothing is waiting for your signature right now.</p>';
+  now.forEach(({e,rows})=>{
+    rows.sort((x,y)=>(y.urgent?1:0)-(x.urgent?1:0));
+    h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'
+      +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div></div>'
+        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Fill in and sign</button></div></div>').join('');
+  });
+  const lat=list.filter(x=>x.later.length);
+  if(lat.length) h+='<details class="modset" style="margin-top:14px;"><summary style="cursor:pointer;"><b>Coming later</b> ('+lat.reduce((a,x)=>a+x.later.length,0)+' forms that are not ready to sign yet)</summary>'
+    +lat.map(({e,later})=>'<div style="margin:8px 0;"><b>'+esc(e.name||e.email||'')+'</b>'+later.map(r=>'<div class="sm" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px;"><span style="flex:1 1 260px;">'+usPill(r.cid)+' '+esc(r.title)+(r.when?': '+esc(r.when):'')+'</span><button class="btn small ghost" style="padding:3px 10px;" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\')">Open early</button></div>').join('')+'</div>').join('')+'</details>';
+  $('tsList').innerHTML=h;
+}
+window.tsOpen = async (cid, uid, F)=>{
+  if(CID!==cid){
+    if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Try again when it has finished.'); return; }
+    useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses();
+  }
+  toast('Opening the form…');
+  await staffPoeLoad(uid);
+  if(!SP || SP.uid!==uid){ toast('Could not open this student\'s PoE.'); return; }
+  openPoeForm(F, null, uid);
+};
+
 /* ---------- uploads into a PoE task slot ---------- */
 let poeSlot=null;
 let poeMid=null;   // set when the upload starts from a module's to-do list
@@ -3110,11 +3487,92 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
   $('pfTitle').textContent=fd.title+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
+  if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
+  if(F==='plan') wplaceView(ro);
+};
+/* Assessment plan: the workplace schedule fills in by itself (poe-workplace.js) from the approved
+   workplace, the supervisor or mentor, the college number, and activities per specific outcome dated
+   over the plan's formative period. While the assessor has not changed the text, it follows the
+   dates as they are typed. It stays editable until the plan is signed. */
+function wplaceText(uid){
+  const u=poeUnit(); if(!u) return '';
+  const e=enrolOf(uid)||{}, v=readFields('pf-', formDef('plan').fields);
+  return workplaceSchedule({code:u.code, v, mentor:e.mentor||'', logRule:u.logRule||''});
+}
+/* Assessment plan: the other boxes fill in by themselves too, from the learner's own portal record,
+   but only boxes that are still empty (a saved plan is never changed). Everything stays editable.
+   - Choice and site: US 335802 = the province the learner chose at module 5; US 335815 = the Savanna
+     Biome at the approved workplace; other unit standards = the approved workplace.
+   - Formative from: the learner's first activity on this unit standard (opened, watched, handed in
+     or marked), else the enrolment date, else today.
+   - Formative by: when all module tests before the last one are competent, the date of the last one
+     marked; otherwise one week per module still to do from today (at least two weeks), on a Friday.
+   - Final test, observed practical and PoE: 5, 10 and 15 working days after that. */
+const WP_SITE="Africa Expectation Safari's, Bandelierkop (Limpopo)";
+function isoDay(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addWorkdays(d, n){ d=new Date(d); let k=0; while(k<n){ d.setDate(d.getDate()+1); if(d.getDay()!==0 && d.getDay()!==6) k++; } return d; }
+function planDefaults(uid){
+  const e=enrolOf(uid)||{}, u=poeUnit(); if(!u) return {};
+  const x=isMentor? stuSummary(e, CID) : {p:progress||{}, r:results||{}, mids:MIDS||[], chosen:{opt:myChoice[CID]}};
+  const p=x.p||{}, r=x.r||{}, mids=x.mids||[], passed=r.passed||{}, marks=r.marks||{};
+  const t=[];
+  Object.values(p.mods||{}).forEach(pm=>{ pm=pm||{}; Object.values(pm.opened||{}).forEach(v=>t.push(ms(v))); Object.values(pm.watch||{}).forEach(w=>t.push(ms(w&&w.last))); t.push(ms(pm.submittedAt), ms(pm.draft&&pm.draft.at)); });
+  Object.values(marks).forEach(m=>t.push(ms(m&&m.at)));
+  Object.values(r.hist||{}).forEach(hs=>(hs||[]).forEach(h=>{ if(!h.prior) t.push(ms(h.at)); }));
+  const first=t.filter(n=>n>0), today=new Date(); today.setHours(0,0,0,0);
+  const start= first.length? new Date(Math.min(...first)) : (ms(e.at)? new Date(ms(e.at)) : today);
+  const form=mids.slice(0,-1), left=form.filter(m=>passed[m]!==true).length;
+  let end;
+  if(form.length && !left){ const last=Math.max(...form.map(m=>ms((marks[m]||{}).at))); end= last? new Date(last) : today; }
+  else { end=new Date(today); end.setDate(end.getDate()+7*Math.max(2, left)); while(end.getDay()!==5) end.setDate(end.getDate()+1); }
+  if(end<start) end=new Date(start);
+  const summ=addWorkdays(end,5), prac=addWorkdays(end,10), poe=addWorkdays(end,15);
+  let choice, venue;
+  if(u.code==='US335802'){
+    const ch=choiceOf(CID), opt=x.chosen&&x.chosen.opt, prov=ch&&opt? (ch.options[LETTERS.indexOf(opt)]||'') : '';
+    choice= prov? prov+': cultural heritage site chosen in the learner\'s Site Research Report' : 'Province not chosen yet (module 5); cultural heritage site from the Site Research Report';
+    venue= (prov? 'Heritage site in '+prov : 'Heritage site in the chosen province')+' (route from the learner\'s itinerary), or '+WP_SITE;
+  } else if(u.code==='US335815'){
+    choice='Savanna Biome: '+WP_SITE; venue=WP_SITE+': guided bush walk or game drive route on the property';
+  } else { choice=WP_SITE; venue=WP_SITE; }
+  return {choice, start:isoDay(start), end:isoDay(end), summ:isoDay(summ), prac:isoDay(prac), venue, poe:isoDay(poe)};
+}
+function planPrefill(uid, saved){
+  const d=planDefaults(uid); let n=0;
+  Object.keys(d).forEach(k=>{ const el=$('pf-'+k); if(el && !String(saved[k]||'').trim() && !el.value.trim()){ el.value=d[k]; n++; } });
+  if(n){ const c=$('pf-choice'), lb=c&&c.previousElementSibling; if(lb) lb.insertAdjacentHTML('beforebegin', '<div class="callout" style="margin-bottom:8px;">📋 The empty boxes below are filled in from this learner\'s record on the portal (choice, first activity, progress). Check the dates, change what you need, then sign.</div>'); }
+}
+function wplaceSetup(uid){
+  const ta=$('pf-wplace'); if(!ta || !wplaceText(uid)) return;
+  if(!ta.value.trim()){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; }
+  ta.rows=14;
+  ta.insertAdjacentHTML('afterend', '<div class="btnrow" style="margin-top:4px;"><button type="button" class="btn ghost small" onclick="wplaceRefill()">↻ Fill in the workplace schedule again (from the dates above)</button></div>'
+    +'<p class="sm" style="margin-top:2px;">Filled in for you: Africa Expectation Safari\'s (approved workplace), the supervisor or mentor, the college number, and the workplace activities for this unit standard. Check it, change anything that is different for this learner, then sign.</p>');
+  ['choice','start','end','summ','prac','venue','poe'].forEach(k=>{ const el=$('pf-'+k); if(el) el.addEventListener('change', ()=>{ if(ta.dataset.auto!=null && ta.value===ta.dataset.auto){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; wplaceSync(); } }); });
+}
+// The schedule box shows formatted (bold headings, space between activities); "Edit the text"
+// opens the plain text box, "Done" shows it formatted again. What is saved is the text.
+function wplaceView(ro){
+  const ta=$('pf-wplace'); if(!ta) return;
+  ta.insertAdjacentHTML('beforebegin', '<div id="pf-wplace-view" style="border:1px solid #cfd8cc;border-radius:8px;padding:10px 12px;background:#fff;font-size:.95rem;line-height:1.45;max-height:460px;overflow:auto;"></div>'
+    +(ro? '' : '<div class="btnrow" style="margin:4px 0 0;"><button type="button" class="btn ghost small" id="pf-wplace-ed" onclick="wplaceEdit()">✏️ Edit the text</button></div>'));
+  ta.hidden=true; ta.addEventListener('input', wplaceSync); wplaceSync();
+}
+function wplaceSync(){ const ta=$('pf-wplace'), v=$('pf-wplace-view'); if(ta && v) v.innerHTML= ta.value.trim()? wpHtml(ta.value) : '<span class="sm">Empty</span>'; }
+window.wplaceEdit = ()=>{
+  const ta=$('pf-wplace'), v=$('pf-wplace-view'), b=$('pf-wplace-ed'); if(!ta || !v) return;
+  const editing=!ta.hidden; ta.hidden=editing; v.hidden=!editing; if(b) b.textContent= editing? '✏️ Edit the text' : '✔ Done: show it formatted';
+  if(editing) wplaceSync(); else ta.focus();
+};
+window.wplaceRefill = ()=>{
+  const ta=$('pf-wplace'); if(!ta || !PF) return;
+  if(ta.value.trim() && ta.value!==ta.dataset.auto && !confirm('Replace the workplace schedule with a new one from the dates above? Your own changes in this box will be lost.')) return;
+  ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value; wplaceSync();
 };
 window.closePoeForm = ()=>{ $('pfModal').hidden=true; PF=null; };
 function readOnlyForm(F, rec){
   const fd=formDef(F); if(!rec||!rec.v) return '<p class="note">Not completed yet.</p>';
-  return '<table class="t">'+(fd.fields||[]).map(f=>'<tr><th style="width:40%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(fVal(f,rec.v[f.k]))+'</td></tr>').join('')+'</table>'+sigHtml(rec.sig);
+  return '<table class="t">'+(fd.fields||[]).map(f=>'<tr><th style="width:40%">'+esc(f.l)+'</th><td style="white-space:'+(f.fmt?'normal':'pre-wrap')+';">'+fHtml(f,rec.v[f.k])+'</td></tr>').join('')+'</table>'+sigHtml(rec.sig);
 }
 window.savePoeForm = async sign=>{
   if(!PF) return; const {F, sub, uid, cid, fd}=PF;
@@ -3332,7 +3790,7 @@ function prForm(F, rec, title){
   const fd=formDef(F); if(!rec || !rec.v) return '<h3>'+esc(title||fd.title)+'</h3><p class="prnote">Not completed.</p>';
   const pg=progFor(SP.uid);
   return '<h3>'+esc(title||fd.title)+'</h3>'+(fd.text?'<div class="prtext">'+fd.text.map((t,i)=>'<p>'+(fd.text.length>1?(i+1)+'. ':'')+esc(progSub(t,pg))+'</p>').join('')+'</div>':'')
-    +((fd.fields||[]).length?'<table class="pr">'+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(fVal(f,rec.v[f.k]))+'</td></tr>').join('')+'</table>':'')
+    +((fd.fields||[]).length?'<table class="pr">'+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:'+(f.fmt?'normal':'pre-wrap')+';">'+fHtml(f,rec.v[f.k])+'</td></tr>').join('')+'</table>':'')
     +(fd.after?'<div class="prtext">'+fd.after.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>':'')
     +'<div class="prsig">'+(fd.sign?'<i>'+esc(fd.sign)+'</i>':'')+sigHtml(rec.sig, 'NOT SIGNED')+'</div>';
 }
@@ -3352,7 +3810,7 @@ window.printPoE = async uid=>{
   await Promise.all([...ids].map(async id=>{ try{ const s=await getDoc(doc(db,'sig',id)); if(s.exists()) sigs[id]=s.data(); }catch(err){} }));
   const rep=A.rep||{}, mod=A.mod||{};
   const stuLine='<table class="pr"><tr><th>Learner</th><td>'+name+'</td><th>ID number</th><td>'+esc(u.idno||'')+'</td></tr><tr><th>Student no.</th><td>'+esc(u.sno||'')+'</td><th>Email</th><td>'+esc(e.email||u.email||'')+'</td></tr><tr><th>'+(progOf(e)===QUAL?'Qualification':'Programme')+'</th><td colspan="3">'+esc(PROGS[progOf(e)].name)+'</td></tr><tr><th>Unit standard</th><td colspan="3">'+esc(course.title)+(U?' · NQF '+PROGS[progOf(e)].nqf+' · '+U.credits+' credits':'')+'</td></tr>'
-    +(ch? '<tr><th>'+esc(ch.title||'Choice')+'</th><td colspan="3">'+(x.chosen? esc(x.chosen.name||optName(ch.slot+x.chosen.opt)) : 'Not chosen')+'</td></tr>' : '')
+    +(ch? '<tr><th>'+esc(ch.all? 'Practical province' : (ch.title||'Choice'))+'</th><td colspan="3">'+(x.chosen? esc(x.chosen.name||optName(ch.slot+x.chosen.opt)) : (ch.all?'Not recorded':'Not chosen'))+'</td></tr>' : '')
     +'<tr><th>Provider</th><td colspan="3">'+esc(PROVIDER)+'</td></tr>'
     +'<tr><th>Assessor</th><td>'+esc((rep.sig&&rep.sig.name)||assessor().name)+'</td><th>Moderator</th><td>'+esc(((mod.v||{}).name)||'')+' '+esc(((mod.v||{}).reg)||'')+'</td></tr>'
     +'<tr><th>Result</th><td colspan="3"><b>'+esc((rep.v||{}).outcome||'Not yet decided')+'</b>'+(rep.sig?' · signed '+fmtD(rep.sig.at):'')+'</td></tr></table>';
@@ -3478,9 +3936,19 @@ window.printPoE = async uid=>{
 
 /* ---------- CSV ---------- */
 window.exportCSV = ()=>{
+  if(monAll()){
+    const cs=courseIds(true), lines=[['Student','Email','Programme','Access','Agreement signed','Last on','Tests to mark','Time this week, all courses (min)','Total time, all courses (min)','Sessions, all courses (90 days)'].concat(cs.map(c=>usNum(c)+' modules competent'))];
+    S.enrol.filter(onStaffProg).forEach(e=>{ const x=stuSummary(e,PK);
+      lines.push([e.name||'', e.email||'', PROGS[progOf(e)].label, e.active?'on':'paused', S.agree[e.uid]?fmtD(S.agree[e.uid].at):'no', x.lastSeen?new Date(x.lastSeen).toLocaleString('en-ZA'):'never',
+        cs.reduce((a,c)=>a+(allowedFor(e,c)?stuSummary(e,c).waiting.length:0),0), Math.round(x.weekSec/60), Math.round(x.allSec/60), x.sess.length]
+        .concat(cs.map(c=>{ if(!allowedFor(e,c)) return 'not on programme'; const y=stuSummary(e,c); return y.done+'/'+y.mids.length; }))); });
+    const csv=lines.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+    a.download='LWEC-student-monitor-all-students-'+(STAFF_PROG? progLabel().replace(/\s+/g,'-')+'-' : '')+new Date().toISOString().slice(0,10)+'.csv'; a.click(); return;
+  }
   const head=['Student','Email','Access','Agreement signed','Last on','Busy with','Modules competent','Tests to mark','Time this week, all courses (min)','Time on unit standard (min)','Sessions, all courses (90 days)'].concat(MIDS.map((m,i)=>'Module '+(i+1)));
   const lines=[head];
-  S.enrol.filter(e=>allowedFor(e,CID)).forEach(e=>{
+  S.enrol.filter(e=>allowedFor(e,CID) && onStaffProg(e)).forEach(e=>{
     const x=stuSummary(e), passed=(x.r.passed||{});
     lines.push([e.name||'', e.email||'', !e.active?'paused':(e.paused||{})[CID]?'unit standard paused':'on', S.agree[e.uid]?fmtD(S.agree[e.uid].at):'no', x.lastSeen?new Date(x.lastSeen).toLocaleString('en-ZA'):'never',
       busyText(x).replace(/<[^>]+>/g,''), x.done, x.waiting.length, Math.round(x.weekSec/60), Math.round(x.totalSec/60), x.sess.length]
@@ -3488,7 +3956,7 @@ window.exportCSV = ()=>{
   });
   const csv=lines.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));
-  a.download='LWEC-student-monitor-'+(course.code||'')+'-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  a.download='LWEC-student-monitor-'+(course.code||'')+'-'+(STAFF_PROG? progLabel().replace(/\s+/g,'-')+'-' : '')+new Date().toISOString().slice(0,10)+'.csv'; a.click();
 };
 </script>
 <script src="help/lwec-help-chat.js?v=2" defer></script>

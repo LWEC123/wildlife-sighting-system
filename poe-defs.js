@@ -1039,7 +1039,7 @@ export const POE_FORMS = {
       {k:'poe', l:'Portfolio of Evidence complete by', t:'date'},
       {k:'methods', l:'Assessment methods', t:'area', v:'Online module tests (formative, A and B versions); final written assessment M12 (summative); written tasks uploaded to the portal; observed practical guided experience (at least 4 clients); oral questioning; workplace logbook (Field Logbook, mentor-signed); mentor or employer report; tourist feedback forms; learner self-assessment and self-evaluation.'},
       {k:'accom', l:'Special needs and arrangements agreed (from the learner profile)', t:'area', v:'None needed.'},
-      {k:'wplace', l:'Workplace schedule: workplace, supervisor or mentor, contact number, dates and activities', t:'area'},
+      {k:'wplace', l:'Workplace schedule: workplace, supervisor or mentor, contact number, dates and activities', t:'area', fmt:'sched'},
       {k:'reassess', l:'Re-assessment arrangement', t:'area', v:'If Not Yet Competent: feedback within 7 days, an agreed action plan, and re-assessment on the criteria not yet met (test version B, a new observation or more evidence) at least 7 days later. Normally no more than two re-assessments.'},
       {k:'appeal', l:'Appeals', t:'area', v:'The learner may appeal an assessment decision: discuss with the assessor within 7 days, then lodge the online appeal form within 14 days. An independent assessor or moderator decides within 14 days. Unresolved appeals go to CATHSSETA.'}],
     sign:'Assessment plan prepared by the assessor.'},
