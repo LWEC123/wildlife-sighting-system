@@ -499,6 +499,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
+import { workplaceSchedule } from "./poe-workplace.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
@@ -3360,6 +3361,29 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
   $('pfTitle').textContent=fd.title+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
+  if(F==='plan' && !ro) wplaceSetup(uid);
+};
+/* Assessment plan: the workplace schedule fills in by itself (poe-workplace.js) from the approved
+   workplace, the supervisor or mentor, the college number, and activities per specific outcome dated
+   over the plan's formative period. While the assessor has not changed the text, it follows the
+   dates as they are typed. It stays editable until the plan is signed. */
+function wplaceText(uid){
+  const u=poeUnit(); if(!u) return '';
+  const e=enrolOf(uid)||{}, v=readFields('pf-', formDef('plan').fields);
+  return workplaceSchedule({code:u.code, v, mentor:e.mentor||'', logRule:u.logRule||''});
+}
+function wplaceSetup(uid){
+  const ta=$('pf-wplace'); if(!ta || !wplaceText(uid)) return;
+  if(!ta.value.trim()){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; }
+  ta.rows=14;
+  ta.insertAdjacentHTML('afterend', '<div class="btnrow" style="margin-top:4px;"><button type="button" class="btn ghost small" onclick="wplaceRefill()">↻ Fill in the workplace schedule again (from the dates above)</button></div>'
+    +'<p class="sm" style="margin-top:2px;">Filled in for you: Africa Expectation Safari\'s (approved workplace), the supervisor or mentor, the college number, and the workplace activities for this unit standard. Check it, change anything that is different for this learner, then sign.</p>');
+  ['choice','start','end','summ','prac','venue','poe'].forEach(k=>{ const el=$('pf-'+k); if(el) el.addEventListener('change', ()=>{ if(ta.dataset.auto!=null && ta.value===ta.dataset.auto){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; } }); });
+}
+window.wplaceRefill = ()=>{
+  const ta=$('pf-wplace'); if(!ta || !PF) return;
+  if(ta.value.trim() && ta.value!==ta.dataset.auto && !confirm('Replace the workplace schedule with a new one from the dates above? Your own changes in this box will be lost.')) return;
+  ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value;
 };
 window.closePoeForm = ()=>{ $('pfModal').hidden=true; PF=null; };
 function readOnlyForm(F, rec){
