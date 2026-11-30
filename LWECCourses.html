@@ -3601,7 +3601,7 @@ function wplaceSetup(uid){
   const ta=$('pf-wplace'); if(!ta || !wplaceText(uid)) return;
   if(!ta.value.trim()){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; }
   ta.rows=14;
-  ta.insertAdjacentHTML('afterend', '<div class="btnrow" style="margin-top:4px;"><button type="button" class="btn ghost small" onclick="wplaceRefill()">↻ Fill in the workplace schedule again (from the dates above)</button></div>'
+  ta.insertAdjacentHTML('afterend', '<div class="btnrow" style="margin-top:4px;"><button type="button" class="btn ghost small" onclick="wplaceRefill()">↻ Fill in the workplace schedule again (from the dates above)</button><button type="button" class="btn ghost small" onclick="planRedate()">📅 Suggest the dates again (skips weekends, public holidays and the student holiday)</button></div>'
     +'<p class="sm" style="margin-top:2px;">Filled in for you: Africa Expectation Safari\'s (approved workplace), the supervisor or mentor, the college number, and the workplace activities for this unit standard. Check it, change anything that is different for this learner, then sign.</p>');
   ['choice','start','end','summ','prac','venue','poe'].forEach(k=>{ const el=$('pf-'+k); if(el) el.addEventListener('change', ()=>{ if(ta.dataset.auto!=null && ta.value===ta.dataset.auto){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; wplaceSync(); } }); });
 }
