@@ -366,9 +366,9 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
   <div class="card">
     <h2>🔑 Give students access</h2>
     <p class="note">Type each student's name on its own line and press <b>Create codes</b>. Give each student their own code (or print the slips). A student creates their account with their code, or enters it after signing in with their Logbook account. Each code works once, for one student.</p>
-    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, or the Culture Site Guide NQF 2 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
+    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, or the Culture Site Guide NQF 2 or NQF 4 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
     <label>Programme for these codes</label>
-    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option></select>
+    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option></select>
     <label>Student names (one per line)</label>
     <textarea id="newNames" placeholder="Full name&#10;Full name"></textarea>
     <div class="btnrow"><button class="btn" onclick="createCodes()">Create codes</button><button class="btn ghost small" onclick="printSlips()">🖨️ Print slips for unused codes</button></div>
@@ -523,9 +523,12 @@ const PROGS = {
     courses:['us335799','us246740','us335801','us255914','us335815','us335814','us335803']},
   CSG2:{name:'Skills programme: Culture Site Guide, NQF 2 (CATHSSETA TG/CULTSITEGD/2/0039)', short:'Culture Site Guide NQF 2 (TG/CULTSITEGD/2/0039)', nqf:2,
     poe:'Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)', saqa:'CATHSSETA skills programme TG/CULTSITEGD/2/0039', label:'Culture Site Guide L2',
-    courses:['us8478c','us8438']}
+    courses:['us8478c','us8438']},
+  CSG4:{name:'Skills programme: Culture Site Guide, NQF 4 (CATHSSETA TG/CULTSITEGD/4/0031)', short:'Culture Site Guide NQF 4 (TG/CULTSITEGD/4/0031)', nqf:4,
+    poe:'Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)', saqa:'CATHSSETA skills programme TG/CULTSITEGD/4/0031', label:'Culture Site Guide L4',
+    courses:['us335802','us246740','us335801','us255914','us335803','us119869','us119877','us119870']}
 };
-const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438'];
+const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us119877'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }

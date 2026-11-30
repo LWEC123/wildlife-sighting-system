@@ -9,7 +9,8 @@ does nothing the second time.
   Guide NQF 2 and NQF 4). The enrolment's `prog` comes from the access code and opens only that
   programme's unit standards.
 - `deploy-culture-rules.sh`: adds the Culture Site Guide NQF 2 programme (CSG2: the culture
-  version of US 8478, course us8478c, plus US 8438). Run after `deploy-programme-rules.sh`.
+  version of US 8478, course us8478c, plus US 8438) and Culture Site Guide NQF 4
+  (CSG4: 335802, 246740, 335801, 255914, 335803, 119869, 119870, plus CSG4-only 119877). Run after `deploy-programme-rules.sh`.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 
