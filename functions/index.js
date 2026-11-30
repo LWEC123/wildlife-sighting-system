@@ -179,6 +179,16 @@ exports.practicalFeedbackDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutS
   return prac.draftPractical(client, d);
 });
 
+// Learner induction: the AI drafts the facilitator's answers to the learner's questions (nothing stored; see induct.js).
+const induct = require('./induct');
+exports.inductAnswerDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {};
+  if (induct.noQuestions(d.q)) throw new HttpsError('invalid-argument', 'No questions.');
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 100 * 1000, maxRetries: 1 });
+  return induct.draftInductAnswer(client, d);
+});
+
 async function isFullMentor(uid) {
   const m = await db.doc('mentors/' + uid).get();
   return m.exists && (m.data().level || 'full') === 'full';
