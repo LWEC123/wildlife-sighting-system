@@ -1,6 +1,6 @@
 #!/bin/bash
 # Adds a staff member to the Learning Portal, without anyone typing a password in chat.
-#   bash wss/rules-live/add-staff.sh <email> "<name as on CATHSSETA papers>" <role> [signature.png]
+#   bash wss/rules-live/add-staff.sh <email> "<name as on CATHSSETA papers>" <role> [/full/path/signature.png]
 # role: facilitator | assessor | moderator  (see README: mentors/<uid>.role)
 # What it does (safe to run twice; it never removes or overwrites existing data):
 #  1. finds the login for <email>, or creates it and emails a "set your password" link
