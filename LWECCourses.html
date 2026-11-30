@@ -1516,6 +1516,13 @@ function keepInputs(box, draw){
 const OT={};          // student: cid/mid -> state
 const TD={};          // student: an answer being typed or picked, kept across re-draws
 window.TD=TD;
+// Typed answers are also kept in this browser, so a reload or a dropped connection does not lose them.
+function tdGet(dk){ if(TD[dk]!=null) return TD[dk]; try{ const v=localStorage.getItem('lwec_td_'+dk); if(v!=null) TD[dk]=v; }catch(e){} return TD[dk]; }
+window.tdSet = (dk,v)=>{ TD[dk]=v; try{ localStorage.setItem('lwec_td_'+dk, v); }catch(e){} };
+function tdDrop(dk){ delete TD[dk]; try{ localStorage.removeItem('lwec_td_'+dk); }catch(e){} }
+// The timer runs on the server's clock: a phone or computer whose clock is fast must not hand in early.
+// skew = server time minus this device's time, measured when the attempt is created (kept per attempt).
+function skewOf(ak){ try{ return +localStorage.getItem('lwec_skew_'+ak)||0; }catch(e){ return 0; } }
 const TK={};          // staff: cid_mid_ver -> {paper, keys}
 const AN={};          // staff: attempt key -> {attempt, answers}
 const MV={};          // staff: marks typed into the marking list
@@ -1528,7 +1535,7 @@ function onlyPart(paper, part){ return part? Object.assign({}, paper, {questions
 function otOf(m){ const o=(m||{}).otest; return o && (o.vers||[]).length? o : null; }
 function attKey(cid,uid,mid,n){ return cid+'_'+uid+'_'+mid+'_'+n; }
 function tsMs(t){ return ms(t) || 0; }
-function timeLeft(st){ if(!st.paper || !st.paper.time || !st.attempt) return null; const s=tsMs(st.attempt.startedAt); if(!s) return null; return s + st.paper.time*60000 - Date.now(); }
+function timeLeft(st){ if(!st.paper || !st.paper.time || !st.attempt) return null; const s=tsMs(st.attempt.startedAt); if(!s) return null; return s + st.paper.time*60000 - (Date.now() + (st.skew||0)); }
 function fmtLeft(msl){ msl=Math.max(0,msl); const m=Math.floor(msl/60000), s=Math.floor(msl%60000/1000); return m+':'+String(s).padStart(2,'0'); }
 
 async function loadTest(mid, force){
@@ -1542,13 +1549,13 @@ async function loadTest(mid, force){
     const mk=(results.marks||{})[mid];
     if(!last){ Object.assign(st,{phase:'start', nextAtt:1, ver:'A'}); }
     else if(!last.submittedAt){
-      st.attempt=last; st.att=last.att; st.ver=last.ver;
+      st.attempt=last; st.att=last.att; st.ver=last.ver; st.skew=skewOf(attKey(CID,me.uid,mid,last.att));
       const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+last.ver)); st.only=resitPart(mk,last.att); st.paper=onlyPart(ps.data(),st.only);
       const as=await getDocs(query(collection(db,'answers'), where('uid','==',me.uid), where('cid','==',CID), where('mid','==',mid), where('att','==',last.att)));
       st.answers={}; as.docs.forEach(d=>{ st.answers[d.data().n]=d.data().a; });
       st.phase='doing';
       const left=timeLeft(st);
-      if((left!=null && left<=0) || Object.keys(st.answers).length>=st.paper.questions.length){ st.busy=false; await submitOnline(mid,true); return; }
+      if((left!=null && left<=0) || Object.keys(st.answers).length>=st.paper.questions.length){ st.busy=false; await saveDraftThenHandIn(mid); return; }
     } else if(mk && mk.att===last.att && mk.outcome==='NYC'){
       Object.assign(st,{phase:'start', nextAtt:last.att+1, ver: ot.vers[last.att % ot.vers.length], only:resitPart(mk,last.att+1), keep:mk.keep||null});
     } else { st.phase='handed'; st.attempt=last; }
@@ -1574,10 +1581,10 @@ function drawTest(mid){
   if(!q){ box.innerHTML='<p class="note">Handing in…</p>'; return; }
   const left=timeLeft(st);
   let inp='';
-  const dk=CID+'/'+mid+'/'+st.att+'/'+q.n, dv=TD[dk];
-  if(q.type==='MC') inp=q.options.map((o,i)=>'<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0;"><input type="radio" name="oq-'+mid+'" id="oq-'+mid+'-'+i+'" value="'+LETTERS[i]+'"'+(dv===LETTERS[i]?' checked':'')+' onchange="TD[\''+dk+'\']=this.value" style="width:auto;margin-top:3px;"> <span><b>'+LETTERS[i]+')</b> '+esc(o)+'</span></label>').join('');
-  else if(q.type==='TF') inp=['True','False'].map((o,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0;"><input type="radio" name="oq-'+mid+'" id="oq-'+mid+'-'+i+'" value="'+o+'"'+(dv===o?' checked':'')+' onchange="TD[\''+dk+'\']=this.value" style="width:auto;"> '+o+'</label>').join('');
-  else inp='<textarea id="oq-'+mid+'-w" maxlength="5000" placeholder="Type your answer here." style="min-height:140px;" oninput="TD[\''+dk+'\']=this.value">'+esc(dv||'')+'</textarea>';
+  const dk=CID+'/'+mid+'/'+st.att+'/'+q.n, dv=tdGet(dk);
+  if(q.type==='MC') inp=q.options.map((o,i)=>'<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0;"><input type="radio" name="oq-'+mid+'" id="oq-'+mid+'-'+i+'" value="'+LETTERS[i]+'"'+(dv===LETTERS[i]?' checked':'')+' onchange="tdSet(\''+dk+'\',this.value)" style="width:auto;margin-top:3px;"> <span><b>'+LETTERS[i]+')</b> '+esc(o)+'</span></label>').join('');
+  else if(q.type==='TF') inp=['True','False'].map((o,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0;"><input type="radio" name="oq-'+mid+'" id="oq-'+mid+'-'+i+'" value="'+o+'"'+(dv===o?' checked':'')+' onchange="tdSet(\''+dk+'\',this.value)" style="width:auto;"> '+o+'</label>').join('');
+  else inp='<textarea id="oq-'+mid+'-w" maxlength="5000" placeholder="Type your answer here." style="min-height:140px;" oninput="tdSet(\''+dk+'\',this.value)">'+esc(dv||'')+'</textarea>';
   keepInputs('ot-'+mid, ()=>{ box.innerHTML='<div class="sub-entry"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>Question '+(done+1)+' of '+qs.length+'</b><span class="sm">'+q.marks+' mark'+(q.marks==1?'':'s')+(left!=null?' · ⏱ <b id="otT-'+mid+'">'+fmtLeft(left)+'</b> left':'')+'</span></div>'
     +'<div class="answer" style="background:#fff;padding:8px 0;font-size:.95rem;">'+esc(q.text)+'</div>'+inp
     +'<div class="btnrow"><button class="btn" id="otBtn-'+mid+'" onclick="saveAnswer(\''+mid+'\')">'+(done+1===qs.length?'Save answer and hand in':'Save answer and go to the next question')+'</button></div>'
@@ -1589,7 +1596,9 @@ window.startTest = async mid=>{
   try{
     const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+st.ver));
     if(!ps.exists()){ toast('This test is not ready yet. Ask your assessor.'); return; }
-    await setDoc(doc(db,'attempts',attKey(CID,me.uid,mid,st.nextAtt)), Object.assign({uid:me.uid, cid:CID, mid, att:st.nextAtt, ver:st.ver, nq:onlyPart(ps.data(),st.only).questions.length, startedAt:serverTimestamp()}, st.only?{only:st.only}:{}));
+    const ak=attKey(CID,me.uid,mid,st.nextAtt), t0=Date.now();
+    await setDoc(doc(db,'attempts',ak), Object.assign({uid:me.uid, cid:CID, mid, att:st.nextAtt, ver:st.ver, nq:onlyPart(ps.data(),st.only).questions.length, startedAt:serverTimestamp()}, st.only?{only:st.only}:{}));
+    try{ const a=await getDoc(doc(db,'attempts',ak)), sv=tsMs((a.data()||{}).startedAt); if(sv) localStorage.setItem('lwec_skew_'+ak, String(Math.round(sv-(t0+Date.now())/2))); }catch(e){}
     setCurrent(mid,'test-started');
     await loadTest(mid,true);
   }catch(e){ console.warn(e); toast('Could not start the test ('+(e.code||e.message)+').'); }
@@ -1603,8 +1612,7 @@ window.saveAnswer = async mid=>{
   if(!a && !confirm('You have not answered this question. Go on without an answer? You cannot come back to it.')) return;
   const b=$('otBtn-'+mid); if(b) b.disabled=true;
   try{
-    await setDoc(doc(db,'answers',attKey(CID,me.uid,mid,st.att)+'_'+q.n), {uid:me.uid, cid:CID, mid, att:st.att, ver:st.ver, n:q.n, a, at:serverTimestamp()});
-    st.answers[q.n]=a;
+    await putAnswer(st, mid, q, a);
     if(Object.keys(st.answers).length>=st.paper.questions.length) await submitOnline(mid);
     else drawTest(mid);
   }catch(e){
@@ -1613,6 +1621,22 @@ window.saveAnswer = async mid=>{
     else { toast('Not saved ('+(e.code||e.message)+'). Check your connection and press the button again.'); if(b) b.disabled=false; }
   }
 };
+async function putAnswer(st, mid, q, a){
+  await setDoc(doc(db,'answers',attKey(CID,me.uid,mid,st.att)+'_'+q.n), {uid:me.uid, cid:CID, mid, att:st.att, ver:st.ver, n:q.n, a, at:serverTimestamp()});
+  st.answers[q.n]=a; tdDrop(CID+'/'+mid+'/'+st.att+'/'+q.n);
+}
+// Time is up: whatever the student has typed or picked for the open question is saved first
+// (the rules allow one extra minute), then the test is handed in. Before 30 Nov 2026 the typed
+// text was thrown away here, so a learner who was still typing got "not answered".
+async function saveDraftThenHandIn(mid){
+  const st=OT[CID+'/'+mid];
+  if(st && st.paper && st.att){
+    const q=st.paper.questions.find(x=>!(x.n in st.answers)), el=$('oq-'+mid+'-w');
+    const a=q? String((q.type==='WRITTEN' && el && el.value) || tdGet(CID+'/'+mid+'/'+st.att+'/'+q.n) || '').trim() : '';
+    if(q && a){ try{ await putAnswer(st, mid, q, a); }catch(e){ console.warn('time-up save', e); } }
+  }
+  await submitOnline(mid,true);
+}
 async function submitOnline(mid, auto){
   const key=CID+'/'+mid, st=OT[key]; if(!st||!st.attempt&&!st.att) return;
   const att=st.att||st.attempt.att;
@@ -1629,7 +1653,7 @@ setInterval(()=>{
     const st=OT[k]; if(st.phase!=='doing') return; const [cid,mid]=k.split('/'); if(cid!==CID) return;
     const left=timeLeft(st); if(left==null) return;
     const el=$('otT-'+mid); if(el) el.textContent=fmtLeft(left);
-    if(left<=0 && !st.timeUp){ st.timeUp=true; submitOnline(mid,true); }
+    if(left<=0 && !st.timeUp){ st.timeUp=true; saveDraftThenHandIn(mid); }
   });
 },1000);
 function scoreBox(mk){
