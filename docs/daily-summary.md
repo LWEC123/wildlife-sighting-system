@@ -6,6 +6,7 @@ assessor (limpopowt@gmail.com) one short summary of the LWEC Learning Portal:
 - **To mark**: tests handed in and not yet marked, oldest first, and whether the AI pre-mark is ready
 - **Evidence**: files uploaded in the last 24 hours, and how many still need Accept / Needs correction
 - **Students**: who worked in the last 24 hours (minutes and modules competent), who has been quiet for 7+ days
+- **Reminder emails to students**: sent in the last 24 hours, and who is still away after two (please phone; see student-reminders.md)
 - **Reminders**: dates to act on (now: the Google Cloud free trial ends 24 Feb 2027; shown from 30 days before)
 
 Attached to the email, and saved every day in Storage `reports/` (no browser can read it), are two
@@ -21,7 +22,7 @@ The subject line gives the numbers, e.g. `Portal today: 2 to mark, 3 new uploads
 
 ## Safe by design
 - The function only reads Firestore (`enrol`, `progress`, `results`, `premarks`, `evidence`, `sessions`,
-  `courses`, `agree`, `choice`, `staffviews`) and writes only the two spreadsheets to Storage `reports/`.
+  `courses`, `agree`, `choice`, `staffviews`, `contactlog`) and writes only the two spreadsheets to Storage `reports/`.
 - It never reads `memos`, `testkeys` or `answers`, and it drops student answers, drafts, AI comments and
   feedback text as soon as it loads a document. The email has names, module numbers, dates, counts and
   the AI percentage only.

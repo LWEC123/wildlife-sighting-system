@@ -376,6 +376,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   </div>
   <div class="card" id="classGrid" hidden></div>
   <div class="card" id="stuDetail" hidden></div>
+  <div class="card" id="stuSupport" hidden></div>
   <div class="card" id="stuPoe" hidden></div>
   <div class="card" id="stuUpload" hidden></div>
 </section>
@@ -726,7 +727,7 @@ let modCache={};          // cid/mid -> module doc data
 let openMid=null;
 let unsubs=[], resUnsubs={}, progUnsub=null, modUnsub=null;
 // staff
-let S={enrol:[], prog:{}, res:{}, sessions:[], invites:[], modules:{}, evidence:[], agree:{}, choice:{}, pre:{}, memos:{}, aic:{}};
+let S={enrol:[], prog:{}, res:{}, sessions:[], invites:[], modules:{}, evidence:[], agree:{}, choice:{}, pre:{}, memos:{}, aic:{}, clog:[]};
 let curStu=null;
 let myEvidence=[];
 
@@ -2181,6 +2182,7 @@ function startStaff(){
   if(mentorLevel==='full'){
     unsubs.push(onSnapshot(collection(db,'premarks'), s=>{ S.pre={}; s.docs.forEach(d=>S.pre[d.id]=d.data()); renderMarking(); renderMonitor(); }, e=>console.warn('premarks',e)));
     unsubs.push(onSnapshot(collection(db,'memos'), s=>{ S.memos={}; s.docs.forEach(d=>S.memos[d.id]=d.data()); renderMemos(); }, e=>console.warn('memos',e)));
+    unsubs.push(onSnapshot(collection(db,'contactlog'), s=>{ S.clog=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.clog.sort((a,b)=>ms(a.at)-ms(b.at)); renderMonitor(); }, e=>console.warn('contactlog',e)));
   }
   if(location.hash.startsWith('#marking')){ MARK_JUMP=location.hash.slice(9); showTab('marking'); }
   unsubs.push(()=>clearInterval(monTimer));
@@ -2330,7 +2332,7 @@ function renderMonitorAll(){
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td class="sm">'+esc(PROGS[progOf(r.e)].label)+'</td>'
       +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
-      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+'</td>'
+      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.x.lastSeen)+'</td>'
       +'<td>'+allProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td></tr>').join('');
   if(curStu) openStu(curStu, true);
@@ -2364,7 +2366,7 @@ function renderMonitor(){
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td>'+(r.online?'<span class="pill live">● online now</span>':esc(ago(r.lastSeen)))+'</td>'
-      +'<td>'+busyText(r)+(r.waiting.length?'<div><span class="pill wait">'+r.waiting.length+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+'</td>'
+      +'<td>'+busyText(r)+(r.waiting.length?'<div><span class="pill wait">'+r.waiting.length+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.lastSeen)+'</td>'
       +'<td>'+r.done+'/'+NMODS+' modules<div class="bar" style="height:7px;width:90px;"><i style="width:'+Math.round(r.done/NMODS*100)+'%"></i></div>'+otherProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.weekSec)+'</td><td>'+fmtDur(r.totalSec)+'</td><td>'+r.sess.length+'</td></tr>').join('');
   renderClassGrid(rows);
@@ -2519,6 +2521,8 @@ window.openStu = (uid, quiet)=>{
   h+='<h3>📁 Evidence file</h3>'+evGrouped(S.evidence.filter(v=>v.uid===uid), true);
   $('stuDetail').innerHTML=h; $('stuDetail').hidden=false;
   if(fresh) renderStaffUpload(e);
+  if(fresh && SUP.uid!==uid) SUP={uid};
+  renderSupport(e, x);
   if(!quiet) $('stuDetail').scrollIntoView({behavior:'smooth'});
 };
 function facLine(e){
@@ -2561,7 +2565,7 @@ window.reviewEvidence = async (id,status)=>{  // returns a promise (used by the 
   try{ await updateDoc(doc(db,'evidence',id), {review:{status, comment, by:val('asName')||assessor().name||profile.name||'', at:serverTimestamp()}}); toast(status==='accepted'?'Accepted for the PoE.':'Sent back for correction.'); }
   catch(e){ toast('Could not save: '+e.code); }
 };
-window.closeStu = ()=>{ curStu=null; $('stuDetail').hidden=true; $('stuUpload').hidden=true; $('stuPoe').hidden=true; };
+window.closeStu = ()=>{ curStu=null; $('stuDetail').hidden=true; $('stuSupport').hidden=true; $('stuUpload').hidden=true; $('stuPoe').hidden=true; };
 window.toggleAccess = async (uid,on)=>{
   if(!on && !confirm('Pause this student\'s access to ALL unit standards? They will not be able to open anything until you switch it back on.')) return;
   try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {active:on}); toast(on?'Access switched on.':'Access paused.'); }
@@ -2702,6 +2706,107 @@ window.staffLogCsv = ()=>{
     .concat(SR.log.map(r=>[ms(r.at)? new Date(ms(r.at)).toLocaleString('en-ZA'):'', r.name, r.email, cdef(r.cid||PK).code, r.title, r.tier==='conf'?'Confidential':r.tier==='fac'?'Facilitator':'Course material'].map(q).join(',')));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'})); a.download='LWEC staff resources access log '+new Date().toISOString().slice(0,10)+'.csv'; a.click();
 };
+
+/* ---------- Learner support and communication (Zeriah, 30 Nov 2026) ----------
+   contactlog/<auto id>: every reminder email the portal sends (automatic after 7 and 14 quiet days,
+   or "Send reminder" here) and every phone call, WhatsApp or conversation staff log here. Reminder
+   emails are written only by the Cloud Functions (functions/remind.js); staff add 'note' entries.
+   Nothing can be changed or deleted afterwards. It goes into the PoE PDF as section 2,
+   "Learner support and communication". back = when the learner was next active on the portal. */
+let SUP={};   // the student whose support box is open: {uid, preview:{to,subject,text}, busy}
+const SUP_CH={email:'✉️ Email', phone:'📞 Phone call', whatsapp:'💬 WhatsApp', sms:'📱 SMS', person:'🗣️ In person', other:'📝 Other'};
+function supLog(uid){ return (S.clog||[]).filter(l=>l.uid===uid).sort((a,b)=>ms(a.at)-ms(b.at)); }
+function supBack(l, e){   // when the learner came back after this contact ('' if not yet)
+  if(l.back) return ms(l.back);
+  const at=ms(l.at); if(!at) return 0;
+  const x=stuSummary(e, PK); return x.lastSeen>at? x.lastSeen : 0;
+}
+function supWhat(l){
+  if(l.kind==='auto') return 'Automatic reminder '+(l.step||1)+' (portal)';
+  if(l.kind==='manual') return 'Reminder sent by '+(l.by||'staff');
+  return (l.by||'Staff');
+}
+function supPill(e, lastSeen){
+  const L=supLog(e.uid).filter(l=>l.status!=='failed'); if(!L.length) return '';
+  const l=L[L.length-1]; if(lastSeen>ms(l.at)) return '';
+  const autos=L.filter(y=>y.kind==='auto' && ms(y.at)>lastSeen).length;
+  return '<div><span class="pill '+(autos>=2?'bad':'wait')+'" title="'+esc(supWhat(l))+' · '+esc(fmtDT(l.at))+'">'+(l.kind==='note'?'📞 contacted ':'📨 reminded ')+esc(ago(l.at))+(autos>=2?' · please phone':'')+'</span></div>';
+}
+function renderSupport(e, x){
+  keepInputs('stuSupport', ()=>{
+    const L=supLog(e.uid), off=!!e.remindOff, quietD=x.lastSeen? Math.floor((Date.now()-x.lastSeen)/86400000) : null;
+    let h='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2>📨 Learner support and communication</h2>'
+      +'<span class="sm">Goes into the PoE PDF (section 2) for CATHSSETA.</span></div>'
+      +'<p class="note">'+esc(e.name||e.email)+' was last on the portal <b>'+(x.lastSeen? esc(ago(x.lastSeen)) : 'never (not started yet)')+'</b>. '
+      +'The portal emails a friendly reminder after <b>7 quiet days</b> and a second one after <b>14</b>, at 09:00 on working days only (never on weekends, public holidays or during the student holiday). '
+      +'If they are still away after both, the daily summary asks you to phone them.</p>'
+      +'<div class="callout">Automatic reminder emails for this student: <b>'+(off?'OFF':'ON')+'</b> '
+      +'<button class="btn small ghost" onclick="supAuto(\''+e.uid+'\','+(!off)+')">'+(off?'Switch on':'Switch off')+'</button>'
+      +' <span class="sm">Switch off for a student who has finished, is on approved leave, or has stopped.</span></div>';
+    h+='<h3>✉️ Send a reminder email now</h3>'
+      +'<label>Your note to '+esc((e.name||'the student').split(/\s+/)[0])+' (optional: the email already starts with “Hi '+esc((e.name||'').split(/\s+/)[0]||'…')+',” and names the module they are on, with a link to the portal)</label>'
+      +'<textarea id="sup_note" maxlength="1500" placeholder="e.g. Your practical is booked for Friday 19 February. Please finish Module 4 before then."></textarea>'
+      +'<div class="btnrow"><button class="btn small secondary" '+(SUP.busy?'disabled ':'')+'onclick="supPreview(\''+e.uid+'\')">👁️ Preview the email</button>'
+      +(SUP.preview? '<button class="btn small" '+(SUP.busy?'disabled ':'')+'onclick="supSend(\''+e.uid+'\')">✉️ Send it to '+esc(SUP.preview.to)+'</button>' : '')
+      +'<span class="sm" id="sup_msg">'+(SUP.busy?esc(SUP.busy):'')+'</span></div>'
+      +(SUP.preview? '<div style="border:1px solid #ccc;border-radius:8px;padding:10px;margin-top:8px;background:#fafaf7;"><div class="sm">To: '+esc(SUP.preview.to)+'</div><div><b>'+esc(SUP.preview.subject)+'</b></div><div style="white-space:pre-wrap;margin-top:6px;font-size:14px;">'+esc(SUP.preview.text)+'</div></div>' : '');
+    h+='<h3>📞 Log a phone call, WhatsApp or conversation</h3>'
+      +'<div class="row"><div><label>How</label><select id="sup_ch">'+Object.keys(SUP_CH).filter(k=>k!=='email').map(k=>'<option value="'+k+'">'+SUP_CH[k]+'</option>').join('')+'</select></div>'
+      +'<div><label>Date</label><input type="date" id="sup_date" value="'+isoDay(new Date())+'"></div></div>'
+      +'<label>What was said or agreed</label><textarea id="sup_text" maxlength="2000" placeholder="e.g. Phoned Kyle. He was ill last week and will continue with Module 3 on Monday."></textarea>'
+      +'<div class="btnrow"><button class="btn small secondary" onclick="supNote(\''+e.uid+'\')">💾 Save in the log</button></div>';
+    h+='<h3>Log ('+L.length+')</h3>'+(L.length? '<div class="tablewrap"><table class="t"><tr><th>Date</th><th>How</th><th>By</th><th>Message</th><th>Came back to the portal</th></tr>'
+      +L.slice().reverse().map(l=>{ const b=supBack(l,e);
+        return '<tr><td class="sm">'+fmtDT(l.at)+(l.when&&l.when!==isoDay(new Date(ms(l.at)))?'<br>(on '+esc(l.when)+')':'')+'</td><td class="sm">'+esc(SUP_CH[l.channel]||l.channel||'')+(l.status==='failed'?'<br><span class="pill bad">not sent</span>':'')+'</td><td class="sm">'+esc(supWhat(l))+'</td>'
+          +'<td class="sm">'+(l.subject?'<b>'+esc(l.subject)+'</b>':'')+'<details><summary>'+(l.subject?'Show the email':'Show')+'</summary><div style="white-space:pre-wrap;">'+esc(l.text||'')+'</div></details></td>'
+          +'<td class="sm">'+(b? '✔ '+fmtDT(b) : '<span class="pill wait">not yet</span>')+'</td></tr>'; }).join('')+'</table></div>'
+      : '<p class="note">Nothing yet.</p>');
+    $('stuSupport').innerHTML=h;
+  });
+  $('stuSupport').hidden=false;
+}
+window.supAuto = async (uid,off)=>{
+  try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {remindOff:off}); toast(off?'Automatic reminders switched off for this student.':'Automatic reminders switched on.'); }
+  catch(err){ toast('Could not save: '+err.code); }
+};
+async function supCall(uid, preview){
+  const r=await httpsCallable(fns,'sendReminder',{timeout:60000})({uid, note:($('sup_note')||{}).value||'', preview, by:assessor().name||''});
+  return r.data;
+}
+window.supPreview = async uid=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  SUP={uid, busy:'Making the preview…'}; renderSupport(e, stuSummary(e));
+  try{ SUP={uid, preview:await supCall(uid, true)}; }
+  catch(err){ SUP={uid}; toast('Could not make the preview: '+(err.message||err.code)); }
+  renderSupport(e, stuSummary(e));
+};
+window.supSend = async uid=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e || !SUP.preview) return;
+  const keep=SUP.preview; SUP={uid, preview:keep, busy:'Sending…'}; renderSupport(e, stuSummary(e));
+  try{ const r=await supCall(uid, false); SUP={uid}; if($('sup_note')) $('sup_note').value=''; toast('Reminder sent to '+r.to+' and saved in the log.'); }
+  catch(err){ SUP={uid, preview:keep}; toast('Not sent: '+(err.message||err.code)); }
+  renderSupport(e, stuSummary(e));
+};
+window.supNote = async uid=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  const t=$('sup_text').value.trim(), ch=$('sup_ch').value, when=$('sup_date').value;
+  if(t.length<5){ toast('Write what was said or agreed first.'); $('sup_text').focus(); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(when) || when>isoDay(new Date())){ toast('Pick the date of the call (today or earlier).'); return; }
+  const by=assessor().name||profile.name||me.email||'Staff';
+  try{
+    await addDoc(collection(db,'contactlog'), {uid, name:e.name||e.email||'', kind:'note', channel:ch, when, text:t, by, byUid:me.uid, at:serverTimestamp()});
+    $('sup_text').value=''; toast('Saved in '+(e.name||'the student')+'\'s learner support log.');
+  }catch(err){ toast('Could not save: '+err.code); }
+};
+// The PoE page: every contact with the learner, oldest first.
+function prSupport(e){
+  const L=supLog(e.uid);
+  return '<p style="font-size:9.5pt;">Reminders and contact to support the learner\'s progress. Reminder emails are sent by the LWEC Learning Portal automatically after 7 and 14 days without activity (working days only), or by the assessor; phone calls and other contact are recorded by staff. Dates and times are recorded by the server. "Came back" is the learner\'s next activity on the portal.</p>'
+    +(L.length? '<table class="pr"><tr><th>Date</th><th>How</th><th>By</th><th>Message</th><th>Came back</th></tr>'
+      +L.map(l=>{ const b=supBack(l,e); return '<tr><td>'+fmtDT(l.at)+(l.when&&l.when!==isoDay(new Date(ms(l.at)))?'<br>(contact on '+esc(l.when)+')':'')+'</td><td>'+esc((SUP_CH[l.channel]||l.channel||'').replace(/^\S+\s/,''))+(l.status==='failed'?' (not delivered)':'')+'</td><td>'+esc(supWhat(l))+'</td>'
+        +'<td style="white-space:pre-wrap;font-size:8.5pt;">'+(l.subject?'<b>'+esc(l.subject)+'</b>\n':'')+esc(l.text||'')+'</td><td>'+(b?fmtDT(b):'Not yet')+'</td></tr>'; }).join('')+'</table>'
+      : '<p class="prnote">No reminders or support contact were needed.</p>');
+}
 
 /* ---------- staff: upload earlier work into a student's evidence file ---------- */
 function renderStaffUpload(e){
@@ -4239,6 +4344,7 @@ window.printPoE = async uid=>{
     h+=prPage('2. Learner progress reports', sub, rv.length? rv.map(([id,rr],i)=>'<h3>Progress review '+(i+1)+'</h3>'+(rr.snap?'<p class="prnote">Progress on record: '+rr.snap.done+' of '+rr.snap.total+' modules competent'+(rr.snap.mods?' ('+esc(rr.snap.mods)+')':'')+' · '+fmtDur((rr.snap.time||0)*60)+' on this unit standard · '+rr.snap.waiting+' tests waiting · '+rr.snap.uploads+' evidence files</p>':'')
         +prForm('review', rr, ' ').replace('<h3> </h3>','')+prForm('revAck', ((L.revAck||{})[id]), 'Learner')).join('') : '<p class="prnote">No progress reviews recorded yet.</p>');
   }
+  h+=prPage('2. Learner support and communication', sub, prSupport(e));
   // 3 and 4. Formative and summative tests
   const last=x.mids[x.mids.length-1];
   const modPage=m=>{

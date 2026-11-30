@@ -11,6 +11,8 @@ does nothing the second time.
 - `deploy-culture-rules.sh`: adds the Culture Site Guide NQF 2 programme (CSG2: the culture
   version of US 8478, course us8478c, plus US 8438) and Culture Site Guide NQF 4
   (CSG4: 335802, 246740, 335801, 255914, 335803, 119869, 119870, 119877; all shared with 71549). Run after `deploy-programme-rules.sh`.
+- `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
+  emails and logged calls). See docs/student-reminders.md.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 

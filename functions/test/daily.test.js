@@ -34,7 +34,7 @@ const data = {
 };
 const s = buildSummary(data, now);
 console.log(s.subject + '\n\n' + s.text + '\n');
-assert.deepStrictEqual(s.counts, { waiting: 2, newEvidence: 2, toReview: 2, active: 1, quiet: 1, students: 3 });
+assert.deepStrictEqual(s.counts, { waiting: 2, newEvidence: 2, toReview: 2, active: 1, quiet: 1, students: 3, mailed: 0, away: 0 });
 assert.match(s.text, /Anet Scheepers, US335815 M01 · handed in 2 days ago · AI pre-mark ready \(82%\)/);
 assert.match(s.text, /M02 · handed in today · mark yourself/);          // pre-mark was for an older hand-in
 assert.match(s.text, /Shaun Vrey · 3 days ago · US335815 1\/12/);
@@ -42,6 +42,20 @@ assert.match(s.text, /Quiet for 7\+ days[\s\S]*Kyle Talbot/);
 assert.match(s.text, /14 days left: Google Cloud free trial ends/);
 assert.doesNotMatch(s.text, /Paused Person/);
 assert.ok(!buildSummary(data, Date.parse('2026-12-01T05:00:00Z')).text.includes('free trial'));   // >30 days before
+
+// Reminder emails: who got one in the last 24 hours, and who is still away after two.
+const r = buildSummary(Object.assign({}, data, { log: [
+  { uid: 'c3', kind: 'auto', step: 1, at: now - 8 * D, status: 'sent' },
+  { uid: 'c3', kind: 'auto', step: 2, at: now - 2 * H, status: 'sent' },
+  { uid: 'b2', kind: 'manual', by: 'E.Z. Wessels', at: now - 5 * H, status: 'sent' },
+  { uid: 'p9', kind: 'auto', step: 1, at: now - 1 * H, status: 'sent' }      // paused: left out
+] }), now);
+assert.strictEqual(r.counts.mailed, 2); assert.strictEqual(r.counts.away, 1);
+assert.match(r.text, /Reminder emails to students: 2 sent, 1 still away/);
+assert.match(r.text, /Kyle Talbot · automatic reminder 2/);
+assert.match(r.text, /Shaun Vrey · sent by E\.Z\. Wessels/);
+assert.match(r.text, /please phone them[\s\S]*Kyle Talbot · last seen 10 days ago · second reminder today/);
+assert.match(r.subject, /1 to phone/);
 
 // Student monitor spreadsheet: same columns as the portal's CSV export.
 data.enrol[0].paused = {};
