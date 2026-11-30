@@ -499,7 +499,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5 } from "./poe-defs.js";
 import { POE_STEPS } from "./poe-steps.js";
-import { workplaceSchedule } from "./poe-workplace.js";
+import { workplaceSchedule, wpHtml } from "./poe-workplace.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
@@ -3022,6 +3022,8 @@ let PL={}, PA={}, PLP={}, PAP={}, MYFB=[], MYSIG=null, poeUnsubs=[], FBRESP={};
 let ORALQ={};   // cid -> [{code,q}] (staff only, from testkeys/oral_<cid>)
 
 /* ---------- small helpers ---------- */
+// A field's value as HTML for read-only and print views (the workplace schedule is formatted).
+function fHtml(f, v){ return f.fmt==='sched' && v? wpHtml(v) : esc(fVal(f, v)); }
 function fVal(f, v){ if(v==null||v==='') return ''; if(f.t==='check') return v? '✔ On file' : ''; if(f.t==='yn') return v; if(f.t==='rate') return RATE5[(+v||0)-1]||v; return v; }
 function sigHtml(s, label){
   if(!s) return '<div class="sigbox empty">'+esc(label||'Not signed yet')+'</div>';
@@ -3362,6 +3364,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   $('pfTitle').textContent=fd.title+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
+  if(F==='plan') wplaceView(ro);
 };
 /* Assessment plan: the workplace schedule fills in by itself (poe-workplace.js) from the approved
    workplace, the supervisor or mentor, the college number, and activities per specific outcome dated
@@ -3421,17 +3424,31 @@ function wplaceSetup(uid){
   ta.rows=14;
   ta.insertAdjacentHTML('afterend', '<div class="btnrow" style="margin-top:4px;"><button type="button" class="btn ghost small" onclick="wplaceRefill()">↻ Fill in the workplace schedule again (from the dates above)</button></div>'
     +'<p class="sm" style="margin-top:2px;">Filled in for you: Africa Expectation Safari\'s (approved workplace), the supervisor or mentor, the college number, and the workplace activities for this unit standard. Check it, change anything that is different for this learner, then sign.</p>');
-  ['choice','start','end','summ','prac','venue','poe'].forEach(k=>{ const el=$('pf-'+k); if(el) el.addEventListener('change', ()=>{ if(ta.dataset.auto!=null && ta.value===ta.dataset.auto){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; } }); });
+  ['choice','start','end','summ','prac','venue','poe'].forEach(k=>{ const el=$('pf-'+k); if(el) el.addEventListener('change', ()=>{ if(ta.dataset.auto!=null && ta.value===ta.dataset.auto){ ta.value=wplaceText(uid); ta.dataset.auto=ta.value; wplaceSync(); } }); });
 }
+// The schedule box shows formatted (bold headings, space between activities); "Edit the text"
+// opens the plain text box, "Done" shows it formatted again. What is saved is the text.
+function wplaceView(ro){
+  const ta=$('pf-wplace'); if(!ta) return;
+  ta.insertAdjacentHTML('beforebegin', '<div id="pf-wplace-view" style="border:1px solid #cfd8cc;border-radius:8px;padding:10px 12px;background:#fff;font-size:.95rem;line-height:1.45;max-height:460px;overflow:auto;"></div>'
+    +(ro? '' : '<div class="btnrow" style="margin:4px 0 0;"><button type="button" class="btn ghost small" id="pf-wplace-ed" onclick="wplaceEdit()">✏️ Edit the text</button></div>'));
+  ta.hidden=true; ta.addEventListener('input', wplaceSync); wplaceSync();
+}
+function wplaceSync(){ const ta=$('pf-wplace'), v=$('pf-wplace-view'); if(ta && v) v.innerHTML= ta.value.trim()? wpHtml(ta.value) : '<span class="sm">Empty</span>'; }
+window.wplaceEdit = ()=>{
+  const ta=$('pf-wplace'), v=$('pf-wplace-view'), b=$('pf-wplace-ed'); if(!ta || !v) return;
+  const editing=!ta.hidden; ta.hidden=editing; v.hidden=!editing; if(b) b.textContent= editing? '✏️ Edit the text' : '✔ Done: show it formatted';
+  if(editing) wplaceSync(); else ta.focus();
+};
 window.wplaceRefill = ()=>{
   const ta=$('pf-wplace'); if(!ta || !PF) return;
   if(ta.value.trim() && ta.value!==ta.dataset.auto && !confirm('Replace the workplace schedule with a new one from the dates above? Your own changes in this box will be lost.')) return;
-  ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value;
+  ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value; wplaceSync();
 };
 window.closePoeForm = ()=>{ $('pfModal').hidden=true; PF=null; };
 function readOnlyForm(F, rec){
   const fd=formDef(F); if(!rec||!rec.v) return '<p class="note">Not completed yet.</p>';
-  return '<table class="t">'+(fd.fields||[]).map(f=>'<tr><th style="width:40%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(fVal(f,rec.v[f.k]))+'</td></tr>').join('')+'</table>'+sigHtml(rec.sig);
+  return '<table class="t">'+(fd.fields||[]).map(f=>'<tr><th style="width:40%">'+esc(f.l)+'</th><td style="white-space:'+(f.fmt?'normal':'pre-wrap')+';">'+fHtml(f,rec.v[f.k])+'</td></tr>').join('')+'</table>'+sigHtml(rec.sig);
 }
 window.savePoeForm = async sign=>{
   if(!PF) return; const {F, sub, uid, cid, fd}=PF;
@@ -3649,7 +3666,7 @@ function prForm(F, rec, title){
   const fd=formDef(F); if(!rec || !rec.v) return '<h3>'+esc(title||fd.title)+'</h3><p class="prnote">Not completed.</p>';
   const pg=progFor(SP.uid);
   return '<h3>'+esc(title||fd.title)+'</h3>'+(fd.text?'<div class="prtext">'+fd.text.map((t,i)=>'<p>'+(fd.text.length>1?(i+1)+'. ':'')+esc(progSub(t,pg))+'</p>').join('')+'</div>':'')
-    +((fd.fields||[]).length?'<table class="pr">'+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(fVal(f,rec.v[f.k]))+'</td></tr>').join('')+'</table>':'')
+    +((fd.fields||[]).length?'<table class="pr">'+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:'+(f.fmt?'normal':'pre-wrap')+';">'+fHtml(f,rec.v[f.k])+'</td></tr>').join('')+'</table>':'')
     +(fd.after?'<div class="prtext">'+fd.after.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>':'')
     +'<div class="prsig">'+(fd.sign?'<i>'+esc(fd.sign)+'</i>':'')+sigHtml(rec.sig, 'NOT SIGNED')+'</div>';
 }
