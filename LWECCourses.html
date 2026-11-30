@@ -440,7 +440,9 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <p class="note">Give each module a title and add each file. Students only ever receive the links of modules they've unlocked. <b>Never paste a link to an assessor memo here.</b></p>
     <div class="callout"><b>Protected files:</b> anything uploaded here can only be opened by signed-in students of this qualification, inside the portal. Guides, presentations and tests must be <b>PDF</b> so students can view them without downloading (they see their name and email across every page). Videos must be <b>.mp4</b> so watching is tracked. The learner answer sheet may be Word: students download it to fill in. Pasted links to other websites (OneDrive, YouTube) are not protected.</div>
     <div class="callout"><b>Fastest way:</b> click <b>📂 Upload the whole course folder</b> and choose the unit standard's folder (e.g. <i>US 335815 - Conduct a guided biome experience</i>) on your computer. The portal matches every guide, presentation, video, test and learner answer sheet to its module by the M01, M02… file names, uses the PDF versions in <i>06 Portal PDFs</i> where they exist, uploads them, and saves the course. Anything in an Assessor, CONF or memo folder, and the Facilitator and Assessor Guide, is skipped automatically.
-      <div class="btnrow"><label class="btn secondary" id="bulkBtn" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<span id="bulkBtnUs"></span><input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div></div>
+      <div class="btnrow"><label class="btn secondary" id="bulkBtn" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<span id="bulkBtnUs"></span><input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div>
+      <div class="btnrow" style="margin-top:6px;"><label class="btn secondary" id="multiBtn" style="margin:0;cursor:pointer;">📚 Upload several unit standards at once<input type="file" id="multiDir" webkitdirectory directory multiple hidden onchange="multiPick(this)"></label><span class="sm">Choose the folder that holds the unit standard folders (e.g. <i>05 Training Material</i>). You can untick any you don't want, then each one is uploaded in turn.</span></div>
+      <div id="multiBox" class="sm" style="margin-top:6px;"></div></div>
     <div class="row">
       <div><label>Course title</label><input id="setTitle"></div>
       <div style="flex:0 1 160px;"><label>Number of modules</label><input id="setN" type="number" min="1" max="40"></div>
@@ -2271,7 +2273,7 @@ function paintCourse(){
   if($('stPill')) $('stPill').textContent= all? (STAFF_PROG? 'All · '+progLabel() : 'All students') : usNum(CID);
   if($('bulkBtnUs')) $('bulkBtnUs').textContent=' to '+usNum(CID);
 }
-let BULK_BUSY=false;
+let BULK_BUSY=false, MOD_READY='';
 // While a whole-folder upload runs, the unit standard can't be changed and closing the page asks first.
 function bulkLock(on){
   BULK_BUSY=on; $('stCourse').disabled=on; $('stProg').disabled=on; $('bulkDir').disabled=on; $('bulkBtn').classList.toggle('busy',on);
@@ -2283,7 +2285,7 @@ function listenModules(){
   const cid=CID; S.modules={};
   modUnsub=onSnapshot(collection(db,'courses',cid,'modules'), s=>{
     if(cid!==CID) return;
-    S.modules={}; s.docs.forEach(d=>S.modules[d.id]=d.data());
+    S.modules={}; s.docs.forEach(d=>S.modules[d.id]=d.data()); MOD_READY=cid;
     migrateLinks(cid, s.docs);
     if(!$('tab-setup').hidden && !setupDirty) renderSetup();
   }, e=>console.warn('modules',e));
@@ -3240,11 +3242,49 @@ window.uploadCourseFile = async (inp,m,k)=>{
 const BULK_MAP=[ [/^01/, 'guide'], [/^02/, 'slides'], [/^03/, 'video'], [/^04/, 'test'], [/^05/, 'sheet'], [/^07/, 'otest'] ];
 // Which file wins when a module has several: PDF for viewing (guide, slides, test), Word for the answer sheet.
 function bulkRank(k,name){ const e=(name.split('.').pop()||'').toLowerCase(); if(k==='video') return isVideoExt(e)?2:0; if(k==='sheet') return /^docx?$/.test(e)?3:e==='pdf'?2:1; return e==='pdf'?3:/^(pptx?|docx?)$/.test(e)?1:0; }
-window.bulkUpload = async inp=>{
-  const files=[...inp.files]; inp.value='';
+window.bulkUpload = async inp=>{ const files=[...inp.files]; inp.value=''; return bulkRun(files, false); };
+// Several unit standards in one go (Zeriah, 30 Nov 2026): one folder pick, grouped by the "US 8478…",
+// "US335799…" folder names inside it, then each ticked unit standard is uploaded and saved in turn.
+let MULTI=[], MULTI_BUSY=false;
+window.multiPick = inp=>{
+  const files=[...inp.files]; inp.value=''; const g={};
+  files.forEach(f=>{
+    const parts=(f.webkitRelativePath||f.name).split('/');
+    const i=parts.slice(0,-1).findIndex(p=>/US\s*_?\d{4,6}/i.test(p)); if(i<0) return;
+    const num=parts[i].match(/US\s*_?(\d{4,6})/i)[1], cid='us'+num;
+    (g[cid]=g[cid]||{cid, folder:parts[i], depth:i, files:[]}).files.push(f);
+  });
+  MULTI=Object.values(g).filter(x=>courses[x.cid]||x.cid===PK).sort((a,b)=>cdef(a.cid).order-cdef(b.cid).order||a.cid.localeCompare(b.cid));
+  const unknown=Object.values(g).filter(x=>!(courses[x.cid]||x.cid===PK)).map(x=>x.folder);
+  if(!MULTI.length){ $('multiBox').innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ No unit standard folders found in that folder ('+files.length+' files looked at).</span>'; return; }
+  $('multiBox').innerHTML='<b>Found '+MULTI.length+' unit standard folder(s). Untick any you do not want to upload:</b>'
+    +MULTI.map((x,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:3px 0;"><input type="checkbox" id="mu_'+i+'" checked style="width:auto;"> '+usPill(x.cid)+' '+esc(x.folder)+' ('+x.files.length+' files) <span id="mus_'+i+'"></span></label>').join('')
+    +(unknown.length?'<div>Not on the portal, so skipped: '+unknown.map(esc).join(', ')+'</div>':'')
+    +'<div class="btnrow"><button class="btn" type="button" id="multiGo" onclick="multiGo()">⬆️ Upload the ticked unit standards</button></div>';
+};
+function waitFor(test, ms){ return new Promise(res=>{ const t0=Date.now(), iv=setInterval(()=>{ if(test()||Date.now()-t0>ms){ clearInterval(iv); res(test()); } },200); }); }
+window.multiGo = async ()=>{
+  if(MULTI_BUSY||BULK_BUSY) return;
+  const pick=MULTI.map((x,i)=>({x,i})).filter(o=>$('mu_'+o.i)&&$('mu_'+o.i).checked);
+  if(!pick.length){ toast('Tick at least one unit standard.'); return; }
+  if(!confirm('Upload '+pick.length+' unit standard(s): '+pick.map(o=>usNum(o.x.cid)).join(', ')+'?\n\nEach one is uploaded and saved in turn. Assessor memos are skipped. Keep this page open until all are finished (videos take a while).')) return;
+  MULTI_BUSY=true; $('multiGo').disabled=true; $('multiDir').disabled=true;
+  try{
+    for(const o of pick){
+      const st=$('mus_'+o.i); st.textContent=' ⏳ preparing…';
+      if(CID!==o.x.cid){ MOD_READY=''; pickStaffCourse(o.x.cid); }
+      await waitFor(()=>CID===o.x.cid && MOD_READY===o.x.cid && $('st-'+setupMids(CID)[0]+'-title'), 15000);
+      st.textContent=' ⏳ uploading…';
+      const ok=await bulkRun(o.x.files, true, f=>(f.webkitRelativePath||f.name).split('/').slice(o.x.depth).join('/'));
+      st.innerHTML= ok? ' ✔ '+esc($('bulkNote').textContent.replace(usNum(o.x.cid),'').trim()) : ' <b style="color:var(--danger);">⚠️ '+esc($('bulkNote').textContent)+'</b>';
+      if(!ok) break;
+    }
+  } finally { MULTI_BUSY=false; $('multiGo').disabled=false; $('multiDir').disabled=false; }
+};
+async function bulkRun(files, auto, relOf){
   const best={}, skipped=[], otests=[]; let tagKeyFile=null;
   files.forEach(f=>{
-    const rel=f.webkitRelativePath||f.name, parts=rel.split('/').slice(0,-1), top=parts.slice().reverse().find(p=>/^0[1-57]\b/.test(p))||'', name=f.name;
+    const rel=(relOf&&relOf(f))||f.webkitRelativePath||f.name, parts=rel.split('/').slice(0,-1), top=parts.slice().reverse().find(p=>/^0[1-57]\b/.test(p))||'', name=f.name;
     if(/^(~\$|\.)/.test(name)) return;
     if(/assessor|conf|memo|memorand|facilitator/i.test(rel)){ skipped.push(name); return; }
     const hit=BULK_MAP.find(([re])=>re.test(top)); if(!hit) return;
@@ -3266,15 +3306,15 @@ window.bulkUpload = async inp=>{
   const say=(t,html)=>{ last=html? t : esc(t); note.innerHTML=pill+last; };
   if(!plan.length && !otests.length){
     say('<span style="color:var(--danger);font-weight:700;">⚠️ No course files found in that folder ('+files.length+' files looked at). Choose the folder that holds 01 Guides, 02 Slides, 03 Videos, 04 Tests and 05 Answers.</span>', true);
-    return;
+    return false;
   }
   const count=k=>plan.filter(x=>x.k===k).length, pdfs=plan.filter(x=>/\.pdf$/i.test(x.f.name)).length;
   say('Found '+plan.length+' files: '+count('guide')+' guide, '+count('slides')+' presentations, '+count('video')+' videos, '+count('test')+' tests, '+count('sheet')+' answer sheets ('+pdfs+' as PDF).');
   const total=plan.reduce((a,x)=>a+x.f.size,0)||1;
   // Folder named for another unit standard (e.g. "US 8460 ..." while US 8440 is chosen)? Ask before uploading.
   const folder=((files[0]&&files[0].webkitRelativePath)||'').split('/')[0], fm=folder.match(/US\s*_?(\d{4,6})/i);
-  if(fm && 'us'+fm[1]!==cid && !confirm('⚠️ Check the unit standard!\n\nThe folder "'+folder+'" looks like US '+fm[1]+', but you are uploading to '+usNum(cid)+' ('+course.title+').\n\nClick Cancel, then choose the right unit standard at the top. Click OK only if this really is the right folder.')) { say('Cancelled: nothing uploaded.'); return; }
-  if(!confirm('Upload to '+usNum(cid)+'\n\n'+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return;
+  if(!auto && fm && 'us'+fm[1]!==cid && !confirm('⚠️ Check the unit standard!\n\nThe folder "'+folder+'" looks like US '+fm[1]+', but you are uploading to '+usNum(cid)+' ('+course.title+').\n\nClick Cancel, then choose the right unit standard at the top. Click OK only if this really is the right folder.')) { say('Cancelled: nothing uploaded.'); return false; }
+  if(!auto && !confirm('Upload to '+usNum(cid)+'\n\n'+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return false;
   bulkLock(true);
   try{
   let done=0, ok=0, failed=null;
@@ -3289,7 +3329,7 @@ window.bulkUpload = async inp=>{
   }
   if(failed){
     say('<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to Claude, or click Save course to keep what uploaded.</span>', true);
-    return;
+    return false;
   }
   say('✔ '+ok+' files uploaded to '+usNum(cid)+'. Saving the course…');
   await saveSetup(true);
@@ -3305,8 +3345,9 @@ window.bulkUpload = async inp=>{
     }
     say(last+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):''), true);
   }
+  return true;
   } finally { bulkLock(false); }
-};
+}
 window.saveSetup = async (quiet)=>{
   const b=writeBatch(db), titles=(course.titles||[]).slice(0,NMODS), otitles={}; let bad='';
   const allNew=!!$('setChAll').checked, chainL=setupMids(CID);
