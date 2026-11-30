@@ -1146,18 +1146,27 @@ function todoHTML(mid, st){
 }
 function feedbackBox(mk){
   if(!mk) return '';
-  const g=mk.good||'', f=mk.fix||mk.comment||'', imp=mk.improve||[];
+  const g=mk.good||'', imp=mk.improve||[];
+  let f=mk.fix||mk.comment||'', old=mk.fixBefore||'';
+  // A mark change that made the module competent: the earlier "redo" advice no longer applies.
+  // Older changes (before 30 Nov 2026) appended the review to the old feedback, so split it off.
+  const comp=mk.outcome==='C';
+  if(comp && mk.changed && !old){ const i=f.indexOf('Mark reviewed by '); if(i>0){ old=f.slice(0,i).trim(); f=f.slice(i); } }
+  if(!comp) old='';
   if(!g && !f && !imp.length) return '';
   return '<div class="sub-entry" style="margin-top:8px;"><b>📋 Assessor feedback</b> <span class="sm">'+esc(mk.by||'')+(mk.at?' · '+fmtD(mk.at):'')+'</span>'
     +(g?'<p class="note" style="margin-top:6px;"><b style="color:var(--ok)">✔ Done well:</b></p><div class="answer">'+esc(g)+'</div>':'')
-    +(f?'<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p><div class="answer">'+esc(f)+'</div>':'')
-    +improveBox(imp)
+    +(f? (comp? '<p class="note" style="margin-top:6px;"><b>✎ Note from your assessor:</b></p>' : '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p>')+'<div class="answer">'+esc(f)+'</div>':'')
+    +(old? '<details class="sm" style="margin-top:6px;"><summary>Earlier feedback (replaced when your mark was reviewed; nothing to redo)</summary><div class="answer" style="opacity:.75;">'+esc(old)+'</div></details>':'')
+    +improveBox(imp, comp)
     +(mk.outcome==='NYC' && mk.reassessBy? '<p class="note" style="margin-top:6px;">📅 <b>Reassessment: hand in by '+esc(fmtD(new Date(mk.reassessBy+'T12:00:00')))+'</b>'+((mk.redo||[]).length===1?' (only the '+esc(mk.redo[0])+' questions)':'')+'</p>':'')+'</div>';
 }
 /* "What to improve": one line per question where marks were lost, written by the AI pre-mark and
    checked by the assessor. It says what was missing, never the memo answer (Zeriah, 30 Nov 2026). */
-function improveBox(imp){
+function improveBox(imp, comp){
   if(!(imp||[]).length) return '';
+  if(comp) return '<p class="note" style="margin-top:6px;"><b>📝 Where marks were lost</b> (you are competent; this is only for your learning):</p><ul class="answer" style="margin:4px 0 0;padding-left:28px;">'
+    +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks)'+(x.s>0?'':': '+esc(x.tip||''))+'</li>').join('')+'</ul>';
   return '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">📝 What to improve:</b></p><ul class="answer" style="margin:4px 0 0;padding-left:28px;">'
     +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks): '+esc(x.tip||'')+'</li>').join('')+'</ul>'
     +'<p class="sm" style="margin-top:4px;">These lines tell you what was missing, not the answers. Go back over that part of the module before you try again. If a line says no answer was found but you did answer that question, tell your assessor.</p>';
@@ -2361,10 +2370,14 @@ window.ocSave=async m=>{
   const as=assessor(), name=as.name||profile.name||me.email, x=ocParts(qa,last), now=Timestamp.now();
   const total=x.mc.s+x.wr.s, max=x.mc.max+x.wr.max, scores={}; qa.forEach(q=>scores[q.n]={s:q.s,max:q.max});
   const lines=qs.map(c=>'Question '+c.n+(c.from!==c.to?': '+c.from+' → '+c.to+' marks':'')+(c.comment?'. '+c.comment:'')).join('\n');
-  const fix=[mk.fix||'', 'Mark reviewed by '+name+' on '+fmtD(now)+(msg?': '+msg:'.'), lines].filter(Boolean).join('\n\n');
+  // Now competent: the old "redo" feedback is replaced (kept as fixBefore for the PoE), not added to.
+  const toC=x.outcome==='C' && (mk.outcome||last.outcome||'')==='NYC';
+  const fix=[toC?'':(mk.fix||''), 'Mark reviewed by '+name+' on '+fmtD(now)+(msg?': '+msg:'.'), lines].filter(Boolean).join('\n\n');
+  const fixBefore= toC? (mk.fix||'') : (mk.fixBefore||'');
   const change={by:name, reg:as.reg||'', byUid:me.uid, role:staffRole, at:now, reason:why, from:{outcome:mk.outcome||last.outcome||'', total:last.total!=null?last.total:null, max:last.max!=null?last.max:null}, to:{outcome:x.outcome, total, max}, qs};
   const rec=Object.assign({}, last, {outcome:x.outcome, qa, total, max, parts:{mc:x.mc, wr:x.wr, pass:x.pass}, fix, by:name, reg:as.reg||'', byUid:me.uid, at:now, change});
-  const mx=Object.assign({}, mk, {outcome:x.outcome, total, max, scores, fix, changed:change});
+  const mx=Object.assign({}, mk, {outcome:x.outcome, total, max, scores, fix, fixBefore, changed:change});
+  if(toC) rec.fixBefore=fixBefore;
   delete mx.redo; delete mx.keep;
   const oldTip={}; (mk.improve||[]).forEach(y=>oldTip[y.n]=y.tip);
   mx.improve=qa.filter(q=>q.s<q.max).map(q=>({n:q.n, s:q.s, max:q.max, tip:(q.note||oldTip[q.n]||defaultTip(q.type!=='MC'&&q.type!=='TF', q.a!=null&&String(q.a).trim()!=='')).slice(0,300)}));
