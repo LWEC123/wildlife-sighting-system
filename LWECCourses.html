@@ -2006,9 +2006,10 @@ function startStaff(){
 }
 let monTimer=null;
 // "All students" on the Student monitor (Zeriah, 30 Nov 2026): lists every student on every
-// programme with their progress on each of their unit standards. It is the monitor's default.
+// programme with their progress on each of their unit standards. Optional, NOT the default:
+// Zeriah (30 Nov 2026) wants the monitor to open on a unit standard with the outcome grid, as before.
 // Course setup still needs one unit standard, so it keeps CID and never shows the All option.
-let MON_ALL=true;
+let MON_ALL=false;
 const ALL_COLOUR='#3a4149';
 function monAll(){ return MON_ALL && isMentor && !$('tab-monitor').hidden; }
 function fillStaffCourses(){
