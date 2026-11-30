@@ -136,6 +136,22 @@ export const POE_UNITS = {
   ],
   "items": [
    {
+    "id": "L-INDUCT",
+    "sec": 1,
+    "kind": "learner",
+    "form": "induct",
+    "title": "Learner induction (completed and signed online): attendance register",
+    "codes": []
+   },
+   {
+    "id": "A-INDUCT",
+    "sec": 1,
+    "kind": "assessor",
+    "form": "inductA",
+    "title": "Learner induction confirmed and countersigned by the facilitator",
+    "codes": []
+   },
+   {
     "id": "L-POPIA",
     "sec": 1,
     "kind": "learner",
@@ -626,6 +642,22 @@ export const POE_UNITS = {
   ],
   "items": [
    {
+    "id": "L-INDUCT",
+    "sec": 1,
+    "kind": "learner",
+    "form": "induct",
+    "title": "Learner induction (completed and signed online): attendance register",
+    "codes": []
+   },
+   {
+    "id": "A-INDUCT",
+    "sec": 1,
+    "kind": "assessor",
+    "form": "inductA",
+    "title": "Learner induction confirmed and countersigned by the facilitator",
+    "codes": []
+   },
+   {
     "id": "L-POPIA",
     "sec": 1,
     "kind": "learner",
@@ -1008,6 +1040,33 @@ export const POE_UNITS = {
 export const RATE5 = ['1 Poor', '2 Fair', '3 Good', '4 Very good', '5 Excellent'];
 
 export const POE_FORMS = {
+  induct: {who:'learner', scope:'prog', sec:1, title:'Learner induction', intro:'Read each point of your induction below. It takes about 10 minutes. When you understand everything, fill in the boxes and sign. Your signature is your entry in the induction attendance register.',
+    text:[
+      "The programme. Limpopo Wildlife Eco College (LWEC, Africa Expectation Safari's) is accredited by CATHSSETA (accreditation 613/P/00392/2022) to train and assess SAQA 71549. Each unit standard has 12 modules: a learner guide, a narrated video and a test per module, then a final assessment and your Portfolio of Evidence (PoE).",
+      "The learning portal. Modules open one at a time, in order. You watch the whole video, then do the module test. The next module opens when your assessor has marked your test competent. All material is view-only and carries your name; you may not copy or share it (your learner agreement).",
+      "How you are assessed. Assessment is competency-based: you are Competent or Not Yet Competent. You need at least 70% in both the multiple-choice part and the written part of a test. Your registered assessor marks every test and makes every decision; an AI tool only suggests marks to the assessor.",
+      "Your Portfolio of Evidence. Everything is done online: no paper or printer is needed. Each module has a to-do list. You sign forms on the screen with your finger or mouse, and upload photos, videos and documents (up to 500 MB per file).",
+      "Practical and workplace. You do workplace activities with a supervisor or mentor, keep the Field Logbook, and guide real tourists while your assessor observes you. Your assessment plan gives the dates and the place.",
+      "If you are Not Yet Competent. You get written feedback within 7 days and an agreed action plan. You keep your multiple-choice mark and redo only the written part, or give more evidence, at least 7 days later.",
+      "Appeals. If you disagree with a decision, first discuss it with your assessor within 7 days, then lodge the online appeal form within 14 days. An independent assessor or moderator decides within 14 days. Unresolved appeals go to CATHSSETA.",
+      "Moderation and certificates. A registered moderator checks the assessments. When you are competent on all the required credits, CATHSSETA verifies the results, they are recorded on the National Learners' Records Database, and your certificate is issued.",
+      "Safety on field work. Follow every safety briefing and instruction. Never approach dangerous animals, never walk alone in the bush, report injuries at once, and tell your assessor about any medical condition (Learner profile form).",
+      "Your rights and duties. You have the right to fair and transparent assessment, support for a barrier to learning, and privacy (POPIA). You must hand in your own work, keep to the code of conduct and keep to your dates.",
+      "Getting help. Use the 💬 Help chat on the portal, or email limpopowt@gmail.com. Your assessor is there to help you."],
+    fields:[
+      {k:'idno', l:'Your ID number (or passport number)', t:'text', req:true},
+      {k:'how', l:'How did you do your induction?', t:'sel', o:['Online on the LWEC Learning Portal','In person at LWEC (Bandelierkop)','Both'], req:true},
+      {k:'date', l:'Date of your induction', t:'date', req:true},
+      {k:'q', l:'Anything you still have questions about? (optional: your assessor will answer)', t:'area'}],
+    sign:'I attended the LWEC learner induction and I understand each point above.'},
+  inductA: {who:'staff', scope:'prog', sec:1, title:'Learner induction: confirmed by the facilitator', needs:'induct',
+    intro:'Check the learner\'s induction above (ID number, date, how it was done and any questions), answer their questions, then countersign. Together the two signatures are the learner\'s line in the induction attendance register.',
+    fields:[
+      {k:'fac', l:'Facilitator (name and registration number)', t:'text', req:true},
+      {k:'venue', l:'Venue', t:'text', req:true},
+      {k:'date', l:'Date confirmed', t:'date', req:true},
+      {k:'qa', l:'Learner\'s questions answered (how, when)', t:'area'}],
+    sign:'I confirm that this learner completed the LWEC learner induction on the date shown.'},
   popia: {who:'learner', scope:'prog', sec:1, title:'POPIA consent', text:["I give Limpopo Wildlife Eco College (LWEC) permission to collect, keep and use my personal information (name, ID number, contact details, photos and videos of my assessments, test results and evidence) for my training, assessment and certification on SAQA 71549.", "I understand that LWEC may share this information only with CATHSSETA, the QCTO, SAQA (for the National Learners' Records Database), registered assessors and moderators, and as the law requires.", "I understand that LWEC keeps my records safely for at least five years, as the quality assurance bodies require, and that I may ask to see or correct my information at any time.", "I confirm that any clients, mentors or community members who appear in my photos, videos or recordings agreed to be recorded for my assessment."],
     sign:'I agree to the above (POPIA consent).'},
   cond: {who:'learner', scope:'prog', sec:1, title:'Learner code of conduct and disciplinary procedure', text:["I will act as an ambassador for South Africa and for LWEC: honest, courteous and professional with clients, hosts, staff and fellow learners.", "I will follow every safety briefing and instruction during field work and practicals, and I will not put myself or others at risk.", "I will respect nature, culture and heritage: no littering, collecting, feeding of animals, or disrespect of sacred places and customs.", "I will not use alcohol or drugs during training, field work or assessment.", "I will hand in only my own work, and I will not copy or share learning material or assessments.", "I understand that serious or repeated breaches may lead to my training being stopped."],

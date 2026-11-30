@@ -349,6 +349,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div class="statgrid" id="monStats"></div>
     <div class="btnrow">
       <button class="btn small ghost" onclick="exportCSV()">⬇️ Download as spreadsheet (CSV)</button>
+      <button class="btn small ghost" onclick="printInductReg()">📋 Induction attendance register (PDF)</button>
       <span class="sm">"Online now" means active on the course in the last 2 minutes. Time is only counted while a student is actually using the page (it stops after 10 idle minutes).</span>
     </div>
   </div>
@@ -3360,6 +3361,7 @@ function tsAssessedBy(uid, cid, A){
   const s=(A.rep||{}).sig; return !!(s && (s.uid===me.uid || samePerson(s.name, mine)));
 }
 const TS_WHY={
+  inductA:'The student signed the online induction. Your countersignature completes their line in the induction attendance register (CATHSSETA).',
   admin:'Section 1 of the PoE: confirms the ID, enrolment, agreement and entry requirements are on file. Signed once per student for the whole programme.',
   plan:'The student cannot accept the assessment plan (the pre-assessment meeting) until you sign it.',
   oral:'The student has finished the module tests. Record the oral questioning before you write the assessor report.',
@@ -3369,7 +3371,7 @@ const TS_WHY={
   mod:'The assessor has signed the report. Moderation confirms the decision before the result is final.',
   appealDec:'The student has lodged an appeal. Decide it within 14 days.'
 };
-const TS_LATER={plan:'once the student opens this unit standard', oral:'once the student has passed the module tests', obs:'once the student has passed the module tests', log:'once the student has passed the module tests', rep:'once the final test is competent, or the oral, observation and logbook records are signed', mod:'once the assessor has signed the report'};
+const TS_LATER={inductA:'once the student signs the online induction', plan:'once the student opens this unit standard', oral:'once the student has passed the module tests', obs:'once the student has passed the module tests', log:'once the student has passed the module tests', rep:'once the final test is competent, or the oral, observation and logbook records are signed', mod:'once the assessor has signed the report'};
 // Every form for one student on one unit standard: {now:[...], later:[...]}
 function tsItems(e, cid, roles){
   const u=poeUnit(cdef(cid).code); if(!u) return {now:[], later:[]};
@@ -3396,7 +3398,7 @@ function tsItems(e, cid, roles){
     if(started(F)){ row.why='You (or another staff member) started this form but it is not signed yet. '+row.why; if(F==='plan') row.urgent=true; now.push(row); return; }
     // A unit standard's plan is due once the student has opened that unit standard (the first one always).
     const begun= cid===PK || !!(S.prog[cid+'_'+uid]||{}).lastSeen || !!(S.prog[cid+'_'+uid]||{}).current || Object.values(ctx.res.passed||{}).some(Boolean);
-    const due= F==='admin' ? true : F==='plan' ? begun
+    const due= F==='admin' ? true : F==='inductA' ? !!((((ctx.LP||{}).f||{}).induct||{}).sig) : F==='plan' ? begun
       : ['oral','obs','log'].includes(F) ? finalStage
       : F==='rep' ? (st('T-SUMM')==='done' || ['oral','obs','log'].every(signed))
       : isMod ? signed('rep') : false;
@@ -3518,7 +3520,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   else if(fd.special==='log') h+=await logHtml(rec.v, ro, uid);
   else if(fd.special==='rep') h+=repHtml(rec.v, ro);
   else if(fd.special==='review'){ h+=reviewSnapHtml(rec.snap||reviewSnap(uid)); h+=fieldsHtml('pf-', fd.fields, rec.v||(sub?{}:{date:new Date().toISOString().slice(0,10)}), ro); }
-  if(fd.fields && !fd.special) h+=fieldsHtml('pf-', fd.fields, rec.v, ro);
+  if(fd.fields && !fd.special) h+=fieldsHtml('pf-', fd.fields, rec.v || inductDefaults(F, uid), ro);
   if(fd.after) h+=textBlock(fd.after);
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
@@ -3624,6 +3626,39 @@ window.wplaceRefill = ()=>{
   if(ta.value.trim() && ta.value!==ta.dataset.auto && !confirm('Replace the workplace schedule with a new one from the dates above? Your own changes in this box will be lost.')) return;
   ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value; wplaceSync();
 };
+/* Learner induction (CATHSSETA: induction attendance register). The learner completes and signs the
+   induction online (form induct); the facilitator countersigns it (form inductA). Empty forms open with
+   today's date, the learner's ID number from their profile, and the assessor's name and number. */
+function inductDefaults(F, uid){
+  const today=new Date().toISOString().slice(0,10);
+  if(F==='induct') return {date:today, idno:(profile&&profile.idno)||''};
+  if(F==='inductA'){ const a=assessor(), L=((SP.LP||{}).f||{}).induct, lv=(L&&L.v)||{};
+    return {fac:(a.name||profile.name||'')+(a.reg?' (reg. '+a.reg+')':''), venue: /person/i.test(lv.how||'')? 'LWEC, Bandelierkop (Limpopo)' : /both/i.test(lv.how||'')? 'LWEC Learning Portal (online) and LWEC, Bandelierkop' : 'LWEC Learning Portal (online)', date:today}; }
+  return undefined;
+}
+/* Induction attendance register for every student, printed or saved as PDF (Student monitor). */
+window.printInductReg = async ()=>{
+  toast('Putting the induction register together…');
+  const list=S.enrol.filter(e=>!isOwnWork(e) && (!STAFF_PROG || progOf(e)===STAFF_PROG)).slice().sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email)));
+  const g=async (c,k)=>{ try{ const x=await getDoc(doc(db,c,k)); return x.exists()?x.data():{}; }catch(err){ return {}; } };
+  const rows=await Promise.all(list.map(async e=>{ const [u,L,A]=await Promise.all([g('users',e.uid), g('poeL',poeKey('prog',e.uid)), g('poeA',poeKey('prog',e.uid))]);
+    return {e, u, l:(L.f||{}).induct||{}, a:(A.f||{}).inductA||{}}; }));
+  const sg=s=> s? (s.png?'<img src="'+esc(s.png)+'" style="height:26px;display:block;">':'')+'<span style="font-size:7.5pt;">'+esc(s.name||'')+'<br>'+fmtDT(s.at)+'</span>' : '<i>Not signed</i>';
+  const done=rows.filter(r=>r.l.sig), open=rows.filter(r=>!r.l.sig);
+  const topics=(formDef('induct').text||[]).map(t=>t.split('.')[0]);
+  let h='<div class="pr-page"><div class="pr-h"><img src="icons/lwec-logo.png" style="height:50px;"><h1>Learner induction attendance register</h1><div class="sub">'+esc(PROVIDER)+'</div></div>'
+    +'<table class="pr"><tr><th style="width:22%">Programme</th><td>'+esc(STAFF_PROG? PROGS[STAFF_PROG].name : 'All programmes on the LWEC Learning Portal')+'</td></tr>'
+    +'<tr><th>Induction topics covered</th><td>'+topics.map((t,i)=>(i+1)+'. '+esc(t)).join(' · ')+'</td></tr>'
+    +'<tr><th>Method</th><td>Each learner works through the induction on the LWEC Learning Portal (or in person), confirms the date and their ID number, and signs online. The facilitator then checks it, answers any questions, and countersigns. The full induction text and both signatures are in each learner\'s PoE, section 1.</td></tr></table>'
+    +'<table class="pr" style="margin-top:4mm;"><tr><th>#</th><th>Learner</th><th>ID number</th><th>Date</th><th>Venue / how</th><th>Learner signature</th><th>Facilitator</th><th>Facilitator signature</th></tr>'
+    +done.map((r,i)=>{ const lv=r.l.v||{}, av=r.a.v||{}; return '<tr><td>'+(i+1)+'</td><td>'+esc(r.u.name||r.e.name||r.e.email)+'</td><td>'+esc(lv.idno||r.u.idno||'')+'</td><td>'+esc(lv.date||'')+'</td><td>'+esc(av.venue||lv.how||'')+'</td><td>'+sg(r.l.sig)+'</td><td>'+esc(av.fac||'')+'</td><td>'+sg(r.a.sig)+'</td></tr>'; }).join('')
+    +'</table>'
+    +(open.length? '<h3 style="margin-top:5mm;">Not inducted yet ('+open.length+')</h3><p class="prnote">'+open.map(r=>esc(r.u.name||r.e.name||r.e.email)).join(' · ')+'</p>' : '')
+    +'<p style="margin-top:3mm;font-size:8.5pt;">Compiled from the LWEC Learning Portal on '+new Date().toLocaleString('en-ZA')+'. Online signatures were made by the signed-in account shown, with the date and time recorded by the server.</p></div>';
+  $('slips').innerHTML=h;
+  await Promise.all([...document.querySelectorAll('#slips img')].map(i=>i.complete?0:new Promise(r=>{ i.onload=i.onerror=r; setTimeout(r,8000); })));
+  window.print();
+};
 /* Administration documents on file: the ticks fill in by themselves (poe-admin.js).
    Sources: (1) files in the learner's evidence file on the portal (any unit standard);
    (2) the learner's folder in 09 STUDENTS on the office computer: only the file NAMES are read,
@@ -3642,6 +3677,10 @@ function adminSetup(uid, saved){
   const ev=(S.evidence||[]).filter(x=>x.uid===uid).map(x=>({name:x.name||'', where:'portal evidence file'+(x.us?' ('+usLabel(x.us)+')':''), title:x.title||''}));
   const evf=adminFind(ev.map(x=>({name:x.name+' '+x.title, where:x.where, file:x.name||x.title})));
   adminApply(evf);
+  // the online induction: the learner's signature is their entry in the induction attendance register
+  const ind=((SP.LP||{}).f||{}).induct;
+  const indA=((SP.AP||{}).f||{}).inductA;
+  if(ind && ind.sig) adminApply({induct:[{name:'Online induction', file:'Learner induction signed online '+fmtDT(ind.sig.at)+(indA&&indA.sig? ', countersigned by '+(indA.sig.name||'the facilitator')+' '+fmtDT(indA.sig.at) : ', not countersigned yet'), where:'portal PoE, section 1'}]});
   // (2) the computer folder: straight away when this browser already has permission
   if(window.showDirectoryPicker) savedRoot().then(async h=>{ if(h && PF && PF.adm && await h.queryPermission({mode:'read'})==='granted') adminScanRoot(h); });
   adminSrcShow(saved);
@@ -3979,7 +4018,7 @@ window.printPoE = async uid=>{
 
   // 1. Learner administration
   if(U){
-    let b=prForm('popia', LP.popia)+prForm('cond', LP.cond)+prForm('needs', LP.needs);
+    let b=prForm('induct', LP.induct)+prForm('inductA', AP.inductA)+prForm('popia', LP.popia)+prForm('cond', LP.cond)+prForm('needs', LP.needs);
     b+='<h3>Administration documents on file</h3>'+(AP.admin&&AP.admin.v? '<table class="pr">'+formDef('admin').fields.map(f=>'<tr><th>'+esc(f.l)+'</th><td>'+(AP.admin.v[f.k]?'✔ On file'+((AP.admin.v.src||{})[f.k]?'<br><span style="font-size:8.5pt;">'+esc(AP.admin.v.src[f.k])+'</span>':''):'Not on file')+'</td></tr>').join('')+'</table>'+sigHtml(AP.admin.sig,'NOT SIGNED') : '<p class="prnote">Not checked yet.</p>');
     h+=prPage('1. Learner administration', sub, b);
   }

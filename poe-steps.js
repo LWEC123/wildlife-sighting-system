@@ -14,7 +14,7 @@
 
 const W = {t:'watch', ico:'🎬', what:'Watch the whole video', how:'Below, under 🎬 Module video.', when:'First'};
 const T = {t:'test', ico:'📝', what:'Do the test and hand it in', how:'Below. Answer on screen, then press Hand in for marking.', when:'After the video'};
-const START = {t:'items', ids:['L-POPIA','L-COND','L-NEEDS','L-SELF'], labels:['Privacy (POPIA)','Code of conduct','About me','Self-check'], ico:'✍️', what:'Sign your 4 start-up forms',
+const START = {t:'items', ids:['L-INDUCT','L-POPIA','L-COND','L-NEEDS','L-SELF'], labels:['Induction','Privacy (POPIA)','Code of conduct','About me','Self-check'], ico:'✍️', what:'Sign your 5 start-up forms',
   how:'Press each button, fill in, sign with your finger.', when:'Before you start'};
 const PLAN = {t:'items', ids:['L-PLAN'], ico:'🤝', what:'Accept your assessment plan',
   how:'Your assessor makes the plan. You read it and sign.', when:'When your assessor sends it'};
