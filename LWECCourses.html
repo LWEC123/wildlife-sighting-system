@@ -1679,7 +1679,7 @@ setInterval(()=>{
 function scoreBox(mk){
   if(!mk || mk.total==null) return '';
   const pct=mk.max? Math.round(mk.total/mk.max*100) : 0;
-  return '<p class="note" style="margin-top:6px;"><b>Test score: '+mk.total+' / '+mk.max+' ('+pct+'%)</b>'+(mk.ver?' · version '+esc(mk.ver):'')+'</p>'
+  return '<p class="note" style="margin-top:6px;"><b>Test score: '+mk.total+' / '+mk.max+' ('+pct+'%)</b>'+(mk.ver?' · version '+esc(mk.ver):'')+(mk.att?' · attempt '+esc(mk.att):'')+(mk.scores?' (online test question numbers)':'')+'</p>'
     +(mk.scores? '<div class="sm">'+Object.keys(mk.scores).sort((a,b)=>a-b).map(n=>'Q'+n+': '+mk.scores[n].s+'/'+mk.scores[n].max).join(' · ')+'</div>' : '');
 }
 
@@ -1812,10 +1812,17 @@ async function fillMark(c, uid, m, att){
         const key= q.type==='MC'? esc(k.answer||'')+') '+esc(q.options[LETTERS.indexOf(k.answer)]||'') : q.type==='TF'? esc(k.answer||'') : '';
         return '<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;max-width:260px;">'+esc(q.text)+'</td><td>'+shown+(au!=null?(au?' ✔':' ✘'):'')+'</td><td class="sm" style="white-space:pre-wrap;">'+key+(k.memo?(key?'<br>':'')+'Memo: '+esc(k.memo):'')+'</td>'
           +'<td style="white-space:nowrap;"><input id="sc-'+id+'-'+q.n+'" data-w="'+(q.type==='WRITTEN'?1:0)+'" type="number" min="0" max="'+q.marks+'" step="0.5" value="'+(MV['sc-'+id+'-'+q.n]!=null? MV['sc-'+id+'-'+q.n] : au!=null?au:'')+'" style="width:70px;" oninput="window.MV[this.id]=this.value;sumMark(\''+id+'\')"> / '+q.marks+'</td></tr>'; }).join('')
-      +'</table></div>'+(d.only? '<p class="sm">Resit of the <b>'+d.only+'</b> part only. Kept from the attempt before: '+(d.only==='written'? 'multiple choice '+d.keep.mc.s+'/'+d.keep.mc.max : 'written '+d.keep.wr.s+'/'+d.keep.wr.max)+'.</p>' : '')
+      +'</table></div>'+oldSheetsNote(c,uid,m,d.attempt.startedAt)+(d.only? '<p class="sm">Resit of the <b>'+d.only+'</b> part only. Kept from the attempt before: '+(d.only==='written'? 'multiple choice '+d.keep.mc.s+'/'+d.keep.mc.max : 'written '+d.keep.wr.s+'/'+d.keep.wr.max)+'.</p>' : '')
       +'<p class="note" style="margin-top:6px;" data-pass="'+(d.paper.pass||70)+'" data-keep="'+esc(d.only? JSON.stringify(d.only==='written'? {mc:d.keep.mc} : {wr:d.keep.wr}) : '')+'" id="pass-'+id+'"><b>Total: <span id="tot-'+id+'"></span></b> · pass mark '+(d.paper.pass||70)+'% in <b>each</b> part<br><span id="parts-'+id+'"></span></p>'; });
     sumMark(id);
   }catch(e){ console.warn(e); box.innerHTML='<p class="note">Could not load the online test ('+esc(e.code||e.message)+').</p>'; }
+}
+// Files uploaded before this attempt started belong to an earlier attempt or the PowerPoint visual
+// test, whose question numbers differ from the online test (Reynhardt van Vuuren, 30 Nov 2026).
+function oldSheetsNote(c,uid,m,started){
+  const t=tsMs(started); if(!t) return '';
+  const old=(S.evidence||[]).filter(v=>v.uid===uid && v.kind==='sheet' && v.mid===m && v.cid===c && ms(v.at) && ms(v.at)<t);
+  return old.length? '<p class="note" style="margin-top:6px;">⚠️ <b>'+old.map(v=>esc(v.name)).join(', ')+'</b> '+(old.length>1?'were':'was')+' uploaded before this attempt started ('+esc(fmtDT(started))+'). '+(old.length>1?'They belong':'It belongs')+' to an earlier attempt or the PowerPoint visual test, so the question numbers may not match this test. The AI does not use '+(old.length>1?'them':'it')+'.</p>' : '';
 }
 window.sumMark = id=>{
   let t=0, mx=0; document.querySelectorAll('[id^="sc-'+id+'-"]').forEach(i=>{ t+=+i.value||0; mx+=+i.max||0; });
