@@ -44,6 +44,16 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .row>div{flex:1 1 200px;}
 .btn{display:inline-block; border:none; border-radius:999px; padding:11px 22px; font-weight:700; font-size:.92rem; cursor:pointer; background:var(--gold); color:var(--green-deep); text-decoration:none;}
 .btn.secondary{background:var(--green); color:#fff;}
+/* Each unit standard has its own colour (Course setup bar, upload button and progress), so staff see which one they are uploading to. */
+#staffBar{background:var(--us,var(--green)); color:#fff; display:flex; align-items:center; gap:10px; flex-wrap:wrap; transition:background .3s;}
+#staffBar b{color:#fff !important;}
+#staffBar select{flex:1; min-width:200px; border:3px solid #fff; font-weight:700; color:var(--us,var(--green));}
+#staffBar .uspill{background:#fff; color:var(--us,var(--green));}
+#bulkBtn{background:var(--us,var(--green)); color:#fff;}
+#bulkBtn.busy{opacity:.6; cursor:not-allowed !important;}
+.uspill{display:inline-block; background:var(--us,var(--green)); color:#fff; font-weight:800; border-radius:999px; padding:2px 10px; margin-right:6px; white-space:nowrap;}
+#bulkNote{display:inline-block; border-left:6px solid var(--us,var(--green)); padding-left:8px; font-weight:700; color:var(--us,var(--green)); font-size:.9rem;}
+#bulkNote:empty{border:none; padding:0;}
 .btn.ghost{background:transparent; border:1.5px solid var(--green); color:var(--green);}
 .btn.danger{background:#fff; border:1.5px solid var(--danger); color:var(--danger);}
 .btn.small{padding:7px 14px; font-size:.8rem;}
@@ -317,6 +327,7 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
 <div class="card" id="staffBar" hidden>
   <b style="color:var(--green-deep);">Unit standard:</b>
   <select id="stCourse" onchange="pickStaffCourse(this.value)"></select>
+  <span class="uspill" id="stPill"></span>
 </div>
 
 <!-- ================= STAFF: MONITOR ================= -->
@@ -396,7 +407,7 @@ td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
     <p class="note">Give each module a title and add each file. Students only ever receive the links of modules they've unlocked. <b>Never paste a link to an assessor memo here.</b></p>
     <div class="callout"><b>Protected files:</b> anything uploaded here can only be opened by signed-in students of this qualification, inside the portal. Guides, presentations and tests must be <b>PDF</b> so students can view them without downloading (they see their name and email across every page). Videos must be <b>.mp4</b> so watching is tracked. The learner answer sheet may be Word: students download it to fill in. Pasted links to other websites (OneDrive, YouTube) are not protected.</div>
     <div class="callout"><b>Fastest way:</b> click <b>📂 Upload the whole course folder</b> and choose the unit standard's folder (e.g. <i>US 335815 - Conduct a guided biome experience</i>) on your computer. The portal matches every guide, presentation, video, test and learner answer sheet to its module by the M01, M02… file names, uses the PDF versions in <i>06 Portal PDFs</i> where they exist, uploads them, and saves the course. Anything in an Assessor, CONF or memo folder, and the Facilitator and Assessor Guide, is skipped automatically.
-      <div class="btnrow"><label class="btn secondary" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div></div>
+      <div class="btnrow"><label class="btn secondary" id="bulkBtn" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<span id="bulkBtnUs"></span><input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div></div>
     <div class="row">
       <div><label>Course title</label><input id="setTitle"></div>
       <div style="flex:0 1 160px;"><label>Number of modules</label><input id="setN" type="number" min="1" max="40"></div>
@@ -1982,8 +1993,29 @@ function startStaff(){
 let monTimer=null;
 function fillStaffCourses(){
   const sel=$('stCourse'), ids=courseIds(true);
-  sel.innerHTML=ids.map(c=>'<option value="'+c+'"'+(c===CID?' selected':'')+'>'+esc(cdef(c).title)+(cdef(c).published===false?' (hidden from students)':'')+'</option>').join('');
+  sel.innerHTML=ids.map(c=>'<option value="'+c+'"'+(c===CID?' selected':'')+' style="color:'+usColour(c)+';font-weight:700;">● '+esc(cdef(c).title)+(cdef(c).published===false?' (hidden from students)':'')+'</option>').join('');
+  sel.disabled=BULK_BUSY; paintCourse();
 }
+// One colour per unit standard (all pass white-text contrast of 6:1 or better). Unknown ones get a stable colour from the spare list.
+const US_COLOURS={ us335815:'#1f6b3f', us335802:'#8a3b12', us335799:'#1b5e8a', us335801:'#6a2c91', us335803:'#9c2d55', us335814:'#0f6466',
+  us246740:'#6e5200', us255914:'#a8271b', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417' };
+const US_SPARE=['#5b3a7a','#7a2e2e','#245e5e','#3d4f8a','#80460f'];
+function usColour(cid){ cid=String(cid||'').toLowerCase(); if(US_COLOURS[cid]) return US_COLOURS[cid]; let h=0; for(const ch of cid) h=(h*31+ch.charCodeAt(0))>>>0; return US_SPARE[h%US_SPARE.length]; }
+function usNum(cid){ return 'US '+String(cid||'').replace(/^us/i,''); }
+function usPill(cid){ return '<span class="uspill" style="background:'+usColour(cid)+'">'+esc(usNum(cid))+'</span>'; }
+function paintCourse(){
+  if(!CID) return;
+  document.documentElement.style.setProperty('--us', usColour(CID));
+  if($('stPill')) $('stPill').textContent=usNum(CID);
+  if($('bulkBtnUs')) $('bulkBtnUs').textContent=' to '+usNum(CID);
+}
+let BULK_BUSY=false;
+// While a whole-folder upload runs, the unit standard can't be changed and closing the page asks first.
+function bulkLock(on){
+  BULK_BUSY=on; $('stCourse').disabled=on; $('bulkDir').disabled=on; $('bulkBtn').classList.toggle('busy',on);
+  $('stCourse').title= on? 'Locked while the course folder uploads.' : '';
+}
+window.addEventListener('beforeunload', e=>{ if(BULK_BUSY){ e.preventDefault(); e.returnValue=''; } });
 function listenModules(){
   if(modUnsub) modUnsub();
   const cid=CID; S.modules={};
@@ -2004,6 +2036,7 @@ function migrateLinks(cid, docs){
   });
 }
 window.pickStaffCourse = cid=>{
+  if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Change the unit standard when it has finished.'); fillStaffCourses(); return; }
   useCourse(cid); setupDirty=false; listenModules(); fillStaffCourses(); $('stuPoe').hidden=true;
   renderMonitor(); if(!$('tab-setup').hidden) renderSetup();
 };
@@ -2789,31 +2822,38 @@ window.bulkUpload = async inp=>{
     const key=m+'|'+k; if(!best[key] || r>best[key].r) best[key]={f,m,k,r};
   });
   const plan=Object.values(best).sort((a,b)=>(a.m==='all'?-1:0)-(b.m==='all'?-1:0) || a.m.localeCompare(b.m));
-  const note=$('bulkNote');
+  const note=$('bulkNote'), cid=CID, pill=usPill(cid); let last='';
+  const say=(t,html)=>{ last=html? t : esc(t); note.innerHTML=pill+last; };
   if(!plan.length && !otests.length){
-    note.innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ No course files found in that folder ('+files.length+' files looked at). Choose the folder that holds 01 Guides, 02 Slides, 03 Videos, 04 Tests and 05 Answers.</span>';
+    say('<span style="color:var(--danger);font-weight:700;">⚠️ No course files found in that folder ('+files.length+' files looked at). Choose the folder that holds 01 Guides, 02 Slides, 03 Videos, 04 Tests and 05 Answers.</span>', true);
     return;
   }
   const count=k=>plan.filter(x=>x.k===k).length, pdfs=plan.filter(x=>/\.pdf$/i.test(x.f.name)).length;
-  note.textContent='Found '+plan.length+' files: '+count('guide')+' guide, '+count('slides')+' presentations, '+count('video')+' videos, '+count('test')+' tests, '+count('sheet')+' answer sheets ('+pdfs+' as PDF).';
+  say('Found '+plan.length+' files: '+count('guide')+' guide, '+count('slides')+' presentations, '+count('video')+' videos, '+count('test')+' tests, '+count('sheet')+' answer sheets ('+pdfs+' as PDF).');
   const total=plan.reduce((a,x)=>a+x.f.size,0)||1;
-  if(!confirm('Upload '+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return;
+  // Folder named for another unit standard (e.g. "US 8460 ..." while US 8440 is chosen)? Ask before uploading.
+  const folder=((files[0]&&files[0].webkitRelativePath)||'').split('/')[0], fm=folder.match(/US\s*_?(\d{4,6})/i);
+  if(fm && 'us'+fm[1]!==cid && !confirm('⚠️ Check the unit standard!\n\nThe folder "'+folder+'" looks like US '+fm[1]+', but you are uploading to '+usNum(cid)+' ('+course.title+').\n\nClick Cancel, then choose the right unit standard at the top. Click OK only if this really is the right folder.')) { say('Cancelled: nothing uploaded.'); return; }
+  if(!confirm('Upload to '+usNum(cid)+'\n\n'+plan.length+' files ('+fmtSize(total)+') for '+course.title+(otests.length?', and import '+otests.length+' online test file(s)':'')+'?'+(skipped.length?'\n\nSkipped (kept off the website): '+skipped.length+' assessor/memo files.':'')+'\n\nKeep this page open until it finishes.')) return;
+  bulkLock(true);
+  try{
   let done=0, ok=0, failed=null;
   for(const x of plan){
     const path='course/'+CID+'/'+(x.m==='all'?'shared':x.m)+'/'+x.k+'_'+rnd()+'_'+safeName(x.f.name);
     try{
       const task=uploadBytesResumable(sref(storage,path), x.f, {contentType:typeOf(x.f)||'application/octet-stream'});
-      await new Promise((res,rej)=>task.on('state_changed', t=>{ $('bulkNote').textContent='Uploading '+x.f.name+' ('+Math.round((done+t.bytesTransferred)/total*100)+'% of everything)'; }, rej, res));
+      await new Promise((res,rej)=>task.on('state_changed', t=>{ say('Uploading to '+usNum(cid)+': '+x.f.name+' ('+Math.round((done+t.bytesTransferred)/total*100)+'% of everything)'); }, rej, res));
       (x.m==='all'? setupMids(CID) : [x.m]).forEach(m=>{ const el=$('st-'+m+'-'+x.k); if(el) el.value='storage:'+path; });
       done+=x.f.size; ok++; setupDirty=true;
     }catch(e){ console.warn(e); failed=x.f.name+': '+(e.code||e.message); break; }
   }
   if(failed){
-    note.innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to Claude, or click Save course to keep what uploaded.</span>';
+    say('<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to Claude, or click Save course to keep what uploaded.</span>', true);
     return;
   }
-  note.textContent='✔ '+ok+' files uploaded. Saving the course…';
+  say('✔ '+ok+' files uploaded to '+usNum(cid)+'. Saving the course…');
   await saveSetup(true);
+  last=note.innerHTML.startsWith(pill)? note.innerHTML.slice(pill.length) : note.innerHTML;
   if(otests.length || tagKeyFile){
     const msgs=[]; let okT=0;
     if(tagKeyFile){ const k=parseTagKey(await tagKeyFile.text()); if(Object.keys(k).length){ try{ await setDoc(doc(db,'courses',CID), {tagkey:k}, {merge:true}); msgs.push(Object.keys(k).length+' outcome descriptions'); }catch(e){ msgs.push('⚠️ Tag_Key.txt not saved'); } } }
@@ -2823,8 +2863,9 @@ window.bulkUpload = async inp=>{
       try{ await saveTest(CID, x.m, t); S.modules[x.m]=Object.assign({}, S.modules[x.m]||{}, {otest:{vers:[...new Set([...((otOf(S.modules[x.m])||{}).vers||[]), t.ver])].sort(), time:t.time||0}}); okT++; }
       catch(e){ msgs.push('⚠️ '+esc(x.f.name)+': '+esc(e.code||e.message)); }
     }
-    note.innerHTML=esc(note.textContent)+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):'');
+    say(last+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):''), true);
   }
+  } finally { bulkLock(false); }
 };
 window.saveSetup = async (quiet)=>{
   const b=writeBatch(db), titles=(course.titles||[]).slice(0,NMODS), otitles={}; let bad='';
@@ -2849,10 +2890,10 @@ window.saveSetup = async (quiet)=>{
   try{
     await b.commit(); setupDirty=false;
     $('setNote').textContent='Saved '+new Date().toLocaleTimeString('en-ZA'); toast('Course saved.');
-    if(quiet===true){ const sm=setupMids(CID); $('bulkNote').textContent='✔ All done: '+sm.filter(m=>ITEMS.every(it=>val('st-'+m+'-'+it.k))).length+' of '+sm.length+' modules have all their files, and the course is saved.'; }
+    if(quiet===true){ const sm=setupMids(CID); $('bulkNote').innerHTML=usPill(CID)+esc('✔ All done: '+sm.filter(m=>ITEMS.every(it=>val('st-'+m+'-'+it.k))).length+' of '+sm.length+' modules have all their files, and the course is saved.'); }
     if(n!==NMODS || chChanged){ courses[CID]=Object.assign({}, courses[CID]||{}, {nmods:n, choice}); useCourse(CID); setTimeout(renderSetup,300); }
   }
-  catch(e){ toast('Could not save: '+e.code+' (only full mentors can change the course).'); if(quiet===true) $('bulkNote').innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ Files uploaded but the course could not be saved ('+esc(e.code||'')+').</span>'; }
+  catch(e){ toast('Could not save: '+e.code+' (only full mentors can change the course).'); if(quiet===true) $('bulkNote').innerHTML=usPill(CID)+'<span style="color:var(--danger);font-weight:700;">⚠️ Files uploaded but the course could not be saved ('+esc(e.code||'')+').</span>'; }
   $('setSave').disabled=false;
 };
 
