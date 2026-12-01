@@ -11861,7 +11861,7 @@ export const PRAC_MORE = {
      "An overview is given of the various skinning methods for different types of mounts.",
      "!Animals are skinned and/or caped using the correct method suited to the mount."
     ],
-    "prep": "Practise until you can do this without help: a suitable definition is given of the term \"trophy\" in line with applicable legislation., an overview is given of the various skinning methods for different types of mounts., animals are skinned and/or caped using the correct method suited to the mount. Practise caping on at least two animals with your mentor. Learn the cuts for a shoulder mount, a full mount and a flat skin."
+    "prep": "Practise every point in this row until you can do it without help. Practise caping on at least two animals with your mentor. Learn the cuts for a shoulder mount, a full mount and a flat skin."
    },
    {
     "codes": [
@@ -11875,7 +11875,7 @@ export const PRAC_MORE = {
      "The cleaning of the skull of a trophy is concluded according to prescribed procedures.",
      "Appropriate markings are placed on individual trophies as per relevant procedures."
     ],
-    "prep": "Practise until you can do this without help: the salting and chemical treatment of skins is completed according to relevant procedures., the cleaning of the skull of a trophy is concluded according to prescribed procedures., appropriate markings are placed on individual trophies as per relevant procedures. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms."
+    "prep": "Practise every point in this row until you can do it without help. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms."
    },
    {
     "codes": [
@@ -11889,7 +11889,7 @@ export const PRAC_MORE = {
      "A description is given of the correct procedures to follow in order to store trophies securely.",
      "Instructions are adhered to for the safe storage of trophies."
     ],
-    "prep": "Practise until you can do this without help: an outline is provided of precautions to be taken to ensure that trophies are safely stored., a description is given of the correct procedures to follow in order to store trophies securely., instructions are adhered to for the safe storage of trophies. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms.",
+    "prep": "Practise every point in this row until you can do it without help. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms.",
     "crit": true
    },
    {
@@ -11904,7 +11904,7 @@ export const PRAC_MORE = {
      "Pertinent documentation is completed to ensure compliance with relevant legislation applicable to the transportation and dispatching of animal trophies.",
      "!The Taxidermist is correctly briefed on client requirements in terms of preparation of and the dispatching of the trophy animal(s)."
     ],
-    "prep": "Practise until you can do this without help: legislation is complied with regards to the dispatch and transport of the trophy for export., pertinent documentation is completed to ensure compliance with relevant legislation applicable to the transportation and dispatching of animal trophies., the Taxidermist is correctly briefed on client requirements in terms of preparation of and the dispatching of the trophy animal(s). Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms."
+    "prep": "Practise every point in this row until you can do it without help. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms."
    },
    {
     "codes": [
@@ -11963,7 +11963,7 @@ export const PRAC_MORE = {
      "Every business transaction undertaken and agreement made with the client is honoured, reflecting adherence to principles of integrity, honesty and sound ethics.",
      "Client needs are addressed and satisfied according to industry standards and requirements."
     ],
-    "prep": "Practise until you can do this without help: the relationship between professional hunter and client is maintained according to industry standards and requirements., every business transaction undertaken and agreement made with the client is honoured, reflecting adherence to principles of integrity, honesty and sound ethics., client needs are addressed and satisfied according to industry standards and requirements. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
    },
    {
     "codes": [
@@ -11981,7 +11981,7 @@ export const PRAC_MORE = {
      "An explanation is given to the client of the impact of trophy hunting on genetic diversity within the area of operation.",
      "An outline is provided of how hunting is practised with referenced to principles of conservation ethics."
     ],
-    "prep": "Practise until you can do this without help: a Hunting experience is planned in order to meet the needs of the client as well as any applicable legal restrictions., a selection is made, in consultation with the client, of a weapon and ammunition suited to the hunting of the intended quarry., a description is presented to the client of the locality in which the hunt is to take place, with special reference to its most important physical features., an explanation is given to the client of the impact of trophy hunting on genetic diversity within the area of operation., an outline is provided of how hunting is practised with referenced to principles of conservation ethics. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
    },
    {
     "codes": [
@@ -11995,7 +11995,7 @@ export const PRAC_MORE = {
      "A fully equipped hunting vehicle is used to transport the hunting party and equipment to the location of the hunt.",
      "All equipment is stored and safely transported from the location of the hunt."
     ],
-    "prep": "Practise until you can do this without help: appropriate use is made of all relevant hunting equipment., a fully equipped hunting vehicle is used to transport the hunting party and equipment to the location of the hunt., all equipment is stored and safely transported from the location of the hunt. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
    },
    {
     "codes": [
@@ -12011,7 +12011,7 @@ export const PRAC_MORE = {
      "An assessment is made of the minimum size of trophy of a specific species under both simulated and veldt conditions.",
      "!Rules and regulations are observed governing permissible hunting hours, the prohibition on the consumption of alcoholic beverages and ensuring the safety of every member of the hunting party."
     ],
-    "prep": "Practise until you can do this without help: the client is given a hunting experience in which the professional hunter demonstrates expertise in the application of relevant skills., measures are put in place to minimise the environmental impact of the hunt., an assessment is made of the minimum size of trophy of a specific species under both simulated and veldt conditions., rules and regulations are observed governing permissible hunting hours, the prohibition on the consumption of alcoholic beverages and ensuring the safety of every member of the hunting party. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -12028,7 +12028,7 @@ export const PRAC_MORE = {
      "!The carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner.",
      "Trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment, legal requirements and the requests of the client."
     ],
-    "prep": "Practise until you can do this without help: carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements., the carcass is field dressed for its intended use., the carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner., trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment, legal requirements and the requests of the client. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -12043,7 +12043,7 @@ export const PRAC_MORE = {
      "Administrative requirements are satisfied that relate to the conclusion of the hunt.",
      "!Steps are taken to ensure overall post-hunt safety."
     ],
-    "prep": "Practise until you can do this without help: post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention., administrative requirements are satisfied that relate to the conclusion of the hunt., steps are taken to ensure overall post-hunt safety. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -12107,7 +12107,7 @@ export const PRAC_MORE = {
      "The client is offered guidance and assistance, possibly even some basic guidelines in matters related to the shooting of animals.",
      "!The client is briefed on what to expect at every stage of the guided hunting experience."
     ],
-    "prep": "Practise until you can do this without help: the client is briefed within the context of safety in the hunting environment., the client is offered guidance and assistance, possibly even some basic guidelines in matters related to the shooting of animals., the client is briefed on what to expect at every stage of the guided hunting experience. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor.",
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor.",
     "crit": true
    },
    {
@@ -12122,7 +12122,7 @@ export const PRAC_MORE = {
      "!A system of hand signals to be used as communication medium in the field is explained to the client and personnel.",
      "!Communication is established and maintained with drivers and the carcass recovery team to ensure a smooth conclusion to the hunt."
     ],
-    "prep": "Practise until you can do this without help: tracking staff is briefed on the trophy quality of a particular animal, and on the requirements of the client., a system of hand signals to be used as communication medium in the field is explained to the client and personnel., communication is established and maintained with drivers and the carcass recovery team to ensure a smooth conclusion to the hunt. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor.",
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor.",
     "crit": true
    },
    {
@@ -12137,7 +12137,7 @@ export const PRAC_MORE = {
      "Relevant interactions to follow in the event that the personal safety of participants in the hunt is endangered, are explained to clients.",
      "Conflict situations, or situations that may lead to conflict, are identified and defused quickly with the skilful use of diplomacy and a reasoned approach."
     ],
-    "prep": "Practise until you can do this without help: the client is briefed on the relevant actions and interventions to follow in the event of a problem situation., relevant interactions to follow in the event that the personal safety of participants in the hunt is endangered, are explained to clients., conflict situations, or situations that may lead to conflict, are identified and defused quickly with the skilful use of diplomacy and a reasoned approach. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor."
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor."
    },
    {
     "codes": [
@@ -12151,7 +12151,7 @@ export const PRAC_MORE = {
      "Appropriate assistance is provided to the client in completing necessary administrative documentation.",
      "Assistance is provided to the client in rendering suitable taxidermy instructions."
     ],
-    "prep": "Practise until you can do this without help: an outline is presented of the administrative requirements that are to be met at every stage of a guided hunting experience., appropriate assistance is provided to the client in completing necessary administrative documentation., assistance is provided to the client in rendering suitable taxidermy instructions. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor."
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor."
    },
    {
     "codes": [
@@ -12209,7 +12209,7 @@ export const PRAC_MORE = {
      "Relevant sections of legislation pertaining to common law are explained with reference to their impact on the hunting industry.",
      "The Hunting Code of Conduct is followed closely during the course of the planning, preparation, conducting and conclusion of a guided hunting experience."
     ],
-    "prep": "Practise until you can do this without help: an outline is given of relevant sections of the law pertaining to property rights that will affect the hunting industry., relevant sections of legislation pertaining to common law are explained with reference to their impact on the hunting industry., the Hunting Code of Conduct is followed closely during the course of the planning, preparation, conducting and conclusion of a guided hunting experience. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
     "crit": true
    },
    {
@@ -12224,7 +12224,7 @@ export const PRAC_MORE = {
      "The basic principles of camp hygiene are explained as it applies to the rights of others.",
      "Vehicle shooting is practiced in a manner that ensures minimum disturbance to the environment and the rights of others."
     ],
-    "prep": "Practise until you can do this without help: explanations are offered on the positive and negative effects of the conduct of hunters on the hunting industry., the basic principles of camp hygiene are explained as it applies to the rights of others., vehicle shooting is practiced in a manner that ensures minimum disturbance to the environment and the rights of others. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
     "crit": true
    },
    {
@@ -12239,7 +12239,7 @@ export const PRAC_MORE = {
      "The correct equipment to use in a hunt is detailed as it relates to principles of a fair chase.",
      "An outline is given of ethical behaviour and respect toward the hunted animal that constitutes fair hunting practices."
     ],
-    "prep": "Practise until you can do this without help: the principles of a fair chase are outlined within the context of ethical hunting practices., the correct equipment to use in a hunt is detailed as it relates to principles of a fair chase., an outline is given of ethical behaviour and respect toward the hunted animal that constitutes fair hunting practices. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
     "crit": true
    },
    {
@@ -12254,7 +12254,7 @@ export const PRAC_MORE = {
      "Hunting practices in other countries are explained from the perspective of hunting traditions.",
      "Appropriate hunting traditions are observed on a hunting trip in order to maximise client satisfaction."
     ],
-    "prep": "Practise until you can do this without help: the origin of hunting traditions are explained within the context of the history of hunting as it applies to South Africa., hunting practices in other countries are explained from the perspective of hunting traditions., appropriate hunting traditions are observed on a hunting trip in order to maximise client satisfaction. Learn your association's Code of Conduct and write one example from your own hunts for each principle."
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle."
    },
    {
     "codes": [
@@ -12313,7 +12313,7 @@ export const PRAC_MORE = {
      "The minimum size of trophy of specific species are assessed under simulated field conditions.",
      "Trophy values of huntable indigenous wild animals are assessed in the field with reference to their size and quality."
     ],
-    "prep": "Practise until you can do this without help: methods of assessing the value of trophies are outlined with a view to practical application., the minimum size of trophy of specific species are assessed under simulated field conditions., trophy values of huntable indigenous wild animals are assessed in the field with reference to their size and quality. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
    },
    {
     "codes": [
@@ -12327,7 +12327,7 @@ export const PRAC_MORE = {
      "The ranking requirements are outlined for the method of measurement as per the Rowland Ward Measuring system.",
      "Supplementary information is given to indicate application of the measuring system."
     ],
-    "prep": "Practise until you can do this without help: an overview is provided on the origin and current status of the Rowland Ward Measuring System., the ranking requirements are outlined for the method of measurement as per the Rowland Ward Measuring system., supplementary information is given to indicate application of the measuring system. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
    },
    {
     "codes": [
@@ -12341,7 +12341,7 @@ export const PRAC_MORE = {
      "The ranking requirements are outlined for the method of measurement.",
      "Supplementary information is given to indicate application of the measuring system."
     ],
-    "prep": "Practise until you can do this without help: an overview is provided of the origin and current status of the Safari Club International Measuring System., the ranking requirements are outlined for the method of measurement., supplementary information is given to indicate application of the measuring system. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
    },
    {
     "codes": [
@@ -12355,7 +12355,7 @@ export const PRAC_MORE = {
      "An overview is given outlining the differences between various methods of measurement as it applies to the accurate recording of species.",
      "!Animals are correctly measured with the use of measuring equipment and the details are recorded as prescribed."
     ],
-    "prep": "Practise until you can do this without help: an outline is provided of the minimum requirements for each measuring method used within the context of accurate measurement and recording of species., an overview is given outlining the differences between various methods of measurement as it applies to the accurate recording of species., animals are correctly measured with the use of measuring equipment and the details are recorded as prescribed. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
    },
    {
     "codes": [
@@ -12414,7 +12414,7 @@ export const PRAC_MORE = {
      "The correct choice of ammunition is made for use with a specified calibre firearm.",
      "Guidance and assistance are provided to clients, as required, with regard to safety technical problems."
     ],
-    "prep": "Practise until you can do this without help: an outline is given of the calibres and ammunition used for specific animals and habitats., a selection is made of hunting weapon(s) and related equipment that is appropriate to the need identified for a hunt and satisfies legal and ethical requirements., the correct choice of ammunition is made for use with a specified calibre firearm., guidance and assistance are provided to clients, as required, with regard to safety technical problems. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
    },
    {
     "codes": [
@@ -12430,7 +12430,7 @@ export const PRAC_MORE = {
      "Solutions are devised and implemented to simple technical problems being experienced with hunting weapons.",
      "Emergency repairs and maintenance are carried out in respect of hunting weapons."
     ],
-    "prep": "Practise until you can do this without help: a complete exploded view of a hunting weapon is labelled to identify its component parts., a hunting weapon is assembled and disassembled within specified time deadlines., solutions are devised and implemented to simple technical problems being experienced with hunting weapons., emergency repairs and maintenance are carried out in respect of hunting weapons. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
    },
    {
     "codes": [
@@ -12444,7 +12444,7 @@ export const PRAC_MORE = {
      "!Firearms are correctly handled in the vehicle and in the veld during a hunt.",
      "!Firearms are correctly stored while the hunt is in progress."
     ],
-    "prep": "Practise until you can do this without help: safety procedures are meticulously followed in the handling of hunting weapons for purposes of hunting., firearms are correctly handled in the vehicle and in the veld during a hunt., firearms are correctly stored while the hunt is in progress. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log.",
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log.",
     "crit": true
    },
    {
@@ -12461,7 +12461,7 @@ export const PRAC_MORE = {
      "!An accurate shot is placed within the limited time allowed.",
      "!Hides are utilised proficiently."
     ],
-    "prep": "Practise until you can do this without help: sighting in of telescopes and open sights is performed to ensure correct use of a hunting weapon., the correct reaction is observed to the recoil of a firearm., an accurate shot is placed within the limited time allowed., hides are utilised proficiently. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
    },
    {
     "codes": [
@@ -12515,7 +12515,7 @@ export const PRAC_MORE = {
      "A detailed outline is provided of ways to identify game bird species present in a conservation area.",
      "The notion of \"huntability\" is defined with reference to the relevant legislation."
     ],
-    "prep": "Practise until you can do this without help: the most important distinguishing characteristics of plains game are identified by visual assessment in the field., a detailed outline is provided of ways to identify game bird species present in a conservation area., the notion of \"huntability\" is defined with reference to the relevant legislation. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
    },
    {
     "codes": [
@@ -12529,7 +12529,7 @@ export const PRAC_MORE = {
      "The behaviours of wild animals and their interactions with other species (as well as with their own) are correctly interpreted, with particular attention to the way the hunter should respond to these behaviours.",
      "Relevant criteria is applied in the wild animal selection process."
     ],
-    "prep": "Practise until you can do this without help: an outline is provided of all the habitats of the huntable wild animals within a conservation area., the behaviours of wild animals and their interactions with other species (as well as with their own) are correctly interpreted, with particular attention to the way the hunter should respond to these behaviours., relevant criteria is applied in the wild animal selection process. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
    },
    {
     "codes": [
@@ -12543,7 +12543,7 @@ export const PRAC_MORE = {
      "An explanation is given of the ways in which specific plant species are utilised by wild animals for the purpose of providing cover.",
      "Clarification is given on the effects of climate and habitat on the behaviour and distribution of wild animals."
     ],
-    "prep": "Practise until you can do this without help: an outline is provided of plants that are eaten by plains game species, along with an explanation of the animal's food preferences., an explanation is given of the ways in which specific plant species are utilised by wild animals for the purpose of providing cover., clarification is given on the effects of climate and habitat on the behaviour and distribution of wild animals. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
    },
    {
     "codes": [
@@ -12557,7 +12557,7 @@ export const PRAC_MORE = {
      "Data is recorded in a format appropriate to the context.",
      "The characteristics of wild animal populations are detailed with a view to managing the hunting enterprise."
     ],
-    "prep": "Practise until you can do this without help: data is collected on the populations and movements of huntable wild animals., data is recorded in a format appropriate to the context., the characteristics of wild animal populations are detailed with a view to managing the hunting enterprise. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
    },
    {
     "codes": [
@@ -12615,7 +12615,7 @@ export const PRAC_MORE = {
      "Prescribed procedures are followed in respect of CITES permit applications.",
      "Exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation."
     ],
-    "prep": "Practise until you can do this without help: huntable species of wild animals are categorised into the various schedules according to Provincial Nature Conservation Legislation., indigenous wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation., prescribed procedures are followed in respect of CITES permit applications., exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
    },
    {
     "codes": [
@@ -12633,7 +12633,7 @@ export const PRAC_MORE = {
      "Details are provided of minimum calibres and legal hunting weapons to be used in the hunting of wild and exotic animals.",
      "An outline is provided of the relevant sections of Nature Conservation legislation pertaining to professional hunters."
     ],
-    "prep": "Practise until you can do this without help: the framework of provincial Acts and Ordinances related to the hunting of wild or exotic animals is applied to ensure compliance., the provisions of provincial legislation pertaining to the hunting of wild or exotic animals are applied to the planning, preparation, conducting and conclusion of a guided hunting experience., indigenous and exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation., details are provided of minimum calibres and legal hunting weapons to be used in the hunting of wild and exotic animals., an outline is provided of the relevant sections of Nature Conservation legislation pertaining to professional hunters. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
    },
    {
     "codes": [
@@ -12647,7 +12647,7 @@ export const PRAC_MORE = {
      "An outline is provided of the process for applying for relevant hunting weapons licences.",
      "Procedures are explained for obtaining permission for the temporary importation, conveyance and storage of weapons and ammunition in camp."
     ],
-    "prep": "Practise until you can do this without help: the legal parameters of the Firearms Control Act and other regulations are explained with reference to the professional hunter., an outline is provided of the process for applying for relevant hunting weapons licences., procedures are explained for obtaining permission for the temporary importation, conveyance and storage of weapons and ammunition in camp. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
    },
    {
     "codes": [
@@ -12709,7 +12709,7 @@ export const PRAC_MORE = {
      "Regularly providing information, to the work group, about identified hazards and the outcomes of risk assessment and risk control procedures",
      "Accurately and clearly explained, to the work group information about identified hazards and the outcomes of risk assessment and risk control procedures."
     ],
-    "prep": "Practise until you can do this without help: provide information to the work group about occupational health and safety and the organisation's occupational health and safety policies, procedures and programs., accurately and clearly explaining to the work group the relevant provisions of occupational health and safety legislation and codes of practice, providing to the work group, in a readily accessible manner, information on the organisation's occupational health and safety policies, procedures and programs, accurately and clearly explaining, to the work group, the organisation's occupational health and safety policies, procedures and programs., regularly providing information, to the work group, about identified hazards and the outcomes of risk assessment and risk control procedures, accurately and clearly explained, to the work group information about identified hazards and the outcomes of risk assessment and risk control procedures. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
    },
    {
     "codes": [
@@ -12723,7 +12723,7 @@ export const PRAC_MORE = {
      "Dealing with issues raised through consultation and making sure such issues are resolved promptly or referred to the appropriate personnel for resolution in accordance with workplace procedures for issue resolution",
      "Regularly and promptly communicate the outcomes of consultation over occupational health and safety issues to the work group."
     ],
-    "prep": "Practise until you can do this without help: implementing and monitoring organisational procedures for consultation over occupational health and safety issues, therefore ensuring that all members of the work group have the opportunity to contribute, dealing with issues raised through consultation and making sure such issues are resolved promptly or referred to the appropriate personnel for resolution in accordance with workplace procedures for issue resolution, regularly and promptly communicate the outcomes of consultation over occupational health and safety issues to the work group. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
    },
    {
     "codes": [
@@ -12733,7 +12733,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Identifying and reporting existing and potential hazards in the work area so that risk assessment and risk control procedures can be applied."
     ],
-    "prep": "Practise until you can do this without help: identifying and reporting existing and potential hazards in the work area so that risk assessment and risk control procedures can be applied. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
     "crit": true
    },
    {
@@ -12750,7 +12750,7 @@ export const PRAC_MORE = {
      "Identifying inadequacies in existing risk control measures in accordance with the hierarchy of control and reporting results to designated personnel",
      "Identifying inadequacies in resource allocation for implementation of risk control measures and reporting results to designated personnel."
     ],
-    "prep": "Practise until you can do this without help: implementing work procedures to control risks and monitoring work group to ensure that such procedures are adhered to, monitoring existing risk control measures and reporting results regularly in accordance with workplace procedures, identifying inadequacies in existing risk control measures in accordance with the hierarchy of control and reporting results to designated personnel, identifying inadequacies in resource allocation for implementation of risk control measures and reporting results to designated personnel. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
     "crit": true
    },
    {
@@ -12765,7 +12765,7 @@ export const PRAC_MORE = {
      "Investigating hazardous events to identify their cause in accordance with investigation procedures",
      "Implementing control measures to prevent recurrence and minimise risks of hazardous events, based on the hierarchy of control, within the scope of responsibilities and competencies or alternatively referred to designated personnel for implementation."
     ],
-    "prep": "Practise until you can do this without help: implementing workplace procedures for dealing with hazardous events are whenever necessary to ensure that prompt control action is taken, investigating hazardous events to identify their cause in accordance with investigation procedures, implementing control measures to prevent recurrence and minimise risks of hazardous events, based on the hierarchy of control, within the scope of responsibilities and competencies or alternatively referred to designated personnel for implementation. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
     "crit": true
    },
    {
@@ -12778,7 +12778,7 @@ export const PRAC_MORE = {
      "Accurately identifying occupational health and safety training needs by specifying the gaps between occupational health and safety competencies required and those held by work group members.",
      "Making arrangements for fulfilling identified occupational health and safety training needs in both on and off-the-job training programs in consultation with relevant parties."
     ],
-    "prep": "Practise until you can do this without help: accurately identifying occupational health and safety training needs by specifying the gaps between occupational health and safety competencies required and those held by work group members., making arrangements for fulfilling identified occupational health and safety training needs in both on and off-the-job training programs in consultation with relevant parties. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
    },
    {
     "codes": [
@@ -12790,7 +12790,7 @@ export const PRAC_MORE = {
      "Accurately and legibly completing occupational health and safety records for work area in accordance with workplace requirements for occupational health and safety records and legal requirements for the maintenance of records of occupational injury and disease.",
      "Using aggregate information from the area's occupational health and safety records to identify hazards and monitor risk control procedures within work area according to organisational procedures and within scope of responsibilities and competencies."
     ],
-    "prep": "Practise until you can do this without help: accurately and legibly completing occupational health and safety records for work area in accordance with workplace requirements for occupational health and safety records and legal requirements for the maintenance of records of occupational injury and disease., using aggregate information from the area's occupational health and safety records to identify hazards and monitor risk control procedures within work area according to organisational procedures and within scope of responsibilities and competencies. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
    },
    {
     "codes": [
@@ -12844,7 +12844,7 @@ export const PRAC_MORE = {
      "Preparation (coach, toilets, time)",
      "Documentation (tickets passports)."
     ],
-    "prep": "Practise until you can do this without help: check customer arrival and departure information and note accurately, with prompt implementation of any action required to deal with alterations required in schedule., preparation (coach, toilets, time), documentation (tickets passports). Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
    },
    {
     "codes": [
@@ -12856,7 +12856,7 @@ export const PRAC_MORE = {
      "Establish an individual as well as a group relationship on arrival.",
      "Adapt to customer's cultural background."
     ],
-    "prep": "Practise until you can do this without help: greet customers in a manner, which encourages feelings of goodwill towards the self, the organisation and South Africa in general., establish an individual as well as a group relationship on arrival., adapt to customer's cultural background. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
    },
    {
     "codes": [
@@ -12868,7 +12868,7 @@ export const PRAC_MORE = {
      "Follow the correct procedures for the arrival and departure of customers.",
      "Provide information on local area."
     ],
-    "prep": "Practise until you can do this without help: offer customers friendly and efficient assistance to facilitate arrival and departure to enhance their tourist experience., follow the correct procedures for the arrival and departure of customers., provide information on local area. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
    },
    {
     "codes": [
@@ -12884,7 +12884,7 @@ export const PRAC_MORE = {
      "Security and safety points with regards to jewellery, electronics, passports, and traveller's cheques.",
      "Tipping."
     ],
-    "prep": "Practise until you can do this without help: provide technical information., luggage handling., forex opportunities., vAT claim procedures., malaria., security and safety points with regards to jewellery, electronics, passports, and traveller's cheques., tipping. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
    },
    {
     "codes": [
@@ -12894,7 +12894,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Communicate effectively to create solutions for any problems that may arise."
     ],
-    "prep": "Practise until you can do this without help: communicate effectively to create solutions for any problems that may arise. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
    },
    {
     "codes": [
@@ -12904,7 +12904,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Reflect on own performance and identify possible areas for self-improvement."
     ],
-    "prep": "Practise until you can do this without help: reflect on own performance and identify possible areas for self-improvement. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
    },
    {
     "codes": [
@@ -12958,7 +12958,7 @@ export const PRAC_MORE = {
      "Participation in discussions, debates or negotiations is appropriate to the purpose and topic. Participation is consistent with the formality of procedures and contributes to meaningful interaction between participants.",
      "Responses to the ways others express themselves are sensitive to differing socio-cultural contexts."
     ],
-    "prep": "Practise until you can do this without help: contributions to group work are appropriate to the task and nature of the group, and promote effective communication and teamwork., interviews successfully establish a relationship appropriate to the context, and provide a non-threatening opportunity for participants to share information., participation in formal meetings is appropriate to the purpose and context of the meeting. Participation is consistent with meeting procedures and contributes to the achievement of meeting objectives., participation in discussions, debates or negotiations is appropriate to the purpose and topic. Participation is consistent with the formality of procedures and contributes to meaningful interaction between participants., responses to the ways others express themselves are sensitive to differing socio-cultural contexts. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -12976,7 +12976,7 @@ export const PRAC_MORE = {
      "Visual aids are appropriate to topic and context, and enhance the presentation and the transfer of information and understanding.",
      "Techniques are used to maintain continuity and interaction."
     ],
-    "prep": "Practise until you can do this without help: key words/signs, pace and pause, stress, volume and intonation or sign size, pace, rhythm and non-manual features (NMFs) are used in appropriate ways to reinforce the message., body language is appropriate to context and topic, and reinforces main ideas and points of view., formal communications are planned in writing/signing, and plans are detailed, complete, and realistic with respect to time allocation and content., visual aids are appropriate to topic and context, and enhance the presentation and the transfer of information and understanding., techniques are used to maintain continuity and interaction. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -12992,7 +12992,7 @@ export const PRAC_MORE = {
      "The implications of how the choice of language structures and features, specifically tone, register, style and point of view affect audience interpretations of spoken/signed texts are explained.",
      "Distortion of a contributor's position on a given issue is explored with specific reference to what has been selected and omitted."
     ],
-    "prep": "Practise until you can do this without help: facts and opinions are identified and distinguished., omission of necessary information is noted and addressed., the implications of how the choice of language structures and features, specifically tone, register, style and point of view affect audience interpretations of spoken/signed texts are explained., distortion of a contributor's position on a given issue is explored with specific reference to what has been selected and omitted. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13047,7 +13047,7 @@ export const PRAC_MORE = {
      "Own responses are confirmed and/or adapted after interaction with others when discussing a text.",
      "Evidence cited from texts in defence of a position is relevant."
     ],
-    "prep": "Practise until you can do this without help: listening/signing/reading/viewing strategies appropriate to the texts studied are adopted., key features of literary texts are identified and the role of each is explained., own responses are confirmed and/or adapted after interaction with others when discussing a text., evidence cited from texts in defence of a position is relevant. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13065,7 +13065,7 @@ export const PRAC_MORE = {
      "Responses to points of view in text are imaginative and an understanding of surface or embedded meaning in the text is reflected in presentations of own viewpoints.",
      "The way in which people respond differently to texts is explored and discussed."
     ],
-    "prep": "Practise until you can do this without help: the human experiences and values in texts are explored and explained., clues in the text about experiences and beliefs of the author are found and explained., a variety of texts are explored and explained in terms of social or personal relevance., responses to points of view in text are imaginative and an understanding of surface or embedded meaning in the text is reflected in presentations of own viewpoints., the way in which people respond differently to texts is explored and discussed. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13083,7 +13083,7 @@ export const PRAC_MORE = {
      "Own understanding of characterisation is justified.",
      "Selected literary texts are used as a basis for writing/signing in different formats and registers."
     ],
-    "prep": "Practise until you can do this without help: content is outlined and related to theme and character development., a good grasp of the significant ideas of the texts is demonstrated., use of certain stylistic devices is identified, and the effects created are described., own understanding of characterisation is justified., selected literary texts are used as a basis for writing/signing in different formats and registers. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13146,7 +13146,7 @@ export const PRAC_MORE = {
      "Writing/signing reflects a clear point of view with sound reasons and facts to support arguments and logical development of a clearly articulated premise.",
      "Research skills are evident in the way data and information relevant to the context is identified, located, selected and synthesised for inclusion in the final text."
     ],
-    "prep": "Practise until you can do this without help: the purpose for writing/signing, the target audience and the context are clear in relation to the learning task or activity., the text-type, style, and register selected are appropriate to audience, purpose and context., language appropriate to socio-cultural sensitivities is selected and used in an appropriate manner without compromising own values or arguments., writing/signing is well-structured and conveys its message clearly., critical thinking skills are used as strategies for planning., writing/signing reflects a clear point of view with sound reasons and facts to support arguments and logical development of a clearly articulated premise., research skills are evident in the way data and information relevant to the context is identified, located, selected and synthesised for inclusion in the final text. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13160,7 +13160,7 @@ export const PRAC_MORE = {
      "The use of paragraph conventions and links between paragraphs in texts, promotes coherence and cohesion in writing/signing. Their use is explained with reference to logical progression, cause and effect and/or contrast.",
      "The overall structure of a piece of writing/signing is controlled and the conclusion is clearly formulated."
     ],
-    "prep": "Practise until you can do this without help: meaning is clearly expressed through the use of a range of sentence structures, lengths and types., the use of paragraph conventions and links between paragraphs in texts, promotes coherence and cohesion in writing/signing. Their use is explained with reference to logical progression, cause and effect and/or contrast., the overall structure of a piece of writing/signing is controlled and the conclusion is clearly formulated. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13180,7 +13180,7 @@ export const PRAC_MORE = {
      "Inappropriate or potentially offensive language is identified and adapted/removed.",
      "Experimentation with different layouts and options for presentation is appropriate to the nature and purpose of the task."
     ],
-    "prep": "Practise until you can do this without help: writing/signing produced is appropriate to audience, purpose and context. Corrections are an improvement on the original., control of grammar, diction/clarity of sign, sentence and paragraph structure is checked and adapted for consistency., logical sequencing of ideas and overall unity are achieved through redrafting., there is clear evidence that major grammatical and linguistic errors are edited out in redrafts., inappropriate or potentially offensive language is identified and adapted/removed., experimentation with different layouts and options for presentation is appropriate to the nature and purpose of the task. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13248,7 +13248,7 @@ export const PRAC_MORE = {
      "Graphical representations and numerical summaries are consistent with the data, are clear and appropriate to the situation and target audience.",
      "Resolutions for the situation or issue are supported by the data and are validated in terms of the context."
     ],
-    "prep": "Practise until you can do this without help: situations or issues that can be dealt with through statistical methods are identified correctly., appropriate methods for collecting, recording and organising (data are used so as to maximise efficiency and ensure the resolution of a problem or issue., data sources and databases are selected in a manner that ensures the representativeness of the sample and the validity of resolutions., activities that could result in contamination of data are identified and explanations are provided of the effects of contaminated data., data is gathered using methods appropriate to the data type and purpose for gathering the data., data collection methods are used correctly., calculations and the use of statistics are correct., graphical representations and numerical summaries are consistent with the data, are clear and appropriate to the situation and target audience., resolutions for the situation or issue are supported by the data and are validated in terms of the context. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
+    "prep": "Practise every point in this row until you can do it without help. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
    },
    {
     "codes": [
@@ -13264,7 +13264,7 @@ export const PRAC_MORE = {
      "The results of experiments and simulations are interpreted correctly in terms of the real context.",
      "The outcomes of experiments and simulations are communicated clearly."
     ],
-    "prep": "Practise until you can do this without help: experiments and simulations are chosen and/or designed appropriately in terms of the situation to be modelled., predictions are based on validated experimental or theoretical probabilities., the results of experiments and simulations are interpreted correctly in terms of the real context., the outcomes of experiments and simulations are communicated clearly. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
+    "prep": "Practise every point in this row until you can do it without help. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
    },
    {
     "codes": [
@@ -13282,7 +13282,7 @@ export const PRAC_MORE = {
      "Predictions, conclusions and judgements are made on the basis of valid arguments and supporting data, statistics and probability models.",
      "Evaluations of the statistics identify potential sources of bias, errors in measurement, potential uses and misuses and their effects."
     ],
-    "prep": "Practise until you can do this without help: statistics generated from the data are interpreted meaningfully and interpretations are justified or critiqued., assumptions made in the collection or generation of data and statistics are defined or critiqued appropriately., tables, diagrams, charts and graphs are used or critiqued appropriately in the analysis and representation of data, statistics and probability values., predictions, conclusions and judgements are made on the basis of valid arguments and supporting data, statistics and probability models., evaluations of the statistics identify potential sources of bias, errors in measurement, potential uses and misuses and their effects. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
+    "prep": "Practise every point in this row until you can do it without help. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
    },
    {
     "codes": [
@@ -13329,7 +13329,7 @@ export const PRAC_MORE = {
      "Responses to, and interpretations of texts clearly derive from personal perspectives and insights, and are supported by strong personal points of view.",
      "Own arguments are supported with a simple range of reasons and facts relevant to the discussion."
     ],
-    "prep": "Practise until you can do this without help: use a variety of listening/reading/viewing strategies effectively., responses to, and interpretations of texts clearly derive from personal perspectives and insights, and are supported by strong personal points of view., own arguments are supported with a simple range of reasons and facts relevant to the discussion. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13347,7 +13347,7 @@ export const PRAC_MORE = {
      "Perceived ambiguities, nuances and complexities within the text are interpreted.",
      "Values, attitudes and beliefs embedded in texts are analysed."
     ],
-    "prep": "Practise until you can do this without help: analyse how listeners'/readers'/viewers' different backgrounds might influence the way they understand, interpret and evaluate a text., critical thinking skills are demonstrated by identifying the differences between explicit and implicit messages in texts., authors' use of stylistic devices, diction/sign production, phrasing and design features to help communicate ideas and to achieve particular effects are analysed and evaluated., perceived ambiguities, nuances and complexities within the text are interpreted., values, attitudes and beliefs embedded in texts are analysed. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13365,7 +13365,7 @@ export const PRAC_MORE = {
      "Knowledge of elements of drama is used to understand interpret and evaluate examples of the genre.",
      "Knowledge of elements of the film and/or TV feature/serial/soap opera is used to understand, interpret and evaluate examples of the genre."
     ],
-    "prep": "Practise until you can do this without help: knowledge of elements of the short story/folklore/short essays/signed narratives is used to understand, interpret and evaluate examples of the genre., knowledge of the elements of the novel/signed narrative are used to understand, interpret and evaluate examples of the genre., knowledge of the elements of poetry is used to understand, interpret and evaluate examples of the genre., knowledge of elements of drama is used to understand interpret and evaluate examples of the genre., knowledge of elements of the film and/or TV feature/serial/soap opera is used to understand, interpret and evaluate examples of the genre. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13385,7 +13385,7 @@ export const PRAC_MORE = {
      "Sufficient significant evidence from a text to support opinions and judgements is presented.",
      "Sources used in writing/signing are acknowledged and accurately recorded in format appropriate to the task or learning activity."
     ],
-    "prep": "Practise until you can do this without help: an understanding of the elements of a wide variety of literary texts is demonstrated through various writing/signing options., a judgement is advanced demonstrating a comprehensive grasp of the significant ideas of works or passages., literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and non-written forms and personal response is justified., own writing/signing is edited to improve grammar, style and content., sufficient significant evidence from a text to support opinions and judgements is presented., sources used in writing/signing are acknowledged and accurately recorded in format appropriate to the task or learning activity. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13438,7 +13438,7 @@ export const PRAC_MORE = {
      "Interpretations of texts and insights are supported with a range of reasons and facts relevant to the discussion.",
      "Peer opinions are considered and own response confirmed or adapted as necessary."
     ],
-    "prep": "Practise until you can do this without help: a variety of listening/signing/reading/viewing strategies are used to extract meaning from texts., interpretations of texts and insights are supported with a range of reasons and facts relevant to the discussion., peer opinions are considered and own response confirmed or adapted as necessary. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13460,7 +13460,7 @@ export const PRAC_MORE = {
      "Knowledge of the elements of poetry is used to understand and interpret examples of the genre.",
      "Authors' techniques to help communicate ideas and to achieve particular effects are analysed."
     ],
-    "prep": "Practise until you can do this without help: find clues in texts that reveal values, attitudes or beliefs of authors., analyse how readers'/audiences' different backgrounds might influence the way they understand a text., knowledge of elements of drama is used to understand and interpret examples of the genre., knowledge of elements of the short story/folklore/short essays/signed narrative is used to understand and interpret examples of the genre., knowledge of the elements of the novel/narration/story are used to understand and interpret examples of the genre., knowledge of the elements of poetry is used to understand and interpret examples of the genre., authors' techniques to help communicate ideas and to achieve particular effects are analysed. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13482,7 +13482,7 @@ export const PRAC_MORE = {
      "Literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and/or non-written forms.",
      "Own writing/signing is edited to improve grammar, style and content."
     ],
-    "prep": "Practise until you can do this without help: the way characters are revealed is analysed., the plot is outlined and related to the theme., setting and background are described., personal interpretation of selected passages is given., relevant evidence from a text to support opinions and judgements is presented., literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and/or non-written forms., own writing/signing is edited to improve grammar, style and content. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13539,7 +13539,7 @@ export const PRAC_MORE = {
      "Writing/signing on personal interests is convincing in terms of issues and concerns addressed.",
      "The narrative voice or register chosen is appropriate to context, purpose and audience."
     ],
-    "prep": "Practise until you can do this without help: imaginative texts are convincing, and appropriate to the topic and purpose., expository/factual texts are convincing and well developed with respect to clearly articulated transactional purposes, using fully developed paragraphs and resulting in a unified text., writing/signing on personal interests is convincing in terms of issues and concerns addressed., the narrative voice or register chosen is appropriate to context, purpose and audience. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13553,7 +13553,7 @@ export const PRAC_MORE = {
      "Devices are employed to create particular rhythmic or tonal effects.",
      "Stylistic devices that enhance meaning are used effectively."
     ],
-    "prep": "Practise until you can do this without help: points in argument are logically and deliberately sequenced to build up to a convincing conclusion., devices are employed to create particular rhythmic or tonal effects., stylistic devices that enhance meaning are used effectively. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13569,7 +13569,7 @@ export const PRAC_MORE = {
      "Layout, spelling, punctuation, appropriate SASL structures (such as non-manual features) and syntax are checked for accuracy and readability. Major grammatical and linguistic errors are identified and changes made as required.",
      "The completed text is checked against the purposes for writing/presenting to verify that these purposes have been satisfied."
     ],
-    "prep": "Practise until you can do this without help: text is checked for coherence, logical sequence and structure. Weaknesses and/or errors are identified and adjustments improve coherence and flow., information is rearranged in ways that promote interest in, and impact of, the text for a defined purpose, target audience and context., layout, spelling, punctuation, appropriate SASL structures (such as non-manual features) and syntax are checked for accuracy and readability. Major grammatical and linguistic errors are identified and changes made as required., the completed text is checked against the purposes for writing/presenting to verify that these purposes have been satisfied. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
    },
    {
     "codes": [
@@ -13626,7 +13626,7 @@ export const PRAC_MORE = {
      "A comparison is made between the public relations and marketing functions.",
      "An explanation is given of the ways in which public relations, communication and marketing integrate in support of strategic intent."
     ],
-    "prep": "Practise until you can do this without help: an explanation is given of the public relations function in an organisation., an explanation is given of the marketing function in an organisation., a comparison is made between the public relations and marketing functions., an explanation is given of the ways in which public relations, communication and marketing integrate in support of strategic intent. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13640,7 +13640,7 @@ export const PRAC_MORE = {
      "A research tool is compiled to determine market attitude.",
      "The recorded results of the research are summarised for analysis."
     ],
-    "prep": "Practise until you can do this without help: an explanation is given of ways in which market attitudes can be measured., a research tool is compiled to determine market attitude., the recorded results of the research are summarised for analysis. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13654,7 +13654,7 @@ export const PRAC_MORE = {
      "The target groups for a promotion are identified in terms of their relevance.",
      "The media used to reach each target group is assessed to determine relevance and effectiveness."
     ],
-    "prep": "Practise until you can do this without help: an explanation is given of the objectives and elements of an effective promotion., the target groups for a promotion are identified in terms of their relevance., the media used to reach each target group is assessed to determine relevance and effectiveness. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13668,7 +13668,7 @@ export const PRAC_MORE = {
      "The appropriate activities for a promotion are selected with reasons why they are most suited.",
      "Administrative functions are carried out which support a promotion in accordance with organisational requirements."
     ],
-    "prep": "Practise until you can do this without help: a description is given of the methods and activities involved in promoting a product / service / organisation., the appropriate activities for a promotion are selected with reasons why they are most suited., administrative functions are carried out which support a promotion in accordance with organisational requirements. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13715,7 +13715,7 @@ export const PRAC_MORE = {
      "Describe typical ways that departments in a business are inter-dependant to ensure sustainable profit.",
      "Sales department dependant on marketing department; accounts dependant on administration."
     ],
-    "prep": "Practise until you can do this without help: describe typical ways that departments in a business are inter-dependant to ensure sustainable profit., sales department dependant on marketing department, accounts dependant on administration. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13726,7 +13726,7 @@ export const PRAC_MORE = {
      "Identify and locate the different facilities, departments and services of the organisation.",
      "Conference facilities."
     ],
-    "prep": "Practise until you can do this without help: identify and locate the different facilities, departments and services of the organisation., conference facilities. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13736,7 +13736,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Describe products and services provided by the organisation."
     ],
-    "prep": "Practise until you can do this without help: describe products and services provided by the organisation. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13746,7 +13746,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Encourage and record feedback received from customers and initiate service improvement."
     ],
-    "prep": "Practise until you can do this without help: encourage and record feedback received from customers and initiate service improvement. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13757,7 +13757,7 @@ export const PRAC_MORE = {
      "Maintain confidentiality of sensitive information and documents to protect customers & the business.",
      "Passports / ID documents; personal information of customers."
     ],
-    "prep": "Practise until you can do this without help: maintain confidentiality of sensitive information and documents to protect customers & the business., passports / ID documents, personal information of customers. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13767,7 +13767,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Understand and operate within given budgets."
     ],
-    "prep": "Practise until you can do this without help: understand and operate within given budgets. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13777,7 +13777,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Charge customers for services and process credit or cash sales in accordance with the accepted practice."
     ],
-    "prep": "Practise until you can do this without help: charge customers for services and process credit or cash sales in accordance with the accepted practice. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13787,7 +13787,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Issue invoices and receipts if necessary."
     ],
-    "prep": "Practise until you can do this without help: issue invoices and receipts if necessary. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
    },
    {
     "codes": [
@@ -13842,7 +13842,7 @@ export const PRAC_MORE = {
      "The habitats of the dangerous wild animals within a conservation area is outlined an explained.",
      "Dangerous wild animals are correctly identified in their natural habitats within a conservation area."
     ],
-    "prep": "Practise until you can do this without help: the most important distinguishing characteristics of dangerous game species is identified., the habitats of the dangerous wild animals within a conservation area is outlined an explained., dangerous wild animals are correctly identified in their natural habitats within a conservation area. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
    },
    {
     "codes": [
@@ -13858,7 +13858,7 @@ export const PRAC_MORE = {
      "A description is given of how the behaviours of dangerous wild animals are altered when they are wounded.",
      "!The behavioural characteristics and interactions of dangerous and wounded wild animals are correctly interpreted, and the correct response is demonstrated by the professional hunter."
     ],
-    "prep": "Practise until you can do this without help: the most important character traits and behaviours of dangerous wild animals are explained within the context of importance to the hunter., an explanation is given of the ways in which dangerous wild animals interact with other species, as well as with other members of their own species., a description is given of how the behaviours of dangerous wild animals are altered when they are wounded., the behavioural characteristics and interactions of dangerous and wounded wild animals are correctly interpreted, and the correct response is demonstrated by the professional hunter. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently.",
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently.",
     "crit": true
    },
    {
@@ -13873,7 +13873,7 @@ export const PRAC_MORE = {
      "The ways in which specific plant species are utilised by dangerous wild animals for purposes other than the provision of cover are described.",
      "Knowledge of the utilisation of flora by dangerous wild animals are incorporated in the planning, preparation, conducting and conclusion of a dangerous game hunting experience."
     ],
-    "prep": "Practise until you can do this without help: the ways in which specific plant species are utilised by dangerous wild animals for the purpose of providing cover are explained., the ways in which specific plant species are utilised by dangerous wild animals for purposes other than the provision of cover are described., knowledge of the utilisation of flora by dangerous wild animals are incorporated in the planning, preparation, conducting and conclusion of a dangerous game hunting experience. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
    },
    {
     "codes": [
@@ -13891,7 +13891,7 @@ export const PRAC_MORE = {
      "A description is given of the locality in which the hunt is to take place, with special reference to its most important physical features.",
      "A dangerous game hunt is planned and prepared to meet client needs and requirements to satisfaction."
     ],
-    "prep": "Practise until you can do this without help: relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of their requirements., a practical demonstration is given of marksmanship relevant to the intended dangerous game quarry., a selection is made of a weapon and ammunition suited to the hunting of the intended dangerous game quarry., a description is given of the locality in which the hunt is to take place, with special reference to its most important physical features., a dangerous game hunt is planned and prepared to meet client needs and requirements to satisfaction. Finish your written plan and itinerary in your workbook, walk or drive the route beforehand, time every stop and write a Plan B.",
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each.",
     "crit": true
    },
    {
@@ -13959,7 +13959,7 @@ export const PRAC_MORE = {
      "A selection is made of a weapon and ammunition suited to the hunting of the intended quarry.",
      "A description is given of the locality in which the hunt is to take place, with special reference to its most important physical features."
     ],
-    "prep": "Practise until you can do this without help: relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of legislative requirements., a practical demonstration is given of marksmanship relevant to the intended quarry., a selection is made of a weapon and ammunition suited to the hunting of the intended quarry., a description is given of the locality in which the hunt is to take place, with special reference to its most important physical features. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -13978,7 +13978,7 @@ export const PRAC_MORE = {
      "Measures are identified, explained and implemented to minimise the environmental impact of the planned hunt.",
      "Rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are adhered to in the execution of a recreational hunting experience."
     ],
-    "prep": "Practise until you can do this without help: an outline is provided of the behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt., an identification is made of the intended quarry as per the provided information., an explanation is given of methods suited to the pursuit of the intended quarry., measures are identified, explained and implemented to minimise the environmental impact of the planned hunt., rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are adhered to in the execution of a recreational hunting experience. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -13995,7 +13995,7 @@ export const PRAC_MORE = {
      "!A wounded animal (if applicable) is despatched swiftly and humanely in a manner reflecting sound ethical principles.",
      "!Steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
     ],
-    "prep": "Practise until you can do this without help: an indication is given of the vital areas of the anatomy of the quarry., a practical demonstration is provided of the accuracy with which vital areas are hit., a wounded animal (if applicable) is despatched swiftly and humanely in a manner reflecting sound ethical principles., steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -14012,7 +14012,7 @@ export const PRAC_MORE = {
      "!The carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner.",
      "Trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment and legal requirements."
     ],
-    "prep": "Practise until you can do this without help: carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements., a description is provided of the steps involved to field dress the carcass for its intended use., the carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner., trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment and legal requirements. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
    },
    {
     "codes": [
@@ -14026,7 +14026,7 @@ export const PRAC_MORE = {
      "An outline is provided of post-hunt administrative requirements that relate to necessary clerical duties.",
      "!Steps are taken to ensure overall post-hunt safety."
     ],
-    "prep": "Practise until you can do this without help: post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention., an outline is provided of post-hunt administrative requirements that relate to necessary clerical duties., steps are taken to ensure overall post-hunt safety. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -14041,7 +14041,7 @@ export const PRAC_MORE = {
      "The impact of hunting activities on the environment is discussed with special reference to nature conservation and the ecology of the area in which recreational hunting is practised.",
      "A description is given of the way in which the historical background (AC 6.1), relevant ethical principles and the potential impact on the environment and ecology (AC 6.2) inform the planning of a recreational hunting experience."
     ],
-    "prep": "Practise until you can do this without help: a brief history is provided of the activity of hunting to demonstrate the context(s) in which it has been practised., the impact of hunting activities on the environment is discussed with special reference to nature conservation and the ecology of the area in which recreational hunting is practised., a description is given of the way in which the historical background (AC 6.1), relevant ethical principles and the potential impact on the environment and ecology (AC 6.2) inform the planning of a recreational hunting experience. Prepare short explanations (one minute each) of the behaviour, ecology and landscape features on your route, linked to what guests can actually see."
+    "prep": "Practise every point in this row until you can do it without help. Prepare a two-minute talk on the history of hunting in South Africa and how hunting supports conservation on your hunting area, and link it to your hunt plan."
    },
    {
     "codes": [
@@ -14102,7 +14102,7 @@ export const PRAC_MORE = {
      "The client's wishes are factored into the planning of a guided dangerous game hunting experience.",
      "Appropriate selectivity is practiced by applying relevant criteria."
     ],
-    "prep": "Practise until you can do this without help: the wishes of the client are determined in respect of the dangerous game quarry to be hunted., the client's wishes are factored into the planning of a guided dangerous game hunting experience., appropriate selectivity is practiced by applying relevant criteria. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
    },
    {
     "codes": [
@@ -14120,7 +14120,7 @@ export const PRAC_MORE = {
      "Relevant measures are implemented in order to minimise the environmental impact of the hunt.",
      "Rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are applied."
     ],
-    "prep": "Practise until you can do this without help: an outline is provided of the appropriate weapon and ammunition, behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt., the suitable quarry is identified according to the provided variables., an explanation is given of methods suited to the pursuit of the intended quarry., relevant measures are implemented in order to minimise the environmental impact of the hunt., rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are applied. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently.",
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently.",
     "crit": true
    },
    {
@@ -14135,7 +14135,7 @@ export const PRAC_MORE = {
      "!A practical demonstration is provided of the accuracy with which vital areas are hit.",
      "!Steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
     ],
-    "prep": "Practise until you can do this without help: an indication of the vital areas of the anatomy of the quarry is provided., a practical demonstration is provided of the accuracy with which vital areas are hit., steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
     "crit": true
    },
    {
@@ -14150,7 +14150,7 @@ export const PRAC_MORE = {
      "The degree of client satisfaction achieved during the dangerous game hunt is evaluated.",
      "Suggestions are offered for the improvement of future guided dangerous game hunting experiences."
     ],
-    "prep": "Practise until you can do this without help: self-assessment is conducted to determine the degree of success achieved in the selection, pursuit and dispatch of a dangerous game quarry., the degree of client satisfaction achieved during the dangerous game hunt is evaluated., suggestions are offered for the improvement of future guided dangerous game hunting experiences. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
    },
    {
     "codes": [
@@ -14203,7 +14203,7 @@ export const PRAC_MORE = {
      "Definition includes naming the disabilities.",
      "Definition includes outlining the physical/intellectual, social, psychological and professional implications for people with disability."
     ],
-    "prep": "Practise until you can do this without help: a wide spectrum of physical & intellectual disabilities in South Africa are identified., definition includes naming the disabilities., definition includes outlining the physical/intellectual, social, psychological and professional implications for people with disability. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
    },
    {
     "codes": [
@@ -14214,7 +14214,7 @@ export const PRAC_MORE = {
      "Describe the causes of the physical and intellectual disability.",
      "Causes include the social and economic factors contributing to the prevalence of the disability in South Africa."
     ],
-    "prep": "Practise until you can do this without help: describe the causes of the physical and intellectual disability., causes include the social and economic factors contributing to the prevalence of the disability in South Africa. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
    },
    {
     "codes": [
@@ -14225,7 +14225,7 @@ export const PRAC_MORE = {
      "Identify the philosophy underpinning South African policy and legislation.",
      "The philosophy refers to the underlying values and principles."
     ],
-    "prep": "Practise until you can do this without help: identify the philosophy underpinning South African policy and legislation., the philosophy refers to the underlying values and principles. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
    },
    {
     "codes": [
@@ -14238,7 +14238,7 @@ export const PRAC_MORE = {
      "The challenges presented by working with workers who have special needs are identified.",
      "Own values and beliefs in relation to these challenges are outlined."
     ],
-    "prep": "Practise until you can do this without help: reflect on typical practices in South African workplaces., practices in the workplace are described., the challenges presented by working with workers who have special needs are identified., own values and beliefs in relation to these challenges are outlined. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
    },
    {
     "codes": [
@@ -14250,7 +14250,7 @@ export const PRAC_MORE = {
      "Possible issues and choices are reviewed.",
      "Adaptations to management and supervision practices are explained."
     ],
-    "prep": "Practise until you can do this without help: describe the implications for management and supervision., possible issues and choices are reviewed., adaptations to management and supervision practices are explained. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
    },
    {
     "codes": [
@@ -14294,7 +14294,7 @@ export const PRAC_MORE = {
      "Identify the structure and purpose of a wide range of teams across a wide range of workplaces and learning environments.",
      "Structure includes team organisation, working dynamics and culture."
     ],
-    "prep": "Practise until you can do this without help: identify the structure and purpose of a wide range of teams across a wide range of workplaces and learning environments., structure includes team organisation, working dynamics and culture. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
    },
    {
     "codes": [
@@ -14304,7 +14304,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Lead a team in planning and carrying out the roles and responsibilities required to work in a team in the workplace and learning environment."
     ],
-    "prep": "Practise until you can do this without help: lead a team in planning and carrying out the roles and responsibilities required to work in a team in the workplace and learning environment. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
    },
    {
     "codes": [
@@ -14315,7 +14315,7 @@ export const PRAC_MORE = {
      "Ability to describe and explain factors affecting particular teams.",
      "Evaluate two theories in terms of their ability to describe and explain factors affecting particular teams."
     ],
-    "prep": "Practise until you can do this without help: ability to describe and explain factors affecting particular teams., evaluate two theories in terms of their ability to describe and explain factors affecting particular teams. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
    },
    {
     "codes": [
@@ -14326,7 +14326,7 @@ export const PRAC_MORE = {
      "Ability to describe and explain the influence of organisational structure on team members & teams.",
      "Evaluate two theories in terms of their ability to describe and explain the influence of organisational structure on team members and teams."
     ],
-    "prep": "Practise until you can do this without help: ability to describe and explain the influence of organisational structure on team members & teams., evaluate two theories in terms of their ability to describe and explain the influence of organisational structure on team members and teams. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
    },
    {
     "codes": [
@@ -14336,7 +14336,7 @@ export const PRAC_MORE = {
     "ticks": [
      "Lead a team in reviewing the effectiveness of the team and the individual's participation in the team within workplace and learning environments."
     ],
-    "prep": "Practise until you can do this without help: lead a team in reviewing the effectiveness of the team and the individual's participation in the team within workplace and learning environments. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
    },
    {
     "codes": [
