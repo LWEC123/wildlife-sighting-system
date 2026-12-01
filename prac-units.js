@@ -1,7 +1,8 @@
-/* Generated 30 Nov 2026 from the course packages (Practical Observation Checklists and tag keys):
-   the observed practical for the Nature and Culture Site Guide unit standards. Public: NO memos here.
+/* Generated 30 Nov 2026 from the course packages (Practical Observation Checklists and tag keys), and 1 Dec 2026
+   from the SAQA unit standard documents for the remaining SAQA 71549 unit standards: the observed practical for the
+   Nature and Culture Site Guide unit standards and for SAQA 71549. Public: NO memos here.
    UNITS_MORE feeds POE_UNITS (poe-defs.js); PRAC_MORE feeds PRAC (prac-defs.js). Row i of PRAC_MORE[code].rows
-   belongs to UNITS_MORE[code].obs[i]. Regenerate with practical-assessment/gen_units.py. */
+   belongs to UNITS_MORE[code].obs[i]. Regenerate with practical-assessment/gen.py and gen71549.py. */
 export const UNITS_MORE = {
  "US335799": {
   "cid": "us335799",
@@ -2569,6 +2570,2026 @@ export const UNITS_MORE = {
    ]
   ],
   "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+ },
+ "US110009": {
+  "cid": "us110009",
+  "code": "US110009",
+  "type": "admin",
+  "noClient": true,
+  "title": "Manage administration records",
+  "credits": 4,
+  "nqf": 4,
+  "choice": "Workplace office",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Confidential information is defined and described for a specific organisation"
+   ],
+   [
+    "SO1-AC2",
+    "The system and procedures used for dealing with confidential information are explained with examples"
+   ],
+   [
+    "SO1-AC3",
+    "Documents are secured in an appropriate manner and within an agreed time frame"
+   ],
+   [
+    "SO1-AC4",
+    "Utmost care is taken to avoid compromising any relevant stakeholder"
+   ],
+   [
+    "SO2-AC1",
+    "A plan is presented to effectively control office stationery policies, procedures and strategies"
+   ],
+   [
+    "SO2-AC2",
+    "Plans are developed on how to monitor, maintain and improve stock levels in accordance with organisational requirements"
+   ],
+   [
+    "SO2-AC3",
+    "Effective shrinkage controls are developed and implemented for an organisation"
+   ],
+   [
+    "SO2-AC4",
+    "Accurate reports are produced reflecting stationery movements for a given period"
+   ],
+   [
+    "SO2-AC5",
+    "The control of the administration system and procedures is explained and applied to administer stationery effectively"
+   ],
+   [
+    "SO2-AC6",
+    "Documentation used for the control of stationery is explained to employees accurately and completely"
+   ],
+   [
+    "SO2-AC7",
+    "Stationery control procedures, systems and follow-up actions are evaluated and explained"
+   ],
+   [
+    "SO3-AC1",
+    "Contracted control measures are implemented and non-conformances are identified for reporting to the person with authority"
+   ],
+   [
+    "SO3-AC2",
+    "Non-conformances are recorded and corrective actions negotiated according to organisational requirements"
+   ],
+   [
+    "SO3-AC3",
+    "Reported non-conformance is handled according to organisational policies and procedures and duly recorded"
+   ],
+   [
+    "EEK1",
+    "Organisational policies, procedures and systems"
+   ],
+   [
+    "EEK2",
+    "Methods and techniques for controlling individuals"
+   ],
+   [
+    "EEK3",
+    "Stationery purchasing and distribution procedures and budget levels"
+   ],
+   [
+    "EEK4",
+    "Authorisation levels and individuals"
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems in co-ordinating and maintaining effective office procedures"
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others when controlling confidential information, stationery and individuals"
+   ],
+   [
+    "CCFO3",
+    "Collect, analyse, organise and critically evaluate information for the smooth operation of an office"
+   ],
+   [
+    "CCFO4",
+    "Communicate effectively while co-ordinating office procedures"
+   ],
+   [
+    "CCFO5",
+    "Use science and technology in the control of office stationery"
+   ],
+   [
+    "CCFO6",
+    "Understand the world as related systems: an ineffective office leads to poor productivity and image"
+   ]
+  ],
+  "obs": [
+   [
+    "Confidential information",
+    "SO1 AC1–AC4, CCFO1",
+    "Confidential information is defined and described for a specific organisation; the system and procedures used for dealing with confidential information are explained with examples; documents are secured in an appropriate manner and within an agreed time frame; utmost care is taken to avoid compromising any relevant stakeholder"
+   ],
+   [
+    "Stationery control",
+    "SO2 AC1–AC7, CCFO2",
+    "A plan is presented to effectively control office stationery policies, procedures and strategies; plans are developed on how to monitor, maintain and improve stock levels in accordance with organisational requirements; effective shrinkage controls are developed and implemented for an organisation; accurate reports are produced reflecting stationery movements for a given period; the control of the administration system and procedures is explained and applied to administer stationery effectively; documentation used for the control of stationery is explained to employees accurately and completely; stationery control procedures, systems and follow-up actions are evaluated and explained"
+   ],
+   [
+    "Control measures with individuals",
+    "SO3 AC1–AC3, CCFO3",
+    "Contracted control measures are implemented and non-conformances are identified for reporting to the person with authority; non-conformances are recorded and corrective actions negotiated according to organisational requirements; reported non-conformance is handled according to organisational policies and procedures and duly recorded"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK4, CCFO4–CCFO6",
+    "Shows the knowledge underpinning the work: organisational policies, procedures and systems, methods and techniques for controlling individuals, stationery purchasing and distribution procedures and budget levels, authorisation levels and individuals; communicate effectively while co-ordinating office procedures; use science and technology in the control of office stationery; understand the world as related systems: an ineffective office leads to poor productivity and image; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US335795": {
+  "cid": "us335795",
+  "code": "US335795",
+  "type": "legal",
+  "noClient": true,
+  "title": "Operate within the national and international legal tourism framework",
+  "credits": 4,
+  "nqf": 4,
+  "choice": "Tour or itinerary",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "A contractual agreement is defined and its legal requirements in tourism are explained with examples (agreement, capacity, intention, legality, possibility of performance, formalities, verbal and written, termination, breach, obligations)"
+   ],
+   [
+    "SO1-AC2",
+    "Legislative compliance issues for tourism and guiding are identified and explained with examples (guide and operator registration, permits for restricted areas, protected species, criminal law, road transport and public transport permits, OHS)"
+   ],
+   [
+    "SO1-AC3",
+    "The consequences of adjusting a sold tour itinerary (a legally binding contract) are explained from a legislative perspective"
+   ],
+   [
+    "SO1-AC4",
+    "The requirement for and completion of indemnity forms are explained from a legal perspective"
+   ],
+   [
+    "SO2-AC1",
+    "The customer protection framework is outlined for the main source markets of South African tourists (EU, USA, Canada, Asia, Australia, Middle East)"
+   ],
+   [
+    "SO2-AC2",
+    "\"Acts of God\" are identified and explained with examples in terms of their impact on contracts and itineraries"
+   ],
+   [
+    "SO2-AC3",
+    "The general conditions for changes and cancellations are identified and explained with examples"
+   ],
+   [
+    "SO2-AC4",
+    "Channels for redressing adverse incidents, complaints and grievances are identified and explained"
+   ],
+   [
+    "SO3-AC1",
+    "An itinerary is prepared in compliance with legislative requirements for the area of operation"
+   ],
+   [
+    "SO3-AC2",
+    "A control plan is compiled to monitor legal compliance during the service"
+   ],
+   [
+    "SO3-AC3",
+    "Products and services comply with the safety regulations of the area (national parks, nature reserves, driver rest periods, adventure activity procedures)"
+   ],
+   [
+    "CCFO1",
+    "Gather, organise, analyse and interpret the legislative framework for tourism and guiding"
+   ],
+   [
+    "CCFO2",
+    "Communicate legislative compliance requirements effectively"
+   ],
+   [
+    "CCFO3",
+    "See the operational environment as a set of related systems"
+   ]
+  ],
+  "obs": [
+   [
+    "Legislation and contracts",
+    "SO1 AC1–AC4, CCFO1",
+    "A contractual agreement is defined and its legal requirements in tourism are explained with examples (agreement, capacity, intention, legality, possibility of performance, formalities, verbal and written, termination, breach, obligations); legislative compliance issues for tourism and guiding are identified and explained with examples (guide and operator registration, permits for restricted areas, protected species, criminal law, road transport and public transport permits, OHS); the consequences of adjusting a sold tour itinerary (a legally binding contract) are explained from a legislative perspective; the requirement for and completion of indemnity forms are explained from a legal perspective"
+   ],
+   [
+    "Service provider and customer",
+    "SO2 AC1–AC4, CCFO2",
+    "The customer protection framework is outlined for the main source markets of South African tourists (EU, USA, Canada, Asia, Australia, Middle East); \"Acts of God\" are identified and explained with examples in terms of their impact on contracts and itineraries; the general conditions for changes and cancellations are identified and explained with examples; channels for redressing adverse incidents, complaints and grievances are identified and explained"
+   ],
+   [
+    "Legal compliance in operation",
+    "SO3 AC1–AC3, CCFO3",
+    "An itinerary is prepared in compliance with legislative requirements for the area of operation; a control plan is compiled to monitor legal compliance during the service; products and services comply with the safety regulations of the area (national parks, nature reserves, driver rest periods, adventure activity procedures)"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US335796": {
+  "cid": "us335796",
+  "code": "US335796",
+  "type": "interpret",
+  "noClient": false,
+  "title": "Apply interpretation skills to a guided experience",
+  "credits": 5,
+  "nqf": 4,
+  "choice": "Site and presentation topic",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Data is gathered on an identified tourism attraction from a broad range of printed and electronic resources"
+   ],
+   [
+    "SO1-AC2",
+    "Data is consolidated and contextualised for formal presentations, informal commentary and questions from a culturally diverse audience"
+   ],
+   [
+    "SO1-AC3",
+    "Provision is made for different cultural interpretations of a site and its history (dignity, contested perspectives, no stereotyping, careful wording)"
+   ],
+   [
+    "SO2-AC1",
+    "An interpretive presentation is delivered suited to the audience (structure, theme, interesting facts and anecdotes, keeps to time)"
+   ],
+   [
+    "SO2-AC2",
+    "Presentation equipment is used effectively"
+   ],
+   [
+    "SO2-AC3",
+    "Audience queries are answered with broad-minded sensitivity to culturally diverse groups"
+   ],
+   [
+    "SO2-AC4",
+    "The value and impact of the presentation are evaluated from the audience's perspective to improve future delivery"
+   ],
+   [
+    "SO3-AC1",
+    "Informal commentary is given on observed and unobserved aspects of a site and on client questions"
+   ],
+   [
+    "SO3-AC2",
+    "Commentary uses interpretation and communication skills (facts, story-telling, anecdotes, authentic, clear and audible)"
+   ],
+   [
+    "SO3-AC3",
+    "Insight into cultural and natural heritage is shown in the commentary"
+   ],
+   [
+    "SO3-AC4",
+    "A broad, unbiased perspective is given on sensitive matters (forced removals, contested sites, battle sites)"
+   ],
+   [
+    "EEK1",
+    "Microphone usage"
+   ],
+   [
+    "EEK2",
+    "Formal presentation methods"
+   ],
+   [
+    "EEK3",
+    "Informal commentary methods"
+   ],
+   [
+    "EEK4",
+    "Multi-cultural and multi-perspective methods"
+   ],
+   [
+    "EEK5",
+    "Question and answer techniques"
+   ],
+   [
+    "EEK6",
+    "Story-telling and anecdote methods"
+   ],
+   [
+    "EEK7",
+    "Interpretation with big groups"
+   ],
+   [
+    "EEK8",
+    "Interpretation with the hard of hearing and partially sighted"
+   ],
+   [
+    "EEK9",
+    "The Constitution, Bill of Rights, Global Code of Ethics for Tourism and heritage legislation"
+   ],
+   [
+    "EEK10",
+    "South Africa's cultural heritage"
+   ],
+   [
+    "EEK11",
+    "Interpretation methodologies"
+   ],
+   [
+    "EEK12",
+    "Presentation and communication techniques"
+   ],
+   [
+    "EEK13",
+    "A significant heritage site or period in the selected area"
+   ],
+   [
+    "EEK14",
+    "Landscape and natural heritage of the selected area"
+   ],
+   [
+    "EEK15",
+    "Living culture of the selected area"
+   ],
+   [
+    "CCFO1",
+    "Gather, analyse and evaluate information for interpretive presentations"
+   ],
+   [
+    "CCFO2",
+    "Communicate effectively in formal and informal talks"
+   ],
+   [
+    "CCFO3",
+    "Use presentation equipment (science and technology)"
+   ],
+   [
+    "CCFO4",
+    "Responsible citizenship: respect for the dignity of all peoples"
+   ]
+  ],
+  "obs": [
+   [
+    "Preparing the interpretation",
+    "SO1 AC1–AC3, CCFO1",
+    "Data is gathered on an identified tourism attraction from a broad range of printed and electronic resources; data is consolidated and contextualised for formal presentations, informal commentary and questions from a culturally diverse audience; provision is made for different cultural interpretations of a site and its history (dignity, contested perspectives, no stereotyping, careful wording)"
+   ],
+   [
+    "Formal presentation",
+    "SO2 AC1–AC4, CCFO2",
+    "An interpretive presentation is delivered suited to the audience (structure, theme, interesting facts and anecdotes, keeps to time); presentation equipment is used effectively; audience queries are answered with broad-minded sensitivity to culturally diverse groups; the value and impact of the presentation are evaluated from the audience's perspective to improve future delivery"
+   ],
+   [
+    "Informal commentary",
+    "SO3 AC1–AC4, CCFO3",
+    "Informal commentary is given on observed and unobserved aspects of a site and on client questions; commentary uses interpretation and communication skills (facts, story-telling, anecdotes, authentic, clear and audible); insight into cultural and natural heritage is shown in the commentary; a broad, unbiased perspective is given on sensitive matters (forced removals, contested sites, battle sites)"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK15, CCFO4",
+    "Shows the knowledge underpinning the work: microphone usage, formal presentation methods, informal commentary methods, multi-cultural and multi-perspective methods, question and answer techniques, story-telling and anecdote methods, interpretation with big groups, interpretation with the hard of hearing and partially sighted, the Constitution, Bill of Rights, Global Code of Ethics for Tourism and heritage legislation, south Africa's cultural heritage, interpretation methodologies, presentation and communication techniques, a significant heritage site or period in the selected area, landscape and natural heritage of the selected area, living culture of the selected area; responsible citizenship: respect for the dignity of all peoples; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+ },
+ "US335798": {
+  "cid": "us335798",
+  "code": "US335798",
+  "type": "roles",
+  "noClient": true,
+  "title": "Describe the role and function of role-players in the tourist guiding sector",
+  "credits": 5,
+  "nqf": 4,
+  "choice": "Area of operation",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "The role of government at national, provincial and local level in tourist guiding is described"
+   ],
+   [
+    "SO1-AC2",
+    "Legislation governing tourist guiding is explained (Tourism Second Amendment Act, provincial acts, national and provincial registrars of tourist guides)"
+   ],
+   [
+    "SO1-AC3",
+    "Public entities that use or regulate tourist guides are identified and their functions described"
+   ],
+   [
+    "SO2-AC1",
+    "Commercial providers are identified by the products and services they offer"
+   ],
+   [
+    "SO2-AC2",
+    "Types of commercial guiding application are described with their registration requirements"
+   ],
+   [
+    "SO3-AC1",
+    "Registration, permit, access, time and group-size requirements for guiding operations are explained"
+   ],
+   [
+    "SO3-AC2",
+    "Training requirements for guides are explained (first aid, professional development)"
+   ],
+   [
+    "CCFO1",
+    "Collect, analyse and organise information about role-players in the guiding sector"
+   ],
+   [
+    "CCFO2",
+    "Communicate effectively about the guiding sector"
+   ],
+   [
+    "CCFO3",
+    "Demonstrate understanding of the world as related systems (public and commercial role-players)"
+   ]
+  ],
+  "obs": [
+   [
+    "Public sector role-players",
+    "SO1 AC1–AC3, CCFO1",
+    "The role of government at national, provincial and local level in tourist guiding is described; legislation governing tourist guiding is explained (Tourism Second Amendment Act, provincial acts, national and provincial registrars of tourist guides); public entities that use or regulate tourist guides are identified and their functions described"
+   ],
+   [
+    "Commercial providers",
+    "SO2 AC1–AC2, CCFO2",
+    "Commercial providers are identified by the products and services they offer; types of commercial guiding application are described with their registration requirements"
+   ],
+   [
+    "Operational requirements",
+    "SO3 AC1–AC2, CCFO3",
+    "Registration, permit, access, time and group-size requirements for guiding operations are explained; training requirements for guides are explained (first aid, professional development)"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US262246": {
+  "cid": "us262246",
+  "code": "US262246",
+  "type": "camping",
+  "noClient": false,
+  "title": "Set up and operate a camping site",
+  "credits": 5,
+  "nqf": 4,
+  "choice": "Camp site",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Potential sites are identified and the necessary permits are obtained"
+   ],
+   [
+    "SO1-AC2",
+    "The environmental impact of the site is assessed"
+   ],
+   [
+    "SO1-AC3",
+    "Terrain risks are identified (water, fire, shelter, slope and hazards)"
+   ],
+   [
+    "SO1-AC4",
+    "A site is selected taking all factors into account"
+   ],
+   [
+    "SO2-AC1",
+    "Weather conditions are checked and precautions planned"
+   ],
+   [
+    "SO2-AC2",
+    "Logistics are planned (transport, permits, equipment, food, water and waste)"
+   ],
+   [
+    "SO2-AC3",
+    "All arrangements are concluded before departure"
+   ],
+   [
+    "SO3-AC1",
+    "The camp is set up to meet participant needs and safety"
+   ],
+   [
+    "SO3-AC2",
+    "Equipment is used and maintained according to manufacturer specifications"
+   ],
+   [
+    "SO3-AC3",
+    "Food is stored, prepared and cooked safely and water is treated"
+   ],
+   [
+    "SO3-AC4",
+    "Campsite behaviour is agreed with participants"
+   ],
+   [
+    "SO3-AC5",
+    "Minimum-impact practices are applied (campfires, waste, toilets, water sources)"
+   ],
+   [
+    "SO4-AC1",
+    "Participants are briefed on evacuation and emergency procedures"
+   ],
+   [
+    "SO4-AC2",
+    "The camp is dismantled with minimum impact"
+   ],
+   [
+    "SO4-AC3",
+    "Campfires are fully extinguished and the site rehabilitated"
+   ],
+   [
+    "SO4-AC4",
+    "Departure logistics are completed"
+   ],
+   [
+    "EEK1",
+    "Camping equipment types, use and care"
+   ],
+   [
+    "EEK2",
+    "Camp craft"
+   ],
+   [
+    "EEK3",
+    "Outdoor cooking and nutrition"
+   ],
+   [
+    "EEK4",
+    "Water sources, treatment and water safety"
+   ],
+   [
+    "EEK5",
+    "CPR and basic first aid"
+   ],
+   [
+    "EEK6",
+    "Hygiene and sanitation"
+   ],
+   [
+    "EEK7",
+    "Permits and regulations"
+   ],
+   [
+    "EEK8",
+    "Fire safety and campfire management"
+   ],
+   [
+    "EEK9",
+    "Weather interpretation"
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems in site selection and camp management"
+   ],
+   [
+    "CCFO2",
+    "Work effectively with participants and team members"
+   ],
+   [
+    "CCFO3",
+    "Collect, organise and evaluate information for planning"
+   ],
+   [
+    "CCFO4",
+    "Communicate effectively with participants"
+   ]
+  ],
+  "obs": [
+   [
+    "Site selection",
+    "SO1 AC1–AC4, CCFO1",
+    "Potential sites are identified and the necessary permits are obtained; the environmental impact of the site is assessed; terrain risks are identified (water, fire, shelter, slope and hazards); a site is selected taking all factors into account"
+   ],
+   [
+    "Logistics",
+    "SO2 AC1–AC3, CCFO2",
+    "Weather conditions are checked and precautions planned; logistics are planned (transport, permits, equipment, food, water and waste); all arrangements are concluded before departure"
+   ],
+   [
+    "Running the camp",
+    "SO3 AC1–AC5, CCFO3",
+    "The camp is set up to meet participant needs and safety; equipment is used and maintained according to manufacturer specifications; food is stored, prepared and cooked safely and water is treated; campsite behaviour is agreed with participants; minimum-impact practices are applied (campfires, waste, toilets, water sources)"
+   ],
+   [
+    "Concluding the camp",
+    "SO4 AC1–AC4, CCFO4",
+    "Participants are briefed on evacuation and emergency procedures; the camp is dismantled with minimum impact; campfires are fully extinguished and the site rehabilitated; departure logistics are completed"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK9",
+    "Shows the knowledge underpinning the work: camping equipment types, use and care, camp craft, outdoor cooking and nutrition, water sources, treatment and water safety, cPR and basic first aid, hygiene and sanitation, permits and regulations, fire safety and campfire management, weather interpretation; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+ },
+ "US262317": {
+  "cid": "us262317",
+  "code": "US262317",
+  "type": "adventure",
+  "noClient": false,
+  "title": "Lead participants through an outdoor recreation and adventure activity",
+  "credits": 10,
+  "nqf": 4,
+  "choice": "Adventure activity and route",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Technical skills for the activity are demonstrated competently"
+   ],
+   [
+    "SO1-AC2",
+    "Activity-specific equipment is selected and checked"
+   ],
+   [
+    "SO1-AC3",
+    "Skills are applied safely in the activity environment"
+   ],
+   [
+    "SO2-AC1",
+    "Participant experience and ability are assessed"
+   ],
+   [
+    "SO2-AC2",
+    "Novice participants are briefed on the activity"
+   ],
+   [
+    "SO2-AC3",
+    "Elementary techniques are demonstrated to participants"
+   ],
+   [
+    "SO2-AC4",
+    "Knowledge of the activity and environment is shared"
+   ],
+   [
+    "SO2-AC5",
+    "The activity is adapted to participant ability and conditions"
+   ],
+   [
+    "SO2-AC6",
+    "Participants are supported and encouraged throughout"
+   ],
+   [
+    "SO3-AC1",
+    "Correct use of safety equipment is demonstrated"
+   ],
+   [
+    "SO3-AC2",
+    "A safety briefing is given and participant understanding is checked"
+   ],
+   [
+    "SO3-AC3",
+    "Hazards are identified and managed"
+   ],
+   [
+    "SO3-AC4",
+    "Appropriate rescue techniques are demonstrated"
+   ],
+   [
+    "SO3-AC5",
+    "Safety is maintained throughout the activity"
+   ],
+   [
+    "EEK1",
+    "Rescue techniques"
+   ],
+   [
+    "EEK2",
+    "Activity equipment and its care"
+   ],
+   [
+    "EEK3",
+    "Activity techniques"
+   ],
+   [
+    "EEK4",
+    "Legal and operational requirements for the activity"
+   ],
+   [
+    "EEK5",
+    "Equipment specifications"
+   ],
+   [
+    "EEK6",
+    "Environmental care"
+   ],
+   [
+    "EEK7",
+    "The adventure tourism industry"
+   ],
+   [
+    "CCFO1",
+    "Work effectively with participants as a team"
+   ],
+   [
+    "CCFO2",
+    "Collect and evaluate information on conditions and participants"
+   ],
+   [
+    "CCFO3",
+    "Use science and technology (equipment) responsibly"
+   ]
+  ],
+  "obs": [
+   [
+    "Technical skills",
+    "SO1 AC1–AC3, CCFO1",
+    "Technical skills for the activity are demonstrated competently; activity-specific equipment is selected and checked; skills are applied safely in the activity environment"
+   ],
+   [
+    "Leading participants",
+    "SO2 AC1–AC6, CCFO2",
+    "Participant experience and ability are assessed; novice participants are briefed on the activity; elementary techniques are demonstrated to participants; knowledge of the activity and environment is shared; the activity is adapted to participant ability and conditions; participants are supported and encouraged throughout"
+   ],
+   [
+    "Participant safety",
+    "SO3 AC1–AC5, CCFO3",
+    "Correct use of safety equipment is demonstrated; a safety briefing is given and participant understanding is checked; hazards are identified and managed; appropriate rescue techniques are demonstrated; safety is maintained throughout the activity"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK7",
+    "Shows the knowledge underpinning the work: rescue techniques, activity equipment and its care, activity techniques, legal and operational requirements for the activity, equipment specifications, environmental care, the adventure tourism industry; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+ },
+ "US262320": {
+  "cid": "us262320",
+  "code": "US262320",
+  "type": "group",
+  "noClient": false,
+  "title": "Manage and organise groups",
+  "credits": 10,
+  "nqf": 4,
+  "choice": "Group and activity",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Logistical preparations are completed according to specified criteria and organisational requirements (travel, accommodation, food, medical, financial, clothing and personal items)"
+   ],
+   [
+    "SO1-AC2",
+    "Members of the group are received, introduced and welcomed on arrival (administration, registration, indemnity forms, orientation, special clothing and equipment)"
+   ],
+   [
+    "SO1-AC3",
+    "Safety, rules and codes of conduct are communicated so that the group's actions maintain physical, mental and emotional well-being"
+   ],
+   [
+    "SO1-AC4",
+    "A needs analysis is performed on individuals and the group as a whole"
+   ],
+   [
+    "SO1-AC5",
+    "Resources are discussed and made available as and when required"
+   ],
+   [
+    "SO2-AC1",
+    "Expectations of individuals and the group are determined and linked to the activities"
+   ],
+   [
+    "SO2-AC2",
+    "Functions to be completed by the group are explained and monitored"
+   ],
+   [
+    "SO2-AC3",
+    "Leaders and individuals needing support are identified through monitoring and observation"
+   ],
+   [
+    "SO2-AC4",
+    "Diverse needs are identified and responded to positively"
+   ],
+   [
+    "SO2-AC5",
+    "Group cohesion is developed through tasks needing communication and co-operation"
+   ],
+   [
+    "SO2-AC6",
+    "The team's ability to achieve tasks is assessed and related issues agreed (quality, methods, rules, safety, time limits)"
+   ],
+   [
+    "SO3-AC1",
+    "Individuals are encouraged to show initiative and leadership"
+   ],
+   [
+    "SO3-AC2",
+    "Respect is shown for attempts even if unsuccessful"
+   ],
+   [
+    "SO3-AC3",
+    "Group and individual needs are maintained by addressing imbalances"
+   ],
+   [
+    "SO3-AC4",
+    "Anti-social behaviour is addressed in advance and monitored throughout"
+   ],
+   [
+    "SO3-AC5",
+    "Activities and level of difficulty are evaluated for appropriateness"
+   ],
+   [
+    "SO3-AC6",
+    "Motivational principles are applied to keep cohesion and enthusiasm"
+   ],
+   [
+    "SO3-AC7",
+    "Rewards for participation are outlined to group members"
+   ],
+   [
+    "SO4-AC1",
+    "A safe and discreet channel is created for confidential discussion between participants and the leader"
+   ],
+   [
+    "SO4-AC2",
+    "Trust, openness, fair play and honesty are developed as soon as possible"
+   ],
+   [
+    "SO4-AC3",
+    "Humour is used appropriately"
+   ],
+   [
+    "SO4-AC4",
+    "Observations are shared regularly and progress discussed positively"
+   ],
+   [
+    "SO4-AC5",
+    "Informal and formal situations are created for communication"
+   ],
+   [
+    "SO5-AC1",
+    "Norms and ground rules are clearly communicated and applied fairly and consistently"
+   ],
+   [
+    "SO5-AC2",
+    "Group norms are allowed to develop organically but are monitored"
+   ],
+   [
+    "SO5-AC3",
+    "Stages of group development and group dynamics are recognised and used to build cohesion"
+   ],
+   [
+    "SO5-AC4",
+    "Negative and positive attitudes are addressed ethically and fairly"
+   ],
+   [
+    "SO5-AC5",
+    "Technical and practical problems are addressed adequately and timeously"
+   ],
+   [
+    "SO5-AC6",
+    "Personal and group issues are handled sensitively (negotiation, conflict resolution, motivation)"
+   ],
+   [
+    "SO5-AC7",
+    "Physical safety issues are dealt with immediately"
+   ],
+   [
+    "EEK1",
+    "Management skills"
+   ],
+   [
+    "EEK2",
+    "Organisational and logistical abilities"
+   ],
+   [
+    "EEK3",
+    "Group and team dynamics"
+   ],
+   [
+    "EEK4",
+    "Conflict resolution"
+   ],
+   [
+    "EEK5",
+    "Motivational techniques"
+   ],
+   [
+    "EEK6",
+    "Improvisation"
+   ],
+   [
+    "EEK7",
+    "Communication skills"
+   ],
+   [
+    "CCFO1",
+    "Solve problems when dealing with the differing needs of individuals"
+   ],
+   [
+    "CCFO2",
+    "Promote teamwork through tasks that need communication and co-operation"
+   ],
+   [
+    "CCFO3",
+    "Introduce self-evaluation methods for the group"
+   ],
+   [
+    "CCFO4",
+    "Develop communication in formal and informal situations"
+   ]
+  ],
+  "obs": [
+   [
+    "Organising the group",
+    "SO1 AC1–AC5, CCFO1",
+    "Logistical preparations are completed according to specified criteria and organisational requirements (travel, accommodation, food, medical, financial, clothing and personal items); members of the group are received, introduced and welcomed on arrival (administration, registration, indemnity forms, orientation, special clothing and equipment); safety, rules and codes of conduct are communicated so that the group's actions maintain physical, mental and emotional well-being; a needs analysis is performed on individuals and the group as a whole; resources are discussed and made available as and when required"
+   ],
+   [
+    "Managing functions and expectations",
+    "SO2 AC1–AC6, CCFO2",
+    "Expectations of individuals and the group are determined and linked to the activities; functions to be completed by the group are explained and monitored; leaders and individuals needing support are identified through monitoring and observation; diverse needs are identified and responded to positively; group cohesion is developed through tasks needing communication and co-operation; the team's ability to achieve tasks is assessed and related issues agreed (quality, methods, rules, safety, time limits)"
+   ],
+   [
+    "Motivating the group",
+    "SO3 AC1–AC7, CCFO3",
+    "Individuals are encouraged to show initiative and leadership; respect is shown for attempts even if unsuccessful; group and individual needs are maintained by addressing imbalances; anti-social behaviour is addressed in advance and monitored throughout; activities and level of difficulty are evaluated for appropriateness; motivational principles are applied to keep cohesion and enthusiasm; rewards for participation are outlined to group members"
+   ],
+   [
+    "Communication channels",
+    "SO4 AC1–AC5, CCFO4",
+    "A safe and discreet channel is created for confidential discussion between participants and the leader; trust, openness, fair play and honesty are developed as soon as possible; humour is used appropriately; observations are shared regularly and progress discussed positively; informal and formal situations are created for communication"
+   ],
+   [
+    "Resolving problems",
+    "SO5 AC1–AC7, CCFO1",
+    "Norms and ground rules are clearly communicated and applied fairly and consistently; group norms are allowed to develop organically but are monitored; stages of group development and group dynamics are recognised and used to build cohesion; negative and positive attitudes are addressed ethically and fairly; technical and practical problems are addressed adequately and timeously; personal and group issues are handled sensitively (negotiation, conflict resolution, motivation); physical safety issues are dealt with immediately"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK7",
+    "Shows the knowledge underpinning the work: management skills, organisational and logistical abilities, group and team dynamics, conflict resolution, motivational techniques, improvisation, communication skills; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+ },
+ "US335816": {
+  "cid": "us335816",
+  "code": "US335816",
+  "type": "adventure",
+  "noClient": false,
+  "title": "Conduct a guided adventure experience",
+  "credits": 8,
+  "nqf": 4,
+  "choice": "Adventure activity and route",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Terrain is selected to meet the group's skills and the expected outcomes (environment, hazards, weather)"
+   ],
+   [
+    "SO1-AC2",
+    "Resources are prepared (major equipment, tools, spares, repair and first-aid kits, PPE, transport of equipment)"
+   ],
+   [
+    "SO1-AC3",
+    "Administration and logistics are checked (permits, medical documents, indemnity forms, public liability insurance, passports, security, accommodation, cancellations)"
+   ],
+   [
+    "SO1-AC4",
+    "Safety precautions are explained in terms of procedures and resources (legislation, weather and light, risk, communication, navigation)"
+   ],
+   [
+    "SO1-AC5",
+    "Equipment serviceability inspections are conducted (routine deficiency checks on equipment, safety gear, first-aid and maintenance kits)"
+   ],
+   [
+    "SO2-AC1",
+    "Participants and support staff are briefed on rules, conditions and safety (route, emergencies, communication, hazards, buddy or sentinel system)"
+   ],
+   [
+    "SO2-AC2",
+    "Clients are informed on preventing common injuries, wounds, conditions and complaints"
+   ],
+   [
+    "SO2-AC3",
+    "Final equipment inspections and adjustments are concluded (PPE selection, use and distribution)"
+   ],
+   [
+    "SO2-AC4",
+    "Skills are demonstrated to familiarise participants with techniques for the terrain (equipment use, manoeuvring, self-rescue and buddy rescue)"
+   ],
+   [
+    "SO2-AC5",
+    "Participants are led through the planned activity (support, coaching, monitoring safety, following maps and routes)"
+   ],
+   [
+    "SO3-AC1",
+    "Post-activity maintenance checks are conducted (dismantling, wear, damage, loss, replacement)"
+   ],
+   [
+    "SO3-AC2",
+    "Equipment records are completed"
+   ],
+   [
+    "SO3-AC3",
+    "The experience is reviewed for challenges and future improvements"
+   ],
+   [
+    "SO3-AC4",
+    "A report is drafted with suggestions for future planning"
+   ],
+   [
+    "SO3-AC5",
+    "Administration checks and documentation are concluded"
+   ],
+   [
+    "EEK1",
+    "People skills"
+   ],
+   [
+    "EEK2",
+    "Technical skills"
+   ],
+   [
+    "EEK3",
+    "Judgement"
+   ],
+   [
+    "EEK4",
+    "Briefing requirements"
+   ],
+   [
+    "EEK5",
+    "Coaching skills"
+   ],
+   [
+    "EEK6",
+    "Specialised equipment for the selected activity"
+   ],
+   [
+    "EEK7",
+    "Safety requirements for the selected activity"
+   ],
+   [
+    "EEK8",
+    "Planning and preparation"
+   ],
+   [
+    "EEK9",
+    "Equipment maintenance"
+   ],
+   [
+    "EEK10",
+    "Safety awareness in different environments"
+   ],
+   [
+    "EEK11",
+    "Report writing"
+   ],
+   [
+    "CCFO1",
+    "Balance customer needs with time and cost and make alternative plans"
+   ],
+   [
+    "CCFO2",
+    "Gather, analyse and evaluate information when planning"
+   ],
+   [
+    "CCFO3",
+    "Communicate effectively while preparing and conducting the experience"
+   ],
+   [
+    "CCFO4",
+    "See the world as related systems: cultural and environmental sensitivity and legal requirements"
+   ]
+  ],
+  "obs": [
+   [
+    "Preparation and equipment",
+    "SO1 AC1–AC5, CCFO1",
+    "Terrain is selected to meet the group's skills and the expected outcomes (environment, hazards, weather); resources are prepared (major equipment, tools, spares, repair and first-aid kits, PPE, transport of equipment); administration and logistics are checked (permits, medical documents, indemnity forms, public liability insurance, passports, security, accommodation, cancellations); safety precautions are explained in terms of procedures and resources (legislation, weather and light, risk, communication, navigation); equipment serviceability inspections are conducted (routine deficiency checks on equipment, safety gear, first-aid and maintenance kits)"
+   ],
+   [
+    "Briefing and leading",
+    "SO2 AC1–AC5, CCFO2",
+    "Participants and support staff are briefed on rules, conditions and safety (route, emergencies, communication, hazards, buddy or sentinel system); clients are informed on preventing common injuries, wounds, conditions and complaints; final equipment inspections and adjustments are concluded (PPE selection, use and distribution); skills are demonstrated to familiarise participants with techniques for the terrain (equipment use, manoeuvring, self-rescue and buddy rescue); participants are led through the planned activity (support, coaching, monitoring safety, following maps and routes)"
+   ],
+   [
+    "Concluding and review",
+    "SO3 AC1–AC5, CCFO3",
+    "Post-activity maintenance checks are conducted (dismantling, wear, damage, loss, replacement); equipment records are completed; the experience is reviewed for challenges and future improvements; a report is drafted with suggestions for future planning; administration checks and documentation are concluded"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK11, CCFO4",
+    "Shows the knowledge underpinning the work: people skills, technical skills, judgement, briefing requirements, coaching skills, specialised equipment for the selected activity, safety requirements for the selected activity, planning and preparation, equipment maintenance, safety awareness in different environments, report writing; see the world as related systems: cultural and environmental sensitivity and legal requirements; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+ },
+ "US335794": {
+  "cid": "us335794",
+  "code": "US335794",
+  "type": "sa",
+  "noClient": false,
+  "title": "Apply knowledge of South Africa to enhance a tourism experience",
+  "credits": 12,
+  "nqf": 4,
+  "choice": "Area of operation and itinerary",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Knowledge of a site or local area is compiled to identify prominent attractions and interests relevant to the area of operation"
+   ],
+   [
+    "SO1-AC2",
+    "Consolidated information is used to help tourists plan their visit according to needs and requirements"
+   ],
+   [
+    "SO1-AC3",
+    "An itinerary is designed based on identified interests, needs and requirements for the area of operation"
+   ],
+   [
+    "SO1-AC4",
+    "A travel plan is designed and costed to include the required attractions in support of the itinerary"
+   ],
+   [
+    "SO1-AC5",
+    "Logistical arrangements are concluded according to the travel plan and designed experience"
+   ],
+   [
+    "SO2-AC1",
+    "Credible sources are accessed to give clients up-to-date information on the route, activity, site or area (e.g. South African Tourism, SA Weather Service, TGCSA, SATSA, Brand South Africa)"
+   ],
+   [
+    "SO2-AC2",
+    "Information relevant to the area of operation is sourced and presented to show retrieval of relevant, up-to-date information"
+   ],
+   [
+    "SO3-AC1",
+    "Information on the area of operation is interpreted for clients to enhance service levels and their experience of South Africa (visas, currency, transport, languages, customs)"
+   ],
+   [
+    "SO3-AC2",
+    "Information is applied to pre-empt the need for alternative arrangements"
+   ],
+   [
+    "SO3-AC3",
+    "Adjustments to arrangements are concluded according to requirements in support of service levels"
+   ],
+   [
+    "SO4-AC1",
+    "Adjustments to the tourism experience are communicated to clients to maintain service levels"
+   ],
+   [
+    "SO4-AC2",
+    "Clients are advised on appropriate behaviour, conduct and protocol (culture, religion, photography, bargaining, giving to children)"
+   ],
+   [
+    "SO4-AC3",
+    "Clients are advised on personal safety and security (valuables, ATMs, drinking water, food, medical facilities, smoking law, malaria)"
+   ],
+   [
+    "EEK1",
+    "South Africa's geography, provinces and climate"
+   ],
+   [
+    "EEK2",
+    "History and heritage of South Africa"
+   ],
+   [
+    "EEK3",
+    "Cultures, languages and customs"
+   ],
+   [
+    "EEK4",
+    "Major attractions and the tourism regions of South Africa"
+   ],
+   [
+    "EEK5",
+    "Credible tourism information sources"
+   ],
+   [
+    "EEK6",
+    "Travel requirements (visas, currency, health, transport)"
+   ],
+   [
+    "EEK7",
+    "Safety and security advice for tourists"
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems when itineraries must change"
+   ],
+   [
+    "CCFO2",
+    "Collect, analyse and evaluate information on South Africa"
+   ],
+   [
+    "CCFO3",
+    "Communicate effectively with clients"
+   ],
+   [
+    "CCFO4",
+    "See the world as related systems: tourism, culture, environment and economy"
+   ]
+  ],
+  "obs": [
+   [
+    "Designing the experience",
+    "SO1 AC1–AC5, CCFO1",
+    "Knowledge of a site or local area is compiled to identify prominent attractions and interests relevant to the area of operation; consolidated information is used to help tourists plan their visit according to needs and requirements; an itinerary is designed based on identified interests, needs and requirements for the area of operation; a travel plan is designed and costed to include the required attractions in support of the itinerary; logistical arrangements are concluded according to the travel plan and designed experience"
+   ],
+   [
+    "Current information",
+    "SO2 AC1–AC2, CCFO2",
+    "Credible sources are accessed to give clients up-to-date information on the route, activity, site or area (e.g. South African Tourism, SA Weather Service, TGCSA, SATSA, Brand South Africa); information relevant to the area of operation is sourced and presented to show retrieval of relevant, up-to-date information"
+   ],
+   [
+    "Using sourced information",
+    "SO3 AC1–AC3, CCFO3",
+    "Information on the area of operation is interpreted for clients to enhance service levels and their experience of South Africa (visas, currency, transport, languages, customs); information is applied to pre-empt the need for alternative arrangements; adjustments to arrangements are concluded according to requirements in support of service levels"
+   ],
+   [
+    "Communicating with clients",
+    "SO4 AC1–AC3, CCFO4",
+    "Adjustments to the tourism experience are communicated to clients to maintain service levels; clients are advised on appropriate behaviour, conduct and protocol (culture, religion, photography, bargaining, giving to children); clients are advised on personal safety and security (valuables, ATMs, drinking water, food, medical facilities, smoking law, malaria)"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK7",
+    "Shows the knowledge underpinning the work: south Africa's geography, provinces and climate, history and heritage of South Africa, cultures, languages and customs, major attractions and the tourism regions of South Africa, credible tourism information sources, travel requirements (visas, currency, health, transport), safety and security advice for tourists; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+ },
+ "US335800": {
+  "cid": "us335800",
+  "code": "US335800",
+  "type": "ethics",
+  "noClient": true,
+  "title": "Apply professional values and ethics in the operational environment",
+  "credits": 4,
+  "nqf": 5,
+  "choice": "Workplace",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Philosophical approaches to professional and ethical behaviour are analysed against own beliefs to determine an appropriate framework of behaviour and practice"
+   ],
+   [
+    "SO1-AC2",
+    "Professional boundaries are assessed in accordance with current legislation and codes of practice for the area of operation"
+   ],
+   [
+    "SO1-AC3",
+    "Potential conflicts between organisational demands and professional or ethical standards are identified and described"
+   ],
+   [
+    "SO2-AC1",
+    "A code of ethics for the operational environment is evaluated against internationally accepted principles and gaps are identified"
+   ],
+   [
+    "SO2-AC2",
+    "Organisational implementation of the code of ethics is assessed for its implications in the operational environment"
+   ],
+   [
+    "SO2-AC3",
+    "Strategies are suggested to improve the code of ethics and its implementation"
+   ],
+   [
+    "SO3-AC1",
+    "Practical situations are analysed and issues of professional ethics and values identified"
+   ],
+   [
+    "SO3-AC2",
+    "Identified issues are assessed against the organisational code of conduct and personal behaviour framework"
+   ],
+   [
+    "SO3-AC3",
+    "Practical issues are addressed in a way that satisfies both the organisational code and the personal framework"
+   ],
+   [
+    "EEK1",
+    "Tourist Guide Code of Conduct and Ethics (National Department of Tourism)"
+   ],
+   [
+    "EEK2",
+    "Global Code of Ethics for Tourism (UN Tourism)"
+   ],
+   [
+    "EEK3",
+    "Tourism Act 3 of 2014 provisions on guide conduct"
+   ],
+   [
+    "EEK4",
+    "Ethical theories and decision-making models"
+   ],
+   [
+    "EEK5",
+    "Organisational codes of conduct and disciplinary procedures"
+   ],
+   [
+    "CCFO1",
+    "Identify and solve ethical problems using critical thinking"
+   ],
+   [
+    "CCFO2",
+    "Work with others while upholding professional values"
+   ],
+   [
+    "CCFO3",
+    "Communicate ethical positions clearly and respectfully"
+   ],
+   [
+    "CCFO4",
+    "Demonstrate responsible citizenship and ethical sensitivity"
+   ]
+  ],
+  "obs": [
+   [
+    "Ethical issues and boundaries",
+    "SO1 AC1–AC3, CCFO1",
+    "Philosophical approaches to professional and ethical behaviour are analysed against own beliefs to determine an appropriate framework of behaviour and practice; professional boundaries are assessed in accordance with current legislation and codes of practice for the area of operation; potential conflicts between organisational demands and professional or ethical standards are identified and described"
+   ],
+   [
+    "Evaluating a code of ethics",
+    "SO2 AC1–AC3, CCFO2",
+    "A code of ethics for the operational environment is evaluated against internationally accepted principles and gaps are identified; organisational implementation of the code of ethics is assessed for its implications in the operational environment; strategies are suggested to improve the code of ethics and its implementation"
+   ],
+   [
+    "Ethics in practice",
+    "SO3 AC1–AC3, CCFO3",
+    "Practical situations are analysed and issues of professional ethics and values identified; identified issues are assessed against the organisational code of conduct and personal behaviour framework; practical issues are addressed in a way that satisfies both the organisational code and the personal framework"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK5, CCFO4",
+    "Shows the knowledge underpinning the work: tourist Guide Code of Conduct and Ethics (National Department of Tourism), global Code of Ethics for Tourism (UN Tourism), tourism Act 3 of 2014 provisions on guide conduct, ethical theories and decision-making models, organisational codes of conduct and disciplinary procedures; demonstrate responsible citizenship and ethical sensitivity; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119457": {
+  "cid": "us119457",
+  "code": "US119457",
+  "type": "lang",
+  "noClient": true,
+  "title": "Interpret and use information from texts",
+  "credits": 5,
+  "nqf": 3,
+  "choice": "Tourism texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Unfamiliar words are identified and their meanings determined using syntax, word-attack skills and context (jargon, acronyms, slang, borrowed words)"
+   ],
+   [
+    "SO1-AC2",
+    "Different meanings of ambiguous words are tested and the selected meaning is correct for the context"
+   ],
+   [
+    "SO1-AC3",
+    "Main ideas are separated from supporting evidence and paraphrased or summarised"
+   ],
+   [
+    "SO1-AC4",
+    "The purpose of visual and graphic representations in texts is recognised and explained"
+   ],
+   [
+    "SO1-AC5",
+    "Features of visual texts are explained in relation to their impact on meaning (layout, camera angle, colour, font, headlines, captions)"
+   ],
+   [
+    "SO2-AC1",
+    "The source of a text is identified and discussed for reliability and possible bias"
+   ],
+   [
+    "SO2-AC2",
+    "Attitudes, beliefs and intentions are explored to determine the point of view"
+   ],
+   [
+    "SO2-AC3",
+    "Techniques are explored and explained in terms of purpose and audience (diction, figurative language, irony, choice of visuals)"
+   ],
+   [
+    "SO2-AC4",
+    "Promotion of a particular line of thought is identified and explained with reference to selection or omission of material"
+   ],
+   [
+    "SO3-AC1",
+    "Instructions and requests are acted upon"
+   ],
+   [
+    "SO3-AC2",
+    "Text type, format and register are at the appropriate level of formality"
+   ],
+   [
+    "SO4-AC1",
+    "Choice of words, language usage, symbols, pictures and tone is described in terms of how a point of view is shaped (bias, stereotyping, hyperbole, omission)"
+   ],
+   [
+    "EEK1",
+    "Language features and conventions and how they can be manipulated"
+   ],
+   [
+    "EEK2",
+    "Adapting language to context, audience and purpose"
+   ],
+   [
+    "EEK3",
+    "Formats, conventions and protocols of text types"
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems: use context to decode and make meaning"
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others in discussion and research"
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself through using language"
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and critically evaluate information"
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively in formal and informal communication"
+   ],
+   [
+    "CCFO6",
+    "Use technology to access and present texts"
+   ],
+   [
+    "CCFO7",
+    "Understand the world as related systems through a range of texts"
+   ],
+   [
+    "CCFO8",
+    "Contribute to own development by engaging with texts"
+   ]
+  ],
+  "obs": [
+   [
+    "Literal meaning",
+    "SO1 AC1–AC5, CCFO1",
+    "Unfamiliar words are identified and their meanings determined using syntax, word-attack skills and context (jargon, acronyms, slang, borrowed words); different meanings of ambiguous words are tested and the selected meaning is correct for the context; main ideas are separated from supporting evidence and paraphrased or summarised; the purpose of visual and graphic representations in texts is recognised and explained; features of visual texts are explained in relation to their impact on meaning (layout, camera angle, colour, font, headlines, captions)"
+   ],
+   [
+    "Implicit messages",
+    "SO2 AC1–AC4, CCFO2",
+    "The source of a text is identified and discussed for reliability and possible bias; attitudes, beliefs and intentions are explored to determine the point of view; techniques are explored and explained in terms of purpose and audience (diction, figurative language, irony, choice of visuals); promotion of a particular line of thought is identified and explained with reference to selection or omission of material"
+   ],
+   [
+    "Responding to texts",
+    "SO3 AC1–AC2, CCFO3",
+    "Instructions and requests are acted upon; text type, format and register are at the appropriate level of formality"
+   ],
+   [
+    "Language and influence",
+    "SO4 AC1, CCFO4",
+    "Choice of words, language usage, symbols, pictures and tone is described in terms of how a point of view is shaped (bias, stereotyping, hyperbole, omission)"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK3, CCFO5–CCFO8",
+    "Shows the knowledge underpinning the work: language features and conventions and how they can be manipulated, adapting language to context, audience and purpose, formats, conventions and protocols of text types; communicate effectively in formal and informal communication; use technology to access and present texts; understand the world as related systems through a range of texts; contribute to own development by engaging with texts; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119467": {
+  "cid": "us119467",
+  "code": "US119467",
+  "type": "lang",
+  "noClient": true,
+  "title": "Use language and communication in occupational learning programmes",
+  "credits": 5,
+  "nqf": 3,
+  "choice": "Tourism texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Relevant learning resources are identified (resource centres, texts, media, internet, other people)"
+   ],
+   [
+    "SO1-AC2",
+    "Learning resources are used effectively through appropriate selection of information and acknowledgement of sources"
+   ],
+   [
+    "SO2-AC1",
+    "Information is summarised and used for learning purposes"
+   ],
+   [
+    "SO2-AC2",
+    "Specific techniques are selected and applied (mind maps, note taking, key words, skimming and scanning)"
+   ],
+   [
+    "SO2-AC3",
+    "Relevant questions are asked to check understanding and confirm information"
+   ],
+   [
+    "SO2-AC4",
+    "Texts are read for detail, interpreted and analysed for a given context"
+   ],
+   [
+    "SO2-AC5",
+    "Spoken input is listened to for detail, interpreted and analysed"
+   ],
+   [
+    "SO2-AC6",
+    "Learning takes place through communicating with facilitators, other learners and colleagues"
+   ],
+   [
+    "SO3-AC1",
+    "Occupational learning materials are organised for efficient use (videos, internet, handouts, maps, diagrams)"
+   ],
+   [
+    "SO3-AC2",
+    "Layout and presentation of learning materials are understood and used (index, contents, glossary, electronic texts)"
+   ],
+   [
+    "SO3-AC3",
+    "Technical terminology is engaged with and clarification sought if needed"
+   ],
+   [
+    "SO4-AC1",
+    "A relevant topic and scope are identified and defined"
+   ],
+   [
+    "SO4-AC2",
+    "Research steps are planned and sequenced"
+   ],
+   [
+    "SO4-AC3",
+    "Research techniques are applied (reading, interviewing, observing, electronic sources)"
+   ],
+   [
+    "SO4-AC4",
+    "Information is evaluated for relevance"
+   ],
+   [
+    "SO4-AC5",
+    "Information is classified, categorised and sorted"
+   ],
+   [
+    "SO4-AC6",
+    "Findings are analysed and presented in an appropriate format"
+   ],
+   [
+    "SO5-AC1",
+    "Active participation takes place in group learning (meetings, field visits, discussions, workshops)"
+   ],
+   [
+    "SO5-AC2",
+    "Team responsibilities are taken up and group conventions applied (turn taking, chairing, recording, reporting)"
+   ],
+   [
+    "SO5-AC3",
+    "Conflict management and negotiation techniques are practised"
+   ],
+   [
+    "SO5-AC4",
+    "Team work results in a meaningful product or outcome"
+   ],
+   [
+    "SO6-AC1",
+    "The sector and organisation type are identified"
+   ],
+   [
+    "SO6-AC2",
+    "Features of the occupational environment are described and discussed"
+   ],
+   [
+    "SO6-AC3",
+    "Ways these features affect learning and its application are described and discussed"
+   ],
+   [
+    "EEK1",
+    "Features and conventions of language used for learning"
+   ],
+   [
+    "EEK2",
+    "Learning skills, strategies and resources"
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems: use context to decode and make meaning"
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others in discussion and research"
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself through using language"
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and critically evaluate information"
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively in formal and informal communication"
+   ],
+   [
+    "CCFO6",
+    "Use technology to access and present texts"
+   ],
+   [
+    "CCFO7",
+    "Understand the world as related systems through a range of texts"
+   ],
+   [
+    "CCFO8",
+    "Contribute to own development by engaging with texts"
+   ]
+  ],
+  "obs": [
+   [
+    "Learning resources",
+    "SO1 AC1–AC2, CCFO1",
+    "Relevant learning resources are identified (resource centres, texts, media, internet, other people); learning resources are used effectively through appropriate selection of information and acknowledgement of sources"
+   ],
+   [
+    "Learning strategies",
+    "SO2 AC1–AC6, CCFO2",
+    "Information is summarised and used for learning purposes; specific techniques are selected and applied (mind maps, note taking, key words, skimming and scanning); relevant questions are asked to check understanding and confirm information; texts are read for detail, interpreted and analysed for a given context; spoken input is listened to for detail, interpreted and analysed; learning takes place through communicating with facilitators, other learners and colleagues"
+   ],
+   [
+    "Learning materials",
+    "SO3 AC1–AC3, CCFO3",
+    "Occupational learning materials are organised for efficient use (videos, internet, handouts, maps, diagrams); layout and presentation of learning materials are understood and used (index, contents, glossary, electronic texts); technical terminology is engaged with and clarification sought if needed"
+   ],
+   [
+    "Basic research",
+    "SO4 AC1–AC6, CCFO4",
+    "A relevant topic and scope are identified and defined; research steps are planned and sequenced; research techniques are applied (reading, interviewing, observing, electronic sources); information is evaluated for relevance; information is classified, categorised and sorted; findings are analysed and presented in an appropriate format"
+   ],
+   [
+    "Team work",
+    "SO5 AC1–AC4, CCFO5",
+    "Active participation takes place in group learning (meetings, field visits, discussions, workshops); team responsibilities are taken up and group conventions applied (turn taking, chairing, recording, reporting); conflict management and negotiation techniques are practised; team work results in a meaningful product or outcome"
+   ],
+   [
+    "Workplace and learning",
+    "SO6 AC1–AC3, CCFO6",
+    "The sector and organisation type are identified; features of the occupational environment are described and discussed; ways these features affect learning and its application are described and discussed"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK2, CCFO7–CCFO8",
+    "Shows the knowledge underpinning the work: features and conventions of language used for learning, learning skills, strategies and resources; understand the world as related systems through a range of texts; contribute to own development by engaging with texts; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119469": {
+  "cid": "us119469",
+  "code": "US119469",
+  "type": "lang",
+  "noClient": true,
+  "title": "Read/view, analyse and respond to a variety of texts",
+  "credits": 5,
+  "nqf": 4,
+  "choice": "Tourism texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Reading and viewing strategies suited to the purpose are adopted (skim, scan, prediction, genre knowledge)"
+   ],
+   [
+    "SO1-AC2",
+    "Organisational features of texts are identified and their role in making meaning explained (headings, contents, index, tables, captions, hyperlinks)"
+   ],
+   [
+    "SO1-AC3",
+    "Information is synthesised and patterns generalised to reach conclusions about purpose, audience and context"
+   ],
+   [
+    "SO2-AC1",
+    "Understanding of surface and embedded meaning is reflected in presented viewpoints"
+   ],
+   [
+    "SO2-AC2",
+    "Values and views in texts are identified and explained in terms of impact on meaning and target audience"
+   ],
+   [
+    "SO2-AC3",
+    "Evidence cited from texts in defence of a position is relevant"
+   ],
+   [
+    "SO3-AC1",
+    "Content is outlined and its possible effects on different readers explored"
+   ],
+   [
+    "SO3-AC2",
+    "The impact of writing techniques on reader perspective is identified and explained (diction, figurative language, jargon, irony, satire)"
+   ],
+   [
+    "SO3-AC3",
+    "The influence of language structures and features is analysed (bias, stereotyping, omission, hyperbole, captions)"
+   ],
+   [
+    "SO3-AC4",
+    "The effect of production techniques in visuals is explained (composition, camera angle, colour, scale, selection and omission)"
+   ],
+   [
+    "EEK1",
+    "Language features and conventions and how they can be manipulated"
+   ],
+   [
+    "EEK2",
+    "Adapting language to context, audience and purpose"
+   ],
+   [
+    "EEK3",
+    "Formats, conventions and protocols of text types"
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems: use context to decode and make meaning"
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others in discussion and research"
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself through using language"
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and critically evaluate information"
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively in formal and informal communication"
+   ],
+   [
+    "CCFO6",
+    "Use technology to access and present texts"
+   ],
+   [
+    "CCFO7",
+    "Understand the world as related systems through a range of texts"
+   ],
+   [
+    "CCFO8",
+    "Contribute to own development by engaging with texts"
+   ]
+  ],
+  "obs": [
+   [
+    "Critical analysis",
+    "SO1 AC1–AC3, CCFO1",
+    "Reading and viewing strategies suited to the purpose are adopted (skim, scan, prediction, genre knowledge); organisational features of texts are identified and their role in making meaning explained (headings, contents, index, tables, captions, hyperlinks); information is synthesised and patterns generalised to reach conclusions about purpose, audience and context"
+   ],
+   [
+    "Values and assumptions",
+    "SO2 AC1–AC3, CCFO2",
+    "Understanding of surface and embedded meaning is reflected in presented viewpoints; values and views in texts are identified and explained in terms of impact on meaning and target audience; evidence cited from texts in defence of a position is relevant"
+   ],
+   [
+    "Effects of language and style",
+    "SO3 AC1–AC4, CCFO3",
+    "Content is outlined and its possible effects on different readers explored; the impact of writing techniques on reader perspective is identified and explained (diction, figurative language, jargon, irony, satire); the influence of language structures and features is analysed (bias, stereotyping, omission, hyperbole, captions); the effect of production techniques in visuals is explained (composition, camera angle, colour, scale, selection and omission)"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK3, CCFO4–CCFO8",
+    "Shows the knowledge underpinning the work: language features and conventions and how they can be manipulated, adapting language to context, audience and purpose, formats, conventions and protocols of text types; collect, analyse, organise and critically evaluate information; communicate effectively in formal and informal communication; use technology to access and present texts; understand the world as related systems through a range of texts; contribute to own development by engaging with texts; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US7468": {
+  "cid": "us7468",
+  "code": "US7468",
+  "type": "maths",
+  "noClient": true,
+  "title": "Use mathematics to investigate and monitor the financial aspects of personal, business, national and international issues",
+  "credits": 6,
+  "nqf": 4,
+  "choice": "Tourism task used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Plans are sufficient to ensure effective control of financial instruments"
+   ],
+   [
+    "SO1-AC2",
+    "Calculations are done efficiently and correctly and solutions verified in context"
+   ],
+   [
+    "SO1-AC3",
+    "Control measures are appropriate and in line with control plans"
+   ],
+   [
+    "SO2-AC1",
+    "Differences between simple and compound interest are described in terms of applications and effects"
+   ],
+   [
+    "SO2-AC2",
+    "Methods of calculation are appropriate to the problem type"
+   ],
+   [
+    "SO2-AC3",
+    "Computational tools are used correctly and solutions verified in context"
+   ],
+   [
+    "SO2-AC4",
+    "Solutions are used to describe changes over a period of time"
+   ],
+   [
+    "SO3-AC1",
+    "Values are calculated correctly"
+   ],
+   [
+    "SO3-AC2",
+    "Mathematical tools are used to determine and describe relationships between cost and revenue"
+   ],
+   [
+    "SO3-AC3",
+    "Terminology is used in the correct context"
+   ],
+   [
+    "SO3-AC4",
+    "Reasonable methods are described for controlling costs and optimising profit from given data"
+   ],
+   [
+    "SO4-AC1",
+    "Values are calculated correctly"
+   ],
+   [
+    "SO4-AC2",
+    "Mathematical tools are used to determine, compare and describe aspects of the economy"
+   ],
+   [
+    "SO4-AC3",
+    "Debating points are well reasoned and supported by mathematical information"
+   ],
+   [
+    "EEK1",
+    "Budgets"
+   ],
+   [
+    "EEK2",
+    "Financial terminology and definitions"
+   ],
+   [
+    "EEK3",
+    "Estimation and approximation"
+   ],
+   [
+    "EEK4",
+    "Compound increase and decrease"
+   ],
+   [
+    "CCFO1",
+    "Solve numerical and financial problems using critical thinking"
+   ],
+   [
+    "CCFO2",
+    "Gather, organise and interpret financial information to plan and monitor budgets"
+   ],
+   [
+    "CCFO3",
+    "Use everyday and mathematical language to describe processes and solutions"
+   ]
+  ],
+  "obs": [
+   [
+    "Financial instruments",
+    "SO1 AC1–AC3, CCFO1",
+    "Plans are sufficient to ensure effective control of financial instruments; calculations are done efficiently and correctly and solutions verified in context; control measures are appropriate and in line with control plans"
+   ],
+   [
+    "Simple and compound interest",
+    "SO2 AC1–AC4, CCFO2",
+    "Differences between simple and compound interest are described in terms of applications and effects; methods of calculation are appropriate to the problem type; computational tools are used correctly and solutions verified in context; solutions are used to describe changes over a period of time"
+   ],
+   [
+    "Costs and revenue",
+    "SO3 AC1–AC4, CCFO3",
+    "Values are calculated correctly; mathematical tools are used to determine and describe relationships between cost and revenue; terminology is used in the correct context; reasonable methods are described for controlling costs and optimising profit from given data"
+   ],
+   [
+    "National and global economy",
+    "SO4 AC1–AC3, CCFO1",
+    "Values are calculated correctly; mathematical tools are used to determine, compare and describe aspects of the economy; debating points are well reasoned and supported by mathematical information"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK4",
+    "Shows the knowledge underpinning the work: budgets, financial terminology and definitions, estimation and approximation, compound increase and decrease; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US7484": {
+  "cid": "us7484",
+  "code": "US7484",
+  "type": "maths",
+  "noClient": true,
+  "title": "Describe, represent, analyse and explain changes in shape and motion in 2- and 3-dimensional space with justification",
+  "credits": 4,
+  "nqf": 4,
+  "choice": "Tourism task used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Descriptions are based on systematic analysis and reflect the properties of shapes accurately and completely"
+   ],
+   [
+    "SO1-AC2",
+    "Descriptions include appropriate quantitative information"
+   ],
+   [
+    "SO1-AC3",
+    "Estimates are appropriate and their accuracy can be justified"
+   ],
+   [
+    "SO1-AC4",
+    "Measurements and calculations are accurate, with SI symbols and units"
+   ],
+   [
+    "SO1-AC5",
+    "Conjectures are based on planned investigations and justified by logical argument"
+   ],
+   [
+    "SO1-AC6",
+    "Spatial strategies are used to justify generalisations"
+   ],
+   [
+    "SO2-AC1",
+    "Representations of problems are consistent with the context and in mathematical terms"
+   ],
+   [
+    "SO2-AC2",
+    "Results are achieved through correct analysis and manipulation of representations"
+   ],
+   [
+    "SO2-AC3",
+    "Problem-solving methods are presented clearly and logically"
+   ],
+   [
+    "SO2-AC4",
+    "Solutions are correct and validated in the context of the problem"
+   ],
+   [
+    "SO3-AC1",
+    "The co-ordinate or schematic system chosen suits the problem context (e.g. map grid references, GPS co-ordinates)"
+   ],
+   [
+    "SO3-AC2",
+    "Representations are consistent with the problem context and in mathematical terms"
+   ],
+   [
+    "SO3-AC3",
+    "Results are achieved through correct analysis of representations"
+   ],
+   [
+    "SO3-AC4",
+    "Methods are presented clearly and logically"
+   ],
+   [
+    "SO3-AC5",
+    "Solutions are correct and validated in context"
+   ],
+   [
+    "EEK1",
+    "Properties of geometric shapes"
+   ],
+   [
+    "EEK2",
+    "Formulae for surface area and volume"
+   ],
+   [
+    "EEK3",
+    "Geometric and trigonometric techniques"
+   ],
+   [
+    "EEK4",
+    "The Cartesian system"
+   ],
+   [
+    "CCFO1",
+    "Solve problems involving space, shape and time"
+   ],
+   [
+    "CCFO2",
+    "Gather and interpret information about objects and processes"
+   ],
+   [
+    "CCFO3",
+    "Use everyday and mathematical language to describe methods"
+   ]
+  ],
+  "obs": [
+   [
+    "Shapes, area and volume",
+    "SO1 AC1–AC6, CCFO1",
+    "Descriptions are based on systematic analysis and reflect the properties of shapes accurately and completely; descriptions include appropriate quantitative information; estimates are appropriate and their accuracy can be justified; measurements and calculations are accurate, with SI symbols and units; conjectures are based on planned investigations and justified by logical argument; spatial strategies are used to justify generalisations"
+   ],
+   [
+    "Geometric and trigonometric models",
+    "SO2 AC1–AC4, CCFO2",
+    "Representations of problems are consistent with the context and in mathematical terms; results are achieved through correct analysis and manipulation of representations; problem-solving methods are presented clearly and logically; solutions are correct and validated in the context of the problem"
+   ],
+   [
+    "Co-ordinates and maps",
+    "SO3 AC1–AC5, CCFO3",
+    "The co-ordinate or schematic system chosen suits the problem context (e.g. map grid references, GPS co-ordinates); representations are consistent with the problem context and in mathematical terms; results are achieved through correct analysis of representations; methods are presented clearly and logically; solutions are correct and validated in context"
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK4",
+    "Shows the knowledge underpinning the work: properties of geometric shapes, formulae for surface area and volume, geometric and trigonometric techniques, the Cartesian system; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
  }
 };
 
@@ -4962,6 +6983,1497 @@ export const PRAC_MORE = {
     ],
     "prep": "Practise until you can do this without help: respects descendant communities, does not reveal sensitive site locations. Learn the heritage protection rules (National Heritage Resources Act 25 of 1999) and practise how you will stop a guest politely and explain why.",
     "crit": true
+   }
+  ]
+ },
+ "US110009": {
+  "minutes": "A workplace task review of about 45 to 60 minutes, plus oral questions",
+  "clients": "Your assessor, with your supervisor or mentor where possible",
+  "day": [
+   "Upload your workplace records before the day (with guest names and personal details blacked out).",
+   "Show the assessor how confidential guest and staff information is kept and who may see it.",
+   "Show your stationery stock control: stock sheet, order, issue register and your shrinkage controls.",
+   "Show a non-conformance record and the corrective action that was agreed.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Blank or anonymised copies of your workplace forms (stock sheet, order form, issue register, non-conformance report)",
+   "Your stationery stock report for one month",
+   "Your workplace's confidentiality or POPIA policy",
+   "Your completed workbook tasks (uploaded on the portal, and on your phone or laptop)",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Never show or upload real personal information of guests or staff (POPIA, Act 4 of 2013); black it out or use made-up examples.",
+   "Only use records you are allowed to see."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Confidential information is defined and described for a specific organisation",
+     "The system and procedures used for dealing with confidential information are explained with examples",
+     "Documents are secured in an appropriate manner and within an agreed time frame",
+     "Utmost care is taken to avoid compromising any relevant stakeholder"
+    ],
+    "prep": "Practise until you can do this without help: confidential information is defined and described for a specific organisation, the system and procedures used for dealing with confidential information are explained with examples, documents are secured in an appropriate manner and within an agreed time frame, utmost care is taken to avoid compromising any relevant stakeholder. Learn your workplace's confidentiality rules and the eight conditions of POPIA (Act 4 of 2013). Practise explaining who may see guest records and how they are locked away."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "SO2-AC6",
+     "SO2-AC7",
+     "CCFO2"
+    ],
+    "ticks": [
+     "A plan is presented to effectively control office stationery policies, procedures and strategies",
+     "Plans are developed on how to monitor, maintain and improve stock levels in accordance with organisational requirements",
+     "Effective shrinkage controls are developed and implemented for an organisation",
+     "Accurate reports are produced reflecting stationery movements for a given period",
+     "The control of the administration system and procedures is explained and applied to administer stationery effectively",
+     "Documentation used for the control of stationery is explained to employees accurately and completely",
+     "Stationery control procedures, systems and follow-up actions are evaluated and explained"
+    ],
+    "prep": "Practise until you can do this without help: a plan is presented to effectively control office stationery policies, procedures and strategies, plans are developed on how to monitor, maintain and improve stock levels in accordance with organisational requirements, effective shrinkage controls are developed and implemented for an organisation, accurate reports are produced reflecting stationery movements for a given period, the control of the administration system and procedures is explained and applied to administer stationery effectively, documentation used for the control of stationery is explained to employees accurately and completely, stationery control procedures, systems and follow-up actions are evaluated and explained. Do a real stock count with your supervisor, fill in the stock sheet and work out the shrinkage for the month."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Contracted control measures are implemented and non-conformances are identified for reporting to the person with authority",
+     "Non-conformances are recorded and corrective actions negotiated according to organisational requirements",
+     "Reported non-conformance is handled according to organisational policies and procedures and duly recorded"
+    ],
+    "prep": "Practise until you can do this without help: contracted control measures are implemented and non-conformances are identified for reporting to the person with authority, non-conformances are recorded and corrective actions negotiated according to organisational requirements, reported non-conformance is handled according to organisational policies and procedures and duly recorded. Fill in a practice non-conformance report and agree the corrective action with your supervisor."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "CCFO4",
+     "CCFO5",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: organisational policies, procedures and systems, methods and techniques for controlling individuals, stationery purchasing and distribution procedures and budget levels, authorisation levels and individuals",
+     "Communicate effectively while co-ordinating office procedures",
+     "Use science and technology in the control of office stationery",
+     "Understand the world as related systems: an ineffective office leads to poor productivity and image",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US335795": {
+  "minutes": "A presentation of about 20 minutes on a compliant itinerary and control plan, plus oral questions (about 45 minutes in all)",
+  "clients": "Your assessor (in person or by video call)",
+  "day": [
+   "Upload your itinerary, control plan and a completed specimen indemnity form before the day.",
+   "Explain how your itinerary complies with the law in your area (registration, permits, transport, park rules, driver hours).",
+   "Talk the assessor through what happens if the itinerary must change, and what the customer may claim.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your itinerary and legal control plan",
+   "Your guide registration card or proof of application",
+   "Copies of permits that apply (park, protected species, transport)",
+   "A specimen indemnity form",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Use made-up client details on all forms you upload."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "A contractual agreement is defined and its legal requirements in tourism are explained with examples (agreement, capacity, intention, legality, possibility of performance, formalities, verbal and written, termination, breach, obligations)",
+     "Legislative compliance issues for tourism and guiding are identified and explained with examples (guide and operator registration, permits for restricted areas, protected species, criminal law, road transport and public transport permits, OHS)",
+     "The consequences of adjusting a sold tour itinerary (a legally binding contract) are explained from a legislative perspective",
+     "The requirement for and completion of indemnity forms are explained from a legal perspective"
+    ],
+    "prep": "Practise until you can do this without help: a contractual agreement is defined and its legal requirements in tourism are explained with examples (agreement, capacity, intention, legality, possibility of performance, formalities, verbal and written, termination, breach, obligations), legislative compliance issues for tourism and guiding are identified and explained with examples (guide and operator registration, permits for restricted areas, protected species, criminal law, road transport and public transport permits, OHS), the consequences of adjusting a sold tour itinerary (a legally binding contract) are explained from a legislative perspective, the requirement for and completion of indemnity forms are explained from a legal perspective. Learn the essentials of a valid contract and the laws that apply to guides (Tourism Act 3 of 2014, NEMBA, National Land Transport Act, OHS Act). Write one example for each."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "The customer protection framework is outlined for the main source markets of South African tourists (EU, USA, Canada, Asia, Australia, Middle East)",
+     "\"Acts of God\" are identified and explained with examples in terms of their impact on contracts and itineraries",
+     "The general conditions for changes and cancellations are identified and explained with examples",
+     "Channels for redressing adverse incidents, complaints and grievances are identified and explained"
+    ],
+    "prep": "Practise until you can do this without help: the customer protection framework is outlined for the main source markets of South African tourists (EU, USA, Canada, Asia, Australia, Middle East), \"Acts of God\" are identified and explained with examples in terms of their impact on contracts and itineraries, the general conditions for changes and cancellations are identified and explained with examples, channels for redressing adverse incidents, complaints and grievances are identified and explained. Know the Consumer Protection Act 68 of 2008 rules on cancellations and changes, and practise explaining \"act of God\" (force majeure) with examples."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "An itinerary is prepared in compliance with legislative requirements for the area of operation",
+     "A control plan is compiled to monitor legal compliance during the service",
+     "Products and services comply with the safety regulations of the area (national parks, nature reserves, driver rest periods, adventure activity procedures)"
+    ],
+    "prep": "Practise until you can do this without help: an itinerary is prepared in compliance with legislative requirements for the area of operation, a control plan is compiled to monitor legal compliance during the service, products and services comply with the safety regulations of the area (national parks, nature reserves, driver rest periods, adventure activity procedures). Write your itinerary with a column for the legal requirement at each step (permit, park rule, driver hours) and a control plan to check them."
+   }
+  ]
+ },
+ "US335796": {
+  "minutes": "A formal presentation of 10 to 15 minutes, then informal commentary at a site for about 30 to 60 minutes, plus oral questions",
+  "clients": "At least 4 listeners (real guests, or fellow learners approved by your assessor)",
+  "day": [
+   "Arrive early: test the microphone, projector or any equipment you will use.",
+   "Give your formal presentation, with a clear theme, and keep to time.",
+   "Answer questions from the audience with sensitivity.",
+   "Guide at the site with informal commentary, including sensitive history with a balanced view.",
+   "Ask the audience for feedback; oral questions; both sign on the assessor's phone.",
+   "Within 24 hours: self-evaluation of your presentation in the portal."
+  ],
+  "bring": [
+   "Your presentation (slides, pictures or props) and notes on one card",
+   "Your research sources list",
+   "A microphone or PA if the group is big",
+   "The audience feedback link from the portal",
+   "A charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the site office)",
+   "Water, hat, sunscreen, closed shoes and clothes for the weather",
+   "Your LWEC learner ID or name badge"
+  ],
+  "safety": [
+   "Keep the group together and out of traffic at the site.",
+   "Respect the dignity of all people in what you say; no stereotypes.",
+   "Know every guest's medical needs before the site walk."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Data is gathered on an identified tourism attraction from a broad range of printed and electronic resources",
+     "Data is consolidated and contextualised for formal presentations, informal commentary and questions from a culturally diverse audience",
+     "Provision is made for different cultural interpretations of a site and its history (dignity, contested perspectives, no stereotyping, careful wording)"
+    ],
+    "prep": "Practise until you can do this without help: data is gathered on an identified tourism attraction from a broad range of printed and electronic resources, data is consolidated and contextualised for formal presentations, informal commentary and questions from a culturally diverse audience, provision is made for different cultural interpretations of a site and its history (dignity, contested perspectives, no stereotyping, careful wording). Practise your talk aloud with a timer, with equipment, and on people from another culture. Check every fact against two reliable sources."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "!An interpretive presentation is delivered suited to the audience (structure, theme, interesting facts and anecdotes, keeps to time)",
+     "!Presentation equipment is used effectively",
+     "Audience queries are answered with broad-minded sensitivity to culturally diverse groups",
+     "The value and impact of the presentation are evaluated from the audience's perspective to improve future delivery"
+    ],
+    "prep": "Practise until you can do this without help: an interpretive presentation is delivered suited to the audience (structure, theme, interesting facts and anecdotes, keeps to time), presentation equipment is used effectively, audience queries are answered with broad-minded sensitivity to culturally diverse groups, the value and impact of the presentation are evaluated from the audience's perspective to improve future delivery. Practise your talk aloud with a timer, with equipment, and on people from another culture. Check every fact against two reliable sources."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "CCFO3"
+    ],
+    "ticks": [
+     "!Informal commentary is given on observed and unobserved aspects of a site and on client questions",
+     "Commentary uses interpretation and communication skills (facts, story-telling, anecdotes, authentic, clear and audible)",
+     "Insight into cultural and natural heritage is shown in the commentary",
+     "A broad, unbiased perspective is given on sensitive matters (forced removals, contested sites, battle sites)"
+    ],
+    "prep": "Practise until you can do this without help: informal commentary is given on observed and unobserved aspects of a site and on client questions, commentary uses interpretation and communication skills (facts, story-telling, anecdotes, authentic, clear and audible), insight into cultural and natural heritage is shown in the commentary, a broad, unbiased perspective is given on sensitive matters (forced removals, contested sites, battle sites). Practise your talk aloud with a timer, with equipment, and on people from another culture. Check every fact against two reliable sources."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9",
+     "EEK10",
+     "EEK11",
+     "EEK12",
+     "EEK13",
+     "EEK14",
+     "EEK15",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: microphone usage, formal presentation methods, informal commentary methods, multi-cultural and multi-perspective methods, question and answer techniques, story-telling and anecdote methods, interpretation with big groups, interpretation with the hard of hearing and partially sighted, the Constitution, Bill of Rights, Global Code of Ethics for Tourism and heritage legislation, south Africa's cultural heritage, interpretation methodologies, presentation and communication techniques, a significant heritage site or period in the selected area, landscape and natural heritage of the selected area, living culture of the selected area",
+     "Responsible citizenship: respect for the dignity of all peoples",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US335798": {
+  "minutes": "A presentation of about 15 minutes on the guiding sector in your area, plus oral questions (about 40 minutes in all)",
+  "clients": "Your assessor (in person or by video call)",
+  "day": [
+   "Upload your role-player map or table before the day.",
+   "Explain who does what in government (national, provincial, local) and which laws apply to guides.",
+   "Name the commercial providers in your area, what they offer, and what registration each type of guide needs.",
+   "Explain the permits, access, time and group-size rules where you guide, and the training a guide must keep up.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your role-player map or table",
+   "Your guide registration card or proof of application",
+   "Your first-aid certificate",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Check that every fact (contact, fee, rule) is current; write the date you checked it."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "The role of government at national, provincial and local level in tourist guiding is described",
+     "Legislation governing tourist guiding is explained (Tourism Second Amendment Act, provincial acts, national and provincial registrars of tourist guides)",
+     "Public entities that use or regulate tourist guides are identified and their functions described"
+    ],
+    "prep": "Practise until you can do this without help: the role of government at national, provincial and local level in tourist guiding is described, legislation governing tourist guiding is explained (Tourism Second Amendment Act, provincial acts, national and provincial registrars of tourist guides), public entities that use or regulate tourist guides are identified and their functions described. Make a one-page table of the role-players in your area: who they are, what they do, and their contact details, checked this month."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Commercial providers are identified by the products and services they offer",
+     "Types of commercial guiding application are described with their registration requirements"
+    ],
+    "prep": "Practise until you can do this without help: commercial providers are identified by the products and services they offer, types of commercial guiding application are described with their registration requirements. Make a one-page table of the role-players in your area: who they are, what they do, and their contact details, checked this month."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Registration, permit, access, time and group-size requirements for guiding operations are explained",
+     "Training requirements for guides are explained (first aid, professional development)"
+    ],
+    "prep": "Practise until you can do this without help: registration, permit, access, time and group-size requirements for guiding operations are explained, training requirements for guides are explained (first aid, professional development). Make a one-page table of the role-players in your area: who they are, what they do, and their contact details, checked this month."
+   }
+  ]
+ },
+ "US262246": {
+  "minutes": "A camp of at least one night, from site selection to departure, observed at key points, plus oral questions",
+  "clients": "At least 4 participants (real guests, or a group approved by your assessor)",
+  "day": [
+   "Show your assessor your site choice, permits, weather check and logistics list.",
+   "Brief the group on the camp rules, water, fire, toilet and emergency arrangements.",
+   "Set up the camp safely; use and care for the equipment correctly.",
+   "Prepare a meal with safe food handling and treated water.",
+   "Dismantle with minimum impact; make sure every fire is out; leave no trace.",
+   "Oral questions and verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your camp plan, permits and logistics list",
+   "All camping, cooking and water-treatment equipment, checked",
+   "A stocked first-aid kit",
+   "Refuse bags to carry all waste out",
+   "Fire extinguisher or water and a spade at the fire place",
+   "A charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the site office)",
+   "Water, hat, sunscreen, closed shoes and clothes for the weather",
+   "Your LWEC learner ID or name badge"
+  ],
+  "safety": [
+   "Never camp in a dry riverbed, under dead branches or below loose rock.",
+   "Fires only where allowed, never unattended, and fully out (cold to the touch) before you sleep or leave.",
+   "Treat all water from natural sources; keep raw meat apart and cold.",
+   "Know every participant's medical needs and allergies before the trip.",
+   "Brief everyone on the evacuation plan and assembly point."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Potential sites are identified and the necessary permits are obtained",
+     "The environmental impact of the site is assessed",
+     "Terrain risks are identified (water, fire, shelter, slope and hazards)",
+     "A site is selected taking all factors into account"
+    ],
+    "prep": "Practise until you can do this without help: potential sites are identified and the necessary permits are obtained, the environmental impact of the site is assessed, terrain risks are identified (water, fire, shelter, slope and hazards), a site is selected taking all factors into account. Do a practice camp (even in a garden): pitch the tent, cook on the stove, treat water and pack out everything."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Weather conditions are checked and precautions planned",
+     "Logistics are planned (transport, permits, equipment, food, water and waste)",
+     "All arrangements are concluded before departure"
+    ],
+    "prep": "Practise until you can do this without help: weather conditions are checked and precautions planned, logistics are planned (transport, permits, equipment, food, water and waste), all arrangements are concluded before departure. Do a practice camp (even in a garden): pitch the tent, cook on the stove, treat water and pack out everything."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "The camp is set up to meet participant needs and safety",
+     "!Equipment is used and maintained according to manufacturer specifications",
+     "Food is stored, prepared and cooked safely and water is treated",
+     "Campsite behaviour is agreed with participants",
+     "Minimum-impact practices are applied (campfires, waste, toilets, water sources)"
+    ],
+    "prep": "Practise until you can do this without help: the camp is set up to meet participant needs and safety, equipment is used and maintained according to manufacturer specifications, food is stored, prepared and cooked safely and water is treated, campsite behaviour is agreed with participants, minimum-impact practices are applied (campfires, waste, toilets, water sources). Do a practice camp (even in a garden): pitch the tent, cook on the stove, treat water and pack out everything.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "!Participants are briefed on evacuation and emergency procedures",
+     "The camp is dismantled with minimum impact",
+     "!Campfires are fully extinguished and the site rehabilitated",
+     "Departure logistics are completed"
+    ],
+    "prep": "Practise until you can do this without help: participants are briefed on evacuation and emergency procedures, the camp is dismantled with minimum impact, campfires are fully extinguished and the site rehabilitated, departure logistics are completed. Do a practice camp (even in a garden): pitch the tent, cook on the stove, treat water and pack out everything.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: camping equipment types, use and care, camp craft, outdoor cooking and nutrition, water sources, treatment and water safety, cPR and basic first aid, hygiene and sanitation, permits and regulations, fire safety and campfire management, weather interpretation",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US262317": {
+  "minutes": "The full activity from preparation to review (usually 2 to 4 hours), plus oral questions",
+  "clients": "At least 4 participants (real guests, or a group approved by your assessor)",
+  "day": [
+   "Arrive early: check the terrain, weather, permits and every item of equipment, and record the check.",
+   "Show your assessor your plan, risk assessment, participant information and equipment records.",
+   "Brief participants and support staff on rules, route, signals, buddy system and emergencies; check they understood.",
+   "Demonstrate the techniques (including self-rescue and buddy rescue) and do final equipment fitting.",
+   "Lead and coach the group through the activity; adjust to their ability and the conditions.",
+   "After: equipment checks and records, review with the group, and your short report.",
+   "Oral questions and verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your plan or itinerary, route map and risk assessment (uploaded, and on your phone)",
+   "Proof of your own competence in the activity",
+   "Participant medical information and signed indemnities (kept confidential)",
+   "All group and personal equipment and PPE, checked",
+   "Repair kit and spares",
+   "A stocked first-aid kit",
+   "A charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the site office)",
+   "Water, hat, sunscreen, closed shoes and clothes for the weather",
+   "The tourist feedback link or QR code from the portal",
+   "Your LWEC learner ID or name badge"
+  ],
+  "safety": [
+   "Keep the challenge within every participant's ability.",
+   "No participant starts without the right PPE, correctly fitted.",
+   "Use the buddy or sentinel system and regular head counts.",
+   "Stop or change the activity when weather, terrain or participants make it unsafe.",
+   "Report every incident and near miss."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "!Technical skills for the activity are demonstrated competently",
+     "Activity-specific equipment is selected and checked",
+     "Skills are applied safely in the activity environment"
+    ],
+    "prep": "Practise until you can do this without help: technical skills for the activity are demonstrated competently, activity-specific equipment is selected and checked, skills are applied safely in the activity environment. Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "SO2-AC6",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Participant experience and ability are assessed",
+     "!Novice participants are briefed on the activity",
+     "!Elementary techniques are demonstrated to participants",
+     "Knowledge of the activity and environment is shared",
+     "The activity is adapted to participant ability and conditions",
+     "Participants are supported and encouraged throughout"
+    ],
+    "prep": "Practise until you can do this without help: participant experience and ability are assessed, novice participants are briefed on the activity, elementary techniques are demonstrated to participants, knowledge of the activity and environment is shared, the activity is adapted to participant ability and conditions, participants are supported and encouraged throughout. Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "!Correct use of safety equipment is demonstrated",
+     "!A safety briefing is given and participant understanding is checked",
+     "Hazards are identified and managed",
+     "!Appropriate rescue techniques are demonstrated",
+     "!Safety is maintained throughout the activity"
+    ],
+    "prep": "Practise until you can do this without help: correct use of safety equipment is demonstrated, a safety briefing is given and participant understanding is checked, hazards are identified and managed, appropriate rescue techniques are demonstrated, safety is maintained throughout the activity. Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: rescue techniques, activity equipment and its care, activity techniques, legal and operational requirements for the activity, equipment specifications, environmental care, the adventure tourism industry",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US262320": {
+  "minutes": "A group activity or tour of about 2 to 4 hours, from arrival to close, plus oral questions",
+  "clients": "A group of at least 6 participants (real guests, or a group approved by your assessor)",
+  "day": [
+   "Show your assessor your logistics list and needs analysis.",
+   "Receive and welcome the group: registration, indemnities and introductions.",
+   "Set ground rules, safety and code of conduct; agree expectations.",
+   "Lead tasks that need co-operation; watch for leaders and people needing support.",
+   "Handle a group problem (real or role-played by the assessor) fairly.",
+   "Close with feedback, recognition and a group self-evaluation.",
+   "Oral questions and verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your logistics list, needs analysis and activity plan",
+   "Registration list and indemnity forms",
+   "Materials for the group tasks",
+   "A stocked first-aid kit",
+   "A charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the site office)",
+   "Water, hat, sunscreen, closed shoes and clothes for the weather",
+   "Your LWEC learner ID or name badge"
+  ],
+  "safety": [
+   "Deal with any physical safety issue at once, before anything else.",
+   "Keep confidential what participants tell you in private.",
+   "Know every participant's medical needs before you start."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Logistical preparations are completed according to specified criteria and organisational requirements (travel, accommodation, food, medical, financial, clothing and personal items)",
+     "!Members of the group are received, introduced and welcomed on arrival (administration, registration, indemnity forms, orientation, special clothing and equipment)",
+     "Safety, rules and codes of conduct are communicated so that the group's actions maintain physical, mental and emotional well-being",
+     "A needs analysis is performed on individuals and the group as a whole",
+     "Resources are discussed and made available as and when required"
+    ],
+    "prep": "Practise until you can do this without help: logistical preparations are completed according to specified criteria and organisational requirements (travel, accommodation, food, medical, financial, clothing and personal items), members of the group are received, introduced and welcomed on arrival (administration, registration, indemnity forms, orientation, special clothing and equipment), safety, rules and codes of conduct are communicated so that the group's actions maintain physical, mental and emotional well-being, a needs analysis is performed on individuals and the group as a whole, resources are discussed and made available as and when required. Practise with a real group (family, sports team, fellow learners): set ground rules, lead a task, and handle a small conflict calmly.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "SO2-AC6",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Expectations of individuals and the group are determined and linked to the activities",
+     "Functions to be completed by the group are explained and monitored",
+     "Leaders and individuals needing support are identified through monitoring and observation",
+     "Diverse needs are identified and responded to positively",
+     "Group cohesion is developed through tasks needing communication and co-operation",
+     "The team's ability to achieve tasks is assessed and related issues agreed (quality, methods, rules, safety, time limits)"
+    ],
+    "prep": "Practise until you can do this without help: expectations of individuals and the group are determined and linked to the activities, functions to be completed by the group are explained and monitored, leaders and individuals needing support are identified through monitoring and observation, diverse needs are identified and responded to positively, group cohesion is developed through tasks needing communication and co-operation, the team's ability to achieve tasks is assessed and related issues agreed (quality, methods, rules, safety, time limits). Practise with a real group (family, sports team, fellow learners): set ground rules, lead a task, and handle a small conflict calmly.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "SO3-AC6",
+     "SO3-AC7",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Individuals are encouraged to show initiative and leadership",
+     "Respect is shown for attempts even if unsuccessful",
+     "Group and individual needs are maintained by addressing imbalances",
+     "Anti-social behaviour is addressed in advance and monitored throughout",
+     "Activities and level of difficulty are evaluated for appropriateness",
+     "Motivational principles are applied to keep cohesion and enthusiasm",
+     "Rewards for participation are outlined to group members"
+    ],
+    "prep": "Practise until you can do this without help: individuals are encouraged to show initiative and leadership, respect is shown for attempts even if unsuccessful, group and individual needs are maintained by addressing imbalances, anti-social behaviour is addressed in advance and monitored throughout, activities and level of difficulty are evaluated for appropriateness, motivational principles are applied to keep cohesion and enthusiasm, rewards for participation are outlined to group members. Practise with a real group (family, sports team, fellow learners): set ground rules, lead a task, and handle a small conflict calmly."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "SO4-AC5",
+     "CCFO4"
+    ],
+    "ticks": [
+     "A safe and discreet channel is created for confidential discussion between participants and the leader",
+     "Trust, openness, fair play and honesty are developed as soon as possible",
+     "Humour is used appropriately",
+     "Observations are shared regularly and progress discussed positively",
+     "Informal and formal situations are created for communication"
+    ],
+    "prep": "Practise until you can do this without help: a safe and discreet channel is created for confidential discussion between participants and the leader, trust, openness, fair play and honesty are developed as soon as possible, humour is used appropriately, observations are shared regularly and progress discussed positively, informal and formal situations are created for communication. Practise with a real group (family, sports team, fellow learners): set ground rules, lead a task, and handle a small conflict calmly.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO5-AC1",
+     "SO5-AC2",
+     "SO5-AC3",
+     "SO5-AC4",
+     "SO5-AC5",
+     "SO5-AC6",
+     "SO5-AC7",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Norms and ground rules are clearly communicated and applied fairly and consistently",
+     "Group norms are allowed to develop organically but are monitored",
+     "Stages of group development and group dynamics are recognised and used to build cohesion",
+     "Negative and positive attitudes are addressed ethically and fairly",
+     "Technical and practical problems are addressed adequately and timeously",
+     "Personal and group issues are handled sensitively (negotiation, conflict resolution, motivation)",
+     "!Physical safety issues are dealt with immediately"
+    ],
+    "prep": "Practise until you can do this without help: norms and ground rules are clearly communicated and applied fairly and consistently, group norms are allowed to develop organically but are monitored, stages of group development and group dynamics are recognised and used to build cohesion, negative and positive attitudes are addressed ethically and fairly, technical and practical problems are addressed adequately and timeously, personal and group issues are handled sensitively (negotiation, conflict resolution, motivation), physical safety issues are dealt with immediately. Practise with a real group (family, sports team, fellow learners): set ground rules, lead a task, and handle a small conflict calmly.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: management skills, organisational and logistical abilities, group and team dynamics, conflict resolution, motivational techniques, improvisation, communication skills",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US335816": {
+  "minutes": "The full activity from preparation to review (usually 2 to 4 hours), plus oral questions",
+  "clients": "At least 4 participants (real guests, or a group approved by your assessor)",
+  "day": [
+   "Arrive early: check the terrain, weather, permits and every item of equipment, and record the check.",
+   "Show your assessor your plan, risk assessment, participant information and equipment records.",
+   "Brief participants and support staff on rules, route, signals, buddy system and emergencies; check they understood.",
+   "Demonstrate the techniques (including self-rescue and buddy rescue) and do final equipment fitting.",
+   "Lead and coach the group through the activity; adjust to their ability and the conditions.",
+   "After: equipment checks and records, review with the group, and your short report.",
+   "Oral questions and verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your plan or itinerary, route map and risk assessment (uploaded, and on your phone)",
+   "Proof of your own competence in the activity",
+   "Participant medical information and signed indemnities (kept confidential)",
+   "All group and personal equipment and PPE, checked",
+   "Repair kit and spares",
+   "A stocked first-aid kit",
+   "A charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the site office)",
+   "Water, hat, sunscreen, closed shoes and clothes for the weather",
+   "The tourist feedback link or QR code from the portal",
+   "Your LWEC learner ID or name badge"
+  ],
+  "safety": [
+   "Keep the challenge within every participant's ability.",
+   "No participant starts without the right PPE, correctly fitted.",
+   "Use the buddy or sentinel system and regular head counts.",
+   "Stop or change the activity when weather, terrain or participants make it unsafe.",
+   "Report every incident and near miss."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Terrain is selected to meet the group's skills and the expected outcomes (environment, hazards, weather)",
+     "Resources are prepared (major equipment, tools, spares, repair and first-aid kits, PPE, transport of equipment)",
+     "Administration and logistics are checked (permits, medical documents, indemnity forms, public liability insurance, passports, security, accommodation, cancellations)",
+     "Safety precautions are explained in terms of procedures and resources (legislation, weather and light, risk, communication, navigation)",
+     "Equipment serviceability inspections are conducted (routine deficiency checks on equipment, safety gear, first-aid and maintenance kits)"
+    ],
+    "prep": "Practise until you can do this without help: terrain is selected to meet the group's skills and the expected outcomes (environment, hazards, weather), resources are prepared (major equipment, tools, spares, repair and first-aid kits, PPE, transport of equipment), administration and logistics are checked (permits, medical documents, indemnity forms, public liability insurance, passports, security, accommodation, cancellations), safety precautions are explained in terms of procedures and resources (legislation, weather and light, risk, communication, navigation), equipment serviceability inspections are conducted (routine deficiency checks on equipment, safety gear, first-aid and maintenance kits). Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "!Participants and support staff are briefed on rules, conditions and safety (route, emergencies, communication, hazards, buddy or sentinel system)",
+     "Clients are informed on preventing common injuries, wounds, conditions and complaints",
+     "Final equipment inspections and adjustments are concluded (PPE selection, use and distribution)",
+     "!Skills are demonstrated to familiarise participants with techniques for the terrain (equipment use, manoeuvring, self-rescue and buddy rescue)",
+     "!Participants are led through the planned activity (support, coaching, monitoring safety, following maps and routes)"
+    ],
+    "prep": "Practise until you can do this without help: participants and support staff are briefed on rules, conditions and safety (route, emergencies, communication, hazards, buddy or sentinel system), clients are informed on preventing common injuries, wounds, conditions and complaints, final equipment inspections and adjustments are concluded (PPE selection, use and distribution), skills are demonstrated to familiarise participants with techniques for the terrain (equipment use, manoeuvring, self-rescue and buddy rescue), participants are led through the planned activity (support, coaching, monitoring safety, following maps and routes). Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Post-activity maintenance checks are conducted (dismantling, wear, damage, loss, replacement)",
+     "Equipment records are completed",
+     "The experience is reviewed for challenges and future improvements",
+     "A report is drafted with suggestions for future planning",
+     "Administration checks and documentation are concluded"
+    ],
+    "prep": "Practise until you can do this without help: post-activity maintenance checks are conducted (dismantling, wear, damage, loss, replacement), equipment records are completed, the experience is reviewed for challenges and future improvements, a report is drafted with suggestions for future planning, administration checks and documentation are concluded. Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9",
+     "EEK10",
+     "EEK11",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: people skills, technical skills, judgement, briefing requirements, coaching skills, specialised equipment for the selected activity, safety requirements for the selected activity, planning and preparation, equipment maintenance, safety awareness in different environments, report writing",
+     "See the world as related systems: cultural and environmental sensitivity and legal requirements",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US335794": {
+  "minutes": "A guided tourism experience of about 2 to 4 hours on your own itinerary, plus oral questions",
+  "clients": "At least 4 clients (real tourists, or a role-play group approved by your assessor)",
+  "day": [
+   "Upload your itinerary, costed travel plan and logistics confirmations before the day.",
+   "Show your assessor the current sources you used (date checked).",
+   "Welcome the clients and brief them on the day, conduct, protocol and safety.",
+   "Guide the experience, interpreting South Africa and your area for these clients.",
+   "Handle a change to the arrangements (real or set by the assessor) and tell the clients.",
+   "Close: summary, feedback link, head count.",
+   "Oral questions and verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your plan or itinerary, route map and risk assessment (uploaded, and on your phone)",
+   "Your costed travel plan and booking confirmations",
+   "A list of current information sources with the date you checked each",
+   "A charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the site office)",
+   "Water, hat, sunscreen, closed shoes and clothes for the weather",
+   "The tourist feedback link or QR code from the portal",
+   "Your LWEC learner ID or name badge"
+  ],
+  "safety": [
+   "Advise clients on valuables, ATMs, water, food and road safety before you set off.",
+   "Know every client's medical needs before you start.",
+   "Head counts at every stop and at the end."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Knowledge of a site or local area is compiled to identify prominent attractions and interests relevant to the area of operation",
+     "Consolidated information is used to help tourists plan their visit according to needs and requirements",
+     "An itinerary is designed based on identified interests, needs and requirements for the area of operation",
+     "A travel plan is designed and costed to include the required attractions in support of the itinerary",
+     "Logistical arrangements are concluded according to the travel plan and designed experience"
+    ],
+    "prep": "Practise until you can do this without help: knowledge of a site or local area is compiled to identify prominent attractions and interests relevant to the area of operation, consolidated information is used to help tourists plan their visit according to needs and requirements, an itinerary is designed based on identified interests, needs and requirements for the area of operation, a travel plan is designed and costed to include the required attractions in support of the itinerary, logistical arrangements are concluded according to the travel plan and designed experience. Use current official sources (South African Tourism, SA Weather Service, SANParks, provincial tourism) and write the date you checked each fact."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Credible sources are accessed to give clients up-to-date information on the route, activity, site or area (e.g. South African Tourism, SA Weather Service, TGCSA, SATSA, Brand South Africa)",
+     "Information relevant to the area of operation is sourced and presented to show retrieval of relevant, up-to-date information"
+    ],
+    "prep": "Practise until you can do this without help: credible sources are accessed to give clients up-to-date information on the route, activity, site or area (e.g. South African Tourism, SA Weather Service, TGCSA, SATSA, Brand South Africa), information relevant to the area of operation is sourced and presented to show retrieval of relevant, up-to-date information. Use current official sources (South African Tourism, SA Weather Service, SANParks, provincial tourism) and write the date you checked each fact."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Information on the area of operation is interpreted for clients to enhance service levels and their experience of South Africa (visas, currency, transport, languages, customs)",
+     "Information is applied to pre-empt the need for alternative arrangements",
+     "Adjustments to arrangements are concluded according to requirements in support of service levels"
+    ],
+    "prep": "Practise until you can do this without help: information on the area of operation is interpreted for clients to enhance service levels and their experience of South Africa (visas, currency, transport, languages, customs), information is applied to pre-empt the need for alternative arrangements, adjustments to arrangements are concluded according to requirements in support of service levels. Use current official sources (South African Tourism, SA Weather Service, SANParks, provincial tourism) and write the date you checked each fact."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Adjustments to the tourism experience are communicated to clients to maintain service levels",
+     "Clients are advised on appropriate behaviour, conduct and protocol (culture, religion, photography, bargaining, giving to children)",
+     "Clients are advised on personal safety and security (valuables, ATMs, drinking water, food, medical facilities, smoking law, malaria)"
+    ],
+    "prep": "Practise until you can do this without help: adjustments to the tourism experience are communicated to clients to maintain service levels, clients are advised on appropriate behaviour, conduct and protocol (culture, religion, photography, bargaining, giving to children), clients are advised on personal safety and security (valuables, ATMs, drinking water, food, medical facilities, smoking law, malaria). Use current official sources (South African Tourism, SA Weather Service, SANParks, provincial tourism) and write the date you checked each fact.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: south Africa's geography, provinces and climate, history and heritage of South Africa, cultures, languages and customs, major attractions and the tourism regions of South Africa, credible tourism information sources, travel requirements (visas, currency, health, transport), safety and security advice for tourists",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US335800": {
+  "minutes": "A case discussion of about 30 to 45 minutes on ethical situations from your workplace, plus oral questions",
+  "clients": "Your assessor (in person or by video call)",
+  "day": [
+   "Upload your evaluation of your workplace code of conduct and your improvement suggestions before the day.",
+   "Explain your own values and the professional boundaries that apply to guides.",
+   "Work through two ethical cases set by the assessor and explain your decisions.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workplace code of conduct",
+   "The Tourist Guide Code of Conduct and Ethics and the Global Code of Ethics for Tourism",
+   "Your written evaluation and suggestions",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Do not name real guests or colleagues in your cases; change the details."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Philosophical approaches to professional and ethical behaviour are analysed against own beliefs to determine an appropriate framework of behaviour and practice",
+     "Professional boundaries are assessed in accordance with current legislation and codes of practice for the area of operation",
+     "Potential conflicts between organisational demands and professional or ethical standards are identified and described"
+    ],
+    "prep": "Practise until you can do this without help: philosophical approaches to professional and ethical behaviour are analysed against own beliefs to determine an appropriate framework of behaviour and practice, professional boundaries are assessed in accordance with current legislation and codes of practice for the area of operation, potential conflicts between organisational demands and professional or ethical standards are identified and described. Read the Tourist Guide Code of Conduct and Ethics and the Global Code of Ethics for Tourism. Write down two situations from your workplace and what you would do."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "A code of ethics for the operational environment is evaluated against internationally accepted principles and gaps are identified",
+     "Organisational implementation of the code of ethics is assessed for its implications in the operational environment",
+     "Strategies are suggested to improve the code of ethics and its implementation"
+    ],
+    "prep": "Practise until you can do this without help: a code of ethics for the operational environment is evaluated against internationally accepted principles and gaps are identified, organisational implementation of the code of ethics is assessed for its implications in the operational environment, strategies are suggested to improve the code of ethics and its implementation. Read the Tourist Guide Code of Conduct and Ethics and the Global Code of Ethics for Tourism. Write down two situations from your workplace and what you would do."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Practical situations are analysed and issues of professional ethics and values identified",
+     "Identified issues are assessed against the organisational code of conduct and personal behaviour framework",
+     "Practical issues are addressed in a way that satisfies both the organisational code and the personal framework"
+    ],
+    "prep": "Practise until you can do this without help: practical situations are analysed and issues of professional ethics and values identified, identified issues are assessed against the organisational code of conduct and personal behaviour framework, practical issues are addressed in a way that satisfies both the organisational code and the personal framework. Read the Tourist Guide Code of Conduct and Ethics and the Global Code of Ethics for Tourism. Write down two situations from your workplace and what you would do."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: tourist Guide Code of Conduct and Ethics (National Department of Tourism), global Code of Ethics for Tourism (UN Tourism), tourism Act 3 of 2014 provisions on guide conduct, ethical theories and decision-making models, organisational codes of conduct and disciplinary procedures",
+     "Demonstrate responsible citizenship and ethical sensitivity",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119457": {
+  "minutes": "A practical language task of about 45 to 60 minutes using real tourism texts, plus oral questions",
+  "clients": "Your assessor, and fellow learners for any group task",
+  "day": [
+   "Upload your completed workbook tasks before the day.",
+   "Work with the tourism texts the assessor gives you (for example a park rules notice, brochure, booking e-mail, map or news article).",
+   "Show the reading and viewing strategies you use and explain what the texts mean, openly and between the lines.",
+   "Respond in the right format and register (for example a reply e-mail or a short client briefing).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook and notes",
+   "A dictionary or dictionary app",
+   "Examples of tourism texts you collected yourself (brochures, notices, adverts)",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Acknowledge every source you use; do not copy other people's work."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Unfamiliar words are identified and their meanings determined using syntax, word-attack skills and context (jargon, acronyms, slang, borrowed words)",
+     "Different meanings of ambiguous words are tested and the selected meaning is correct for the context",
+     "Main ideas are separated from supporting evidence and paraphrased or summarised",
+     "The purpose of visual and graphic representations in texts is recognised and explained",
+     "Features of visual texts are explained in relation to their impact on meaning (layout, camera angle, colour, font, headlines, captions)"
+    ],
+    "prep": "Practise until you can do this without help: unfamiliar words are identified and their meanings determined using syntax, word-attack skills and context (jargon, acronyms, slang, borrowed words), different meanings of ambiguous words are tested and the selected meaning is correct for the context, main ideas are separated from supporting evidence and paraphrased or summarised, the purpose of visual and graphic representations in texts is recognised and explained, features of visual texts are explained in relation to their impact on meaning (layout, camera angle, colour, font, headlines, captions). Collect three tourism texts (a brochure, a notice and a news article). Practise finding the main idea, the purpose, the audience and any bias in each."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "The source of a text is identified and discussed for reliability and possible bias",
+     "Attitudes, beliefs and intentions are explored to determine the point of view",
+     "Techniques are explored and explained in terms of purpose and audience (diction, figurative language, irony, choice of visuals)",
+     "Promotion of a particular line of thought is identified and explained with reference to selection or omission of material"
+    ],
+    "prep": "Practise until you can do this without help: the source of a text is identified and discussed for reliability and possible bias, attitudes, beliefs and intentions are explored to determine the point of view, techniques are explored and explained in terms of purpose and audience (diction, figurative language, irony, choice of visuals), promotion of a particular line of thought is identified and explained with reference to selection or omission of material. Collect three tourism texts (a brochure, a notice and a news article). Practise finding the main idea, the purpose, the audience and any bias in each."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Instructions and requests are acted upon",
+     "Text type, format and register are at the appropriate level of formality"
+    ],
+    "prep": "Practise until you can do this without help: instructions and requests are acted upon, text type, format and register are at the appropriate level of formality. Collect three tourism texts (a brochure, a notice and a news article). Practise finding the main idea, the purpose, the audience and any bias in each."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Choice of words, language usage, symbols, pictures and tone is described in terms of how a point of view is shaped (bias, stereotyping, hyperbole, omission)"
+    ],
+    "prep": "Practise until you can do this without help: choice of words, language usage, symbols, pictures and tone is described in terms of how a point of view is shaped (bias, stereotyping, hyperbole, omission). Collect three tourism texts (a brochure, a notice and a news article). Practise finding the main idea, the purpose, the audience and any bias in each."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: language features and conventions and how they can be manipulated, adapting language to context, audience and purpose, formats, conventions and protocols of text types",
+     "Communicate effectively in formal and informal communication",
+     "Use technology to access and present texts",
+     "Understand the world as related systems through a range of texts",
+     "Contribute to own development by engaging with texts",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119467": {
+  "minutes": "A practical language task of about 45 to 60 minutes using real tourism texts, plus oral questions",
+  "clients": "Your assessor, and fellow learners for any group task",
+  "day": [
+   "Upload your completed workbook tasks before the day.",
+   "Work with the tourism texts the assessor gives you (for example a park rules notice, brochure, booking e-mail, map or news article).",
+   "Show the reading and viewing strategies you use and explain what the texts mean, openly and between the lines.",
+   "Respond in the right format and register (for example a reply e-mail or a short client briefing).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook and notes",
+   "A dictionary or dictionary app",
+   "Examples of tourism texts you collected yourself (brochures, notices, adverts)",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Acknowledge every source you use; do not copy other people's work."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Relevant learning resources are identified (resource centres, texts, media, internet, other people)",
+     "Learning resources are used effectively through appropriate selection of information and acknowledgement of sources"
+    ],
+    "prep": "Practise until you can do this without help: relevant learning resources are identified (resource centres, texts, media, internet, other people), learning resources are used effectively through appropriate selection of information and acknowledgement of sources. Keep your study notes, mind maps and research log neatly in your workbook; they are your evidence."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "SO2-AC6",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Information is summarised and used for learning purposes",
+     "Specific techniques are selected and applied (mind maps, note taking, key words, skimming and scanning)",
+     "Relevant questions are asked to check understanding and confirm information",
+     "Texts are read for detail, interpreted and analysed for a given context",
+     "Spoken input is listened to for detail, interpreted and analysed",
+     "Learning takes place through communicating with facilitators, other learners and colleagues"
+    ],
+    "prep": "Practise until you can do this without help: information is summarised and used for learning purposes, specific techniques are selected and applied (mind maps, note taking, key words, skimming and scanning), relevant questions are asked to check understanding and confirm information, texts are read for detail, interpreted and analysed for a given context, spoken input is listened to for detail, interpreted and analysed, learning takes place through communicating with facilitators, other learners and colleagues. Keep your study notes, mind maps and research log neatly in your workbook; they are your evidence."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Occupational learning materials are organised for efficient use (videos, internet, handouts, maps, diagrams)",
+     "Layout and presentation of learning materials are understood and used (index, contents, glossary, electronic texts)",
+     "Technical terminology is engaged with and clarification sought if needed"
+    ],
+    "prep": "Practise until you can do this without help: occupational learning materials are organised for efficient use (videos, internet, handouts, maps, diagrams), layout and presentation of learning materials are understood and used (index, contents, glossary, electronic texts), technical terminology is engaged with and clarification sought if needed. Keep your study notes, mind maps and research log neatly in your workbook; they are your evidence."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "SO4-AC5",
+     "SO4-AC6",
+     "CCFO4"
+    ],
+    "ticks": [
+     "A relevant topic and scope are identified and defined",
+     "Research steps are planned and sequenced",
+     "Research techniques are applied (reading, interviewing, observing, electronic sources)",
+     "Information is evaluated for relevance",
+     "Information is classified, categorised and sorted",
+     "Findings are analysed and presented in an appropriate format"
+    ],
+    "prep": "Practise until you can do this without help: a relevant topic and scope are identified and defined, research steps are planned and sequenced, research techniques are applied (reading, interviewing, observing, electronic sources), information is evaluated for relevance, information is classified, categorised and sorted, findings are analysed and presented in an appropriate format. Keep your study notes, mind maps and research log neatly in your workbook; they are your evidence."
+   },
+   {
+    "codes": [
+     "SO5-AC1",
+     "SO5-AC2",
+     "SO5-AC3",
+     "SO5-AC4",
+     "CCFO5"
+    ],
+    "ticks": [
+     "Active participation takes place in group learning (meetings, field visits, discussions, workshops)",
+     "Team responsibilities are taken up and group conventions applied (turn taking, chairing, recording, reporting)",
+     "Conflict management and negotiation techniques are practised",
+     "Team work results in a meaningful product or outcome"
+    ],
+    "prep": "Practise until you can do this without help: active participation takes place in group learning (meetings, field visits, discussions, workshops), team responsibilities are taken up and group conventions applied (turn taking, chairing, recording, reporting), conflict management and negotiation techniques are practised, team work results in a meaningful product or outcome. Keep your study notes, mind maps and research log neatly in your workbook; they are your evidence."
+   },
+   {
+    "codes": [
+     "SO6-AC1",
+     "SO6-AC2",
+     "SO6-AC3",
+     "CCFO6"
+    ],
+    "ticks": [
+     "The sector and organisation type are identified",
+     "Features of the occupational environment are described and discussed",
+     "Ways these features affect learning and its application are described and discussed"
+    ],
+    "prep": "Practise until you can do this without help: the sector and organisation type are identified, features of the occupational environment are described and discussed, ways these features affect learning and its application are described and discussed. Keep your study notes, mind maps and research log neatly in your workbook; they are your evidence."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: features and conventions of language used for learning, learning skills, strategies and resources",
+     "Understand the world as related systems through a range of texts",
+     "Contribute to own development by engaging with texts",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119469": {
+  "minutes": "A practical language task of about 45 to 60 minutes using real tourism texts, plus oral questions",
+  "clients": "Your assessor, and fellow learners for any group task",
+  "day": [
+   "Upload your completed workbook tasks before the day.",
+   "Work with the tourism texts the assessor gives you (for example a park rules notice, brochure, booking e-mail, map or news article).",
+   "Show the reading and viewing strategies you use and explain what the texts mean, openly and between the lines.",
+   "Respond in the right format and register (for example a reply e-mail or a short client briefing).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook and notes",
+   "A dictionary or dictionary app",
+   "Examples of tourism texts you collected yourself (brochures, notices, adverts)",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Acknowledge every source you use; do not copy other people's work."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Reading and viewing strategies suited to the purpose are adopted (skim, scan, prediction, genre knowledge)",
+     "Organisational features of texts are identified and their role in making meaning explained (headings, contents, index, tables, captions, hyperlinks)",
+     "Information is synthesised and patterns generalised to reach conclusions about purpose, audience and context"
+    ],
+    "prep": "Practise until you can do this without help: reading and viewing strategies suited to the purpose are adopted (skim, scan, prediction, genre knowledge), organisational features of texts are identified and their role in making meaning explained (headings, contents, index, tables, captions, hyperlinks), information is synthesised and patterns generalised to reach conclusions about purpose, audience and context. Collect three tourism texts (a brochure, a notice and a news article). Practise finding the main idea, the purpose, the audience and any bias in each."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Understanding of surface and embedded meaning is reflected in presented viewpoints",
+     "Values and views in texts are identified and explained in terms of impact on meaning and target audience",
+     "Evidence cited from texts in defence of a position is relevant"
+    ],
+    "prep": "Practise until you can do this without help: understanding of surface and embedded meaning is reflected in presented viewpoints, values and views in texts are identified and explained in terms of impact on meaning and target audience, evidence cited from texts in defence of a position is relevant. Collect three tourism texts (a brochure, a notice and a news article). Practise finding the main idea, the purpose, the audience and any bias in each."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Content is outlined and its possible effects on different readers explored",
+     "The impact of writing techniques on reader perspective is identified and explained (diction, figurative language, jargon, irony, satire)",
+     "The influence of language structures and features is analysed (bias, stereotyping, omission, hyperbole, captions)",
+     "The effect of production techniques in visuals is explained (composition, camera angle, colour, scale, selection and omission)"
+    ],
+    "prep": "Practise until you can do this without help: content is outlined and its possible effects on different readers explored, the impact of writing techniques on reader perspective is identified and explained (diction, figurative language, jargon, irony, satire), the influence of language structures and features is analysed (bias, stereotyping, omission, hyperbole, captions), the effect of production techniques in visuals is explained (composition, camera angle, colour, scale, selection and omission). Collect three tourism texts (a brochure, a notice and a news article). Practise finding the main idea, the purpose, the audience and any bias in each."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "CCFO4",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: language features and conventions and how they can be manipulated, adapting language to context, audience and purpose, formats, conventions and protocols of text types",
+     "Collect, analyse, organise and critically evaluate information",
+     "Communicate effectively in formal and informal communication",
+     "Use technology to access and present texts",
+     "Understand the world as related systems through a range of texts",
+     "Contribute to own development by engaging with texts",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US7468": {
+  "minutes": "A practical maths task of about 45 to 60 minutes based on a real tourism situation, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your completed workbook tasks before the day.",
+   "Work through the tourism task the assessor gives you, showing every step of your working.",
+   "Check your answers against the context: do they make sense?",
+   "Explain your method and what the answer means for the business or the tour.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "A calculator (scientific for geometry)",
+   "Your workbook and formula sheet",
+   "A ruler, protractor and pencil",
+   "A topographical or park map if you have one",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Show all working; an answer without working cannot be assessed."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Plans are sufficient to ensure effective control of financial instruments",
+     "Calculations are done efficiently and correctly and solutions verified in context",
+     "Control measures are appropriate and in line with control plans"
+    ],
+    "prep": "Practise until you can do this without help: plans are sufficient to ensure effective control of financial instruments, calculations are done efficiently and correctly and solutions verified in context, control measures are appropriate and in line with control plans. Practise the calculations in your workbook with a calculator, and always check whether the answer makes sense for a tour or a guiding business."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Differences between simple and compound interest are described in terms of applications and effects",
+     "Methods of calculation are appropriate to the problem type",
+     "Computational tools are used correctly and solutions verified in context",
+     "Solutions are used to describe changes over a period of time"
+    ],
+    "prep": "Practise until you can do this without help: differences between simple and compound interest are described in terms of applications and effects, methods of calculation are appropriate to the problem type, computational tools are used correctly and solutions verified in context, solutions are used to describe changes over a period of time. Practise the calculations in your workbook with a calculator, and always check whether the answer makes sense for a tour or a guiding business."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Values are calculated correctly",
+     "Mathematical tools are used to determine and describe relationships between cost and revenue",
+     "Terminology is used in the correct context",
+     "Reasonable methods are described for controlling costs and optimising profit from given data"
+    ],
+    "prep": "Practise until you can do this without help: values are calculated correctly, mathematical tools are used to determine and describe relationships between cost and revenue, terminology is used in the correct context, reasonable methods are described for controlling costs and optimising profit from given data. Practise the calculations in your workbook with a calculator, and always check whether the answer makes sense for a tour or a guiding business."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Values are calculated correctly",
+     "Mathematical tools are used to determine, compare and describe aspects of the economy",
+     "Debating points are well reasoned and supported by mathematical information"
+    ],
+    "prep": "Practise until you can do this without help: values are calculated correctly, mathematical tools are used to determine, compare and describe aspects of the economy, debating points are well reasoned and supported by mathematical information. Practise the calculations in your workbook with a calculator, and always check whether the answer makes sense for a tour or a guiding business."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: budgets, financial terminology and definitions, estimation and approximation, compound increase and decrease",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US7484": {
+  "minutes": "A practical maths task of about 45 to 60 minutes based on a real tourism situation, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your completed workbook tasks before the day.",
+   "Work through the tourism task the assessor gives you, showing every step of your working.",
+   "Check your answers against the context: do they make sense?",
+   "Explain your method and what the answer means for the business or the tour.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "A calculator (scientific for geometry)",
+   "Your workbook and formula sheet",
+   "A ruler, protractor and pencil",
+   "A topographical or park map if you have one",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Show all working; an answer without working cannot be assessed."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "SO1-AC6",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Descriptions are based on systematic analysis and reflect the properties of shapes accurately and completely",
+     "Descriptions include appropriate quantitative information",
+     "Estimates are appropriate and their accuracy can be justified",
+     "Measurements and calculations are accurate, with SI symbols and units",
+     "Conjectures are based on planned investigations and justified by logical argument",
+     "Spatial strategies are used to justify generalisations"
+    ],
+    "prep": "Practise until you can do this without help: descriptions are based on systematic analysis and reflect the properties of shapes accurately and completely, descriptions include appropriate quantitative information, estimates are appropriate and their accuracy can be justified, measurements and calculations are accurate, with SI symbols and units, conjectures are based on planned investigations and justified by logical argument, spatial strategies are used to justify generalisations. Practise with a real map: scale, distance, grid references and GPS co-ordinates. Work out the area and volume of real objects (a water tank, a campsite)."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Representations of problems are consistent with the context and in mathematical terms",
+     "Results are achieved through correct analysis and manipulation of representations",
+     "Problem-solving methods are presented clearly and logically",
+     "Solutions are correct and validated in the context of the problem"
+    ],
+    "prep": "Practise until you can do this without help: representations of problems are consistent with the context and in mathematical terms, results are achieved through correct analysis and manipulation of representations, problem-solving methods are presented clearly and logically, solutions are correct and validated in the context of the problem. Practise with a real map: scale, distance, grid references and GPS co-ordinates. Work out the area and volume of real objects (a water tank, a campsite)."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "The co-ordinate or schematic system chosen suits the problem context (e.g. map grid references, GPS co-ordinates)",
+     "Representations are consistent with the problem context and in mathematical terms",
+     "Results are achieved through correct analysis of representations",
+     "Methods are presented clearly and logically",
+     "Solutions are correct and validated in context"
+    ],
+    "prep": "Practise until you can do this without help: the co-ordinate or schematic system chosen suits the problem context (e.g. map grid references, GPS co-ordinates), representations are consistent with the problem context and in mathematical terms, results are achieved through correct analysis of representations, methods are presented clearly and logically, solutions are correct and validated in context. Practise with a real map: scale, distance, grid references and GPS co-ordinates. Work out the area and volume of real objects (a water tank, a campsite)."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: properties of geometric shapes, formulae for surface area and volume, geometric and trigonometric techniques, the Cartesian system",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
    }
   ]
  }
