@@ -71,3 +71,20 @@ Until then the button uses the draft from the ticks.
   and a workplace or tourism task instead of a tour.
 - The criteria switch on automatically when the course doc (`courses/us<id>`) is added. Load the oral memo in
   Course setup at the same time (`practical-assessment/US <id>/Assessor CONF/Oral_Questions_with_Memo.txt`).
+
+## SAQA 58930 FETC: Professional Hunting (1 Dec 2026, phase 4)
+
+- `prac-units.js` also holds the practical for the 24 SAQA 58930 unit standards, built from the SAQA unit standard
+  documents in the Professional Hunting folders on OneDrive (`practical-assessment/gen58930.py`, data in
+  `q/us_58930_fix.py` + `us58930.json`, Word guides by `build58930.py`):
+  cores 246412, 246413, 246414, 246416, 246418, 246419, 246421, 246422, 9243, 8551;
+  fundamentals 119459, 119461, 119465, 119466, 119470, 119472, 9015; electives 115409, 8553, 246415, 246417, 246420, 8665, 9242.
+  The fundamentals 119457, 119469, 7468 and 7484 are shared with SAQA 71549 and already had a practical (phase 3).
+- New practical types with their own day, what to bring and safety rules: hunt, dg, dgplan, instruct, hethics, trophy,
+  measure, weapons, wildlife, huntlaw, ohs, arrival, hlang, stats, business, team, special. Firearm safety rules are on
+  every hunting sheet; `poe-defs.js` `STD_TYPE_TITLE`/`STD_TYPE_PLAN` give each type its own plan upload.
+- Old-format unit standards with no numbered assessment criteria (8551, 8553, 8665, 9242) use the specific outcome
+  code itself (SO1, SO2, ...) with the outcome notes and range as the points to tick.
+- 58930 is not yet a programme on the portal. The criteria switch on automatically when a course doc
+  (`courses/us<id>`) is added. Load the oral memo in Course setup at the same time
+  (`practical-assessment/58930/US <id>/Assessor CONF/Oral_Questions_with_Memo.txt`).

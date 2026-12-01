@@ -1057,7 +1057,26 @@ export const POE_UNITS = {
    automatically from a course's outcome list (Tag key) when a unit standard has no definition yet
    (d.auto = true: the portal then warns staff that the practical criteria are not tailored yet). */
 const STD_BASE = JSON.stringify(POE_UNITS.US335815.items.filter(x=>x.kind!=='upload'));
+const HUNT_PLAN = ['Your hunt plan for the practical: date, farm or area, quarry and client wishes, permits, route and how you will approach, weapon and ammunition, your briefing, and who your backup professional hunter is.',
+  'Risk assessment: firearm safety, safe backstops, dangerous animals, heat, vehicle and fire risks, emergency numbers and the nearest hospital, and the follow-up plan for a wounded animal.', 'Equipment list.'];
+const DESK_PLAN = ['Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).', 'Say what you will show and explain to your assessor.'];
+// Plan upload title and brief per practical type (SAQA 58930 Professional Hunting types added 1 Dec 2026).
+const STD_TYPE_TITLE = { research:'Research portfolio and design (for your presentation)', emergency:'Emergency plan and drill scenario',
+  hunt:'Hunt plan, permits and risk assessment', dg:'Dangerous game hunt plan, permits, risk and follow-up plan', dgplan:'Dangerous game hunt plan, permits, risk and follow-up plan',
+  instruct:'Hunt plan, briefing card and hand signals', hethics:'Hunt plan and code of conduct', trophy:'Trophy handling plan and trophy documents',
+  measure:'Trophy judging and measuring plan', weapons:'Weapon, calibre and range plan', wildlife:'Field plan and data sheets', huntlaw:'Hunt legal checklist (permits, schedules, CITES, firearms)',
+  ohs:'Hazard identification and risk assessment for the camp', arrival:'Client arrival and departure plan', hlang:'Workbook language tasks', stats:'Data project',
+  business:'Workplace business tasks', team:'Team task plan and roles', special:'Workbook tasks' };
 const STD_TYPE_PLAN = {
+  hunt: HUNT_PLAN, dg: HUNT_PLAN, dgplan: HUNT_PLAN, instruct: HUNT_PLAN, hethics: HUNT_PLAN,
+  trophy: ['Your trophy handling plan: the mount the client wants, skinning or caping method, treatment, marking and storage.', 'The trophy register, export or dip-and-pack documents and taxidermy instructions you will complete.', 'Equipment list (knives, salt, tags, gloves).'],
+  measure: ['Your judging and measuring plan: the species and trophies you will judge and measure, and the Rowland Ward and SCI score sheets and minimums you will use.'],
+  weapons: ['Your weapon plan: the rifle, calibre and ammunition for three quarries and why, your licence or permission, and the range booked.', 'Your range log of earlier practice.'],
+  wildlife: ['Your field plan: the area and route, the species you expect, and the data sheet or Field Logbook format you will use.', 'Risk assessment: dangerous animals, heat and the emergency numbers.'],
+  huntlaw: ['Your legal checklist for a foreign client\'s hunt in your province: hunting permits, schedules, TOPS, CITES, firearm import (SAPS 520), storage in camp, and trophy export.', 'Write the date you checked each Act and list.'],
+  ohs: ['Your hazard identification and risk assessment for the hunting camp, the incident register and training records (personal details blacked out).'],
+  arrival: ['Your arrival and departure plan: client list, flights, transport, the firearm import formalities and the information you will give.'],
+  hlang: DESK_PLAN, stats: DESK_PLAN, business: DESK_PLAN, team: ['Your team task plan: the task, the team members, their roles and responsibilities, and how you will review it.'], special: DESK_PLAN,
   research: ['Your research plan or design, with the map, inventory or itinerary you will present.', 'List your sources and the decisions you made, and what you will show your assessor.'],
   emergency: ['Your site emergency plan and the drill scenario agreed with your assessor.', 'Include the alarm, roles, numbers, evacuation route, assembly point, equipment check and who plays the casualty and guests.']
 };
@@ -1067,7 +1086,7 @@ export function stdUnit(d){
   const fs=items.find(x=>x.id==='T-SUMM'); if(fs) fs.title='Summative: final written assessment (last module online test)';
   const at=items.findIndex(x=>x.id==='A-OBS');
   items.splice(at<0? items.length : at, 0,
-    {id:'U-PLAN', sec:5, kind:'upload', title: d.type==='research'? 'Research portfolio and design (for your presentation)' : d.type==='emergency'? 'Emergency plan and drill scenario' : 'Practical plan, itinerary and risk assessment', codes:['ALL'],
+    {id:'U-PLAN', sec:5, kind:'upload', title: STD_TYPE_TITLE[d.type] || 'Practical plan, itinerary and risk assessment', codes:['ALL'],
      brief: STD_TYPE_PLAN[d.type] || ['For the practical your assessor will observe.', 'Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.',
        'Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.', 'Equipment list.']},
     {id:'U-WB', sec:5, kind:'upload', title:'Workplace & Practical Workbook: completed tasks with evidence', codes:['ALL'],
