@@ -174,7 +174,7 @@ const prac = require('./prac');
 exports.practicalFeedbackDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
   if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   const d = req.data || {};
-  if (!/^US\d+$/.test(d.code || '') || (!Array.isArray(d.good) && !Array.isArray(d.dev))) throw new HttpsError('invalid-argument', 'Bad sheet.');
+  if (!/^US\d+[A-Z]?$/.test(d.code || '') || (!Array.isArray(d.good) && !Array.isArray(d.dev))) throw new HttpsError('invalid-argument', 'Bad sheet.');
   const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 150 * 1000, maxRetries: 1 });
   return prac.draftPractical(client, d);
 });

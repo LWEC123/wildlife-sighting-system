@@ -8,6 +8,8 @@
    criterion), ticks (what the assessor must see or hear; a leading "!" means it must be SEEN on the
    day: oral questioning cannot replace it), prep (how the learner prepares for this criterion). */
 
+import { PRAC_MORE } from './prac-units.js';
+
 export const TICK_STATES = [
   ['y', '✓', 'Seen or heard on the day'],
   ['q', 'Q', 'Confirmed by oral questioning'],
@@ -242,7 +244,40 @@ const CULTURE = {
   ]
 };
 
-export const PRAC = { US335815: BIOME, US335802: CULTURE };
+// US 335815 and US 335802 are written by hand; the Nature and Culture Site Guide unit standards are
+// generated from their course packages (prac-units.js).
+export const PRAC = Object.assign({ US335815: BIOME, US335802: CULTURE }, PRAC_MORE);
 
-// "SO1 AC1 to AC3, EEK2" style lists are not used here: every row carries explicit codes.
-export function pracFor(code) { return PRAC[code] || null; }
+/* Automatic practical for a unit standard that has no tailored criteria yet (future courses):
+   built from the PoE unit's observation rows (title, linked codes, indicators separated by ";").
+   P.auto = true makes the portal warn staff to add tailored criteria and an oral memo. */
+const CRIT_RE = /safety|briefing|ethic|conduct|protection|hazard|emergenc|risk/i;
+const SEEN_RE = /head ?counts?|accounts? for all|first-aid kit|no touching|no collecting|does not disturb|keeps? the group/i;
+const AUTO = {};
+function splitCodes(s) {
+  return String(s || '').replace(/\([^)]*\)/g, '').split(/[,;]/).map(x => x.trim().replace(/\s+/g, '-')).filter(x => /^(SO\d+(-[A-Z]+\d*)?|EEK\d+|CCFO\d+)$/.test(x));
+}
+export function autoPrac(u) {
+  if (!u || !Array.isArray(u.obs) || !u.obs.length) return null;
+  if (AUTO[u.code]) return AUTO[u.code];
+  return AUTO[u.code] = {
+    auto: true,
+    minutes: 'As agreed in your assessment plan (usually 1 to 3 hours, plus oral questions)',
+    clients: 'As agreed in your assessment plan (usually at least 4 real or role-play clients)',
+    day: ['Arrive early and check the site, weather and equipment.', 'Show your assessor your plan and risk assessment.', 'Brief your clients.',
+          'Do the practical activity your assessment plan describes.', 'Conclude, share the feedback link and count your clients.',
+          'Oral questions and verbal feedback. You and your assessor sign the observation sheet on the assessor\'s phone.', 'Within 24 hours: self-evaluation in the portal.'],
+    bring: ['Your plan and risk assessment (uploaded, and on your phone)', 'A stocked first-aid kit', 'Water, hat, sunscreen and closed shoes',
+            'A charged phone with emergency numbers saved (10177 ambulance, 112 from a cellphone)', 'Your LWEC learner ID or name badge'],
+    safety: ['Keep your clients together and safe; head counts at every stop and at the end.', 'Know every client\'s medical needs before you start.',
+             'Follow the site rules and the Code of Conduct.', 'Stop or change the activity when it becomes unsafe, and explain why.'],
+    rows: u.obs.map(([title, codes, ind]) => {
+      const ticks = String(ind || title).split(';').map(x => x.trim()).filter(Boolean).map(x => (SEEN_RE.test(x) ? '!' : '') + x.charAt(0).toUpperCase() + x.slice(1));
+      const r = { codes: splitCodes(codes), ticks, prep: 'Practise until you can do this without help: ' + String(ind || title).replace(/;\s*/g, ', ') + '. Ask your mentor to watch and tell you which point you missed.' };
+      if (CRIT_RE.test(title)) r.crit = true;
+      return r;
+    })
+  };
+}
+// The practical for a unit standard: tailored (PRAC) first, otherwise automatic from the PoE unit u.
+export function pracFor(code, u) { return PRAC[code] || autoPrac(u) || null; }

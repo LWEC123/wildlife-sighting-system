@@ -1,5 +1,6 @@
 /* LWEC Learning Portal: Portfolio of Evidence definitions (generated from the PoE pack source).
    Public file: it holds NO memos or model answers. Oral questions are loaded by staff into the staff-only database. */
+import { UNITS_MORE } from './prac-units.js';
 export const POE_SECTIONS = [[1, "Learner administration"], [2, "Programme and assessment plan"], [3, "Formative assessment"], [4, "Summative assessment"], [5, "Integrated final practical and workplace evidence"], [6, "Moderation"], [7, "Results and feedback"], [8, "Appeals and RPL"]];
 export const POE_UNITS = {
  "US335815": {
@@ -1049,6 +1050,33 @@ export const POE_UNITS = {
  }
 };
 
+/* ---------- Every other unit standard (Zeriah, 30 Nov 2026) ----------
+   The Nature and Culture Site Guide unit standards (prac-units.js), and any FUTURE unit standard, get the
+   same PoE as the 71549 template above (sections 1 to 8), with two practical uploads, the personal
+   preparation guide and the observed practical. stdUnit() is also used by the portal to build a PoE
+   automatically from a course's outcome list (Tag key) when a unit standard has no definition yet
+   (d.auto = true: the portal then warns staff that the practical criteria are not tailored yet). */
+const STD_BASE = JSON.stringify(POE_UNITS.US335815.items.filter(x=>x.kind!=='upload'));
+const STD_TYPE_PLAN = {
+  research: ['Your research plan or design, with the map, inventory or itinerary you will present.', 'List your sources and the decisions you made, and what you will show your assessor.'],
+  emergency: ['Your site emergency plan and the drill scenario agreed with your assessor.', 'Include the alarm, roles, numbers, evacuation route, assembly point, equipment check and who plays the casualty and guests.']
+};
+export function stdUnit(d){
+  const items = JSON.parse(STD_BASE).map(x=>Object.assign(x, {codes: (x.codes||[]).includes('ALL')? ['ALL'] : []}));
+  const ff=items.find(x=>x.id==='T-FORM'); if(ff) ff.title='Formative: online module tests (every module before the final test), marked with written feedback';
+  const fs=items.find(x=>x.id==='T-SUMM'); if(fs) fs.title='Summative: final written assessment (last module online test)';
+  const at=items.findIndex(x=>x.id==='A-OBS');
+  items.splice(at<0? items.length : at, 0,
+    {id:'U-PLAN', sec:5, kind:'upload', title: d.type==='research'? 'Research portfolio and design (for your presentation)' : d.type==='emergency'? 'Emergency plan and drill scenario' : 'Practical plan, itinerary and risk assessment', codes:['ALL'],
+     brief: STD_TYPE_PLAN[d.type] || ['For the practical your assessor will observe.', 'Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.',
+       'Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.', 'Equipment list.']},
+    {id:'U-WB', sec:5, kind:'upload', title:'Workplace & Practical Workbook: completed tasks with evidence', codes:['ALL'],
+     brief:['Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.', 'Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings).']});
+  if(d.noClient){ const k=items.findIndex(x=>x.id==='X-CLIENT'); if(k>=0) items.splice(k,1); }
+  return {cid:d.cid, code:d.code, title:d.title, credits:d.credits, nqf:d.nqf, choice:d.choice||'Site', outcomes:d.outcomes, items, obs:d.obs, logRule:d.logRule, std:true, auto:!!d.auto};
+}
+Object.values(UNITS_MORE).forEach(d=>{ if(!POE_UNITS[d.code]) POE_UNITS[d.code]=stdUnit(d); });
+
 /* ---------- Online PoE forms shared by every unit standard ----------
    Field types: text, area, date, num, sel (o: options), yn (Yes/No), rate (1 to 5), check (tick box).
    who: 'learner' (the student fills and signs in the portal) or 'staff' (assessor or moderator).
@@ -1316,8 +1344,17 @@ Object.values(POE_UNITS).forEach(u=>{
 POE_FORMS.prep = {who:'learner', sec:5, title:'My practical: personal preparation guide', special:'prep',
   intro:'This guide is made for you from your own test results, your assessor\'s feedback and your assessment plan. Read it all, prepare, and sign at the bottom that you know what to prepare. Ask your assessor about anything that is unclear.',
   sign:'I have read my practical preparation guide. I know what will be assessed, what to bring and how it is marked.'};
-Object.entries(POE_UNITS).forEach(([code,u])=>{
-  if(!['US335815','US335802'].includes(code) || u.items.some(x=>x.id==='L-PREP')) return;
-  const i=u.items.findIndex(x=>x.sec===5);
-  u.items.splice(i<0? u.items.length : i, 0, {id:'L-PREP', sec:5, kind:'learner', form:'prep', title:'Personal practical preparation guide (read and signed by the learner)', codes:['EEK1','CCFO1']});
-});
+export function addPracItems(u){
+  if(!u.items.some(x=>x.id==='A-MODFB')){
+    const i=u.items.findIndex(x=>x.id==='T-FORM'), at= i<0? u.items.length : i+1;
+    u.items.splice(at, 0,
+      {id:'A-MODFB', sec:3, kind:'assessor', form:'modFb', title:'Assessor feedback on every module (signed by the assessor, answered and signed by the learner)', codes:[]},
+      {id:'L-MODEV', sec:3, kind:'learner', form:'modEval', title:'Learner evaluation of every module', codes:[]});
+  }
+  if(!u.items.some(x=>x.id==='L-PREP')){
+    const i=u.items.findIndex(x=>x.sec===5);
+    u.items.splice(i<0? u.items.length : i, 0, {id:'L-PREP', sec:5, kind:'learner', form:'prep', title:'Personal practical preparation guide (read and signed by the learner)', codes: u.std? [] : ['EEK1','CCFO1']});
+  }
+  return u;
+}
+Object.values(POE_UNITS).forEach(addPracItems);
