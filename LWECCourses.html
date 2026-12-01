@@ -558,7 +558,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems } from "./poe-defs.js";
 import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
-import { lpaDocx, saId, lpaCompare } from "./poe-lpa.js";
+import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
 import { dayKey, monthRange, monthLabel, dayLabel, hhmm, monthsUpTo, monthOf, prevMonth, learnerDays, learnerActs, learnerSecs, totals as attTotals, REG_START } from "./attendance.js";
@@ -4187,8 +4187,12 @@ window.wplaceRefill = ()=>{
   ta.value=wplaceText(PF.uid); ta.dataset.auto=ta.value; wplaceSync();
 };
 /* The pre-filled CATHSSETA agreement (poe-lpa.js builds the Word file). Empty boxes on the lpaA form fill
-   in from the learner's portal record (profile, learner profile form) and SA ID number (date of birth, sex,
-   citizenship, under 18). The PoE item and the To sign row are done once the signed scan is uploaded. */
+   in from (1) the learner's portal record (profile, learner profile form), (2) the agreements already saved
+   for the other learners in the same programme (funding, socio-economic status, dates, amount, contract:
+   the same for the whole cohort), (3) the learner's fixed-term contract in their folder in 09 STUDENTS
+   (name and ID number as on the contract, start and end dates) and (4) the SA ID number (date of birth,
+   sex, citizenship, under 18). Only empty boxes are filled. The PoE item and the To sign row are done
+   once the signed scan is uploaded. */
 function lpaUps(uid){ return (isMentor? (S.evidence||[]) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-LPA'); }
 async function lpaDefaults(uid){
   const e=S.enrol.find(x=>x.uid===uid)||{}; let u={};
@@ -4199,14 +4203,83 @@ async function lpaDefaults(uid){
   // profile name does not hold the enrolment surname (CIMS shows the name as on the ID)
   const enSur=String(e.name||'').trim().split(/\s+/).pop()||'', pn=String(u.name||'').trim();
   const nm= pn && (!enSur || new RegExp('\\b'+enSur.replace(/[^\w]/g,'')+'\\b','i').test(pn))? pn : (e.name||pn);
-  const o={ptype:'Learnership', name:nm, idno, email:e.email||u.email||'', lang:(nd.lang||'').split(/[,;(]/)[0].trim()};
+  const o=Object.assign(await lpaCohortVals(uid), {name:nm, idno, email:e.email||u.email||'', phone:u.phone||u.cell||'', lang:(nd.lang||'').split(/[,;(]/)[0].trim()});
+  if(!o.ptype) o.ptype='Learnership';
   const yr=String(nd.school||'').match(/\b(19|20)\d{2}\b/); if(yr) o.schoolYr=yr[0];
-  if(id){ o.dob=id.dob; o.sex=id.sex; o.citizen=id.citizen; o.passport= id.citizen==='Yes'? 'N/A' : ''; const age=(Date.now()-new Date(id.iso))/31557600000; o.minor= age<18? 'Yes' : 'No'; }
+  Object.assign(o, lpaIdVals(id));
   return o;
 }
+// Date of birth, sex, citizenship and under 18, from a valid SA ID number (saId).
+function lpaIdVals(id){
+  if(!id) return {}; const age=(Date.now()-new Date(id.iso))/31557600000;
+  return {dob:id.dob, sex:id.sex, citizen:id.citizen, passport: id.citizen==='Yes'? 'N/A' : '', minor: age<18? 'Yes' : 'No'};
+}
+// The cohort details (LPA_COHORT) most of the other learners in this learner's programme have on their
+// saved agreement. Uses what the To sign page already loaded, else reads their records.
+async function lpaCohortVals(uid){
+  const prog=progFor(uid), others=S.enrol.filter(x=>x.uid!==uid && !isOwnWork(x) && progOf(x)===prog);
+  const vals=await Promise.all(others.map(async x=>{ const k=poeKey('prog',x.uid); let A=TS.A[k];
+    if(!A){ try{ const d=await getDoc(doc(db,'poeA',k)); A=d.exists()?d.data():{}; }catch(err){ A={}; } }
+    return (((A.f||{}).lpaA)||{}).v||null; }));
+  return lpaCohort(vals.filter(Boolean));
+}
+// Put values into the form's empty boxes only (never over what was saved or typed). Returns how many.
+function lpaFill(d, saved){
+  let n=0; Object.keys(d||{}).forEach(k=>{ const el=$('pf-'+k); if(el && !String((saved||{})[k]||'').trim() && !el.value.trim() && d[k]){ el.value=d[k]; n++; } });
+  return n;
+}
+/* Fill in from the learner's folder: reads the text of the fixed-term contract of employment (a typed PDF)
+   in the learner's folder in 09 STUDENTS (lpaFromContract): name and ID number as on the contract (and so
+   date of birth, sex, citizenship), start and end dates, and the contract boxes. With ask=false (when the
+   form opens) it runs only if this browser may already read the folder, and says nothing if it can't. */
+window.lpaFromFolder = async ask=>{
+  const uid=PF&&PF.uid; if(!uid || PF.F!=='lpaA') return; const msg=$('lpaFolderMsg'); if(!msg) return;
+  const nm=(S.enrol.find(x=>x.uid===uid)||{}).name||SP.name||'';
+  try{
+    const got=await lpaLearnerDir(nm, msg, ask, ()=>lpaFromFolder(true)); if(!got) return;
+    msg.textContent='⏳ Reading the contract in '+got.label+'…';
+    const pdfs=(await listFiles(got.dir)).filter(f=>/\.pdf$/i.test(f.name) && /contract|kontrak/i.test(f.name) && !/agreement|ooreenkoms/i.test(f.name));
+    if(!pdfs.length){ msg.textContent='No contract of employment (PDF) found in '+got.label+'.'; return; }
+    const lib=await loadPdfJs(); let best=null;
+    for(const f of pdfs){
+      try{ const pdf=await lib.getDocument({data:new Uint8Array(await (await f.h.getFile()).arrayBuffer())}).promise; let text='';
+        for(let p=1;p<=Math.min(pdf.numPages,3);p++){ const c=await (await pdf.getPage(p)).getTextContent(); text+=c.items.map(x=>x.str).join(' ')+'\n'; }
+        const v=lpaFromContract(text); if(!v) continue;
+        const ymd=s=>String(s||'').split('/').reverse().join('');
+        if(!best || ymd(v.start)>ymd(best.v.start)) best={v, f};
+      }catch(err){ console.warn(err); }
+    }
+    if(!best){ msg.textContent='Found '+pdfs.length+' contract file(s) in '+got.label+', but none has readable text (a scan or photo). Fill in the dates and ID number by hand.'; return; }
+    const v=Object.assign({}, best.v); delete v.position;
+    const id=saId(v.idno); Object.assign(v, lpaIdVals(id));
+    const cur=$('pf-name'), was=cur? cur.value.trim() : '';
+    // the contract has the full name as on the ID: it replaces a shorter portal name, not a different one
+    if(cur && v.name && was && was!==v.name && (v.name.toLowerCase().includes(was.toLowerCase().split(/\s+/).pop()||'#'))){ cur.value=v.name; }
+    const n=lpaFill(v, {});
+    msg.innerHTML='✔ From <b>'+esc((best.f.where?best.f.where+'\\':'')+best.f.name)+'</b>: '+(n? n+' empty box'+(n===1?'':'es')+' filled in' : 'nothing new (the boxes were already filled in)')
+      +(id? '' : (v.idno? '. ⚠ The ID number on the contract is not a valid SA ID number: check it.' : ''))+'. Press Save to keep them.';
+  }catch(err){ if(err && err.name!=='AbortError'){ console.warn(err); if(ask) msg.textContent='Could not read the folder: '+(err.message||err.name); } }
+};
+// The learner's own folder in 09 STUDENTS (chosen once and remembered in this browser). With ask=false it
+// never shows the folder picker or a permission prompt. Writes a message to msg when it can't decide.
+async function lpaLearnerDir(nm, msg, ask, again){
+  if(!window.showDirectoryPicker){ if(ask) msg.textContent='This needs Chrome or Edge on the office computer.'; return null; }
+  let root=await savedRoot();
+  if(root){ const p=ask? await root.requestPermission({mode:'read'}) : await root.queryPermission({mode:'read'}); if(p!=='granted') root=null; }
+  if(!root){ if(!ask) return null; toast('Choose the 09 STUDENTS folder (OneDrive › Tourist Guiding 71549 › 09 STUDENTS).'); root=await window.showDirectoryPicker({id:'lwec-students', mode:'read'}); await saveRoot(root); }
+  if(pickFolder([root.name], nm).best) return {dir:root, label:root.name};
+  const dirs=[]; for await (const [d,h] of root.entries()) if(h.kind==='directory') dirs.push(d);
+  const pk=pickFolder(dirs, nm), use=window._lpaDir||pk.best;
+  if(!use){ if(!ask) return null; window._lpaAgain=again;
+    msg.innerHTML=(pk.choices.length? 'More than one folder fits this name' : 'No folder with this learner\'s surname')+': choose one. <select onchange="window._lpaDir=this.value; window._lpaAgain&&window._lpaAgain();"><option value=""></option>'
+      +(pk.choices.length? pk.choices : dirs.slice().sort()).map(d=>'<option>'+esc(d)+'</option>').join('')+'</select>'; return null; }
+  window._lpaDir=''; return {dir:await root.getDirectoryHandle(use), label:root.name+'\\'+use};
+}
 async function lpaSetup(uid, saved, ro){
-  if(!ro){ const d=await lpaDefaults(uid); let n=0; Object.keys(d).forEach(k=>{ const el=$('pf-'+k); if(el && !String(saved[k]||'').trim() && !el.value.trim() && d[k]){ el.value=d[k]; n++; } });
-    if(n) $('pfBody').querySelector('.note').insertAdjacentHTML('afterend','<div class="callout">📋 '+n+' empty boxes were filled in from the learner\'s portal record and ID number. Check them against the ID before you print.</div>'); }
+  if(!ro){ const d=await lpaDefaults(uid), n=lpaFill(d, saved);
+    $('pfBody').querySelector('.note').insertAdjacentHTML('afterend','<div class="callout" id="lpaAuto">'+(n? '📋 '+n+' empty boxes were filled in from the learner\'s portal record, the other learners\' agreements in this programme and the ID number. Check them against the ID before you print.' : '📋 Empty boxes fill in from the learner\'s files.')
+      +'<div class="btnrow"><button type="button" class="btn small" onclick="lpaFromFolder(true)">📂 Fill in from the learner\'s folder (contract and ID number)</button></div><div class="sm" id="lpaFolderMsg"></div></div>');
+    lpaFromFolder(false); }
   const sig=[...$('pfBody').querySelectorAll('h3')].find(h=>h.textContent==='Signature');
   const ups=lpaUps(uid);
   (sig||$('pfBody').lastElementChild).insertAdjacentHTML('beforebegin', '<div class="callout" style="background:#eef3ec;"><b>The agreement</b>'
@@ -4248,20 +4321,9 @@ function lpaPick(files){
 }
 window.lpaFind = async ()=>{
   const uid=PF&&PF.uid; if(!uid) return; const msg=$('lpaFindMsg'), nm=(S.enrol.find(x=>x.uid===uid)||{}).name||SP.name||'';
-  if(!window.showDirectoryPicker){ msg.textContent='This needs Chrome or Edge on the office computer. Use "Upload the signed agreement" instead.'; return; }
   try{
-    let root=await savedRoot();
-    if(root && await root.requestPermission({mode:'read'})!=='granted') root=null;
-    if(!root){ toast('Choose the 09 STUDENTS folder (OneDrive › Tourist Guiding 71549 › 09 STUDENTS).'); root=await window.showDirectoryPicker({id:'lwec-students', mode:'read'}); await saveRoot(root); }
-    msg.textContent='⏳ Looking in '+root.name+'…';
-    let dir=root, label=root.name;
-    if(!pickFolder([root.name], nm).best){
-      const dirs=[]; for await (const [d,h] of root.entries()) if(h.kind==='directory') dirs.push(d);
-      const pk=pickFolder(dirs, nm), use=window._lpaDir||pk.best;
-      if(!use){ msg.innerHTML=(pk.choices.length? 'More than one folder fits this name' : 'No folder with this learner\'s surname')+': choose one. <select id="lpaDirSel" onchange="window._lpaDir=this.value; lpaFind();"><option value=""></option>'
-        +(pk.choices.length? pk.choices : dirs.slice().sort()).map(d=>'<option>'+esc(d)+'</option>').join('')+'</select>'; return; }
-      window._lpaDir=''; dir=await root.getDirectoryHandle(use); label+='\\'+use;
-    }
+    msg.textContent='⏳ Looking in the learner\'s folder…';
+    const got=await lpaLearnerDir(nm, msg, true, ()=>lpaFind()); if(!got) return; const dir=got.dir, label=got.label;
     const all=await listFiles(dir), hits=lpaPick(all); window._lpaHits=hits;
     if(!hits.length){ msg.textContent='No signed agreement found in '+label+' ('+all.length+' files). Save the scan in the learner\'s B Admin folder with "Signed Agreement" in its name, then press Find again.'; return; }
     msg.innerHTML='Found in '+esc(label)+':'+hits.map((f,i)=>'<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><input type="checkbox" style="width:auto;margin:0;" id="lpaHit'+i+'"'+(i===0&&f.s>=2?' checked':'')+'><label for="lpaHit'+i+'" style="display:inline;margin:0;font-weight:normal;">'+esc((f.where?f.where+'\\':'')+f.name)+'</label>'
