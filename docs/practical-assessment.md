@@ -57,3 +57,17 @@ Until then the button uses the draft from the ticks.
 - `poe-steps.js` `GEN_STEPS`: the module to-do list for these unit standards, placed by position (last three modules).
 - Oral questions with memo per unit standard: `practical-assessment/US <id>/Assessor CONF/Oral_Questions_with_Memo.txt`
   (one probe question per criterion, two scenario questions, and one question for every outcome not observed).
+
+## The remaining SAQA 71549 unit standards (1 Dec 2026, phase 3)
+
+- `prac-units.js` also holds the practical for the 15 SAQA 71549 unit standards that had none, built from the SAQA
+  unit standard documents in the 71549 Training Manual (`practical-assessment/gen71549.py`, data in `q/us_a.py`):
+  cores 110009, 335794, 335795, 335796, 335798, 335800; electives 262246, 262317, 262320, 335816;
+  fundamentals 119457, 119467, 119469, 7468, 7484.
+- One observation criterion per specific outcome (every assessment criterion is a point to tick), plus a
+  "Knowledge and professional conduct" row for the essential embedded knowledge; the critical cross-field outcomes
+  are shared across the rows. Every outcome code is covered by at least one criterion.
+- Desk-type unit standards (admin, legal, roles, ethics, language, maths) have no tourist feedback item (`noClient`)
+  and a workplace or tourism task instead of a tour.
+- The criteria switch on automatically when the course doc (`courses/us<id>`) is added. Load the oral memo in
+  Course setup at the same time (`practical-assessment/US <id>/Assessor CONF/Oral_Questions_with_Memo.txt`).
