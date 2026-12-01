@@ -4250,14 +4250,14 @@ window.lpaFromFolder = async ask=>{
       }catch(err){ console.warn(err); }
     }
     if(!best){ msg.textContent='Found '+pdfs.length+' contract file(s) in '+got.label+', but none has readable text (a scan or photo). Fill in the dates and ID number by hand.'; return; }
-    const v=Object.assign({}, best.v); delete v.position;
+    const v=Object.assign({}, best.v), bad=v.idnoBad; delete v.position; delete v.idnoBad;
     const id=saId(v.idno); Object.assign(v, lpaIdVals(id));
     const cur=$('pf-name'), was=cur? cur.value.trim() : '';
     // the contract has the full name as on the ID: it replaces a shorter portal name, not a different one
     if(cur && v.name && was && was!==v.name && (v.name.toLowerCase().includes(was.toLowerCase().split(/\s+/).pop()||'#'))){ cur.value=v.name; }
     const n=lpaFill(v, {});
     msg.innerHTML='✔ From <b>'+esc((best.f.where?best.f.where+'\\':'')+best.f.name)+'</b>: '+(n? n+' empty box'+(n===1?'':'es')+' filled in' : 'nothing new (the boxes were already filled in)')
-      +(id? '' : (v.idno? '. ⚠ The ID number on the contract is not a valid SA ID number: check it.' : ''))+'. Press Save to keep them.';
+      +(bad? '. ⚠ The ID number on the contract ('+esc(bad)+') is not a valid SA ID number, so it was not used: check it against the ID and correct the contract' : '')+'. Press Save to keep them.';
   }catch(err){ if(err && err.name!=='AbortError'){ console.warn(err); if(ask) msg.textContent='Could not read the folder: '+(err.message||err.name); } }
 };
 // The learner's own folder in 09 STUDENTS (chosen once and remembered in this browser). With ask=false it

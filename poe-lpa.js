@@ -34,13 +34,16 @@ export function saId(id){
 export function lpaFromContract(text){
   const t = String(text || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
   if(!/contract of employment|employment contract/i.test(t)) return null;
-  const o = {}, dmy = m => m ? String(+m[1]).padStart(2, '0') + '/' + String(+m[2]).padStart(2, '0') + '/' + m[3] : '';
-  const id = t.match(/identity\s*(?:number|no\.?)\s*:?\s*_*\s*(\d[\d ]{11,17}\d)/i);
-  if(id){ const d = id[1].replace(/\D/g, ''); if(saId(d)) o.idno = d; }
+  // pdf.js can split words and numbers into pieces ("Commence ment", "0 2 0 4 2 2 …"): allow spaces inside them
+  const w = x => x.split('').map(c => c === ' ' ? '\\s+' : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*').join('');
+  const D = '(\\d\\s*\\d?)\\s*[\\/.\\-]\\s*(\\d\\s*\\d?)\\s*[\\/.\\-]\\s*(\\d\\s*\\d\\s*\\d\\s*\\d)';
+  const o = {}, dmy = m => m ? String(+m[1].replace(/\s/g, '')).padStart(2, '0') + '/' + String(+m[2].replace(/\s/g, '')).padStart(2, '0') + '/' + m[3].replace(/\s/g, '') : '';
+  const id = t.match(/identity\s*(?:number|no\.?)\s*:?\s*_*\s*(\d(?:\s*\d){12})(?!\s*\d)/i);
+  if(id){ const d = id[1].replace(/\D/g, ''); if(saId(d)) o.idno = d; else o.idnoBad = d; }   // idnoBad: a typing error on the contract
   const nm = t.match(/\band\s+([_A-Za-z\u00C0-\u024F' .\-]+?)\s*\(\s*identity/i);
   if(nm){ const n = nm[1].replace(/_+/g, ' ').replace(/\s+/g, ' ').trim(); if(/[a-z]/i.test(n) && n.split(' ').length >= 2) o.name = n; }
-  o.start = dmy(t.match(/commencement date[^0-9]{0,60}?(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/i));
-  o.end = dmy(t.match(/terminate on[^0-9]{0,60}?(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/i));
+  o.start = dmy(t.match(new RegExp(w('commencement date') + '[^0-9]{0,60}?' + D, 'i')));
+  o.end = dmy(t.match(new RegExp(w('terminate on') + '[^0-9]{0,60}?' + D, 'i')));
   const pos = t.match(/employed in the position of\s*_*\s*([A-Za-z][A-Za-z' \-]{2,60}?)\s*_*\s*(?:\d+\.\d|$)/i);
   if(pos) o.position = pos[1].trim();
   if(o.start && o.end){ o.contract = 'Yes'; o.contractTxt = 'Fixed-term contract of employment' + (o.position ? ' (' + o.position + ')' : '') + ', ' + o.start + ' to ' + o.end; }
