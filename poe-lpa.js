@@ -28,6 +28,38 @@ export function saId(id){
   return { dob: String(dd).padStart(2, '0') + '/' + String(mm).padStart(2, '0') + '/' + yyyy, sex: +d[6] >= 5 ? 'Male' : 'Female', citizen: d[10] === '0' ? 'Yes' : 'No', iso: yyyy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0') };
 }
 
+// LWEC's fixed-term contract of employment (a typed PDF in the learner's folder, "B Admin" or LEARNERS 2026):
+// the learner's name and ID number as on the contract, the start and end dates and the position. Reads the
+// text that pdf.js gives (items joined with spaces). Returns null when the text is not such a contract.
+export function lpaFromContract(text){
+  const t = String(text || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
+  if(!/contract of employment|employment contract/i.test(t)) return null;
+  const o = {}, dmy = m => m ? String(+m[1]).padStart(2, '0') + '/' + String(+m[2]).padStart(2, '0') + '/' + m[3] : '';
+  const id = t.match(/identity\s*(?:number|no\.?)\s*:?\s*_*\s*(\d[\d ]{11,17}\d)/i);
+  if(id){ const d = id[1].replace(/\D/g, ''); if(saId(d)) o.idno = d; }
+  const nm = t.match(/\band\s+([_A-Za-z\u00C0-\u024F' .\-]+?)\s*\(\s*identity/i);
+  if(nm){ const n = nm[1].replace(/_+/g, ' ').replace(/\s+/g, ' ').trim(); if(/[a-z]/i.test(n) && n.split(' ').length >= 2) o.name = n; }
+  o.start = dmy(t.match(/commencement date[^0-9]{0,60}?(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/i));
+  o.end = dmy(t.match(/terminate on[^0-9]{0,60}?(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/i));
+  const pos = t.match(/employed in the position of\s*_*\s*([A-Za-z][A-Za-z' \-]{2,60}?)\s*_*\s*(?:\d+\.\d|$)/i);
+  if(pos) o.position = pos[1].trim();
+  if(o.start && o.end){ o.contract = 'Yes'; o.contractTxt = 'Fixed-term contract of employment' + (o.position ? ' (' + o.position + ')' : '') + ', ' + o.start + ' to ' + o.end; }
+  Object.keys(o).forEach(k => { if(!o[k]) delete o[k]; });
+  return Object.keys(o).length ? o : null;
+}
+
+// The details that are the same for every learner in a cohort (one DOI, one contract period): the value
+// most of the other learners' saved agreements hold. vals = their saved lpaA values.
+export const LPA_COHORT = ['ptype', 'fund', 'se', 'start', 'end', 'amount', 'desig', 'contract', 'contractCopy'];
+export function lpaCohort(vals){
+  const o = {};
+  LPA_COHORT.forEach(k => {
+    const n = {}; (vals || []).forEach(v => { const x = String((v || {})[k] || '').trim(); if(x) n[x] = (n[x] || 0) + 1; });
+    const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; if(best) o[k] = best[0];
+  });
+  return o;
+}
+
 // ---------- WordprocessingML helpers ----------
 const X = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const BOX = '☐', TICK = '☒';
