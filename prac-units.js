@@ -1,8 +1,9 @@
 /* Generated 30 Nov 2026 from the course packages (Practical Observation Checklists and tag keys), and 1 Dec 2026
-   from the SAQA unit standard documents for the remaining SAQA 71549 unit standards: the observed practical for the
-   Nature and Culture Site Guide unit standards and for SAQA 71549. Public: NO memos here.
+   from the SAQA unit standard documents for the remaining SAQA 71549 unit standards, and (later on 1 Dec 2026) for the 24
+   SAQA 58930 Professional Hunting unit standards: the observed practical for the Nature and Culture Site Guide unit
+   standards, SAQA 71549 and SAQA 58930. Public: NO memos here.
    UNITS_MORE feeds POE_UNITS (poe-defs.js); PRAC_MORE feeds PRAC (prac-defs.js). Row i of PRAC_MORE[code].rows
-   belongs to UNITS_MORE[code].obs[i]. Regenerate with practical-assessment/gen.py and gen71549.py. */
+   belongs to UNITS_MORE[code].obs[i]. Regenerate with practical-assessment/gen.py, gen71549.py and gen58930.py. */
 export const UNITS_MORE = {
  "US335799": {
   "cid": "us335799",
@@ -4590,6 +4591,3354 @@ export const UNITS_MORE = {
    ]
   ],
   "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US246412": {
+  "cid": "us246412",
+  "code": "US246412",
+  "type": "trophy",
+  "noClient": true,
+  "title": "Skin, handle, treat and dispatch hunting trophies",
+  "credits": 6,
+  "nqf": 4,
+  "choice": "Hunting area and skinning shed",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "A suitable definition is given of the term \"trophy\" in line with applicable legislation."
+   ],
+   [
+    "SO1-AC2",
+    "An overview is given of the various skinning methods for different types of mounts."
+   ],
+   [
+    "SO1-AC3",
+    "Animals are skinned and/or caped using the correct method suited to the mount."
+   ],
+   [
+    "SO2-AC1",
+    "The salting and chemical treatment of skins is completed according to relevant procedures."
+   ],
+   [
+    "SO2-AC2",
+    "The cleaning of the skull of a trophy is concluded according to prescribed procedures."
+   ],
+   [
+    "SO2-AC3",
+    "Appropriate markings are placed on individual trophies as per relevant procedures."
+   ],
+   [
+    "SO3-AC1",
+    "An outline is provided of precautions to be taken to ensure that trophies are safely stored."
+   ],
+   [
+    "SO3-AC2",
+    "A description is given of the correct procedures to follow in order to store trophies securely."
+   ],
+   [
+    "SO3-AC3",
+    "Instructions are adhered to for the safe storage of trophies."
+   ],
+   [
+    "SO4-AC1",
+    "Legislation is complied with regards to the dispatch and transport of the trophy for export."
+   ],
+   [
+    "SO4-AC2",
+    "Pertinent documentation is completed to ensure compliance with relevant legislation applicable to the transportation and dispatching of animal trophies."
+   ],
+   [
+    "SO4-AC3",
+    "The Taxidermist is correctly briefed on client requirements in terms of preparation of and the dispatching of the trophy animal(s)."
+   ],
+   [
+    "EEK1",
+    "Mount types."
+   ],
+   [
+    "EEK2",
+    "Skinning, caping and cleaning methods."
+   ],
+   [
+    "EEK3",
+    "Treatment methods for skins."
+   ],
+   [
+    "EEK4",
+    "Marking of trophies."
+   ],
+   [
+    "EEK5",
+    "Storage methods and conditions for skins."
+   ],
+   [
+    "EEK6",
+    "Export legislation on the dispatch and transport of trophies."
+   ],
+   [
+    "EEK7",
+    "Impact of trophy preparation requirements on deterioration in carcass quality."
+   ],
+   [
+    "CCFO1",
+    "Problem solving is highlighted in the provision of guidance and assistance offered to clients in the field, as well as in resolving technical difficulties that may arise when preparing trophies."
+   ],
+   [
+    "CCFO2",
+    "Self-organisation and management are essential attributes to anyone engaged in the handling and storing of trophies."
+   ],
+   [
+    "CCFO3",
+    "Information evaluation relates to interpreting legislation related to the transport and dispatch of the trophies for export."
+   ],
+   [
+    "CCFO4",
+    "Awareness of the inter-relatedness of systems comes strongly to the fore when considering the impact that hunting has on the environment."
+   ]
+  ],
+  "obs": [
+   [
+    "Skinning and caping",
+    "SO1 AC1–AC3, CCFO1",
+    "A suitable definition is given of the term \"trophy\" in line with applicable legislation.; an overview is given of the various skinning methods for different types of mounts.; animals are skinned and/or caped using the correct method suited to the mount."
+   ],
+   [
+    "Treating and marking trophies",
+    "SO2 AC1–AC3, CCFO2",
+    "The salting and chemical treatment of skins is completed according to relevant procedures.; the cleaning of the skull of a trophy is concluded according to prescribed procedures.; appropriate markings are placed on individual trophies as per relevant procedures."
+   ],
+   [
+    "Safe and secure storage",
+    "SO3 AC1–AC3, CCFO3",
+    "An outline is provided of precautions to be taken to ensure that trophies are safely stored.; a description is given of the correct procedures to follow in order to store trophies securely.; instructions are adhered to for the safe storage of trophies."
+   ],
+   [
+    "Documents, dispatch and taxidermist",
+    "SO4 AC1–AC3, CCFO4",
+    "Legislation is complied with regards to the dispatch and transport of the trophy for export.; pertinent documentation is completed to ensure compliance with relevant legislation applicable to the transportation and dispatching of animal trophies.; the Taxidermist is correctly briefed on client requirements in terms of preparation of and the dispatching of the trophy animal(s)."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK7",
+    "Shows the knowledge underpinning the work: mount types; skinning, caping and cleaning methods; treatment methods for skins; marking of trophies; storage methods and conditions for skins; export legislation on the dispatch and transport of trophies; impact of trophy preparation requirements on deterioration in carcass quality; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US246413": {
+  "cid": "us246413",
+  "code": "US246413",
+  "type": "hunt",
+  "noClient": false,
+  "title": "Hunt wild animals with a client",
+  "credits": 13,
+  "nqf": 4,
+  "choice": "Hunting area and quarry species",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "The relationship between professional hunter and client is maintained according to industry standards and requirements."
+   ],
+   [
+    "SO1-AC2",
+    "Every business transaction undertaken and agreement made with the client is honoured, reflecting adherence to principles of integrity, honesty and sound ethics."
+   ],
+   [
+    "SO1-AC3",
+    "Client needs are addressed and satisfied according to industry standards and requirements."
+   ],
+   [
+    "SO2-AC1",
+    "A Hunting experience is planned in order to meet the needs of the client as well as any applicable legal restrictions."
+   ],
+   [
+    "SO2-AC2",
+    "A selection is made, in consultation with the client, of a weapon and ammunition suited to the hunting of the intended quarry."
+   ],
+   [
+    "SO2-AC3",
+    "A description is presented to the client of the locality in which the hunt is to take place, with special reference to its most important physical features."
+   ],
+   [
+    "SO2-AC4",
+    "An explanation is given to the client of the impact of trophy hunting on genetic diversity within the area of operation."
+   ],
+   [
+    "SO2-AC5",
+    "An outline is provided of how hunting is practised with referenced to principles of conservation ethics."
+   ],
+   [
+    "SO3-AC1",
+    "Appropriate use is made of all relevant hunting equipment."
+   ],
+   [
+    "SO3-AC2",
+    "A fully equipped hunting vehicle is used to transport the hunting party and equipment to the location of the hunt."
+   ],
+   [
+    "SO3-AC3",
+    "All equipment is stored and safely transported from the location of the hunt."
+   ],
+   [
+    "SO4-AC1",
+    "The client is given a hunting experience in which the professional hunter demonstrates expertise in the application of relevant skills."
+   ],
+   [
+    "SO4-AC2",
+    "Measures are put in place to minimise the environmental impact of the hunt."
+   ],
+   [
+    "SO4-AC3",
+    "An assessment is made of the minimum size of trophy of a specific species under both simulated and veldt conditions."
+   ],
+   [
+    "SO4-AC4",
+    "Rules and regulations are observed governing permissible hunting hours, the prohibition on the consumption of alcoholic beverages and ensuring the safety of every member of the hunting party."
+   ],
+   [
+    "SO5-AC1",
+    "Carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements."
+   ],
+   [
+    "SO5-AC2",
+    "The carcass is field dressed for its intended use."
+   ],
+   [
+    "SO5-AC3",
+    "The carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner."
+   ],
+   [
+    "SO5-AC4",
+    "Trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment, legal requirements and the requests of the client."
+   ],
+   [
+    "SO6-AC1",
+    "Post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention."
+   ],
+   [
+    "SO6-AC2",
+    "Administrative requirements are satisfied that relate to the conclusion of the hunt."
+   ],
+   [
+    "SO6-AC3",
+    "Steps are taken to ensure overall post-hunt safety."
+   ],
+   [
+    "EEK1",
+    "Legal requirements pertaining to game and game bird hunting."
+   ],
+   [
+    "EEK2",
+    "The contribution that hunting makes to nature conservation."
+   ],
+   [
+    "EEK3",
+    "Code of conduct."
+   ],
+   [
+    "EEK4",
+    "Basic business management principles."
+   ],
+   [
+    "EEK5",
+    "Use of basic hunting equipment."
+   ],
+   [
+    "EEK6",
+    "Physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species."
+   ],
+   [
+    "EEK7",
+    "Shot placement."
+   ],
+   [
+    "EEK8",
+    "Carcass recovery, field dressing and trophy management."
+   ],
+   [
+    "EEK9",
+    "Protocols, administration and safety measures pertaining to the post-hunt phase."
+   ],
+   [
+    "EEK10",
+    "Basic administration for nature conservation."
+   ],
+   [
+    "CCFO1",
+    "Self-organisation and management are essential qualities of the professional hunter, and especially needed when called upon to satisfy client needs, plan and lead a hunting trip, as well as to make sound decisions and implement them responsibly."
+   ],
+   [
+    "CCFO2",
+    "Communication skills are needed when briefing a hunting party."
+   ],
+   [
+    "CCFO3",
+    "Awareness of the inter-relatedness of systems is promoted when the learner is called upon to put in place measures designed to reduce the environmental impact of hunting."
+   ],
+   [
+    "CCFO4",
+    "Responsible citizenship and self-development: ; Professional development (an important aspect of Specific Outcome 1). ; Responsible citizenship (compliance with relevant rules and regulations, as well as measures put in place to reduce the impact hunting has on the environment-aspects of Specific…"
+   ]
+  ],
+  "obs": [
+   [
+    "Hosting the client",
+    "SO1 AC1–AC3, CCFO1",
+    "The relationship between professional hunter and client is maintained according to industry standards and requirements.; every business transaction undertaken and agreement made with the client is honoured, reflecting adherence to principles of integrity, honesty and sound ethics.; client needs are addressed and satisfied according to industry standards and requirements."
+   ],
+   [
+    "Planning the hunt",
+    "SO2 AC1–AC5, CCFO2",
+    "A Hunting experience is planned in order to meet the needs of the client as well as any applicable legal restrictions.; a selection is made, in consultation with the client, of a weapon and ammunition suited to the hunting of the intended quarry.; a description is presented to the client of the locality in which the hunt is to take place, with special reference to its most important physical features.; an explanation is given to the client of the impact of trophy hunting on genetic diversity within the area of operation.; an outline is provided of how hunting is practised with referenced to principles of conservation ethics."
+   ],
+   [
+    "Hunting equipment and vehicle",
+    "SO3 AC1–AC3, CCFO3",
+    "Appropriate use is made of all relevant hunting equipment.; a fully equipped hunting vehicle is used to transport the hunting party and equipment to the location of the hunt.; all equipment is stored and safely transported from the location of the hunt."
+   ],
+   [
+    "Guiding the client to a safe shot",
+    "SO4 AC1–AC4, CCFO4",
+    "The client is given a hunting experience in which the professional hunter demonstrates expertise in the application of relevant skills.; measures are put in place to minimise the environmental impact of the hunt.; an assessment is made of the minimum size of trophy of a specific species under both simulated and veldt conditions.; rules and regulations are observed governing permissible hunting hours, the prohibition on the consumption of alcoholic beverages and ensuring the safety of every member of the hunting party."
+   ],
+   [
+    "Carcass recovery and field dressing",
+    "SO5 AC1–AC4, CCFO1",
+    "Carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements.; the carcass is field dressed for its intended use.; the carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner.; trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment, legal requirements and the requests of the client."
+   ],
+   [
+    "Concluding the hunt",
+    "SO6 AC1–AC3, CCFO2",
+    "Post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention.; administrative requirements are satisfied that relate to the conclusion of the hunt.; steps are taken to ensure overall post-hunt safety."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK10",
+    "Shows the knowledge underpinning the work: legal requirements pertaining to game and game bird hunting; the contribution that hunting makes to nature conservation; code of conduct; basic business management principles; use of basic hunting equipment; physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species; shot placement; carcass recovery, field dressing and trophy management; protocols, administration and safety measures pertaining to the post-hunt phase; basic administration for nature conservation; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All hunts and field tasks logged in the LWEC Field Logbook (date, GPS, species, role) and each signed by the mentor or professional hunter."
+ },
+ "US246414": {
+  "cid": "us246414",
+  "code": "US246414",
+  "type": "instruct",
+  "noClient": false,
+  "title": "Provide instruction to clients and hunting staff",
+  "credits": 4,
+  "nqf": 4,
+  "choice": "Hunting area and hunting party",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "The client is briefed within the context of safety in the hunting environment."
+   ],
+   [
+    "SO1-AC2",
+    "The client is offered guidance and assistance, possibly even some basic guidelines in matters related to the shooting of animals."
+   ],
+   [
+    "SO1-AC3",
+    "The client is briefed on what to expect at every stage of the guided hunting experience."
+   ],
+   [
+    "SO2-AC1",
+    "Tracking staff is briefed on the trophy quality of a particular animal, and on the requirements of the client."
+   ],
+   [
+    "SO2-AC2",
+    "A system of hand signals to be used as communication medium in the field is explained to the client and personnel."
+   ],
+   [
+    "SO2-AC3",
+    "Communication is established and maintained with drivers and the carcass recovery team to ensure a smooth conclusion to the hunt."
+   ],
+   [
+    "SO3-AC1",
+    "The client is briefed on the relevant actions and interventions to follow in the event of a problem situation."
+   ],
+   [
+    "SO3-AC2",
+    "Relevant interactions to follow in the event that the personal safety of participants in the hunt is endangered, are explained to clients."
+   ],
+   [
+    "SO3-AC3",
+    "Conflict situations, or situations that may lead to conflict, are identified and defused quickly with the skilful use of diplomacy and a reasoned approach."
+   ],
+   [
+    "SO4-AC1",
+    "An outline is presented of the administrative requirements that are to be met at every stage of a guided hunting experience."
+   ],
+   [
+    "SO4-AC2",
+    "Appropriate assistance is provided to the client in completing necessary administrative documentation."
+   ],
+   [
+    "SO4-AC3",
+    "Assistance is provided to the client in rendering suitable taxidermy instructions."
+   ],
+   [
+    "EEK1",
+    "Communicating camp logistics and information to the client."
+   ],
+   [
+    "EEK2",
+    "African hunting conditions."
+   ],
+   [
+    "EEK3",
+    "Shot placement."
+   ],
+   [
+    "EEK4",
+    "Managing of conflict situations."
+   ],
+   [
+    "EEK5",
+    "Basic administration for nature conservation."
+   ],
+   [
+    "CCFO1",
+    "Teamwork within a hunting party involves both giving and following instructions decisively and promptly, and defusing potential conflicts."
+   ],
+   [
+    "CCFO2",
+    "Self-organisation and management are essential qualities of the professional hunter, and especially needed when called upon to deal with contingencies and potential crises."
+   ],
+   [
+    "CCFO3",
+    "Communication skills are needed when briefing a hunting party."
+   ],
+   [
+    "CCFO4",
+    "Responsible citizenship (compliance with required administrative procedures is emphasised in Specific Outcome 4)."
+   ]
+  ],
+  "obs": [
+   [
+    "Logistics and safety briefing",
+    "SO1 AC1–AC3, CCFO1",
+    "The client is briefed within the context of safety in the hunting environment.; the client is offered guidance and assistance, possibly even some basic guidelines in matters related to the shooting of animals.; the client is briefed on what to expect at every stage of the guided hunting experience."
+   ],
+   [
+    "Briefing trackers, drivers and recovery team",
+    "SO2 AC1–AC3, CCFO2",
+    "Tracking staff is briefed on the trophy quality of a particular animal, and on the requirements of the client.; a system of hand signals to be used as communication medium in the field is explained to the client and personnel.; communication is established and maintained with drivers and the carcass recovery team to ensure a smooth conclusion to the hunt."
+   ],
+   [
+    "Problem and conflict situations",
+    "SO3 AC1–AC3, CCFO3",
+    "The client is briefed on the relevant actions and interventions to follow in the event of a problem situation.; relevant interactions to follow in the event that the personal safety of participants in the hunt is endangered, are explained to clients.; conflict situations, or situations that may lead to conflict, are identified and defused quickly with the skilful use of diplomacy and a reasoned approach."
+   ],
+   [
+    "Client documents and taxidermy instructions",
+    "SO4 AC1–AC3, CCFO4",
+    "An outline is presented of the administrative requirements that are to be met at every stage of a guided hunting experience.; appropriate assistance is provided to the client in completing necessary administrative documentation.; assistance is provided to the client in rendering suitable taxidermy instructions."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK5",
+    "Shows the knowledge underpinning the work: communicating camp logistics and information to the client; african hunting conditions; shot placement; managing of conflict situations; basic administration for nature conservation; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All hunts and field tasks logged in the LWEC Field Logbook (date, GPS, species, role) and each signed by the mentor or professional hunter."
+ },
+ "US246416": {
+  "cid": "us246416",
+  "code": "US246416",
+  "type": "hethics",
+  "noClient": false,
+  "title": "Demonstrate an understanding of ethics and traditions pertaining to the hunting of wild animals",
+  "credits": 4,
+  "nqf": 4,
+  "choice": "Hunting area",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "An outline is given of relevant sections of the law pertaining to property rights that will affect the hunting industry."
+   ],
+   [
+    "SO1-AC2",
+    "Relevant sections of legislation pertaining to common law are explained with reference to their impact on the hunting industry."
+   ],
+   [
+    "SO1-AC3",
+    "The Hunting Code of Conduct is followed closely during the course of the planning, preparation, conducting and conclusion of a guided hunting experience."
+   ],
+   [
+    "SO2-AC1",
+    "Explanations are offered on the positive and negative effects of the conduct of hunters on the hunting industry."
+   ],
+   [
+    "SO2-AC2",
+    "The basic principles of camp hygiene are explained as it applies to the rights of others."
+   ],
+   [
+    "SO2-AC3",
+    "Vehicle shooting is practiced in a manner that ensures minimum disturbance to the environment and the rights of others."
+   ],
+   [
+    "SO3-AC1",
+    "The principles of a fair chase are outlined within the context of ethical hunting practices."
+   ],
+   [
+    "SO3-AC2",
+    "The correct equipment to use in a hunt is detailed as it relates to principles of a fair chase."
+   ],
+   [
+    "SO3-AC3",
+    "An outline is given of ethical behaviour and respect toward the hunted animal that constitutes fair hunting practices."
+   ],
+   [
+    "SO4-AC1",
+    "The origin of hunting traditions are explained within the context of the history of hunting as it applies to South Africa."
+   ],
+   [
+    "SO4-AC2",
+    "Hunting practices in other countries are explained from the perspective of hunting traditions."
+   ],
+   [
+    "SO4-AC3",
+    "Appropriate hunting traditions are observed on a hunting trip in order to maximise client satisfaction."
+   ],
+   [
+    "EEK1",
+    "Legislation and policy on property law pertaining to professional hunting."
+   ],
+   [
+    "EEK2",
+    "Legilsation and policy on common law law pertaining to professional hunting."
+   ],
+   [
+    "EEK3",
+    "Basic understanding of animal behaviour."
+   ],
+   [
+    "EEK4",
+    "Knowledge of the history of hunting."
+   ],
+   [
+    "EEK5",
+    "Hunting traditions in South Africa and in other countries."
+   ],
+   [
+    "EEK6",
+    "Case studies of unethical hunting and its implications."
+   ],
+   [
+    "EEK7",
+    "Understanding of issues relating to animal rights movements."
+   ],
+   [
+    "EEK8",
+    "Hunting Code of conduct."
+   ],
+   [
+    "EEK9",
+    "Sustainability of hunting in small areas, rare species."
+   ],
+   [
+    "CCFO1",
+    "Problem solving is highlighted in resolving difficulties that may arise when dealing with different hunting traditions."
+   ],
+   [
+    "CCFO2",
+    "Self-organisation and management are enhanced when sticking to principles of fair chase."
+   ],
+   [
+    "CCFO3",
+    "Information evaluation relates to interpreting legislation related to hunting."
+   ],
+   [
+    "CCFO4",
+    "Use of science and technology is encouraged when using the correct equipment for ethical hunting."
+   ],
+   [
+    "CCFO5",
+    "Awareness of the inter-relatedness of systems comes strongly to the fore when considering the impact that hunting has on the environment and demonstrating ethical behaviour."
+   ],
+   [
+    "CCFO6",
+    "Responsible citizenship is encouraged by applying relevant legislation and showing respect for hunting traditions."
+   ]
+  ],
+  "obs": [
+   [
+    "Law, best practice and code of conduct",
+    "SO1 AC1–AC3, CCFO1",
+    "An outline is given of relevant sections of the law pertaining to property rights that will affect the hunting industry.; relevant sections of legislation pertaining to common law are explained with reference to their impact on the hunting industry.; the Hunting Code of Conduct is followed closely during the course of the planning, preparation, conducting and conclusion of a guided hunting experience."
+   ],
+   [
+    "Respect for the rights of others",
+    "SO2 AC1–AC3, CCFO2",
+    "Explanations are offered on the positive and negative effects of the conduct of hunters on the hunting industry.; the basic principles of camp hygiene are explained as it applies to the rights of others.; vehicle shooting is practiced in a manner that ensures minimum disturbance to the environment and the rights of others."
+   ],
+   [
+    "Fair chase",
+    "SO3 AC1–AC3, CCFO3",
+    "The principles of a fair chase are outlined within the context of ethical hunting practices.; the correct equipment to use in a hunt is detailed as it relates to principles of a fair chase.; an outline is given of ethical behaviour and respect toward the hunted animal that constitutes fair hunting practices."
+   ],
+   [
+    "Hunting traditions and history",
+    "SO4 AC1–AC3, CCFO4",
+    "The origin of hunting traditions are explained within the context of the history of hunting as it applies to South Africa.; hunting practices in other countries are explained from the perspective of hunting traditions.; appropriate hunting traditions are observed on a hunting trip in order to maximise client satisfaction."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK9, CCFO5–CCFO6",
+    "Shows the knowledge underpinning the work: legislation and policy on property law pertaining to professional hunting; legilsation and policy on common law law pertaining to professional hunting; basic understanding of animal behaviour; knowledge of the history of hunting; hunting traditions in South Africa and in other countries; case studies of unethical hunting and its implications; understanding of issues relating to animal rights movements; hunting Code of conduct; sustainability of hunting in small areas, rare species; awareness of the inter-relatedness of systems comes strongly to the fore when considering the impact that hunting has on the environment and demonstrating ethical behaviour.; responsible citizenship is encouraged by applying relevant legislation and showing respect for hunting traditions.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All hunts and field tasks logged in the LWEC Field Logbook (date, GPS, species, role) and each signed by the mentor or professional hunter."
+ },
+ "US246418": {
+  "cid": "us246418",
+  "code": "US246418",
+  "type": "measure",
+  "noClient": true,
+  "title": "Assess and record the quality and size of a trophy animal",
+  "credits": 9,
+  "nqf": 4,
+  "choice": "Hunting area and trophy room",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Methods of assessing the value of trophies are outlined with a view to practical application."
+   ],
+   [
+    "SO1-AC2",
+    "The minimum size of trophy of specific species are assessed under simulated field conditions."
+   ],
+   [
+    "SO1-AC3",
+    "Trophy values of huntable indigenous wild animals are assessed in the field with reference to their size and quality."
+   ],
+   [
+    "SO2-AC1",
+    "An overview is provided on the origin and current status of the Rowland Ward Measuring System."
+   ],
+   [
+    "SO2-AC2",
+    "The ranking requirements are outlined for the method of measurement as per the Rowland Ward Measuring system."
+   ],
+   [
+    "SO2-AC3",
+    "Supplementary information is given to indicate application of the measuring system."
+   ],
+   [
+    "SO3-AC1",
+    "An overview is provided of the origin and current status of the Safari Club International Measuring System."
+   ],
+   [
+    "SO3-AC2",
+    "The ranking requirements are outlined for the method of measurement."
+   ],
+   [
+    "SO3-AC3",
+    "Supplementary information is given to indicate application of the measuring system."
+   ],
+   [
+    "SO4-AC1",
+    "An outline is provided of the minimum requirements for each measuring method used within the context of accurate measurement and recording of species."
+   ],
+   [
+    "SO4-AC2",
+    "An overview is given outlining the differences between various methods of measurement as it applies to the accurate recording of species."
+   ],
+   [
+    "SO4-AC3",
+    "Animals are correctly measured with the use of measuring equipment and the details are recorded as prescribed."
+   ],
+   [
+    "EEK1",
+    "The Safari Club International and Rowland Ward measuring methods and minimum qualifying measurement."
+   ],
+   [
+    "EEK2",
+    "Field assessment of trophy size."
+   ],
+   [
+    "EEK3",
+    "Judging distance."
+   ],
+   [
+    "EEK4",
+    "Verbal and written communication."
+   ],
+   [
+    "EEK5",
+    "Huntable species of Southern Africa."
+   ],
+   [
+    "EEK6",
+    "Measuring equipment (e.g. Tape measure, calliper binocular and telescope)."
+   ],
+   [
+    "EEK7",
+    "Recording and submission procedures."
+   ],
+   [
+    "CCFO1",
+    "Problem solving is highlighted in the application of measuring systems and assessing the value of trophies."
+   ],
+   [
+    "CCFO2",
+    "Team work is encouraged in measuring and recording the size and quality of the trophy."
+   ],
+   [
+    "CCFO3",
+    "Communication skills are enhanced in providing an overview of the assessment of trophy values."
+   ],
+   [
+    "CCFO4",
+    "Use of science and technology is emphasised in the use of measuring equipment."
+   ],
+   [
+    "CCFO5",
+    "Responsible citizenship is enhanced adhering to stipulated requirements."
+   ]
+  ],
+  "obs": [
+   [
+    "Field judging of trophy value",
+    "SO1 AC1–AC3, CCFO1",
+    "Methods of assessing the value of trophies are outlined with a view to practical application.; the minimum size of trophy of specific species are assessed under simulated field conditions.; trophy values of huntable indigenous wild animals are assessed in the field with reference to their size and quality."
+   ],
+   [
+    "Rowland Ward system",
+    "SO2 AC1–AC3, CCFO2",
+    "An overview is provided on the origin and current status of the Rowland Ward Measuring System.; the ranking requirements are outlined for the method of measurement as per the Rowland Ward Measuring system.; supplementary information is given to indicate application of the measuring system."
+   ],
+   [
+    "Safari Club International system",
+    "SO3 AC1–AC3, CCFO3",
+    "An overview is provided of the origin and current status of the Safari Club International Measuring System.; the ranking requirements are outlined for the method of measurement.; supplementary information is given to indicate application of the measuring system."
+   ],
+   [
+    "Measuring and recording",
+    "SO4 AC1–AC3, CCFO4",
+    "An outline is provided of the minimum requirements for each measuring method used within the context of accurate measurement and recording of species.; an overview is given outlining the differences between various methods of measurement as it applies to the accurate recording of species.; animals are correctly measured with the use of measuring equipment and the details are recorded as prescribed."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK7, CCFO5",
+    "Shows the knowledge underpinning the work: the Safari Club International and Rowland Ward measuring methods and minimum qualifying measurement; field assessment of trophy size; judging distance; verbal and written communication; huntable species of Southern Africa; measuring equipment (e.g. Tape measure, calliper binocular and telescope); recording and submission procedures; responsible citizenship is enhanced adhering to stipulated requirements.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US246419": {
+  "cid": "us246419",
+  "code": "US246419",
+  "type": "weapons",
+  "noClient": true,
+  "title": "Manage and maintain weapons for hunting",
+  "credits": 4,
+  "nqf": 4,
+  "choice": "Shooting range",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "An outline is given of the calibres and ammunition used for specific animals and habitats."
+   ],
+   [
+    "SO1-AC2",
+    "A selection is made of hunting weapon(s) and related equipment that is appropriate to the need identified for a hunt and satisfies legal and ethical requirements."
+   ],
+   [
+    "SO1-AC3",
+    "The correct choice of ammunition is made for use with a specified calibre firearm."
+   ],
+   [
+    "SO1-AC4",
+    "Guidance and assistance are provided to clients, as required, with regard to safety technical problems."
+   ],
+   [
+    "SO2-AC1",
+    "A complete exploded view of a hunting weapon is labelled to identify its component parts."
+   ],
+   [
+    "SO2-AC2",
+    "A hunting weapon is assembled and disassembled within specified time deadlines."
+   ],
+   [
+    "SO2-AC3",
+    "Solutions are devised and implemented to simple technical problems being experienced with hunting weapons."
+   ],
+   [
+    "SO2-AC4",
+    "Emergency repairs and maintenance are carried out in respect of hunting weapons."
+   ],
+   [
+    "SO3-AC1",
+    "Safety procedures are meticulously followed in the handling of hunting weapons for purposes of hunting."
+   ],
+   [
+    "SO3-AC2",
+    "Firearms are correctly handled in the vehicle and in the veld during a hunt."
+   ],
+   [
+    "SO3-AC3",
+    "Firearms are correctly stored while the hunt is in progress."
+   ],
+   [
+    "SO4-AC1",
+    "Sighting in of telescopes and open sights is performed to ensure correct use of a hunting weapon."
+   ],
+   [
+    "SO4-AC2",
+    "The correct reaction is observed to the recoil of a firearm."
+   ],
+   [
+    "SO4-AC3",
+    "An accurate shot is placed within the limited time allowed."
+   ],
+   [
+    "SO4-AC4",
+    "Hides are utilised proficiently."
+   ],
+   [
+    "EEK1",
+    "Technical specifications of hunting weapons."
+   ],
+   [
+    "EEK2",
+    "Safety procedures that must be followed when handling, storing and using hunting weapons."
+   ],
+   [
+    "EEK3",
+    "Accurate marksmanship."
+   ],
+   [
+    "EEK4",
+    "Basic field skills."
+   ],
+   [
+    "CCFO1",
+    "Problem solving is highlighted in the provision of guidance and assistance offered to clients in the field, as well as in resolving technical difficulties experienced with hunting weapons."
+   ],
+   [
+    "CCFO2",
+    "Self-organisation and management are of the utmost importance when handling and storing firearms."
+   ],
+   [
+    "CCFO3",
+    "Information evaluation relates to interpreting exploded views of hunting weapons, as well as the making of a suitable selection of hunting weapons based on need, purpose and context."
+   ],
+   [
+    "CCFO4",
+    "Use of science and technology is related to the use of telescopic sights."
+   ],
+   [
+    "CCFO5",
+    "Awareness of the inter-relatedness of systems comes strongly to the fore when considering the impact that the use of hunting weapons has on the environment."
+   ],
+   [
+    "CCFO6",
+    "Responsible citizenship is evidenced when acting responsibly during a hunt, paying proper attention to safety, and acting in compliance with the law."
+   ]
+  ],
+  "obs": [
+   [
+    "Choosing weapon, calibre and ammunition",
+    "SO1 AC1–AC4, CCFO1",
+    "An outline is given of the calibres and ammunition used for specific animals and habitats.; a selection is made of hunting weapon(s) and related equipment that is appropriate to the need identified for a hunt and satisfies legal and ethical requirements.; the correct choice of ammunition is made for use with a specified calibre firearm.; guidance and assistance are provided to clients, as required, with regard to safety technical problems."
+   ],
+   [
+    "Workings, stripping and field repairs",
+    "SO2 AC1–AC4, CCFO2",
+    "A complete exploded view of a hunting weapon is labelled to identify its component parts.; a hunting weapon is assembled and disassembled within specified time deadlines.; solutions are devised and implemented to simple technical problems being experienced with hunting weapons.; emergency repairs and maintenance are carried out in respect of hunting weapons."
+   ],
+   [
+    "Safe handling in vehicle, veld and camp",
+    "SO3 AC1–AC3, CCFO3",
+    "Safety procedures are meticulously followed in the handling of hunting weapons for purposes of hunting.; firearms are correctly handled in the vehicle and in the veld during a hunt.; firearms are correctly stored while the hunt is in progress."
+   ],
+   [
+    "Sighting in and accurate shooting",
+    "SO4 AC1–AC4, CCFO4",
+    "Sighting in of telescopes and open sights is performed to ensure correct use of a hunting weapon.; the correct reaction is observed to the recoil of a firearm.; an accurate shot is placed within the limited time allowed.; hides are utilised proficiently."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK4, CCFO5–CCFO6",
+    "Shows the knowledge underpinning the work: technical specifications of hunting weapons; safety procedures that must be followed when handling, storing and using hunting weapons; accurate marksmanship; basic field skills; awareness of the inter-relatedness of systems comes strongly to the fore when considering the impact that the use of hunting weapons has on the environment.; responsible citizenship is evidenced when acting responsibly during a hunt, paying proper attention to safety, and acting in compliance with the law.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US246421": {
+  "cid": "us246421",
+  "code": "US246421",
+  "type": "wildlife",
+  "noClient": true,
+  "title": "Interpret wildlife behaviour for hunting",
+  "credits": 10,
+  "nqf": 4,
+  "choice": "Hunting area",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "The most important distinguishing characteristics of plains game are identified by visual assessment in the field."
+   ],
+   [
+    "SO1-AC2",
+    "A detailed outline is provided of ways to identify game bird species present in a conservation area."
+   ],
+   [
+    "SO1-AC3",
+    "The notion of \"huntability\" is defined with reference to the relevant legislation."
+   ],
+   [
+    "SO2-AC1",
+    "An outline is provided of all the habitats of the huntable wild animals within a conservation area."
+   ],
+   [
+    "SO2-AC2",
+    "The behaviours of wild animals and their interactions with other species (as well as with their own) are correctly interpreted, with particular attention to the way the hunter should respond to these behaviours."
+   ],
+   [
+    "SO2-AC3",
+    "Relevant criteria is applied in the wild animal selection process."
+   ],
+   [
+    "SO3-AC1",
+    "An outline is provided of plants that are eaten by plains game species, along with an explanation of the animal's food preferences."
+   ],
+   [
+    "SO3-AC2",
+    "An explanation is given of the ways in which specific plant species are utilised by wild animals for the purpose of providing cover."
+   ],
+   [
+    "SO3-AC3",
+    "Clarification is given on the effects of climate and habitat on the behaviour and distribution of wild animals."
+   ],
+   [
+    "SO4-AC1",
+    "Data is collected on the populations and movements of huntable wild animals."
+   ],
+   [
+    "SO4-AC2",
+    "Data is recorded in a format appropriate to the context."
+   ],
+   [
+    "SO4-AC3",
+    "The characteristics of wild animal populations are detailed with a view to managing the hunting enterprise."
+   ],
+   [
+    "EEK1",
+    "Basic physiological adaptations."
+   ],
+   [
+    "EEK2",
+    "Basic anatomy."
+   ],
+   [
+    "EEK3",
+    "Basic applied identification."
+   ],
+   [
+    "EEK4",
+    "Age and sex classes."
+   ],
+   [
+    "EEK5",
+    "Data recording formats related to context."
+   ],
+   [
+    "EEK6",
+    "Basic population characteristics (mortality, natality, reproduction classes/categories)."
+   ],
+   [
+    "EEK7",
+    "Visual condition assessment of animals."
+   ],
+   [
+    "EEK8",
+    "Effect of climate and habitat on wildlife."
+   ],
+   [
+    "EEK9",
+    "Physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species."
+   ],
+   [
+    "CCFO1",
+    "Teamwork within a hunting party is an essential attribute for the success of any hunting trip."
+   ],
+   [
+    "CCFO2",
+    "Information evaluation: Respond appropriately when interacting with huntable wild animals."
+   ],
+   [
+    "CCFO3",
+    "Science and technology: Knowledge of flora and fauna."
+   ],
+   [
+    "CCFO4",
+    "Inter-related systems: Special emphasis is placed on understanding the interaction between hunter and intended quarry, as well as the interaction between wild animals with their own and other species."
+   ],
+   [
+    "CCFO5",
+    "Responsible citizenship and self-development: Taking into account the overall context in which hunting is practice."
+   ]
+  ],
+  "obs": [
+   [
+    "Identifying huntable fauna",
+    "SO1 AC1–AC3, CCFO1",
+    "The most important distinguishing characteristics of plains game are identified by visual assessment in the field.; a detailed outline is provided of ways to identify game bird species present in a conservation area.; the notion of \"huntability\" is defined with reference to the relevant legislation."
+   ],
+   [
+    "Responding to wildlife behaviour",
+    "SO2 AC1–AC3, CCFO2",
+    "An outline is provided of all the habitats of the huntable wild animals within a conservation area.; the behaviours of wild animals and their interactions with other species (as well as with their own) are correctly interpreted, with particular attention to the way the hunter should respond to these behaviours.; relevant criteria is applied in the wild animal selection process."
+   ],
+   [
+    "How animals use plants",
+    "SO3 AC1–AC3, CCFO3",
+    "An outline is provided of plants that are eaten by plains game species, along with an explanation of the animal's food preferences.; an explanation is given of the ways in which specific plant species are utilised by wild animals for the purpose of providing cover.; clarification is given on the effects of climate and habitat on the behaviour and distribution of wild animals."
+   ],
+   [
+    "Population and movement data",
+    "SO4 AC1–AC3, CCFO4",
+    "Data is collected on the populations and movements of huntable wild animals.; data is recorded in a format appropriate to the context.; the characteristics of wild animal populations are detailed with a view to managing the hunting enterprise."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK9, CCFO5",
+    "Shows the knowledge underpinning the work: basic physiological adaptations; basic anatomy; basic applied identification; age and sex classes; data recording formats related to context; basic population characteristics (mortality, natality, reproduction classes/categories); visual condition assessment of animals; effect of climate and habitat on wildlife; physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species; responsible citizenship and self-development: Taking into account the overall context in which hunting is practice.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US246422": {
+  "cid": "us246422",
+  "code": "US246422",
+  "type": "huntlaw",
+  "noClient": true,
+  "title": "Comply to current legislation impacting on hunting",
+  "credits": 6,
+  "nqf": 4,
+  "choice": "Province of the hunt",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Huntable species of wild animals are categorised into the various schedules according to Provincial Nature Conservation Legislation."
+   ],
+   [
+    "SO1-AC2",
+    "Indigenous wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation."
+   ],
+   [
+    "SO1-AC3",
+    "Prescribed procedures are followed in respect of CITES permit applications."
+   ],
+   [
+    "SO1-AC4",
+    "Exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation."
+   ],
+   [
+    "SO2-AC1",
+    "The framework of provincial Acts and Ordinances related to the hunting of wild or exotic animals is applied to ensure compliance."
+   ],
+   [
+    "SO2-AC2",
+    "The provisions of provincial legislation pertaining to the hunting of wild or exotic animals are applied to the planning, preparation, conducting and conclusion of a guided hunting experience."
+   ],
+   [
+    "SO2-AC3",
+    "Indigenous and exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation."
+   ],
+   [
+    "SO2-AC4",
+    "Details are provided of minimum calibres and legal hunting weapons to be used in the hunting of wild and exotic animals."
+   ],
+   [
+    "SO2-AC5",
+    "An outline is provided of the relevant sections of Nature Conservation legislation pertaining to professional hunters."
+   ],
+   [
+    "SO3-AC1",
+    "The legal parameters of the Firearms Control Act and other regulations are explained with reference to the professional hunter."
+   ],
+   [
+    "SO3-AC2",
+    "An outline is provided of the process for applying for relevant hunting weapons licences."
+   ],
+   [
+    "SO3-AC3",
+    "Procedures are explained for obtaining permission for the temporary importation, conveyance and storage of weapons and ammunition in camp."
+   ],
+   [
+    "EEK1",
+    "Provincial legislation pertaining to hunting."
+   ],
+   [
+    "EEK2",
+    "Red data lists and CITES appendices."
+   ],
+   [
+    "EEK3",
+    "Wild and exotic animals."
+   ],
+   [
+    "EEK4",
+    "Firearms Control Act."
+   ],
+   [
+    "EEK5",
+    "Nature conservation legislation pertaining to hunting in the relevant province."
+   ],
+   [
+    "EEK6",
+    "Huntable species of animals."
+   ],
+   [
+    "EEK7",
+    "Purpose of CITES."
+   ],
+   [
+    "EEK8",
+    "Export and import legislation."
+   ],
+   [
+    "EEK9",
+    "Guiding registration procedures."
+   ],
+   [
+    "EEK10",
+    "The purpose of legislation as it relates to ethical behaviour."
+   ],
+   [
+    "CCFO1",
+    "Develop the ability to evaluate information, and assessing its application to the hunting profession."
+   ],
+   [
+    "CCFO2",
+    "Effective communication skills in the field are enhanced."
+   ],
+   [
+    "CCFO3",
+    "Responsible citizenship is encouraged in achieving compliance to the laws of the land."
+   ]
+  ],
+  "obs": [
+   [
+    "Schedules and CITES categories",
+    "SO1 AC1–AC4, CCFO1",
+    "Huntable species of wild animals are categorised into the various schedules according to Provincial Nature Conservation Legislation.; indigenous wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation.; prescribed procedures are followed in respect of CITES permit applications.; exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation."
+   ],
+   [
+    "Provincial hunting legislation",
+    "SO2 AC1–AC5, CCFO2",
+    "The framework of provincial Acts and Ordinances related to the hunting of wild or exotic animals is applied to ensure compliance.; the provisions of provincial legislation pertaining to the hunting of wild or exotic animals are applied to the planning, preparation, conducting and conclusion of a guided hunting experience.; indigenous and exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation.; details are provided of minimum calibres and legal hunting weapons to be used in the hunting of wild and exotic animals.; an outline is provided of the relevant sections of Nature Conservation legislation pertaining to professional hunters."
+   ],
+   [
+    "Firearms Control Act",
+    "SO3 AC1–AC3, CCFO3",
+    "The legal parameters of the Firearms Control Act and other regulations are explained with reference to the professional hunter.; an outline is provided of the process for applying for relevant hunting weapons licences.; procedures are explained for obtaining permission for the temporary importation, conveyance and storage of weapons and ammunition in camp."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK10",
+    "Shows the knowledge underpinning the work: provincial legislation pertaining to hunting; red data lists and CITES appendices; wild and exotic animals; firearms Control Act; nature conservation legislation pertaining to hunting in the relevant province; huntable species of animals; purpose of CITES; export and import legislation; guiding registration procedures; the purpose of legislation as it relates to ethical behaviour; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US9243": {
+  "cid": "us9243",
+  "code": "US9243",
+  "type": "ohs",
+  "noClient": true,
+  "title": "Monitor occupational health and safety",
+  "credits": 8,
+  "nqf": 4,
+  "choice": "Hunting camp or workplace",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Provide information to the work group about occupational health and safety and the organisation's occupational health and safety policies, procedures and programs."
+   ],
+   [
+    "SO1-AC2",
+    "Accurately and clearly explaining to the work group the relevant provisions of occupational health and safety legislation and codes of practice"
+   ],
+   [
+    "SO1-AC3",
+    "Providing to the work group, in a readily accessible manner, information on the organisation's occupational health and safety policies, procedures and programs"
+   ],
+   [
+    "SO1-AC4",
+    "Accurately and clearly explaining, to the work group, the organisation's occupational health and safety policies, procedures and programs."
+   ],
+   [
+    "SO1-AC5",
+    "Regularly providing information, to the work group, about identified hazards and the outcomes of risk assessment and risk control procedures"
+   ],
+   [
+    "SO1-AC6",
+    "Accurately and clearly explained, to the work group information about identified hazards and the outcomes of risk assessment and risk control procedures."
+   ],
+   [
+    "SO2-AC1",
+    "Implementing and monitoring organisational procedures for consultation over occupational health and safety issues, therefore ensuring that all members of the work group have the opportunity to contribute"
+   ],
+   [
+    "SO2-AC2",
+    "Dealing with issues raised through consultation and making sure such issues are resolved promptly or referred to the appropriate personnel for resolution in accordance with workplace procedures for issue resolution"
+   ],
+   [
+    "SO2-AC3",
+    "Regularly and promptly communicate the outcomes of consultation over occupational health and safety issues to the work group."
+   ],
+   [
+    "SO3-AC1",
+    "Identifying and reporting existing and potential hazards in the work area so that risk assessment and risk control procedures can be applied."
+   ],
+   [
+    "SO4-AC1",
+    "Implementing work procedures to control risks and monitoring work group to ensure that such procedures are adhered to"
+   ],
+   [
+    "SO4-AC2",
+    "Monitoring existing risk control measures and reporting results regularly in accordance with workplace procedures"
+   ],
+   [
+    "SO4-AC3",
+    "Identifying inadequacies in existing risk control measures in accordance with the hierarchy of control and reporting results to designated personnel"
+   ],
+   [
+    "SO4-AC4",
+    "Identifying inadequacies in resource allocation for implementation of risk control measures and reporting results to designated personnel."
+   ],
+   [
+    "SO5-AC1",
+    "Implementing workplace procedures for dealing with hazardous events are whenever necessary to ensure that prompt control action is taken"
+   ],
+   [
+    "SO5-AC2",
+    "Investigating hazardous events to identify their cause in accordance with investigation procedures"
+   ],
+   [
+    "SO5-AC3",
+    "Implementing control measures to prevent recurrence and minimise risks of hazardous events, based on the hierarchy of control, within the scope of responsibilities and competencies or alternatively referred to designated personnel for implementation."
+   ],
+   [
+    "SO6-AC1",
+    "Accurately identifying occupational health and safety training needs by specifying the gaps between occupational health and safety competencies required and those held by work group members."
+   ],
+   [
+    "SO6-AC2",
+    "Making arrangements for fulfilling identified occupational health and safety training needs in both on and off-the-job training programs in consultation with relevant parties."
+   ],
+   [
+    "SO7-AC1",
+    "Accurately and legibly completing occupational health and safety records for work area in accordance with workplace requirements for occupational health and safety records and legal requirements for the maintenance of records of occupational injury and disease."
+   ],
+   [
+    "SO7-AC2",
+    "Using aggregate information from the area's occupational health and safety records to identify hazards and monitor risk control procedures within work area according to organisational procedures and within scope of responsibilities and competencies."
+   ],
+   [
+    "EEK1",
+    "The provisions of occupational health and safety Acts, regulations and codes of practice relevant to the workplace, including the legal responsibilities of employers, employees and other parties"
+   ],
+   [
+    "EEK2",
+    "Principles and practices of effective OHS management: risk management (hazard identification, risk assessment and risk control), the hierarchy of control, elements of an OHS management system, participation and consultation, and accident and incident investigation"
+   ],
+   [
+    "EEK3",
+    "Hazards in the workplace, the range of control measures available for them and how to choose between control measures"
+   ],
+   [
+    "EEK4",
+    "Organisational OHS systems, policies and procedures for communicating, consulting, reporting hazards, assessing and controlling risks, monitoring controls, reporting resource needs, hazardous events, training and record keeping"
+   ],
+   [
+    "EEK5",
+    "How the workforce (literacy, communication skills, culture, gender, disabilities, part-time, casual or contract workers) affects OHS management"
+   ],
+   [
+    "EEK6",
+    "How OHS management relates to other systems: business planning, budgeting, purchasing, maintenance, contractors, training, consultation, human resources and equal opportunity"
+   ],
+   [
+    "EEK7",
+    "Analysing the whole work environment to identify hazards, assess risks and judge when intervention is necessary"
+   ],
+   [
+    "EEK8",
+    "Analysing workplace data (incident or environmental monitoring data) to identify hazards, assess risks and evaluate risk controls"
+   ],
+   [
+    "EEK9",
+    "Assessing the resources needed for different risk control measures and making recommendations to management"
+   ],
+   [
+    "CCFO1",
+    "Problem solving (see outcomes)."
+   ],
+   [
+    "CCFO2",
+    "Team work (see outcomes)."
+   ],
+   [
+    "CCFO3",
+    "Self-organisation and -management (see outcomes)."
+   ],
+   [
+    "CCFO4",
+    "Information evaluation (see outcomes)."
+   ],
+   [
+    "CCFO5",
+    "Communication (see outcomes)."
+   ],
+   [
+    "CCFO6",
+    "Use of science and technology (see outcomes)."
+   ],
+   [
+    "CCFO7",
+    "Inter-relatedness of systems (see outcomes)."
+   ]
+  ],
+  "obs": [
+   [
+    "Informing the work group",
+    "SO1 AC1–AC6, CCFO1",
+    "Provide information to the work group about occupational health and safety and the organisation's occupational health and safety policies, procedures and programs.; accurately and clearly explaining to the work group the relevant provisions of occupational health and safety legislation and codes of practice; providing to the work group, in a readily accessible manner, information on the organisation's occupational health and safety policies, procedures and programs; accurately and clearly explaining, to the work group, the organisation's occupational health and safety policies, procedures and programs.; regularly providing information, to the work group, about identified hazards and the outcomes of risk assessment and risk control procedures; accurately and clearly explained, to the work group information about identified hazards and the outcomes of risk assessment and risk control procedures."
+   ],
+   [
+    "Participation and consultation",
+    "SO2 AC1–AC3, CCFO2",
+    "Implementing and monitoring organisational procedures for consultation over occupational health and safety issues, therefore ensuring that all members of the work group have the opportunity to contribute; dealing with issues raised through consultation and making sure such issues are resolved promptly or referred to the appropriate personnel for resolution in accordance with workplace procedures for issue resolution; regularly and promptly communicate the outcomes of consultation over occupational health and safety issues to the work group."
+   ],
+   [
+    "Hazard identification and risk assessment",
+    "SO3 AC1, CCFO3",
+    "Identifying and reporting existing and potential hazards in the work area so that risk assessment and risk control procedures can be applied."
+   ],
+   [
+    "Controlling risks",
+    "SO4 AC1–AC4, CCFO4",
+    "Implementing work procedures to control risks and monitoring work group to ensure that such procedures are adhered to; monitoring existing risk control measures and reporting results regularly in accordance with workplace procedures; identifying inadequacies in existing risk control measures in accordance with the hierarchy of control and reporting results to designated personnel; identifying inadequacies in resource allocation for implementation of risk control measures and reporting results to designated personnel."
+   ],
+   [
+    "Hazardous events",
+    "SO5 AC1–AC3, CCFO5",
+    "Implementing workplace procedures for dealing with hazardous events are whenever necessary to ensure that prompt control action is taken; investigating hazardous events to identify their cause in accordance with investigation procedures; implementing control measures to prevent recurrence and minimise risks of hazardous events, based on the hierarchy of control, within the scope of responsibilities and competencies or alternatively referred to designated personnel for implementation."
+   ],
+   [
+    "OHS training",
+    "SO6 AC1–AC2, CCFO6",
+    "Accurately identifying occupational health and safety training needs by specifying the gaps between occupational health and safety competencies required and those held by work group members.; making arrangements for fulfilling identified occupational health and safety training needs in both on and off-the-job training programs in consultation with relevant parties."
+   ],
+   [
+    "OHS records",
+    "SO7 AC1–AC2, CCFO7",
+    "Accurately and legibly completing occupational health and safety records for work area in accordance with workplace requirements for occupational health and safety records and legal requirements for the maintenance of records of occupational injury and disease.; using aggregate information from the area's occupational health and safety records to identify hazards and monitor risk control procedures within work area according to organisational procedures and within scope of responsibilities and competencies."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK9",
+    "Shows the knowledge underpinning the work: the provisions of occupational health and safety Acts, regulations and codes of practice relevant to the workplace, including the legal responsibilities of employers, employees and other parties; principles and practices of effective OHS management: risk management (hazard identification, risk assessment and risk control), the hierarchy of control, elements of an OHS management system, participation and consultation, and accident and incident investigation; hazards in the workplace, the range of control measures available for them and how to choose between control measures; organisational OHS systems, policies and procedures for communicating, consulting, reporting hazards, assessing and controlling risks, monitoring controls, reporting resource needs, hazardous events, training and record keeping; how the workforce (literacy, communication skills, culture, gender, disabilities, part-time, casual or contract workers) affects OHS management; how OHS management relates to other systems: business planning, budgeting, purchasing, maintenance, contractors, training, consultation, human resources and equal opportunity; analysing the whole work environment to identify hazards, assess risks and judge when intervention is necessary; analysing workplace data (incident or environmental monitoring data) to identify hazards, assess risks and evaluate risk controls; assessing the resources needed for different risk control measures and making recommendations to management; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US8551": {
+  "cid": "us8551",
+  "code": "US8551",
+  "type": "arrival",
+  "noClient": false,
+  "title": "Oversee arrival and departure of customers",
+  "credits": 3,
+  "nqf": 4,
+  "choice": "Arrival point (airport, lodge or camp)",
+  "outcomes": [
+   [
+    "SO1",
+    "Check customer arrival and departure information."
+   ],
+   [
+    "SO2",
+    "Greet customers in a manner, which encourages feelings of goodwill."
+   ],
+   [
+    "SO3",
+    "Offer customers friendly and efficient assistance."
+   ],
+   [
+    "SO4",
+    "Provide technical information."
+   ],
+   [
+    "SO5",
+    "Communicate effectively to create solutions for any problems that may arise."
+   ],
+   [
+    "SO6",
+    "Reflect on own performance and identify possible areas for self-improvement."
+   ],
+   [
+    "EEK1",
+    "General knowledge of South African culture, history, politics, geography and infrastructure and thorough knowledge of local area."
+   ],
+   [
+    "EEK2",
+    "Product knowledge, for example, arrival and departure systems."
+   ],
+   [
+    "EEK3",
+    "Basic understanding of customer needs and expectations."
+   ],
+   [
+    "EEK4",
+    "Basic knowledge on how to deal with customer complaints."
+   ],
+   [
+    "CCFO1",
+    "Problem solving relates to: Check customer arrival and departure information and note accurately, with prompt implementation of any action required to deal with alterations required in schedule. ; Provide technical information. ; Communicate effectively to…"
+   ],
+   [
+    "CCFO2",
+    "Teamwork relates to: Check customer arrival and departure information and note accurately, with prompt implementation of any action required to deal with alterations required in schedule. ; Greet customers in a manner, which encourages feelings of goodwill…"
+   ],
+   [
+    "CCFO3",
+    "Self-organisation and management relates to: Check customer arrival and departure information and note accurately, with prompt implementation of any action required to deal with alterations required in schedule. ; Greet customers in a manner, which…"
+   ],
+   [
+    "CCFO4",
+    "Information evaluation relates to: Check customer arrival and departure information and note accurately, with prompt implementation of any action required to deal with alterations required in schedule. ; Offer customers friendly and efficient assistance to…"
+   ],
+   [
+    "CCFO5",
+    "Communication relates to: Greet customers in a manner, which encourages feelings of goodwill towards the self, the organisation and South Africa in general. ; Offer customers friendly and efficient assistance to facilitate arrival and departure to enhance…"
+   ],
+   [
+    "CCFO6",
+    "Use of science and technology relates to: Offer customers friendly and efficient assistance to facilitate arrival and departure to enhance their tourist experience."
+   ],
+   [
+    "CCFO7",
+    "Inter-relatedness of systems relates to: Offer customers friendly and efficient assistance to facilitate arrival and departure to enhance their tourist experience. ; Provide technical information. ; Communicate effectively to create solutions for any…"
+   ]
+  ],
+  "obs": [
+   [
+    "Arrival and departure information",
+    "SO1, CCFO1",
+    "Check customer arrival and departure information and note accurately, with prompt implementation of any action required to deal with alterations required in schedule.; preparation (coach, toilets, time); documentation (tickets passports)."
+   ],
+   [
+    "Greeting customers",
+    "SO2, CCFO2",
+    "Greet customers in a manner, which encourages feelings of goodwill towards the self, the organisation and South Africa in general.; establish an individual as well as a group relationship on arrival.; adapt to customer's cultural background."
+   ],
+   [
+    "Friendly, efficient assistance",
+    "SO3, CCFO3",
+    "Offer customers friendly and efficient assistance to facilitate arrival and departure to enhance their tourist experience.; follow the correct procedures for the arrival and departure of customers.; provide information on local area."
+   ],
+   [
+    "Technical information",
+    "SO4, CCFO4",
+    "Provide technical information.; luggage handling.; forex opportunities.; vAT claim procedures.; malaria.; security and safety points with regards to jewellery, electronics, passports, and traveller's cheques.; tipping."
+   ],
+   [
+    "Solving problems",
+    "SO5, CCFO5",
+    "Communicate effectively to create solutions for any problems that may arise."
+   ],
+   [
+    "Reflecting on own performance",
+    "SO6, CCFO6",
+    "Reflect on own performance and identify possible areas for self-improvement."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK4, CCFO7",
+    "Shows the knowledge underpinning the work: general knowledge of South African culture, history, politics, geography and infrastructure and thorough knowledge of local area; product knowledge, for example, arrival and departure systems; basic understanding of customer needs and expectations; basic knowledge on how to deal with customer complaints; inter-relatedness of systems relates to: Offer customers friendly and efficient assistance to facilitate arrival and departure to enhance their tourist experience. ; Provide technical information. ; Communicate effectively to create solutions for any…; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All hunts and field tasks logged in the LWEC Field Logbook (date, GPS, species, role) and each signed by the mentor or professional hunter."
+ },
+ "US119472": {
+  "cid": "us119472",
+  "code": "US119472",
+  "type": "hlang",
+  "noClient": true,
+  "title": "Accommodate audience and context needs in oral/signed communication",
+  "credits": 5,
+  "nqf": 3,
+  "choice": "Hunting texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Contributions to group work are appropriate to the task and nature of the group, and promote effective communication and teamwork."
+   ],
+   [
+    "SO1-AC2",
+    "Interviews successfully establish a relationship appropriate to the context, and provide a non-threatening opportunity for participants to share information."
+   ],
+   [
+    "SO1-AC3",
+    "Participation in formal meetings is appropriate to the purpose and context of the meeting. Participation is consistent with meeting procedures and contributes to the achievement of meeting objectives."
+   ],
+   [
+    "SO1-AC4",
+    "Participation in discussions, debates or negotiations is appropriate to the purpose and topic. Participation is consistent with the formality of procedures and contributes to meaningful interaction between participants."
+   ],
+   [
+    "SO1-AC5",
+    "Responses to the ways others express themselves are sensitive to differing socio-cultural contexts."
+   ],
+   [
+    "SO2-AC1",
+    "Key words/signs, pace and pause, stress, volume and intonation or sign size, pace, rhythm and non-manual features (NMFs) are used in appropriate ways to reinforce the message."
+   ],
+   [
+    "SO2-AC2",
+    "Body language is appropriate to context and topic, and reinforces main ideas and points of view."
+   ],
+   [
+    "SO2-AC3",
+    "Formal communications are planned in writing/signing, and plans are detailed, complete, and realistic with respect to time allocation and content."
+   ],
+   [
+    "SO2-AC4",
+    "Visual aids are appropriate to topic and context, and enhance the presentation and the transfer of information and understanding."
+   ],
+   [
+    "SO2-AC5",
+    "Techniques are used to maintain continuity and interaction."
+   ],
+   [
+    "SO3-AC1",
+    "Facts and opinions are identified and distinguished."
+   ],
+   [
+    "SO3-AC2",
+    "Omission of necessary information is noted and addressed."
+   ],
+   [
+    "SO3-AC3",
+    "The implications of how the choice of language structures and features, specifically tone, register, style and point of view affect audience interpretations of spoken/signed texts are explained."
+   ],
+   [
+    "SO3-AC4",
+    "Distortion of a contributor's position on a given issue is explored with specific reference to what has been selected and omitted."
+   ],
+   [
+    "EEK1",
+    "The essential embedded knowledge will be assessed through assessment of the specific outcomes in terms of the stipulated assessment criteria. Learners can understand and explain that languages have certain features and conventions, which can be manipulated. Learners can apply this knowledge and adapt language to suit different contexts, audiences and purposes. Knowledge of formats, conventions, protocols and contexts is acquired through activities used to attain this unit standard. Learners are unlikely to achieve all the specific outcomes to the standards described in the assessment criteria, without knowledge of the listed embedded knowledge. This means that for the most part, the possession or lack of the knowledge can be directly inferred from the quality of the learner's performance. Where direct assessment of knowledge is required, assessment criteria have been included in the body of the unit standard."
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems: using context to decode and make meaning individually and in groups in oral, reading and written or signing activities."
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others and in teams: using interactive speech/signing in activities, discussion and research projects."
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself and one's activities responsibly and effectively through using language."
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study."
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively using visual, mathematical and/or language skills: in formal and informal communications."
+   ],
+   [
+    "CCFO6",
+    "Understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts."
+   ],
+   [
+    "CCFO7",
+    "Contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process."
+   ]
+  ],
+  "obs": [
+   [
+    "Oral interaction",
+    "SO1 AC1–AC5, CCFO1",
+    "Contributions to group work are appropriate to the task and nature of the group, and promote effective communication and teamwork.; interviews successfully establish a relationship appropriate to the context, and provide a non-threatening opportunity for participants to share information.; participation in formal meetings is appropriate to the purpose and context of the meeting. Participation is consistent with meeting procedures and contributes to the achievement of meeting objectives.; participation in discussions, debates or negotiations is appropriate to the purpose and topic. Participation is consistent with the formality of procedures and contributes to meaningful interaction between participants.; responses to the ways others express themselves are sensitive to differing socio-cultural contexts."
+   ],
+   [
+    "Holding the audience's interest",
+    "SO2 AC1–AC5, CCFO2",
+    "Key words/signs, pace and pause, stress, volume and intonation or sign size, pace, rhythm and non-manual features (NMFs) are used in appropriate ways to reinforce the message.; body language is appropriate to context and topic, and reinforces main ideas and points of view.; formal communications are planned in writing/signing, and plans are detailed, complete, and realistic with respect to time allocation and content.; visual aids are appropriate to topic and context, and enhance the presentation and the transfer of information and understanding.; techniques are used to maintain continuity and interaction."
+   ],
+   [
+    "Manipulative language",
+    "SO3 AC1–AC4, CCFO3",
+    "Facts and opinions are identified and distinguished.; omission of necessary information is noted and addressed.; the implications of how the choice of language structures and features, specifically tone, register, style and point of view affect audience interpretations of spoken/signed texts are explained.; distortion of a contributor's position on a given issue is explored with specific reference to what has been selected and omitted."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1, CCFO4–CCFO7",
+    "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose; collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study.; communicate effectively using visual, mathematical and/or language skills: in formal and informal communications.; understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts.; contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119466": {
+  "cid": "us119466",
+  "code": "US119466",
+  "type": "hlang",
+  "noClient": true,
+  "title": "Interpret a variety of literary texts",
+  "credits": 5,
+  "nqf": 3,
+  "choice": "Hunting texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Listening/signing/reading/viewing strategies appropriate to the texts studied are adopted."
+   ],
+   [
+    "SO1-AC2",
+    "Key features of literary texts are identified and the role of each is explained."
+   ],
+   [
+    "SO1-AC3",
+    "Own responses are confirmed and/or adapted after interaction with others when discussing a text."
+   ],
+   [
+    "SO1-AC4",
+    "Evidence cited from texts in defence of a position is relevant."
+   ],
+   [
+    "SO2-AC1",
+    "The human experiences and values in texts are explored and explained."
+   ],
+   [
+    "SO2-AC2",
+    "Clues in the text about experiences and beliefs of the author are found and explained."
+   ],
+   [
+    "SO2-AC3",
+    "A variety of texts are explored and explained in terms of social or personal relevance."
+   ],
+   [
+    "SO2-AC4",
+    "Responses to points of view in text are imaginative and an understanding of surface or embedded meaning in the text is reflected in presentations of own viewpoints."
+   ],
+   [
+    "SO2-AC5",
+    "The way in which people respond differently to texts is explored and discussed."
+   ],
+   [
+    "SO3-AC1",
+    "Content is outlined and related to theme and character development."
+   ],
+   [
+    "SO3-AC2",
+    "A good grasp of the significant ideas of the texts is demonstrated."
+   ],
+   [
+    "SO3-AC3",
+    "Use of certain stylistic devices is identified, and the effects created are described."
+   ],
+   [
+    "SO3-AC4",
+    "Own understanding of characterisation is justified."
+   ],
+   [
+    "SO3-AC5",
+    "Selected literary texts are used as a basis for writing/signing in different formats and registers."
+   ],
+   [
+    "EEK1",
+    "The essential embedded knowledge will be assessed through assessment of the Specific Outcomes in terms of the stipulated Assessment criteria. Learners can understand and explain that language, when used figuratively or for storytelling, can be used to create and illusion of reality. Learners apply their knowledge of language and literature features and conventions to an awareness of how fictional texts differ from factual ones. Knowledge of formats, conventions, protocols and contexts is acquired through the activities used to attain this standard. Learners are unlikely to achieve all the Specific Outcomes, to the standards described in the Assessment criteria, without knowledge of the stated embedded knowledge in the GETC (NQF level 1) outcomes. This means that for the most part, the possession or lack of knowledge can be directly inferred from the quality of the candidate's performance. Where direct assessment of knowledge is required, Assessment criteria have been included in the body of the unit standard."
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems by exploring problem-solving situations in literary texts."
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others and in teams to discover meaning in literary texts."
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself and one's activities responsibly and effectively through vicarious experiences gained through the study of literature."
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and synthesise information in order to critically evaluate literary texts."
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively about literature and the lessons to be learned from literary texts."
+   ],
+   [
+    "CCFO6",
+    "Use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields."
+   ],
+   [
+    "CCFO7",
+    "Understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition."
+   ],
+   [
+    "CCFO8",
+    "Contribute to the full development of oneself by discovering in literature ways of dealing with the human condition."
+   ]
+  ],
+  "obs": [
+   [
+    "Meaning in literary texts",
+    "SO1 AC1–AC4, CCFO1",
+    "Listening/signing/reading/viewing strategies appropriate to the texts studied are adopted.; key features of literary texts are identified and the role of each is explained.; own responses are confirmed and/or adapted after interaction with others when discussing a text.; evidence cited from texts in defence of a position is relevant."
+   ],
+   [
+    "Features that influence response",
+    "SO2 AC1–AC5, CCFO2",
+    "The human experiences and values in texts are explored and explained.; clues in the text about experiences and beliefs of the author are found and explained.; a variety of texts are explored and explained in terms of social or personal relevance.; responses to points of view in text are imaginative and an understanding of surface or embedded meaning in the text is reflected in presentations of own viewpoints.; the way in which people respond differently to texts is explored and discussed."
+   ],
+   [
+    "Own texts in response",
+    "SO3 AC1–AC5, CCFO3",
+    "Content is outlined and related to theme and character development.; a good grasp of the significant ideas of the texts is demonstrated.; use of certain stylistic devices is identified, and the effects created are described.; own understanding of characterisation is justified.; selected literary texts are used as a basis for writing/signing in different formats and registers."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1, CCFO4–CCFO8",
+    "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose; collect, analyse, organise and synthesise information in order to critically evaluate literary texts.; communicate effectively about literature and the lessons to be learned from literary texts.; use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields.; understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition.; contribute to the full development of oneself by discovering in literature ways of dealing with the human condition.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119465": {
+  "cid": "us119465",
+  "code": "US119465",
+  "type": "hlang",
+  "noClient": true,
+  "title": "Write/present/sign texts for a range of communicative contexts",
+  "credits": 5,
+  "nqf": 3,
+  "choice": "Hunting texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "The purpose for writing/signing, the target audience and the context are clear in relation to the learning task or activity."
+   ],
+   [
+    "SO1-AC2",
+    "The text-type, style, and register selected are appropriate to audience, purpose and context."
+   ],
+   [
+    "SO1-AC3",
+    "Language appropriate to socio-cultural sensitivities is selected and used in an appropriate manner without compromising own values or arguments."
+   ],
+   [
+    "SO1-AC4",
+    "Writing/signing is well-structured and conveys its message clearly."
+   ],
+   [
+    "SO1-AC5",
+    "Critical thinking skills are used as strategies for planning."
+   ],
+   [
+    "SO1-AC6",
+    "Writing/signing reflects a clear point of view with sound reasons and facts to support arguments and logical development of a clearly articulated premise."
+   ],
+   [
+    "SO1-AC7",
+    "Research skills are evident in the way data and information relevant to the context is identified, located, selected and synthesised for inclusion in the final text."
+   ],
+   [
+    "SO2-AC1",
+    "Meaning is clearly expressed through the use of a range of sentence structures, lengths and types."
+   ],
+   [
+    "SO2-AC2",
+    "The use of paragraph conventions and links between paragraphs in texts, promotes coherence and cohesion in writing/signing. Their use is explained with reference to logical progression, cause and effect and/or contrast."
+   ],
+   [
+    "SO2-AC3",
+    "The overall structure of a piece of writing/signing is controlled and the conclusion is clearly formulated."
+   ],
+   [
+    "SO3-AC1",
+    "Writing/signing produced is appropriate to audience, purpose and context. Corrections are an improvement on the original."
+   ],
+   [
+    "SO3-AC2",
+    "Control of grammar, diction/clarity of sign, sentence and paragraph structure is checked and adapted for consistency."
+   ],
+   [
+    "SO3-AC3",
+    "Logical sequencing of ideas and overall unity are achieved through redrafting."
+   ],
+   [
+    "SO3-AC4",
+    "There is clear evidence that major grammatical and linguistic errors are edited out in redrafts."
+   ],
+   [
+    "SO3-AC5",
+    "Inappropriate or potentially offensive language is identified and adapted/removed."
+   ],
+   [
+    "SO3-AC6",
+    "Experimentation with different layouts and options for presentation is appropriate to the nature and purpose of the task."
+   ],
+   [
+    "EEK1",
+    "The essential embedded knowledge will be assessed through assessment of the specific outcomes in terms of the stipulated assessment criteria. Learners can understand and explain that languages have certain features and conventions, which can be manipulated. Learners can apply this knowledge and adapt language to suit different contexts, audiences and purposes. Knowledge of formats, conventions, protocols and contexts is acquired through activities used to attain this unit standard. Learners are unlikely to achieve all the specific outcomes, to the standards described in the assessment criteria, without knowledge of the listed embedded knowledge. This means that for the most part, the possession or lack of the knowledge can be directly inferred from the quality of the learner's performance. Where direct assessment of knowledge is required, assessment criteria have been included in the body of the unit standard."
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems: using context to decode and make meaning individually and in groups in oral, reading/signing and/or written activities."
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others and in teams: using interactive speech/sign in activities, discussion and research projects."
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself and one's activities responsibly and effectively through using language."
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study."
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively using visual, mathematical and/or language skills: in formal and informal communications in writing/signing."
+   ],
+   [
+    "CCFO6",
+    "Use science and technology effectively and critically: using technology to access and present texts."
+   ],
+   [
+    "CCFO7",
+    "Understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts."
+   ],
+   [
+    "CCFO8",
+    "Contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process."
+   ]
+  ],
+  "obs": [
+   [
+    "Audience and purpose",
+    "SO1 AC1–AC7, CCFO1",
+    "The purpose for writing/signing, the target audience and the context are clear in relation to the learning task or activity.; the text-type, style, and register selected are appropriate to audience, purpose and context.; language appropriate to socio-cultural sensitivities is selected and used in an appropriate manner without compromising own values or arguments.; writing/signing is well-structured and conveys its message clearly.; critical thinking skills are used as strategies for planning.; writing/signing reflects a clear point of view with sound reasons and facts to support arguments and logical development of a clearly articulated premise.; research skills are evident in the way data and information relevant to the context is identified, located, selected and synthesised for inclusion in the final text."
+   ],
+   [
+    "Coherent and cohesive texts",
+    "SO2 AC1–AC3, CCFO2",
+    "Meaning is clearly expressed through the use of a range of sentence structures, lengths and types.; the use of paragraph conventions and links between paragraphs in texts, promotes coherence and cohesion in writing/signing. Their use is explained with reference to logical progression, cause and effect and/or contrast.; the overall structure of a piece of writing/signing is controlled and the conclusion is clearly formulated."
+   ],
+   [
+    "Drafting and editing",
+    "SO3 AC1–AC6, CCFO3",
+    "Writing/signing produced is appropriate to audience, purpose and context. Corrections are an improvement on the original.; control of grammar, diction/clarity of sign, sentence and paragraph structure is checked and adapted for consistency.; logical sequencing of ideas and overall unity are achieved through redrafting.; there is clear evidence that major grammatical and linguistic errors are edited out in redrafts.; inappropriate or potentially offensive language is identified and adapted/removed.; experimentation with different layouts and options for presentation is appropriate to the nature and purpose of the task."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1, CCFO4–CCFO8",
+    "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose; collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study.; communicate effectively using visual, mathematical and/or language skills: in formal and informal communications in writing/signing.; use science and technology effectively and critically: using technology to access and present texts.; understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts.; contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US9015": {
+  "cid": "us9015",
+  "code": "US9015",
+  "type": "stats",
+  "noClient": true,
+  "title": "Apply knowledge of statistics and probability to critically interrogate and effectively communicate findings on life related problems",
+  "credits": 6,
+  "nqf": 4,
+  "choice": "Hunting data used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Situations or issues that can be dealt with through statistical methods are identified correctly."
+   ],
+   [
+    "SO1-AC2",
+    "Appropriate methods for collecting, recording and organising (data are used so as to maximise efficiency and ensure the resolution of a problem or issue."
+   ],
+   [
+    "SO1-AC3",
+    "Data sources and databases are selected in a manner that ensures the representativeness of the sample and the validity of resolutions."
+   ],
+   [
+    "SO1-AC4",
+    "Activities that could result in contamination of data are identified and explanations are provided of the effects of contaminated data."
+   ],
+   [
+    "SO1-AC5",
+    "Data is gathered using methods appropriate to the data type and purpose for gathering the data."
+   ],
+   [
+    "SO1-AC6",
+    "Data collection methods are used correctly."
+   ],
+   [
+    "SO1-AC7",
+    "Calculations and the use of statistics are correct."
+   ],
+   [
+    "SO1-AC8",
+    "Graphical representations and numerical summaries are consistent with the data, are clear and appropriate to the situation and target audience."
+   ],
+   [
+    "SO1-AC9",
+    "Resolutions for the situation or issue are supported by the data and are validated in terms of the context."
+   ],
+   [
+    "SO2-AC1",
+    "Experiments and simulations are chosen and/or designed appropriately in terms of the situation to be modelled."
+   ],
+   [
+    "SO2-AC2",
+    "Predictions are based on validated experimental or theoretical probabilities."
+   ],
+   [
+    "SO2-AC3",
+    "The results of experiments and simulations are interpreted correctly in terms of the real context."
+   ],
+   [
+    "SO2-AC4",
+    "The outcomes of experiments and simulations are communicated clearly."
+   ],
+   [
+    "SO3-AC1",
+    "Statistics generated from the data are interpreted meaningfully and interpretations are justified or critiqued."
+   ],
+   [
+    "SO3-AC2",
+    "Assumptions made in the collection or generation of data and statistics are defined or critiqued appropriately."
+   ],
+   [
+    "SO3-AC3",
+    "Tables, diagrams, charts and graphs are used or critiqued appropriately in the analysis and representation of data, statistics and probability values."
+   ],
+   [
+    "SO3-AC4",
+    "Predictions, conclusions and judgements are made on the basis of valid arguments and supporting data, statistics and probability models."
+   ],
+   [
+    "SO3-AC5",
+    "Evaluations of the statistics identify potential sources of bias, errors in measurement, potential uses and misuses and their effects."
+   ],
+   [
+    "EEK1",
+    "The following essential embedded knowledge will be assessed through assessment of the specific outcomes in terms of the stipulated assessment criteria. Candidates are unlikely to achieve all the specific outcomes, to the standards described in the assessment criteria, without knowledge of the listed embedded knowledge. This means that the possession or lack of the knowledge can be inferred directly from the quality of the candidate`s performance against the standards. Methods for collecting, organising and analysing data Measures of center and spread Techniques for representing and evaluating statistics Randomness, probability and association."
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems using critical and creative thinking: Solve a variety of problems based on data, statistics and probability."
+   ],
+   [
+    "CCFO2",
+    "Collect, analyse, organise and critically evaluate information: Gather, organise, evaluate and critically interpret data and statistics to make sense of situations."
+   ],
+   [
+    "CCFO3",
+    "Communicate effectively: Use everyday language and mathematical language to represent data, statistics and probability and effectively communicate or critique conclusions."
+   ],
+   [
+    "CCFO4",
+    "Responsible citizenship and self-development: Use mathematics: Use mathematics to critically analyse, describe and represent situations and to solve problems related to the life or work situations of the adult with increasing responsibilities."
+   ]
+  ],
+  "obs": [
+   [
+    "Collecting and representing data",
+    "SO1 AC1–AC9, CCFO1",
+    "Situations or issues that can be dealt with through statistical methods are identified correctly.; appropriate methods for collecting, recording and organising (data are used so as to maximise efficiency and ensure the resolution of a problem or issue.; data sources and databases are selected in a manner that ensures the representativeness of the sample and the validity of resolutions.; activities that could result in contamination of data are identified and explanations are provided of the effects of contaminated data.; data is gathered using methods appropriate to the data type and purpose for gathering the data.; data collection methods are used correctly.; calculations and the use of statistics are correct.; graphical representations and numerical summaries are consistent with the data, are clear and appropriate to the situation and target audience.; resolutions for the situation or issue are supported by the data and are validated in terms of the context."
+   ],
+   [
+    "Probability models",
+    "SO2 AC1–AC4, CCFO2",
+    "Experiments and simulations are chosen and/or designed appropriately in terms of the situation to be modelled.; predictions are based on validated experimental or theoretical probabilities.; the results of experiments and simulations are interpreted correctly in terms of the real context.; the outcomes of experiments and simulations are communicated clearly."
+   ],
+   [
+    "Interrogating statistics",
+    "SO3 AC1–AC5, CCFO3",
+    "Statistics generated from the data are interpreted meaningfully and interpretations are justified or critiqued.; assumptions made in the collection or generation of data and statistics are defined or critiqued appropriately.; tables, diagrams, charts and graphs are used or critiqued appropriately in the analysis and representation of data, statistics and probability values.; predictions, conclusions and judgements are made on the basis of valid arguments and supporting data, statistics and probability models.; evaluations of the statistics identify potential sources of bias, errors in measurement, potential uses and misuses and their effects."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1, CCFO4",
+    "Shows the knowledge underpinning the work: methods for collecting, organising and analysing data, measures of centre and spread, representing and evaluating statistics, randomness, probability and association; responsible citizenship and self-development: Use mathematics: Use mathematics to critically analyse, describe and represent situations and to solve problems related to the life or work situations of the adult with increasing responsibilities.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119470": {
+  "cid": "us119470",
+  "code": "US119470",
+  "type": "hlang",
+  "noClient": true,
+  "title": "Evaluate literary texts",
+  "credits": 5,
+  "nqf": 4,
+  "choice": "Hunting texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Use a variety of listening/reading/viewing strategies effectively."
+   ],
+   [
+    "SO1-AC2",
+    "Responses to, and interpretations of texts clearly derive from personal perspectives and insights, and are supported by strong personal points of view."
+   ],
+   [
+    "SO1-AC3",
+    "Own arguments are supported with a simple range of reasons and facts relevant to the discussion."
+   ],
+   [
+    "SO2-AC1",
+    "Analyse how listeners'/readers'/viewers' different backgrounds might influence the way they understand, interpret and evaluate a text."
+   ],
+   [
+    "SO2-AC2",
+    "Critical thinking skills are demonstrated by identifying the differences between explicit and implicit messages in texts."
+   ],
+   [
+    "SO2-AC3",
+    "Authors' use of stylistic devices, diction/sign production, phrasing and design features to help communicate ideas and to achieve particular effects are analysed and evaluated."
+   ],
+   [
+    "SO2-AC4",
+    "Perceived ambiguities, nuances and complexities within the text are interpreted."
+   ],
+   [
+    "SO2-AC5",
+    "Values, attitudes and beliefs embedded in texts are analysed."
+   ],
+   [
+    "SO3-AC1",
+    "Knowledge of elements of the short story/folklore/short essays/signed narratives is used to understand, interpret and evaluate examples of the genre."
+   ],
+   [
+    "SO3-AC2",
+    "Knowledge of the elements of the novel/signed narrative are used to understand, interpret and evaluate examples of the genre."
+   ],
+   [
+    "SO3-AC3",
+    "Knowledge of the elements of poetry is used to understand, interpret and evaluate examples of the genre."
+   ],
+   [
+    "SO3-AC4",
+    "Knowledge of elements of drama is used to understand interpret and evaluate examples of the genre."
+   ],
+   [
+    "SO3-AC5",
+    "Knowledge of elements of the film and/or TV feature/serial/soap opera is used to understand, interpret and evaluate examples of the genre."
+   ],
+   [
+    "SO4-AC1",
+    "An understanding of the elements of a wide variety of literary texts is demonstrated through various writing/signing options."
+   ],
+   [
+    "SO4-AC2",
+    "A judgement is advanced demonstrating a comprehensive grasp of the significant ideas of works or passages."
+   ],
+   [
+    "SO4-AC3",
+    "Literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and non-written forms and personal response is justified."
+   ],
+   [
+    "SO4-AC4",
+    "Own writing/signing is edited to improve grammar, style and content."
+   ],
+   [
+    "SO4-AC5",
+    "Sufficient significant evidence from a text to support opinions and judgements is presented."
+   ],
+   [
+    "SO4-AC6",
+    "Sources used in writing/signing are acknowledged and accurately recorded in format appropriate to the task or learning activity."
+   ],
+   [
+    "EEK1",
+    "The essential embedded knowledge will be assessed through assessment of the Specific Outcomes in terms of the stipulated Assessment criteria. Learners can understand and explain that language, when used figuratively or for storytelling, can be used to create and illusion of reality. Learners apply their knowledge of language and literature features and conventions to an awareness of how fictional texts differ from factual ones. Knowledge of formats, conventions, protocols and contexts is acquired through the activities used to attain this standard. Learners are unlikely to achieve all the Specific Outcomes, to the standards described in the Assessment criteria, without knowledge of the stated embedded knowledge in the GETC (NQF level 1) outcomes. This means that for the most part, the possession or lack of knowledge can be directly inferred from the quality of the candidate's performance. Where direct assessment of knowledge is required, Assessment criteria have been included in the body of the unit standard."
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems by exploring problem-solving situations in literary texts."
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others and in teams to discover meaning in literary texts."
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself and one's activities responsibly and effectively through vicarious experiences gained through the study of literature."
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and synthesise information in order to critically evaluate literary texts."
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively about literature and the lessons to be learned from literary texts."
+   ],
+   [
+    "CCFO6",
+    "Use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields."
+   ],
+   [
+    "CCFO7",
+    "Understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition."
+   ],
+   [
+    "CCFO8",
+    "Contribute to the full development of oneself by discovering in literature ways of dealing with the human condition."
+   ]
+  ],
+  "obs": [
+   [
+    "Decoding literary texts",
+    "SO1 AC1–AC3, CCFO1",
+    "Use a variety of listening/reading/viewing strategies effectively.; responses to, and interpretations of texts clearly derive from personal perspectives and insights, and are supported by strong personal points of view.; own arguments are supported with a simple range of reasons and facts relevant to the discussion."
+   ],
+   [
+    "Influences on responses",
+    "SO2 AC1–AC5, CCFO2",
+    "Analyse how listeners'/readers'/viewers' different backgrounds might influence the way they understand, interpret and evaluate a text.; critical thinking skills are demonstrated by identifying the differences between explicit and implicit messages in texts.; authors' use of stylistic devices, diction/sign production, phrasing and design features to help communicate ideas and to achieve particular effects are analysed and evaluated.; perceived ambiguities, nuances and complexities within the text are interpreted.; values, attitudes and beliefs embedded in texts are analysed."
+   ],
+   [
+    "Genre differences",
+    "SO3 AC1–AC5, CCFO3",
+    "Knowledge of elements of the short story/folklore/short essays/signed narratives is used to understand, interpret and evaluate examples of the genre.; knowledge of the elements of the novel/signed narrative are used to understand, interpret and evaluate examples of the genre.; knowledge of the elements of poetry is used to understand, interpret and evaluate examples of the genre.; knowledge of elements of drama is used to understand interpret and evaluate examples of the genre.; knowledge of elements of the film and/or TV feature/serial/soap opera is used to understand, interpret and evaluate examples of the genre."
+   ],
+   [
+    "Using literary analysis",
+    "SO4 AC1–AC6, CCFO4",
+    "An understanding of the elements of a wide variety of literary texts is demonstrated through various writing/signing options.; a judgement is advanced demonstrating a comprehensive grasp of the significant ideas of works or passages.; literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and non-written forms and personal response is justified.; own writing/signing is edited to improve grammar, style and content.; sufficient significant evidence from a text to support opinions and judgements is presented.; sources used in writing/signing are acknowledged and accurately recorded in format appropriate to the task or learning activity."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1, CCFO5–CCFO8",
+    "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose; communicate effectively about literature and the lessons to be learned from literary texts.; use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields.; understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition.; contribute to the full development of oneself by discovering in literature ways of dealing with the human condition.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119461": {
+  "cid": "us119461",
+  "code": "US119461",
+  "type": "hlang",
+  "noClient": true,
+  "title": "Make and motivate judgements on selected literary texts",
+  "credits": 5,
+  "nqf": 4,
+  "choice": "Hunting texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "A variety of listening/signing/reading/viewing strategies are used to extract meaning from texts."
+   ],
+   [
+    "SO1-AC2",
+    "Interpretations of texts and insights are supported with a range of reasons and facts relevant to the discussion."
+   ],
+   [
+    "SO1-AC3",
+    "Peer opinions are considered and own response confirmed or adapted as necessary."
+   ],
+   [
+    "SO2-AC1",
+    "Find clues in texts that reveal values, attitudes or beliefs of authors."
+   ],
+   [
+    "SO2-AC2",
+    "Analyse how readers'/audiences' different backgrounds might influence the way they understand a text."
+   ],
+   [
+    "SO2-AC3",
+    "Knowledge of elements of drama is used to understand and interpret examples of the genre."
+   ],
+   [
+    "SO2-AC4",
+    "Knowledge of elements of the short story/folklore/short essays/signed narrative is used to understand and interpret examples of the genre."
+   ],
+   [
+    "SO2-AC5",
+    "Knowledge of the elements of the novel/narration/story are used to understand and interpret examples of the genre."
+   ],
+   [
+    "SO2-AC6",
+    "Knowledge of the elements of poetry is used to understand and interpret examples of the genre."
+   ],
+   [
+    "SO2-AC7",
+    "Authors' techniques to help communicate ideas and to achieve particular effects are analysed."
+   ],
+   [
+    "SO3-AC1",
+    "The way characters are revealed is analysed."
+   ],
+   [
+    "SO3-AC2",
+    "The plot is outlined and related to the theme."
+   ],
+   [
+    "SO3-AC3",
+    "Setting and background are described."
+   ],
+   [
+    "SO3-AC4",
+    "Personal interpretation of selected passages is given."
+   ],
+   [
+    "SO3-AC5",
+    "Relevant evidence from a text to support opinions and judgements is presented."
+   ],
+   [
+    "SO3-AC6",
+    "Literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and/or non-written forms."
+   ],
+   [
+    "SO3-AC7",
+    "Own writing/signing is edited to improve grammar, style and content."
+   ],
+   [
+    "EEK1",
+    "The essential embedded knowledge will be assessed through assessment of the Specific Outcomes in terms of the stipulated Assessment criteria. Learners can understand and explain that language, when used figuratively or for storytelling, can be used to create and illusion of reality. Learners apply their knowledge of language and literature features and conventions to an awareness of how fictional texts differ from factual ones. Knowledge of formats, conventions, protocols and contexts is acquired through the activities used to attain this standard. Learners are unlikely to achieve all the Specific Outcomes, to the standards described in the Assessment criteria, without knowledge of the stated embedded knowledge in the GETC (NQF level 1) outcomes. This means that for the most part, the possession or lack of knowledge can be directly inferred from the quality of the candidate's performance. Where direct assessment of knowledge is required, Assessment criteria have been included in the body of the unit standard."
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems by exploring problem-solving situations in literary texts."
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others and in teams to discover meaning in literary texts."
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself and one's activities responsibly and effectively through vicarious experiences gained through the study of literature."
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and synthesise information in order to critically evaluate literary texts."
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively about literature and the lessons to be learned from literary texts."
+   ],
+   [
+    "CCFO6",
+    "Use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields."
+   ],
+   [
+    "CCFO7",
+    "Understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition."
+   ],
+   [
+    "CCFO8",
+    "Contribute to the full development of oneself by discovering in literature ways of dealing with the human condition."
+   ]
+  ],
+  "obs": [
+   [
+    "Engaging with literary texts",
+    "SO1 AC1–AC3, CCFO1",
+    "A variety of listening/signing/reading/viewing strategies are used to extract meaning from texts.; interpretations of texts and insights are supported with a range of reasons and facts relevant to the discussion.; peer opinions are considered and own response confirmed or adapted as necessary."
+   ],
+   [
+    "Features that influence responses",
+    "SO2 AC1–AC7, CCFO2",
+    "Find clues in texts that reveal values, attitudes or beliefs of authors.; analyse how readers'/audiences' different backgrounds might influence the way they understand a text.; knowledge of elements of drama is used to understand and interpret examples of the genre.; knowledge of elements of the short story/folklore/short essays/signed narrative is used to understand and interpret examples of the genre.; knowledge of the elements of the novel/narration/story are used to understand and interpret examples of the genre.; knowledge of the elements of poetry is used to understand and interpret examples of the genre.; authors' techniques to help communicate ideas and to achieve particular effects are analysed."
+   ],
+   [
+    "Own texts in response",
+    "SO3 AC1–AC7, CCFO3",
+    "The way characters are revealed is analysed.; the plot is outlined and related to the theme.; setting and background are described.; personal interpretation of selected passages is given.; relevant evidence from a text to support opinions and judgements is presented.; literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and/or non-written forms.; own writing/signing is edited to improve grammar, style and content."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1, CCFO4–CCFO8",
+    "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose; collect, analyse, organise and synthesise information in order to critically evaluate literary texts.; communicate effectively about literature and the lessons to be learned from literary texts.; use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields.; understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition.; contribute to the full development of oneself by discovering in literature ways of dealing with the human condition.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US119459": {
+  "cid": "us119459",
+  "code": "US119459",
+  "type": "hlang",
+  "noClient": true,
+  "title": "Write/present/sign for a wide range of contexts",
+  "credits": 5,
+  "nqf": 4,
+  "choice": "Hunting texts used",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Imaginative texts are convincing, and appropriate to the topic and purpose."
+   ],
+   [
+    "SO1-AC2",
+    "Expository/factual texts are convincing and well developed with respect to clearly articulated transactional purposes, using fully developed paragraphs and resulting in a unified text."
+   ],
+   [
+    "SO1-AC3",
+    "Writing/signing on personal interests is convincing in terms of issues and concerns addressed."
+   ],
+   [
+    "SO1-AC4",
+    "The narrative voice or register chosen is appropriate to context, purpose and audience."
+   ],
+   [
+    "SO2-AC1",
+    "Points in argument are logically and deliberately sequenced to build up to a convincing conclusion."
+   ],
+   [
+    "SO2-AC2",
+    "Devices are employed to create particular rhythmic or tonal effects."
+   ],
+   [
+    "SO2-AC3",
+    "Stylistic devices that enhance meaning are used effectively."
+   ],
+   [
+    "SO3-AC1",
+    "Text is checked for coherence, logical sequence and structure. Weaknesses and/or errors are identified and adjustments improve coherence and flow."
+   ],
+   [
+    "SO3-AC2",
+    "Information is rearranged in ways that promote interest in, and impact of, the text for a defined purpose, target audience and context."
+   ],
+   [
+    "SO3-AC3",
+    "Layout, spelling, punctuation, appropriate SASL structures (such as non-manual features) and syntax are checked for accuracy and readability. Major grammatical and linguistic errors are identified and changes made as required."
+   ],
+   [
+    "SO3-AC4",
+    "The completed text is checked against the purposes for writing/presenting to verify that these purposes have been satisfied."
+   ],
+   [
+    "EEK1",
+    "The essential embedded knowledge will be assessed through assessment of the specific outcomes in terms of the stipulated assessment criteria. Learners can understand and explain that languages have certain features and conventions, which can be manipulated. Learners can apply this knowledge and adapt language to suit different contexts, audiences and purposes. Knowledge of formats, conventions, protocols and contexts is acquired through activities used to attain this unit standard. Learners are unlikely to achieve all the specific outcomes, to the standards described in the assessment criteria, without knowledge of the listed embedded knowledge. This means that for the most part, the possession or lack of the knowledge can be directly inferred from the quality of the learner's performance. Where direct assessment of knowledge is required, assessment criteria have been included in the body of the unit standard."
+   ],
+   [
+    "CCFO1",
+    "Identify and solve problems: using context to decode and make meaning individually and in groups in oral, reading, signing and/or written activities."
+   ],
+   [
+    "CCFO2",
+    "Work effectively with others and in teams: using interactive speech/sign in activities, discussion and research projects."
+   ],
+   [
+    "CCFO3",
+    "Organise and manage oneself and one's activities responsibly and effectively through using language."
+   ],
+   [
+    "CCFO4",
+    "Collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study."
+   ],
+   [
+    "CCFO5",
+    "Communicate effectively using visual, mathematical and/or language skills: in formal and informal communications in writing/signing."
+   ],
+   [
+    "CCFO6",
+    "Use science and technology effectively and critically: using technology to access and present texts."
+   ],
+   [
+    "CCFO7",
+    "Understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts."
+   ],
+   [
+    "CCFO8",
+    "Contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process."
+   ]
+  ],
+  "obs": [
+   [
+    "Writing on a range of topics",
+    "SO1 AC1–AC4, CCFO1",
+    "Imaginative texts are convincing, and appropriate to the topic and purpose.; expository/factual texts are convincing and well developed with respect to clearly articulated transactional purposes, using fully developed paragraphs and resulting in a unified text.; writing/signing on personal interests is convincing in terms of issues and concerns addressed.; the narrative voice or register chosen is appropriate to context, purpose and audience."
+   ],
+   [
+    "Language structures for purpose",
+    "SO2 AC1–AC3, CCFO2",
+    "Points in argument are logically and deliberately sequenced to build up to a convincing conclusion.; devices are employed to create particular rhythmic or tonal effects.; stylistic devices that enhance meaning are used effectively."
+   ],
+   [
+    "Editing for fluency and unity",
+    "SO3 AC1–AC4, CCFO3",
+    "Text is checked for coherence, logical sequence and structure. Weaknesses and/or errors are identified and adjustments improve coherence and flow.; information is rearranged in ways that promote interest in, and impact of, the text for a defined purpose, target audience and context.; layout, spelling, punctuation, appropriate SASL structures (such as non-manual features) and syntax are checked for accuracy and readability. Major grammatical and linguistic errors are identified and changes made as required.; the completed text is checked against the purposes for writing/presenting to verify that these purposes have been satisfied."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1, CCFO4–CCFO8",
+    "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose; collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study.; communicate effectively using visual, mathematical and/or language skills: in formal and informal communications in writing/signing.; use science and technology effectively and critically: using technology to access and present texts.; understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts.; contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US115409": {
+  "cid": "us115409",
+  "code": "US115409",
+  "type": "business",
+  "noClient": true,
+  "title": "Assist with tasks related to marketing, market research and promotions",
+  "credits": 7,
+  "nqf": 4,
+  "choice": "Hunting business",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "An explanation is given of the public relations function in an organisation."
+   ],
+   [
+    "SO1-AC2",
+    "An explanation is given of the marketing function in an organisation."
+   ],
+   [
+    "SO1-AC3",
+    "A comparison is made between the public relations and marketing functions."
+   ],
+   [
+    "SO1-AC4",
+    "An explanation is given of the ways in which public relations, communication and marketing integrate in support of strategic intent."
+   ],
+   [
+    "SO2-AC1",
+    "An explanation is given of ways in which market attitudes can be measured."
+   ],
+   [
+    "SO2-AC2",
+    "A research tool is compiled to determine market attitude."
+   ],
+   [
+    "SO2-AC3",
+    "The recorded results of the research are summarised for analysis."
+   ],
+   [
+    "SO3-AC1",
+    "An explanation is given of the objectives and elements of an effective promotion."
+   ],
+   [
+    "SO3-AC2",
+    "The target groups for a promotion are identified in terms of their relevance."
+   ],
+   [
+    "SO3-AC3",
+    "The media used to reach each target group is assessed to determine relevance and effectiveness."
+   ],
+   [
+    "SO4-AC1",
+    "A description is given of the methods and activities involved in promoting a product / service / organisation."
+   ],
+   [
+    "SO4-AC2",
+    "The appropriate activities for a promotion are selected with reasons why they are most suited."
+   ],
+   [
+    "SO4-AC3",
+    "Administrative functions are carried out which support a promotion in accordance with organisational requirements."
+   ],
+   [
+    "EEK1",
+    "The public relations and marketing environments"
+   ],
+   [
+    "EEK2",
+    "Target markets."
+   ],
+   [
+    "CCFO1",
+    "Identifying and solving problems in which responses display that responsible decisions using critical and creative thinking have been made when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing…"
+   ],
+   [
+    "CCFO2",
+    "Working effectively with others as a member of a team, group, organisation, and community during: The determining of market attitude.; The examination of the effectiveness of promotions.; The performing of administrative and support activities for a promotion."
+   ],
+   [
+    "CCFO3",
+    "Organising and managing oneself and one's activities responsibly and effectively when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing administrative and support activities for a promotion."
+   ],
+   [
+    "CCFO4",
+    "Collecting, analysing, organising and critically evaluating information to better understand and explain: The relationship between public relations and marketing."
+   ],
+   [
+    "CCFO5",
+    "Communicating effectively using visual, mathematical and/or language skills in the modes of oral and/or written persuasion when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing administrative and support…"
+   ],
+   [
+    "CCFO6",
+    "Using science and technology effectively and critically, showing responsibility towards the environment and health of others when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing administrative and support…"
+   ]
+  ],
+  "obs": [
+   [
+    "Public relations and marketing",
+    "SO1 AC1–AC4, CCFO1",
+    "An explanation is given of the public relations function in an organisation.; an explanation is given of the marketing function in an organisation.; a comparison is made between the public relations and marketing functions.; an explanation is given of the ways in which public relations, communication and marketing integrate in support of strategic intent."
+   ],
+   [
+    "Market attitude research",
+    "SO2 AC1–AC3, CCFO2",
+    "An explanation is given of ways in which market attitudes can be measured.; a research tool is compiled to determine market attitude.; the recorded results of the research are summarised for analysis."
+   ],
+   [
+    "Effectiveness of promotions",
+    "SO3 AC1–AC3, CCFO3",
+    "An explanation is given of the objectives and elements of an effective promotion.; the target groups for a promotion are identified in terms of their relevance.; the media used to reach each target group is assessed to determine relevance and effectiveness."
+   ],
+   [
+    "Promotion administration",
+    "SO4 AC1–AC3, CCFO4",
+    "A description is given of the methods and activities involved in promoting a product / service / organisation.; the appropriate activities for a promotion are selected with reasons why they are most suited.; administrative functions are carried out which support a promotion in accordance with organisational requirements."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK2, CCFO5–CCFO6",
+    "Shows the knowledge underpinning the work: the public relations and marketing environments; target markets; communicating effectively using visual, mathematical and/or language skills in the modes of oral and/or written persuasion when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing administrative and support…; using science and technology effectively and critically, showing responsibility towards the environment and health of others when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing administrative and support…; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US8553": {
+  "cid": "us8553",
+  "code": "US8553",
+  "type": "business",
+  "noClient": true,
+  "title": "Operate in a business",
+  "credits": 4,
+  "nqf": 4,
+  "choice": "Hunting business",
+  "outcomes": [
+   [
+    "SO1",
+    "Describe typical ways that departments in a business are inter-dependant."
+   ],
+   [
+    "SO2",
+    "Identify and locate the different facilities, departments and services of the organisation."
+   ],
+   [
+    "SO3",
+    "Describe products and services provided by the organisation."
+   ],
+   [
+    "SO4",
+    "Encourage and record feedback received from customers and initiate service improvement."
+   ],
+   [
+    "SO5",
+    "Maintain confidentiality of sensitive information and documents to protect customers & the business."
+   ],
+   [
+    "SO6",
+    "Understand and operate within given budgets."
+   ],
+   [
+    "SO7",
+    "Charge customers for services and process credit or cash sales."
+   ],
+   [
+    "SO8",
+    "Issue invoices and receipts if necessary."
+   ],
+   [
+    "EEK1",
+    "Typical departments in a business."
+   ],
+   [
+    "EEK2",
+    "Different types of business (private company, public company, closed corporation, partnerships)"
+   ],
+   [
+    "EEK3",
+    "Different organisational structures."
+   ],
+   [
+    "EEK4",
+    "Importance of Budgets."
+   ],
+   [
+    "EEK5",
+    "Explain working aspects of the VAT system (paying VAT, receiving VAT and submitting returns to the Receiver of Revenue)."
+   ],
+   [
+    "CCFO1",
+    "Problem solving relates to: Encourage and record feedback received from customers and initiate service improvement. ; Maintain confidentiality of sensitive information and documents to protect customers & the business. ; Understand and operate within given…"
+   ],
+   [
+    "CCFO2",
+    "Team work relates to: Describe typical ways that departments in a business are inter-dependant to ensure sustainable profit. ; Describe products and services provided by the organisation and explain the importance of promoting these. ; Encourage and record…"
+   ],
+   [
+    "CCFO3",
+    "Self-organisation and management relates to: Describe typical ways that departments in a business are inter-dependant to ensure sustainable profit. ; Identify and locate the different facilities, departments and services of the organisation. ; Describe…"
+   ],
+   [
+    "CCFO4",
+    "Information evaluation relates to: Encourage and record feedback received from customers and initiate service improvement. ; Maintain confidentiality of sensitive information and documents to protect customers & the business. ; Understand and operate…"
+   ],
+   [
+    "CCFO5",
+    "Communication relates to: Describe typical ways that departments in a business are inter-dependant to ensure sustainable profit. ; Describe products and services provided by the organisation and explain the importance of promoting these. ; Encourage and…"
+   ],
+   [
+    "CCFO6",
+    "Inter-relatedness of systems relates to: Describe typical ways that departments in a business are inter-dependant to ensure sustainable profit. ; Identify and locate the different facilities, departments and services of the organisation. ; Describe…"
+   ]
+  ],
+  "obs": [
+   [
+    "Departments depend on each other",
+    "SO1, CCFO1",
+    "Describe typical ways that departments in a business are inter-dependant to ensure sustainable profit.; sales department dependant on marketing department; accounts dependant on administration."
+   ],
+   [
+    "Facilities, departments and services",
+    "SO2, CCFO2",
+    "Identify and locate the different facilities, departments and services of the organisation.; conference facilities."
+   ],
+   [
+    "Products and services",
+    "SO3, CCFO3",
+    "Describe products and services provided by the organisation."
+   ],
+   [
+    "Customer feedback and service improvement",
+    "SO4, CCFO4",
+    "Encourage and record feedback received from customers and initiate service improvement."
+   ],
+   [
+    "Confidential information",
+    "SO5, CCFO5",
+    "Maintain confidentiality of sensitive information and documents to protect customers & the business.; passports / ID documents; personal information of customers."
+   ],
+   [
+    "Working within a budget",
+    "SO6, CCFO6",
+    "Understand and operate within given budgets."
+   ],
+   [
+    "Charging customers",
+    "SO7, CCFO1",
+    "Charge customers for services and process credit or cash sales in accordance with the accepted practice."
+   ],
+   [
+    "Invoices and receipts",
+    "SO8, CCFO2",
+    "Issue invoices and receipts if necessary."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK5",
+    "Shows the knowledge underpinning the work: typical departments in a business; different types of business (private company, public company, closed corporation, partnerships); different organisational structures; importance of Budgets; explain working aspects of the VAT system (paying VAT, receiving VAT and submitting returns to the Receiver of Revenue); professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US246415": {
+  "cid": "us246415",
+  "code": "US246415",
+  "type": "dgplan",
+  "noClient": false,
+  "title": "Plan a dangerous game hunt",
+  "credits": 10,
+  "nqf": 4,
+  "choice": "Dangerous game area and quarry",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "The most important distinguishing characteristics of dangerous game species is identified."
+   ],
+   [
+    "SO1-AC2",
+    "The habitats of the dangerous wild animals within a conservation area is outlined an explained."
+   ],
+   [
+    "SO1-AC3",
+    "Dangerous wild animals are correctly identified in their natural habitats within a conservation area."
+   ],
+   [
+    "SO2-AC1",
+    "The most important character traits and behaviours of dangerous wild animals are explained within the context of importance to the hunter."
+   ],
+   [
+    "SO2-AC2",
+    "An explanation is given of the ways in which dangerous wild animals interact with other species, as well as with other members of their own species."
+   ],
+   [
+    "SO2-AC3",
+    "A description is given of how the behaviours of dangerous wild animals are altered when they are wounded."
+   ],
+   [
+    "SO2-AC4",
+    "The behavioural characteristics and interactions of dangerous and wounded wild animals are correctly interpreted, and the correct response is demonstrated by the professional hunter."
+   ],
+   [
+    "SO3-AC1",
+    "The ways in which specific plant species are utilised by dangerous wild animals for the purpose of providing cover are explained."
+   ],
+   [
+    "SO3-AC2",
+    "The ways in which specific plant species are utilised by dangerous wild animals for purposes other than the provision of cover are described."
+   ],
+   [
+    "SO3-AC3",
+    "Knowledge of the utilisation of flora by dangerous wild animals are incorporated in the planning, preparation, conducting and conclusion of a dangerous game hunting experience."
+   ],
+   [
+    "SO4-AC1",
+    "Relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of their requirements."
+   ],
+   [
+    "SO4-AC2",
+    "A practical demonstration is given of marksmanship relevant to the intended dangerous game quarry."
+   ],
+   [
+    "SO4-AC3",
+    "A selection is made of a weapon and ammunition suited to the hunting of the intended dangerous game quarry."
+   ],
+   [
+    "SO4-AC4",
+    "A description is given of the locality in which the hunt is to take place, with special reference to its most important physical features."
+   ],
+   [
+    "SO4-AC5",
+    "A dangerous game hunt is planned and prepared to meet client needs and requirements to satisfaction."
+   ],
+   [
+    "EEK1",
+    "Legal requirements pertaining to dangerous game hunting."
+   ],
+   [
+    "EEK2",
+    "The contribution that dangerous game hunting makes to nature conservation."
+   ],
+   [
+    "EEK3",
+    "Code of conduct."
+   ],
+   [
+    "EEK4",
+    "Basic applied identification."
+   ],
+   [
+    "EEK5",
+    "Age and sex classes."
+   ],
+   [
+    "EEK6",
+    "Basic population characteristics (mortality, natality, reproduction classes/categories)."
+   ],
+   [
+    "EEK7",
+    "Visual condition assessment of dangerous animals."
+   ],
+   [
+    "EEK8",
+    "Effect of climate and habitat on dangerous game."
+   ],
+   [
+    "EEK9",
+    "Physical features of hunting terrain, behaviour, anatomy and ecology of range of dangerous game species."
+   ],
+   [
+    "CCFO1",
+    "Teamwork within a hunting party is an essential attribute for the success of any hunting trip."
+   ],
+   [
+    "CCFO2",
+    "Self-organisation and management are essential qualities of the professional hunter, and especially needed when planning a hunt."
+   ],
+   [
+    "CCFO3",
+    "Information evaluation: Interpret the behaviours and interactions of dangerous and wounded wild animals."
+   ],
+   [
+    "CCFO4",
+    "Science and technology: Knowledge of flora and fauna."
+   ],
+   [
+    "CCFO5",
+    "Inter-related systems: Special emphasis is placed on understanding the interaction between hunter and intended quarry, as well as the interaction between wild animals with their own and other species."
+   ],
+   [
+    "CCFO6",
+    "Responsible citizenship and self-development: Taking into account the overall context in which dangerous game hunting is practised."
+   ]
+  ],
+  "obs": [
+   [
+    "Dangerous game and habitats",
+    "SO1 AC1–AC3, CCFO1",
+    "The most important distinguishing characteristics of dangerous game species is identified.; the habitats of the dangerous wild animals within a conservation area is outlined an explained.; dangerous wild animals are correctly identified in their natural habitats within a conservation area."
+   ],
+   [
+    "Behaviour of dangerous and wounded game",
+    "SO2 AC1–AC4, CCFO2",
+    "The most important character traits and behaviours of dangerous wild animals are explained within the context of importance to the hunter.; an explanation is given of the ways in which dangerous wild animals interact with other species, as well as with other members of their own species.; a description is given of how the behaviours of dangerous wild animals are altered when they are wounded.; the behavioural characteristics and interactions of dangerous and wounded wild animals are correctly interpreted, and the correct response is demonstrated by the professional hunter."
+   ],
+   [
+    "Use of plants for cover and food",
+    "SO3 AC1–AC3, CCFO3",
+    "The ways in which specific plant species are utilised by dangerous wild animals for the purpose of providing cover are explained.; the ways in which specific plant species are utilised by dangerous wild animals for purposes other than the provision of cover are described.; knowledge of the utilisation of flora by dangerous wild animals are incorporated in the planning, preparation, conducting and conclusion of a dangerous game hunting experience."
+   ],
+   [
+    "Legal, marksmanship and hunt plan",
+    "SO4 AC1–AC5, CCFO4",
+    "Relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of their requirements.; a practical demonstration is given of marksmanship relevant to the intended dangerous game quarry.; a selection is made of a weapon and ammunition suited to the hunting of the intended dangerous game quarry.; a description is given of the locality in which the hunt is to take place, with special reference to its most important physical features.; a dangerous game hunt is planned and prepared to meet client needs and requirements to satisfaction."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK9, CCFO5–CCFO6",
+    "Shows the knowledge underpinning the work: legal requirements pertaining to dangerous game hunting; the contribution that dangerous game hunting makes to nature conservation; code of conduct; basic applied identification; age and sex classes; basic population characteristics (mortality, natality, reproduction classes/categories); visual condition assessment of dangerous animals; effect of climate and habitat on dangerous game; physical features of hunting terrain, behaviour, anatomy and ecology of range of dangerous game species; inter-related systems: Special emphasis is placed on understanding the interaction between hunter and intended quarry, as well as the interaction between wild animals with their own and other species.; responsible citizenship and self-development: Taking into account the overall context in which dangerous game hunting is practised.; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All hunts and field tasks logged in the LWEC Field Logbook (date, GPS, species, role) and each signed by the mentor or professional hunter."
+ },
+ "US246420": {
+  "cid": "us246420",
+  "code": "US246420",
+  "type": "hunt",
+  "noClient": false,
+  "title": "Plan a recreational hunting experience",
+  "credits": 15,
+  "nqf": 4,
+  "choice": "Hunting area and quarry species",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "Relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of legislative requirements."
+   ],
+   [
+    "SO1-AC2",
+    "A practical demonstration is given of marksmanship relevant to the intended quarry."
+   ],
+   [
+    "SO1-AC3",
+    "A selection is made of a weapon and ammunition suited to the hunting of the intended quarry."
+   ],
+   [
+    "SO1-AC4",
+    "A description is given of the locality in which the hunt is to take place, with special reference to its most important physical features."
+   ],
+   [
+    "SO2-AC1",
+    "An outline is provided of the behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt."
+   ],
+   [
+    "SO2-AC2",
+    "An identification is made of the intended quarry as per the provided information."
+   ],
+   [
+    "SO2-AC3",
+    "An explanation is given of methods suited to the pursuit of the intended quarry."
+   ],
+   [
+    "SO2-AC4",
+    "Measures are identified, explained and implemented to minimise the environmental impact of the planned hunt."
+   ],
+   [
+    "SO2-AC5",
+    "Rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are adhered to in the execution of a recreational hunting experience."
+   ],
+   [
+    "SO3-AC1",
+    "An indication is given of the vital areas of the anatomy of the quarry."
+   ],
+   [
+    "SO3-AC2",
+    "A practical demonstration is provided of the accuracy with which vital areas are hit."
+   ],
+   [
+    "SO3-AC3",
+    "A wounded animal (if applicable) is despatched swiftly and humanely in a manner reflecting sound ethical principles."
+   ],
+   [
+    "SO3-AC4",
+    "Steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
+   ],
+   [
+    "SO4-AC1",
+    "Carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements."
+   ],
+   [
+    "SO4-AC2",
+    "A description is provided of the steps involved to field dress the carcass for its intended use."
+   ],
+   [
+    "SO4-AC3",
+    "The carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner."
+   ],
+   [
+    "SO4-AC4",
+    "Trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment and legal requirements."
+   ],
+   [
+    "SO5-AC1",
+    "Post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention."
+   ],
+   [
+    "SO5-AC2",
+    "An outline is provided of post-hunt administrative requirements that relate to necessary clerical duties."
+   ],
+   [
+    "SO5-AC3",
+    "Steps are taken to ensure overall post-hunt safety."
+   ],
+   [
+    "SO6-AC1",
+    "A brief history is provided of the activity of hunting to demonstrate the context(s) in which it has been practised."
+   ],
+   [
+    "SO6-AC2",
+    "The impact of hunting activities on the environment is discussed with special reference to nature conservation and the ecology of the area in which recreational hunting is practised."
+   ],
+   [
+    "SO6-AC3",
+    "A description is given of the way in which the historical background (AC 6.1), relevant ethical principles and the potential impact on the environment and ecology (AC 6.2) inform the planning of a recreational hunting experience."
+   ],
+   [
+    "EEK1",
+    "Legal requirements pertaining to game and game bird hunting."
+   ],
+   [
+    "EEK2",
+    "The contribution that hunting makes to nature conservation."
+   ],
+   [
+    "EEK3",
+    "Code of conduct."
+   ],
+   [
+    "EEK4",
+    "Historical, environmental and ecological context of hunting."
+   ],
+   [
+    "EEK5",
+    "Physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species."
+   ],
+   [
+    "EEK6",
+    "Shot placement."
+   ],
+   [
+    "EEK7",
+    "Carcass recovery, field dressing and trophy management."
+   ],
+   [
+    "EEK8",
+    "Protocols, administration and safety measures pertaining to the post-hunt phase."
+   ],
+   [
+    "CCFO1",
+    "Information evaluation (laws, regulations, instructions from farmers, etc.)."
+   ],
+   [
+    "CCFO2",
+    "Communication (with hunting party, tracker, farmer)."
+   ],
+   [
+    "CCFO3",
+    "Use of science and technology (rifle and ammunition, communications equipment)."
+   ],
+   [
+    "CCFO4",
+    "Inter-relatedness of systems (cause and effect related to danger, fires, safety)."
+   ],
+   [
+    "CCFO5",
+    "Responsible citizenship (taking into account the historical, environmental and ecological context in which hunting is practised)."
+   ]
+  ],
+  "obs": [
+   [
+    "Legal preparation, weapon and locality",
+    "SO1 AC1–AC4, CCFO1",
+    "Relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of legislative requirements.; a practical demonstration is given of marksmanship relevant to the intended quarry.; a selection is made of a weapon and ammunition suited to the hunting of the intended quarry.; a description is given of the locality in which the hunt is to take place, with special reference to its most important physical features."
+   ],
+   [
+    "Trailing the animal",
+    "SO2 AC1–AC5, CCFO2",
+    "An outline is provided of the behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt.; an identification is made of the intended quarry as per the provided information.; an explanation is given of methods suited to the pursuit of the intended quarry.; measures are identified, explained and implemented to minimise the environmental impact of the planned hunt.; rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are adhered to in the execution of a recreational hunting experience."
+   ],
+   [
+    "Clean kill",
+    "SO3 AC1–AC4, CCFO3",
+    "An indication is given of the vital areas of the anatomy of the quarry.; a practical demonstration is provided of the accuracy with which vital areas are hit.; a wounded animal (if applicable) is despatched swiftly and humanely in a manner reflecting sound ethical principles.; steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
+   ],
+   [
+    "Post-kill phase",
+    "SO4 AC1–AC4, CCFO4",
+    "Carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements.; a description is provided of the steps involved to field dress the carcass for its intended use.; the carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner.; trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment and legal requirements."
+   ],
+   [
+    "Concluding the hunt",
+    "SO5 AC1–AC3, CCFO5",
+    "Post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention.; an outline is provided of post-hunt administrative requirements that relate to necessary clerical duties.; steps are taken to ensure overall post-hunt safety."
+   ],
+   [
+    "History, environment and ecology",
+    "SO6 AC1–AC3, CCFO1",
+    "A brief history is provided of the activity of hunting to demonstrate the context(s) in which it has been practised.; the impact of hunting activities on the environment is discussed with special reference to nature conservation and the ecology of the area in which recreational hunting is practised.; a description is given of the way in which the historical background (AC 6.1), relevant ethical principles and the potential impact on the environment and ecology (AC 6.2) inform the planning of a recreational hunting experience."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK8",
+    "Shows the knowledge underpinning the work: legal requirements pertaining to game and game bird hunting; the contribution that hunting makes to nature conservation; code of conduct; historical, environmental and ecological context of hunting; physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species; shot placement; carcass recovery, field dressing and trophy management; protocols, administration and safety measures pertaining to the post-hunt phase; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All hunts and field tasks logged in the LWEC Field Logbook (date, GPS, species, role) and each signed by the mentor or professional hunter."
+ },
+ "US246417": {
+  "cid": "us246417",
+  "code": "US246417",
+  "type": "dg",
+  "noClient": false,
+  "title": "Pursue a dangerous game quarry",
+  "credits": 10,
+  "nqf": 4,
+  "choice": "Dangerous game area and quarry",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "The wishes of the client are determined in respect of the dangerous game quarry to be hunted."
+   ],
+   [
+    "SO1-AC2",
+    "The client's wishes are factored into the planning of a guided dangerous game hunting experience."
+   ],
+   [
+    "SO1-AC3",
+    "Appropriate selectivity is practiced by applying relevant criteria."
+   ],
+   [
+    "SO2-AC1",
+    "An outline is provided of the appropriate weapon and ammunition, behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt."
+   ],
+   [
+    "SO2-AC2",
+    "The suitable quarry is identified according to the provided variables."
+   ],
+   [
+    "SO2-AC3",
+    "An explanation is given of methods suited to the pursuit of the intended quarry."
+   ],
+   [
+    "SO2-AC4",
+    "Relevant measures are implemented in order to minimise the environmental impact of the hunt."
+   ],
+   [
+    "SO2-AC5",
+    "Rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are applied."
+   ],
+   [
+    "SO3-AC1",
+    "An indication of the vital areas of the anatomy of the quarry is provided."
+   ],
+   [
+    "SO3-AC2",
+    "A practical demonstration is provided of the accuracy with which vital areas are hit."
+   ],
+   [
+    "SO3-AC3",
+    "Steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
+   ],
+   [
+    "SO4-AC1",
+    "Self-assessment is conducted to determine the degree of success achieved in the selection, pursuit and dispatch of a dangerous game quarry."
+   ],
+   [
+    "SO4-AC2",
+    "The degree of client satisfaction achieved during the dangerous game hunt is evaluated."
+   ],
+   [
+    "SO4-AC3",
+    "Suggestions are offered for the improvement of future guided dangerous game hunting experiences."
+   ],
+   [
+    "EEK1",
+    "Legal requirements pertaining to dangerous game hunting."
+   ],
+   [
+    "EEK2",
+    "Hunting Code of conduct."
+   ],
+   [
+    "EEK3",
+    "Basic applied identification of animals."
+   ],
+   [
+    "EEK4",
+    "Age and sex classes."
+   ],
+   [
+    "EEK5",
+    "Basic population characteristics (mortality, natality, reproduction classes/categories)."
+   ],
+   [
+    "EEK6",
+    "Visual condition assessment of dangerous animals."
+   ],
+   [
+    "EEK7",
+    "Effect of climate and habitat on dangerous game."
+   ],
+   [
+    "EEK8",
+    "Physical features of hunting terrain, behaviour, anatomy and ecology of range of dangerous game species."
+   ],
+   [
+    "CCFO1",
+    "Teamwork within a hunting party is an essential attribute for the success of any hunting trip."
+   ],
+   [
+    "CCFO2",
+    "Self-organisation and management are essential qualities of the professional hunter, and especially needed in the process of pursuing a quarry."
+   ],
+   [
+    "CCFO3",
+    "Information evaluation. Refer to the following Specific Outcome: Pursue the dangerous game quarry."
+   ],
+   [
+    "CCFO4",
+    "Use of science and technology (accurate marksmanship in the use of hunting weapons)."
+   ],
+   [
+    "CCFO5",
+    "Inter-relatedness of systems (special emphasis is placed on understanding the interaction between hunter and intended quarry, as well as the interaction between wild animals with their own and other species)."
+   ],
+   [
+    "CCFO6",
+    "Responsible citizenship (taking into account the overall context in which dangerous game hunting is practised)."
+   ]
+  ],
+  "obs": [
+   [
+    "Selecting the quarry",
+    "SO1 AC1–AC3, CCFO1",
+    "The wishes of the client are determined in respect of the dangerous game quarry to be hunted.; the client's wishes are factored into the planning of a guided dangerous game hunting experience.; appropriate selectivity is practiced by applying relevant criteria."
+   ],
+   [
+    "Pursuing the quarry",
+    "SO2 AC1–AC5, CCFO2",
+    "An outline is provided of the appropriate weapon and ammunition, behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt.; the suitable quarry is identified according to the provided variables.; an explanation is given of methods suited to the pursuit of the intended quarry.; relevant measures are implemented in order to minimise the environmental impact of the hunt.; rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are applied."
+   ],
+   [
+    "Clean kill and safe backstop",
+    "SO3 AC1–AC3, CCFO3",
+    "An indication of the vital areas of the anatomy of the quarry is provided.; a practical demonstration is provided of the accuracy with which vital areas are hit.; steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
+   ],
+   [
+    "Judging the success of the hunt",
+    "SO4 AC1–AC3, CCFO4",
+    "Self-assessment is conducted to determine the degree of success achieved in the selection, pursuit and dispatch of a dangerous game quarry.; the degree of client satisfaction achieved during the dangerous game hunt is evaluated.; suggestions are offered for the improvement of future guided dangerous game hunting experiences."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK8, CCFO5–CCFO6",
+    "Shows the knowledge underpinning the work: legal requirements pertaining to dangerous game hunting; hunting Code of conduct; basic applied identification of animals; age and sex classes; basic population characteristics (mortality, natality, reproduction classes/categories); visual condition assessment of dangerous animals; effect of climate and habitat on dangerous game; physical features of hunting terrain, behaviour, anatomy and ecology of range of dangerous game species; inter-relatedness of systems (special emphasis is placed on understanding the interaction between hunter and intended quarry, as well as the interaction between wild animals with their own and other species).; responsible citizenship (taking into account the overall context in which dangerous game hunting is practised).; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All hunts and field tasks logged in the LWEC Field Logbook (date, GPS, species, role) and each signed by the mentor or professional hunter."
+ },
+ "US9242": {
+  "cid": "us9242",
+  "code": "US9242",
+  "type": "special",
+  "noClient": true,
+  "title": "Analyse external factors influencing people who have special needs",
+  "credits": 4,
+  "nqf": 5,
+  "choice": "Workplace",
+  "outcomes": [
+   [
+    "SO1",
+    "A wide spectrum of physical & intellectual disabilities in South Africa are identified."
+   ],
+   [
+    "SO2",
+    "Describe the causes of the physical and intellectual disability."
+   ],
+   [
+    "SO3",
+    "Identify the philosophy underpinning South African policy and legislation."
+   ],
+   [
+    "SO4",
+    "Reflect on typical practices in South African workplaces."
+   ],
+   [
+    "SO5",
+    "Describe the implications for management and supervision."
+   ],
+   [
+    "EEK1",
+    "The physical/intellectual, social, psychological and professional features of a wide spectrum of physical and intellectual disabilities prevalent in South Africa."
+   ],
+   [
+    "EEK2",
+    "The philosophy underpinning legislative and policy requirements relating to disability in South Africa."
+   ],
+   [
+    "EEK3",
+    "The implications for management and supervision in the workplace of working with workers who have special needs."
+   ],
+   [
+    "CCFO1",
+    "Working effectively with others as a member of a team, group, organisation or community; relates to all outcomes."
+   ],
+   [
+    "CCFO2",
+    "Communicate effectively; relates to all outcomes."
+   ],
+   [
+    "CCFO3",
+    "Understanding the world as a set of related systems; relates to all outcomes."
+   ],
+   [
+    "CCFO4",
+    "Contributing to the personal development of learners and the society and economy, by participating as responsible citizens in the life of local, national and global communities; relates to all outcomes."
+   ]
+  ],
+  "obs": [
+   [
+    "Disabilities in South Africa",
+    "SO1, CCFO1",
+    "A wide spectrum of physical & intellectual disabilities in South Africa are identified.; definition includes naming the disabilities.; definition includes outlining the physical/intellectual, social, psychological and professional implications for people with disability."
+   ],
+   [
+    "Causes of disability",
+    "SO2, CCFO2",
+    "Describe the causes of the physical and intellectual disability.; causes include the social and economic factors contributing to the prevalence of the disability in South Africa."
+   ],
+   [
+    "Policy and legislation philosophy",
+    "SO3, CCFO3",
+    "Identify the philosophy underpinning South African policy and legislation.; the philosophy refers to the underlying values and principles."
+   ],
+   [
+    "Practices in the workplace",
+    "SO4, CCFO4",
+    "Reflect on typical practices in South African workplaces.; practices in the workplace are described.; the challenges presented by working with workers who have special needs are identified.; own values and beliefs in relation to these challenges are outlined."
+   ],
+   [
+    "Management and supervision implications",
+    "SO5, CCFO1",
+    "Describe the implications for management and supervision.; possible issues and choices are reviewed.; adaptations to management and supervision practices are explained."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK3",
+    "Shows the knowledge underpinning the work: the physical/intellectual, social, psychological and professional features of a wide spectrum of physical and intellectual disabilities prevalent in South Africa; the philosophy underpinning legislative and policy requirements relating to disability in South Africa; the implications for management and supervision in the workplace of working with workers who have special needs; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US8665": {
+  "cid": "us8665",
+  "code": "US8665",
+  "type": "team",
+  "noClient": true,
+  "title": "Lead a team",
+  "credits": 4,
+  "nqf": 5,
+  "choice": "Team (hunting crew or camp staff)",
+  "outcomes": [
+   [
+    "SO1",
+    "Identify the structure and purpose of a wide range of teams."
+   ],
+   [
+    "SO2",
+    "Lead a team in planning and carrying out roles and responsibilities."
+   ],
+   [
+    "SO3",
+    "Ability to describe and explain factors affecting particular teams."
+   ],
+   [
+    "SO4",
+    "Ability to describe and explain the influence of organisational structure on team members & teams."
+   ],
+   [
+    "SO5",
+    "Lead a team in reviewing the effectiveness of the team."
+   ],
+   [
+    "EEK1",
+    "Structure and functions of a wide variety of teams in a wide variety of workplaces and learning environments."
+   ],
+   [
+    "EEK2",
+    "At least two established theories dealing with factors influencing teamwork."
+   ],
+   [
+    "EEK3",
+    "How to lead a team in evaluating team effectiveness of the role of individuals in a team."
+   ],
+   [
+    "EEK4",
+    "At least two theories of the influences which of social structure on individual and team performance."
+   ],
+   [
+    "CCFO1",
+    "Working effectively with others as a member of a team, group, organisation or community; relates to all outcomes."
+   ],
+   [
+    "CCFO2",
+    "Organising and managing oneself effectively; relates to all outcomes."
+   ],
+   [
+    "CCFO3",
+    "Communicate effectively; relates to all outcomes."
+   ],
+   [
+    "CCFO4",
+    "Contributing to the personal development of learners and the society and economy, by participating as responsible citizens in the life of local, national and global communities; relates to all outcomes."
+   ]
+  ],
+  "obs": [
+   [
+    "Team structure and purpose",
+    "SO1, CCFO1",
+    "Identify the structure and purpose of a wide range of teams across a wide range of workplaces and learning environments.; structure includes team organisation, working dynamics and culture."
+   ],
+   [
+    "Leading team planning and roles",
+    "SO2, CCFO2",
+    "Lead a team in planning and carrying out the roles and responsibilities required to work in a team in the workplace and learning environment."
+   ],
+   [
+    "Factors affecting teams (theories)",
+    "SO3, CCFO3",
+    "Ability to describe and explain factors affecting particular teams.; evaluate two theories in terms of their ability to describe and explain factors affecting particular teams."
+   ],
+   [
+    "Organisational structure and teams (theories)",
+    "SO4, CCFO4",
+    "Ability to describe and explain the influence of organisational structure on team members & teams.; evaluate two theories in terms of their ability to describe and explain the influence of organisational structure on team members and teams."
+   ],
+   [
+    "Reviewing team effectiveness",
+    "SO5, CCFO1",
+    "Lead a team in reviewing the effectiveness of the team and the individual's participation in the team within workplace and learning environments."
+   ],
+   [
+    "Knowledge and professional conduct",
+    "EEK1–EEK4",
+    "Shows the knowledge underpinning the work: structure and functions of a wide variety of teams in a wide variety of workplaces and learning environments; at least two established theories dealing with factors influencing teamwork; how to lead a team in evaluating team effectiveness of the role of individuals in a team; at least two theories of the influences which of social structure on individual and team performance; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+   ]
+  ],
+  "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
  }
 };
 
@@ -8474,6 +11823,2533 @@ export const PRAC_MORE = {
      "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
     ],
     "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246412": {
+  "minutes": "A practical of 2 to 3 hours with a fresh carcass in the skinning shed, plus oral questions",
+  "clients": "Your assessor and the outfitter's skinner or taxidermist where possible",
+  "day": [
+   "Explain the mount the client wants and choose the skinning or caping method for it.",
+   "Skin or cape the animal and clean the skull while the assessor watches.",
+   "Salt or treat the skin, mark and tag the trophy, and store it safely.",
+   "Complete the trophy documents (register, permit details, export or dip-and-pack instructions) and brief the taxidermist.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Sharp skinning knives, a steel or sharpener, a scalpel and spare blades",
+   "Fine non-iodised salt, tags, a permanent marker and a measuring tape",
+   "Gloves, apron, disinfectant and a first-aid kit",
+   "Your trophy register, a specimen export permit and the taxidermist instruction form",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Cut away from yourself and others; wear gloves (anthrax, tuberculosis and other diseases can pass from carcasses to people).",
+   "Keep the skinning shed clean: offal and waste disposed of as agreed with the landowner; wash and disinfect knives and surfaces.",
+   "Store trophies locked, dry and safe from insects, rodents and theft."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "A suitable definition is given of the term \"trophy\" in line with applicable legislation.",
+     "An overview is given of the various skinning methods for different types of mounts.",
+     "!Animals are skinned and/or caped using the correct method suited to the mount."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Practise caping on at least two animals with your mentor. Learn the cuts for a shoulder mount, a full mount and a flat skin."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "The salting and chemical treatment of skins is completed according to relevant procedures.",
+     "The cleaning of the skull of a trophy is concluded according to prescribed procedures.",
+     "Appropriate markings are placed on individual trophies as per relevant procedures."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "An outline is provided of precautions to be taken to ensure that trophies are safely stored.",
+     "A description is given of the correct procedures to follow in order to store trophies securely.",
+     "Instructions are adhered to for the safe storage of trophies."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Legislation is complied with regards to the dispatch and transport of the trophy for export.",
+     "Pertinent documentation is completed to ensure compliance with relevant legislation applicable to the transportation and dispatching of animal trophies.",
+     "!The Taxidermist is correctly briefed on client requirements in terms of preparation of and the dispatching of the trophy animal(s)."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Keep a trophy register for every animal you handle and practise filling in the export, dip-and-pack and taxidermy forms."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: mount types; skinning, caping and cleaning methods; treatment methods for skins; marking of trophies; storage methods and conditions for skins; export legislation on the dispatch and transport of trophies; impact of trophy preparation requirements on deterioration in carcass quality",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246413": {
+  "minutes": "A guided hunt of half a day to a full day with a client (or a role-playing client), plus oral questions (about 1 hour)",
+  "clients": "One real or role-playing client, with the outfitter's PH as backup",
+  "day": [
+   "Welcome and host the client; confirm the client's wishes, the quarry, the permit and the price list.",
+   "Brief the client on the hunt, safety, the rifle and shot placement; check the rifle on the range.",
+   "Lead the hunt: wind, approach, positive identification, trophy judging, shooting sticks, safe backstop, the shot.",
+   "Recover and field-dress the carcass, look after the trophy and dispose of offal as agreed with the landowner.",
+   "Conclude the hunt: register, trophy tag, accounts and tips by convention, client feedback; answer oral questions; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your hunt plan and risk assessment (uploaded, and on your phone)",
+   "Your firearm licence (or competency and permission to use the outfitter's rifle) and the hunting permits for the quarry",
+   "Rifle, correct ammunition, binoculars, knife, rangefinder and shooting sticks, all checked",
+   "A first-aid kit, water, and a charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the farm owner)",
+   "Clothes for the bush in neutral colours, hat, sunscreen, closed boots",
+   "The client feedback link or QR code from the portal",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Treat every firearm as loaded. Muzzle in a safe direction, finger off the trigger until you are on target and ready to shoot.",
+   "Chamber empty in the vehicle and in camp; load only on the professional hunter's instruction when the stalk starts; unload before getting back on the vehicle.",
+   "Positively identify the animal and know what is behind it: no shot without a safe backstop, never at a skyline or at water.",
+   "No alcohol or drugs before or during the hunt (the Firearms Control Act 60 of 2000 makes handling a firearm under the influence an offence).",
+   "Hunt only in legal hours and under a valid permit; the assessor stops the practical at once for any unsafe act."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "The relationship between professional hunter and client is maintained according to industry standards and requirements.",
+     "Every business transaction undertaken and agreement made with the client is honoured, reflecting adherence to principles of integrity, honesty and sound ethics.",
+     "Client needs are addressed and satisfied according to industry standards and requirements."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "A Hunting experience is planned in order to meet the needs of the client as well as any applicable legal restrictions.",
+     "A selection is made, in consultation with the client, of a weapon and ammunition suited to the hunting of the intended quarry.",
+     "A description is presented to the client of the locality in which the hunt is to take place, with special reference to its most important physical features.",
+     "An explanation is given to the client of the impact of trophy hunting on genetic diversity within the area of operation.",
+     "An outline is provided of how hunting is practised with referenced to principles of conservation ethics."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Appropriate use is made of all relevant hunting equipment.",
+     "A fully equipped hunting vehicle is used to transport the hunting party and equipment to the location of the hunt.",
+     "All equipment is stored and safely transported from the location of the hunt."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "!The client is given a hunting experience in which the professional hunter demonstrates expertise in the application of relevant skills.",
+     "Measures are put in place to minimise the environmental impact of the hunt.",
+     "An assessment is made of the minimum size of trophy of a specific species under both simulated and veldt conditions.",
+     "!Rules and regulations are observed governing permissible hunting hours, the prohibition on the consumption of alcoholic beverages and ensuring the safety of every member of the hunting party."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO5-AC1",
+     "SO5-AC2",
+     "SO5-AC3",
+     "SO5-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "!Carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements.",
+     "!The carcass is field dressed for its intended use.",
+     "!The carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner.",
+     "Trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment, legal requirements and the requests of the client."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO6-AC1",
+     "SO6-AC2",
+     "SO6-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention.",
+     "Administrative requirements are satisfied that relate to the conclusion of the hunt.",
+     "!Steps are taken to ensure overall post-hunt safety."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9",
+     "EEK10"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: legal requirements pertaining to game and game bird hunting; the contribution that hunting makes to nature conservation; code of conduct; basic business management principles; use of basic hunting equipment; physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species; shot placement; carcass recovery, field dressing and trophy management; protocols, administration and safety measures pertaining to the post-hunt phase; basic administration for nature conservation",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246414": {
+  "minutes": "Briefings and instructions given during a guided hunt (about half a day), plus oral questions",
+  "clients": "One real or role-playing client, a tracker, a driver and the recovery team",
+  "day": [
+   "Brief the client on the logistics, the day's programme, safety and shooting.",
+   "Brief the tracker and driver on the trophy wanted and the client's needs; explain the hand signals to everyone.",
+   "Handle a problem or conflict situation the assessor sets (for example a client who wants to shoot from the vehicle, or a disagreement in the party).",
+   "Help the client complete the documents and the taxidermy instructions.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your hunt plan and risk assessment (uploaded, and on your phone)",
+   "Your firearm licence (or competency and permission to use the outfitter's rifle) and the hunting permits for the quarry",
+   "Your briefing card, hand-signal card and radio",
+   "Blank hunting register, trophy tag and taxidermy instruction form",
+   "A first-aid kit, water, and a charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the farm owner)",
+   "Clothes for the bush in neutral colours, hat, sunscreen, closed boots",
+   "The client feedback link or QR code from the portal",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Treat every firearm as loaded. Muzzle in a safe direction, finger off the trigger until you are on target and ready to shoot.",
+   "Chamber empty in the vehicle and in camp; load only on the professional hunter's instruction when the stalk starts; unload before getting back on the vehicle.",
+   "Positively identify the animal and know what is behind it: no shot without a safe backstop, never at a skyline or at water.",
+   "No alcohol or drugs before or during the hunt (the Firearms Control Act 60 of 2000 makes handling a firearm under the influence an offence).",
+   "Hunt only in legal hours and under a valid permit; the assessor stops the practical at once for any unsafe act."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "!The client is briefed within the context of safety in the hunting environment.",
+     "The client is offered guidance and assistance, possibly even some basic guidelines in matters related to the shooting of animals.",
+     "!The client is briefed on what to expect at every stage of the guided hunting experience."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "!Tracking staff is briefed on the trophy quality of a particular animal, and on the requirements of the client.",
+     "!A system of hand signals to be used as communication medium in the field is explained to the client and personnel.",
+     "!Communication is established and maintained with drivers and the carcass recovery team to ensure a smooth conclusion to the hunt."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "!The client is briefed on the relevant actions and interventions to follow in the event of a problem situation.",
+     "Relevant interactions to follow in the event that the personal safety of participants in the hunt is endangered, are explained to clients.",
+     "Conflict situations, or situations that may lead to conflict, are identified and defused quickly with the skilful use of diplomacy and a reasoned approach."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "An outline is presented of the administrative requirements that are to be met at every stage of a guided hunting experience.",
+     "Appropriate assistance is provided to the client in completing necessary administrative documentation.",
+     "Assistance is provided to the client in rendering suitable taxidermy instructions."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Write your briefing and hand-signal card, and role-play the briefing and a difficult client with your mentor."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: communicating camp logistics and information to the client; african hunting conditions; shot placement; managing of conflict situations; basic administration for nature conservation",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246416": {
+  "minutes": "Observation of conduct on a guided hunt (about half a day) and a discussion of about 30 minutes, plus oral questions",
+  "clients": "One real or role-playing client and the hunting party",
+  "day": [
+   "Explain the Hunting Code of Conduct you follow and the landowner's rules.",
+   "Show respect for the rights of others on the hunt: camp hygiene, neighbours, roads, vehicle use.",
+   "Apply fair chase during the hunt and explain each choice.",
+   "Observe the hunting traditions (for example the last bite and honouring the animal) with the client.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook (law, ethics, history and traditions)",
+   "The Hunting Code of Conduct of your association (for example PHASA or CHASA)",
+   "Your firearm licence (or competency and permission to use the outfitter's rifle) and the hunting permits for the quarry",
+   "Rifle, correct ammunition, binoculars, knife, rangefinder and shooting sticks, all checked",
+   "A first-aid kit, water, and a charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the farm owner)",
+   "Clothes for the bush in neutral colours, hat, sunscreen, closed boots",
+   "The client feedback link or QR code from the portal",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Treat every firearm as loaded. Muzzle in a safe direction, finger off the trigger until you are on target and ready to shoot.",
+   "Chamber empty in the vehicle and in camp; load only on the professional hunter's instruction when the stalk starts; unload before getting back on the vehicle.",
+   "Positively identify the animal and know what is behind it: no shot without a safe backstop, never at a skyline or at water.",
+   "No alcohol or drugs before or during the hunt (the Firearms Control Act 60 of 2000 makes handling a firearm under the influence an offence).",
+   "Hunt only in legal hours and under a valid permit; the assessor stops the practical at once for any unsafe act."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "An outline is given of relevant sections of the law pertaining to property rights that will affect the hunting industry.",
+     "Relevant sections of legislation pertaining to common law are explained with reference to their impact on the hunting industry.",
+     "The Hunting Code of Conduct is followed closely during the course of the planning, preparation, conducting and conclusion of a guided hunting experience."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Explanations are offered on the positive and negative effects of the conduct of hunters on the hunting industry.",
+     "The basic principles of camp hygiene are explained as it applies to the rights of others.",
+     "Vehicle shooting is practiced in a manner that ensures minimum disturbance to the environment and the rights of others."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "The principles of a fair chase are outlined within the context of ethical hunting practices.",
+     "The correct equipment to use in a hunt is detailed as it relates to principles of a fair chase.",
+     "An outline is given of ethical behaviour and respect toward the hunted animal that constitutes fair hunting practices."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "The origin of hunting traditions are explained within the context of the history of hunting as it applies to South Africa.",
+     "Hunting practices in other countries are explained from the perspective of hunting traditions.",
+     "Appropriate hunting traditions are observed on a hunting trip in order to maximise client satisfaction."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Learn your association's Code of Conduct and write one example from your own hunts for each principle."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9",
+     "CCFO5",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: legislation and policy on property law pertaining to professional hunting; legilsation and policy on common law law pertaining to professional hunting; basic understanding of animal behaviour; knowledge of the history of hunting; hunting traditions in South Africa and in other countries; case studies of unethical hunting and its implications; understanding of issues relating to animal rights movements; hunting Code of conduct; sustainability of hunting in small areas, rare species",
+     "Awareness of the inter-relatedness of systems comes strongly to the fore when considering the impact that hunting has on the environment and demonstrating ethical behaviour.",
+     "Responsible citizenship is encouraged by applying relevant legislation and showing respect for hunting traditions.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246418": {
+  "minutes": "A field session of about 2 hours (judging live animals) and a trophy-room session of about 1 hour (measuring), plus oral questions",
+  "clients": "Your assessor, with a professional hunter or measurer where possible",
+  "day": [
+   "Judge at least three live animals in the field: say whether each is a shootable trophy and why (horn length, mass, age, condition).",
+   "Estimate distances and check them with a rangefinder.",
+   "Measure at least three trophies by the Rowland Ward and the SCI methods and fill in the score sheets.",
+   "Explain the minimums, the ranking rules and how a score is submitted.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Binoculars, a rangefinder and your field guide",
+   "A steel tape and a flexible cable or tape for circumferences",
+   "The Rowland Ward and SCI score sheets and minimum tables (current editions)",
+   "Pencil, calculator and your LWEC learner ID"
+  ],
+  "safety": [
+   "Stay at a safe distance from live animals and in the vehicle unless the PH allows you out.",
+   "Handle horns and skulls carefully: sharp points, and they break."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Methods of assessing the value of trophies are outlined with a view to practical application.",
+     "The minimum size of trophy of specific species are assessed under simulated field conditions.",
+     "Trophy values of huntable indigenous wild animals are assessed in the field with reference to their size and quality."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "An overview is provided on the origin and current status of the Rowland Ward Measuring System.",
+     "The ranking requirements are outlined for the method of measurement as per the Rowland Ward Measuring system.",
+     "Supplementary information is given to indicate application of the measuring system."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "An overview is provided of the origin and current status of the Safari Club International Measuring System.",
+     "The ranking requirements are outlined for the method of measurement.",
+     "Supplementary information is given to indicate application of the measuring system."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "An outline is provided of the minimum requirements for each measuring method used within the context of accurate measurement and recording of species.",
+     "An overview is given outlining the differences between various methods of measurement as it applies to the accurate recording of species.",
+     "!Animals are correctly measured with the use of measuring equipment and the details are recorded as prescribed."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "CCFO5"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the Safari Club International and Rowland Ward measuring methods and minimum qualifying measurement; field assessment of trophy size; judging distance; verbal and written communication; huntable species of Southern Africa; measuring equipment (e.g. Tape measure, calliper binocular and telescope); recording and submission procedures",
+     "Responsible citizenship is enhanced adhering to stipulated requirements.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246419": {
+  "minutes": "A range session of about 2 hours, plus oral questions",
+  "clients": "Your assessor (and range officer)",
+  "day": [
+   "Choose a calibre and ammunition for three given quarries and habitats and explain why.",
+   "Strip and assemble a hunting rifle within the time given; label an exploded view; fix a simple fault.",
+   "Show safe handling: loading and unloading, the vehicle, crossing a fence, storing in camp.",
+   "Sight in a telescope and open sights; shoot the accuracy test within the time allowed (including from shooting sticks and from a hide).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your licensed hunting rifle and ammunition (or the outfitter's, with permission)",
+   "Cleaning kit, tools and the owner's manual",
+   "Ear and eye protection",
+   "Shooting sticks, targets and a spotting scope",
+   "Your firearm licence and LWEC learner ID"
+  ],
+  "safety": [
+   "Treat every firearm as loaded. Muzzle in a safe direction, finger off the trigger until you are on target and ready to shoot.",
+   "Follow every command of the range officer; actions open and empty when anyone is downrange.",
+   "Ear and eye protection for everyone on the range."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "An outline is given of the calibres and ammunition used for specific animals and habitats.",
+     "A selection is made of hunting weapon(s) and related equipment that is appropriate to the need identified for a hunt and satisfies legal and ethical requirements.",
+     "The correct choice of ammunition is made for use with a specified calibre firearm.",
+     "Guidance and assistance are provided to clients, as required, with regard to safety technical problems."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "A complete exploded view of a hunting weapon is labelled to identify its component parts.",
+     "A hunting weapon is assembled and disassembled within specified time deadlines.",
+     "Solutions are devised and implemented to simple technical problems being experienced with hunting weapons.",
+     "Emergency repairs and maintenance are carried out in respect of hunting weapons."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "!Safety procedures are meticulously followed in the handling of hunting weapons for purposes of hunting.",
+     "!Firearms are correctly handled in the vehicle and in the veld during a hunt.",
+     "!Firearms are correctly stored while the hunt is in progress."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "!Sighting in of telescopes and open sights is performed to ensure correct use of a hunting weapon.",
+     "!The correct reaction is observed to the recoil of a firearm.",
+     "!An accurate shot is placed within the limited time allowed.",
+     "!Hides are utilised proficiently."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Practise stripping and assembling with a timer, and shoot from sticks every week. Keep a range log."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "CCFO5",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: technical specifications of hunting weapons; safety procedures that must be followed when handling, storing and using hunting weapons; accurate marksmanship; basic field skills",
+     "Awareness of the inter-relatedness of systems comes strongly to the fore when considering the impact that the use of hunting weapons has on the environment.",
+     "Responsible citizenship is evidenced when acting responsibly during a hunt, paying proper attention to safety, and acting in compliance with the law.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246421": {
+  "minutes": "A field session of about 3 to 4 hours in the hunting area, plus oral questions",
+  "clients": "Your assessor (and a mentor or tracker)",
+  "day": [
+   "Identify plains game and game birds in the field and explain how you tell them apart (including age and sex).",
+   "Read behaviour and interactions and show how a hunter responds (wind, flight distance, alarm signals).",
+   "Show the food and cover plants of the quarry species.",
+   "Collect population and movement data (a count along a route) and record it in the right format.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Binoculars, field guides for mammals, birds and trees",
+   "Data sheets or the Field Logbook app, GPS and a pencil",
+   "Water, hat, sunscreen, closed boots, first-aid kit",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Stay with the group; follow the mentor's instructions near dangerous animals.",
+   "Do not disturb animals to get a better look."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "!The most important distinguishing characteristics of plains game are identified by visual assessment in the field.",
+     "A detailed outline is provided of ways to identify game bird species present in a conservation area.",
+     "The notion of \"huntability\" is defined with reference to the relevant legislation."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "An outline is provided of all the habitats of the huntable wild animals within a conservation area.",
+     "The behaviours of wild animals and their interactions with other species (as well as with their own) are correctly interpreted, with particular attention to the way the hunter should respond to these behaviours.",
+     "Relevant criteria is applied in the wild animal selection process."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "An outline is provided of plants that are eaten by plains game species, along with an explanation of the animal's food preferences.",
+     "An explanation is given of the ways in which specific plant species are utilised by wild animals for the purpose of providing cover.",
+     "Clarification is given on the effects of climate and habitat on the behaviour and distribution of wild animals."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Data is collected on the populations and movements of huntable wild animals.",
+     "Data is recorded in a format appropriate to the context.",
+     "The characteristics of wild animal populations are detailed with a view to managing the hunting enterprise."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Keep a field notebook: species, sex and age, behaviour, plants used and numbers, every day you are in the veld."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9",
+     "CCFO5"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: basic physiological adaptations; basic anatomy; basic applied identification; age and sex classes; data recording formats related to context; basic population characteristics (mortality, natality, reproduction classes/categories); visual condition assessment of animals; effect of climate and habitat on wildlife; physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species",
+     "Responsible citizenship and self-development: Taking into account the overall context in which hunting is practice.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246422": {
+  "minutes": "A presentation of about 20 minutes on a legally compliant hunt plan, plus oral questions (about 45 minutes in all)",
+  "clients": "Your assessor (in person or by video call)",
+  "day": [
+   "Upload your hunt legal checklist before the day (permits, schedules, CITES, firearms, export).",
+   "Categorise given species into the provincial schedules and CITES appendices.",
+   "Walk the assessor through the permits and firearm procedures for a foreign client (temporary import, conveyance, storage in camp).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your provincial nature conservation legislation and current schedules",
+   "The current CITES appendices and TOPS list",
+   "Specimen permit forms (hunting, CITES, SAPS 520 temporary import)",
+   "Your PH registration or application",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Use current versions of every Act, regulation and list; write the date you checked each one."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Huntable species of wild animals are categorised into the various schedules according to Provincial Nature Conservation Legislation.",
+     "Indigenous wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation.",
+     "Prescribed procedures are followed in respect of CITES permit applications.",
+     "Exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "The framework of provincial Acts and Ordinances related to the hunting of wild or exotic animals is applied to ensure compliance.",
+     "The provisions of provincial legislation pertaining to the hunting of wild or exotic animals are applied to the planning, preparation, conducting and conclusion of a guided hunting experience.",
+     "Indigenous and exotic wild animal species are categorized into the CITES Appendices 1 and 2 in line with relevant legislation.",
+     "Details are provided of minimum calibres and legal hunting weapons to be used in the hunting of wild and exotic animals.",
+     "An outline is provided of the relevant sections of Nature Conservation legislation pertaining to professional hunters."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "The legal parameters of the Firearms Control Act and other regulations are explained with reference to the professional hunter.",
+     "An outline is provided of the process for applying for relevant hunting weapons licences.",
+     "Procedures are explained for obtaining permission for the temporary importation, conveyance and storage of weapons and ammunition in camp."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9",
+     "EEK10"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: provincial legislation pertaining to hunting; red data lists and CITES appendices; wild and exotic animals; firearms Control Act; nature conservation legislation pertaining to hunting in the relevant province; huntable species of animals; purpose of CITES; export and import legislation; guiding registration procedures; the purpose of legislation as it relates to ethical behaviour",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US9243": {
+  "minutes": "A workplace inspection walk of about 1 hour and a records review of about 30 minutes, plus oral questions",
+  "clients": "Your assessor, with the camp manager or OHS representative",
+  "day": [
+   "Brief the work group (trackers, skinners, camp staff) on one OHS topic.",
+   "Inspect the hunting camp: identify hazards, assess the risks and propose controls by the hierarchy of control.",
+   "Show the incident and hazardous event procedure and a completed investigation report.",
+   "Show the training needs list and the OHS records you keep.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your hazard identification and risk assessment for the camp",
+   "Incident register, inspection checklist and training records (personal details blacked out)",
+   "A copy of the OHS Act 85 of 1993 summary and the camp's OHS policy",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Do not enter unsafe areas during the inspection; report them instead.",
+   "Personal information of staff stays confidential (POPIA, Act 4 of 2013)."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "SO1-AC6",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Provide information to the work group about occupational health and safety and the organisation's occupational health and safety policies, procedures and programs.",
+     "Accurately and clearly explaining to the work group the relevant provisions of occupational health and safety legislation and codes of practice",
+     "Providing to the work group, in a readily accessible manner, information on the organisation's occupational health and safety policies, procedures and programs",
+     "Accurately and clearly explaining, to the work group, the organisation's occupational health and safety policies, procedures and programs.",
+     "Regularly providing information, to the work group, about identified hazards and the outcomes of risk assessment and risk control procedures",
+     "Accurately and clearly explained, to the work group information about identified hazards and the outcomes of risk assessment and risk control procedures."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Implementing and monitoring organisational procedures for consultation over occupational health and safety issues, therefore ensuring that all members of the work group have the opportunity to contribute",
+     "Dealing with issues raised through consultation and making sure such issues are resolved promptly or referred to the appropriate personnel for resolution in accordance with workplace procedures for issue resolution",
+     "Regularly and promptly communicate the outcomes of consultation over occupational health and safety issues to the work group."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Identifying and reporting existing and potential hazards in the work area so that risk assessment and risk control procedures can be applied."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Implementing work procedures to control risks and monitoring work group to ensure that such procedures are adhered to",
+     "Monitoring existing risk control measures and reporting results regularly in accordance with workplace procedures",
+     "Identifying inadequacies in existing risk control measures in accordance with the hierarchy of control and reporting results to designated personnel",
+     "Identifying inadequacies in resource allocation for implementation of risk control measures and reporting results to designated personnel."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO5-AC1",
+     "SO5-AC2",
+     "SO5-AC3",
+     "CCFO5"
+    ],
+    "ticks": [
+     "Implementing workplace procedures for dealing with hazardous events are whenever necessary to ensure that prompt control action is taken",
+     "Investigating hazardous events to identify their cause in accordance with investigation procedures",
+     "Implementing control measures to prevent recurrence and minimise risks of hazardous events, based on the hierarchy of control, within the scope of responsibilities and competencies or alternatively referred to designated personnel for implementation."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO6-AC1",
+     "SO6-AC2",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Accurately identifying occupational health and safety training needs by specifying the gaps between occupational health and safety competencies required and those held by work group members.",
+     "Making arrangements for fulfilling identified occupational health and safety training needs in both on and off-the-job training programs in consultation with relevant parties."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+   },
+   {
+    "codes": [
+     "SO7-AC1",
+     "SO7-AC2",
+     "CCFO7"
+    ],
+    "ticks": [
+     "Accurately and legibly completing occupational health and safety records for work area in accordance with workplace requirements for occupational health and safety records and legal requirements for the maintenance of records of occupational injury and disease.",
+     "Using aggregate information from the area's occupational health and safety records to identify hazards and monitor risk control procedures within work area according to organisational procedures and within scope of responsibilities and competencies."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do a practice camp inspection with the camp manager and fill in the risk assessment and an incident report."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the provisions of occupational health and safety Acts, regulations and codes of practice relevant to the workplace, including the legal responsibilities of employers, employees and other parties; principles and practices of effective OHS management: risk management (hazard identification, risk assessment and risk control), the hierarchy of control, elements of an OHS management system, participation and consultation, and accident and incident investigation; hazards in the workplace, the range of control measures available for them and how to choose between control measures; organisational OHS systems, policies and procedures for communicating, consulting, reporting hazards, assessing and controlling risks, monitoring controls, reporting resource needs, hazardous events, training and record keeping; how the workforce (literacy, communication skills, culture, gender, disabilities, part-time, casual or contract workers) affects OHS management; how OHS management relates to other systems: business planning, budgeting, purchasing, maintenance, contractors, training, consultation, human resources and equal opportunity; analysing the whole work environment to identify hazards, assess risks and judge when intervention is necessary; analysing workplace data (incident or environmental monitoring data) to identify hazards, assess risks and evaluate risk controls; assessing the resources needed for different risk control measures and making recommendations to management",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US8551": {
+  "minutes": "Observation of a real or role-played arrival and departure (about 1 hour each), plus oral questions",
+  "clients": "One or more hunting clients (real or role-playing)",
+  "day": [
+   "Check the arrival details (flight, names, numbers, firearm import papers) and prepare transport and welcome.",
+   "Greet the clients and build rapport; help with luggage and firearms at the airport or lodge.",
+   "Give the arrival information: programme, safety, malaria, tipping, valuables, forex and VAT refunds.",
+   "Handle a problem the assessor sets (for example a lost bag or a missing firearm permit).",
+   "Conduct the departure and reflect on your own performance; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "The client list, itinerary and arrival details",
+   "A welcome board or sign, and the lodge information pack",
+   "Your phone with the outfitter, airport and SAPS contact numbers",
+   "The client feedback link or QR code",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Firearms stay in their locked cases until the SAPS formalities are done.",
+   "Drive safely and legally; luggage secured."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Check customer arrival and departure information and note accurately, with prompt implementation of any action required to deal with alterations required in schedule.",
+     "Preparation (coach, toilets, time)",
+     "Documentation (tickets passports)."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+   },
+   {
+    "codes": [
+     "SO2",
+     "CCFO2"
+    ],
+    "ticks": [
+     "!Greet customers in a manner, which encourages feelings of goodwill towards the self, the organisation and South Africa in general.",
+     "Establish an individual as well as a group relationship on arrival.",
+     "Adapt to customer's cultural background."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+   },
+   {
+    "codes": [
+     "SO3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Offer customers friendly and efficient assistance to facilitate arrival and departure to enhance their tourist experience.",
+     "Follow the correct procedures for the arrival and departure of customers.",
+     "Provide information on local area."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+   },
+   {
+    "codes": [
+     "SO4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Provide technical information.",
+     "Luggage handling.",
+     "Forex opportunities.",
+     "VAT claim procedures.",
+     "Malaria.",
+     "Security and safety points with regards to jewellery, electronics, passports, and traveller's cheques.",
+     "Tipping."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+   },
+   {
+    "codes": [
+     "SO5",
+     "CCFO5"
+    ],
+    "ticks": [
+     "Communicate effectively to create solutions for any problems that may arise."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+   },
+   {
+    "codes": [
+     "SO6",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Reflect on own performance and identify possible areas for self-improvement."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Role-play an airport arrival with your mentor, including the SAPS firearm check and a lost-luggage problem."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "CCFO7"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: general knowledge of South African culture, history, politics, geography and infrastructure and thorough knowledge of local area; product knowledge, for example, arrival and departure systems; basic understanding of customer needs and expectations; basic knowledge on how to deal with customer complaints",
+     "Inter-relatedness of systems relates to: Offer customers friendly and efficient assistance to facilitate arrival and departure to enhance their tourist experience. ; Provide technical information. ; Communicate effectively to create solutions for any…",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119472": {
+  "minutes": "A language task of about 1 hour based on hunting texts, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your written tasks before the day.",
+   "Read or listen to hunting texts the assessor gives (for example a hunting story, a client letter, a conservation article or a speech).",
+   "Complete the oral, reading or writing task live (for example a briefing, a client e-mail or a short review).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook tasks and drafts",
+   "A dictionary (paper or app)",
+   "The hunting texts you used, with their sources",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Your own work only: say which sources you used."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Contributions to group work are appropriate to the task and nature of the group, and promote effective communication and teamwork.",
+     "Interviews successfully establish a relationship appropriate to the context, and provide a non-threatening opportunity for participants to share information.",
+     "Participation in formal meetings is appropriate to the purpose and context of the meeting. Participation is consistent with meeting procedures and contributes to the achievement of meeting objectives.",
+     "Participation in discussions, debates or negotiations is appropriate to the purpose and topic. Participation is consistent with the formality of procedures and contributes to meaningful interaction between participants.",
+     "Responses to the ways others express themselves are sensitive to differing socio-cultural contexts."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Key words/signs, pace and pause, stress, volume and intonation or sign size, pace, rhythm and non-manual features (NMFs) are used in appropriate ways to reinforce the message.",
+     "Body language is appropriate to context and topic, and reinforces main ideas and points of view.",
+     "Formal communications are planned in writing/signing, and plans are detailed, complete, and realistic with respect to time allocation and content.",
+     "Visual aids are appropriate to topic and context, and enhance the presentation and the transfer of information and understanding.",
+     "Techniques are used to maintain continuity and interaction."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Facts and opinions are identified and distinguished.",
+     "Omission of necessary information is noted and addressed.",
+     "The implications of how the choice of language structures and features, specifically tone, register, style and point of view affect audience interpretations of spoken/signed texts are explained.",
+     "Distortion of a contributor's position on a given issue is explored with specific reference to what has been selected and omitted."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "CCFO4",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose",
+     "Collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study.",
+     "Communicate effectively using visual, mathematical and/or language skills: in formal and informal communications.",
+     "Understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts.",
+     "Contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119466": {
+  "minutes": "A language task of about 1 hour based on hunting texts, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your written tasks before the day.",
+   "Read or listen to hunting texts the assessor gives (for example a hunting story, a client letter, a conservation article or a speech).",
+   "Complete the oral, reading or writing task live (for example a briefing, a client e-mail or a short review).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook tasks and drafts",
+   "A dictionary (paper or app)",
+   "The hunting texts you used, with their sources",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Your own work only: say which sources you used."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Listening/signing/reading/viewing strategies appropriate to the texts studied are adopted.",
+     "Key features of literary texts are identified and the role of each is explained.",
+     "Own responses are confirmed and/or adapted after interaction with others when discussing a text.",
+     "Evidence cited from texts in defence of a position is relevant."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "The human experiences and values in texts are explored and explained.",
+     "Clues in the text about experiences and beliefs of the author are found and explained.",
+     "A variety of texts are explored and explained in terms of social or personal relevance.",
+     "Responses to points of view in text are imaginative and an understanding of surface or embedded meaning in the text is reflected in presentations of own viewpoints.",
+     "The way in which people respond differently to texts is explored and discussed."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Content is outlined and related to theme and character development.",
+     "A good grasp of the significant ideas of the texts is demonstrated.",
+     "Use of certain stylistic devices is identified, and the effects created are described.",
+     "Own understanding of characterisation is justified.",
+     "Selected literary texts are used as a basis for writing/signing in different formats and registers."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "CCFO4",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose",
+     "Collect, analyse, organise and synthesise information in order to critically evaluate literary texts.",
+     "Communicate effectively about literature and the lessons to be learned from literary texts.",
+     "Use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields.",
+     "Understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition.",
+     "Contribute to the full development of oneself by discovering in literature ways of dealing with the human condition.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119465": {
+  "minutes": "A language task of about 1 hour based on hunting texts, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your written tasks before the day.",
+   "Read or listen to hunting texts the assessor gives (for example a hunting story, a client letter, a conservation article or a speech).",
+   "Complete the oral, reading or writing task live (for example a briefing, a client e-mail or a short review).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook tasks and drafts",
+   "A dictionary (paper or app)",
+   "The hunting texts you used, with their sources",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Your own work only: say which sources you used."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "SO1-AC6",
+     "SO1-AC7",
+     "CCFO1"
+    ],
+    "ticks": [
+     "The purpose for writing/signing, the target audience and the context are clear in relation to the learning task or activity.",
+     "The text-type, style, and register selected are appropriate to audience, purpose and context.",
+     "Language appropriate to socio-cultural sensitivities is selected and used in an appropriate manner without compromising own values or arguments.",
+     "Writing/signing is well-structured and conveys its message clearly.",
+     "Critical thinking skills are used as strategies for planning.",
+     "Writing/signing reflects a clear point of view with sound reasons and facts to support arguments and logical development of a clearly articulated premise.",
+     "Research skills are evident in the way data and information relevant to the context is identified, located, selected and synthesised for inclusion in the final text."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Meaning is clearly expressed through the use of a range of sentence structures, lengths and types.",
+     "The use of paragraph conventions and links between paragraphs in texts, promotes coherence and cohesion in writing/signing. Their use is explained with reference to logical progression, cause and effect and/or contrast.",
+     "The overall structure of a piece of writing/signing is controlled and the conclusion is clearly formulated."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "SO3-AC6",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Writing/signing produced is appropriate to audience, purpose and context. Corrections are an improvement on the original.",
+     "Control of grammar, diction/clarity of sign, sentence and paragraph structure is checked and adapted for consistency.",
+     "Logical sequencing of ideas and overall unity are achieved through redrafting.",
+     "There is clear evidence that major grammatical and linguistic errors are edited out in redrafts.",
+     "Inappropriate or potentially offensive language is identified and adapted/removed.",
+     "Experimentation with different layouts and options for presentation is appropriate to the nature and purpose of the task."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "CCFO4",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose",
+     "Collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study.",
+     "Communicate effectively using visual, mathematical and/or language skills: in formal and informal communications in writing/signing.",
+     "Use science and technology effectively and critically: using technology to access and present texts.",
+     "Understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts.",
+     "Contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US9015": {
+  "minutes": "A data task of about 1 hour using hunting or game-count data, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your data project before the day (for example game counts, hunting registers or trophy sizes).",
+   "Explain how the data was collected and organised, and what could have contaminated it.",
+   "Calculate the statistics and probabilities and draw the graphs live.",
+   "Interpret the results and say what the outfitter should do.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "A calculator (scientific)",
+   "Your data set and workbook",
+   "Graph paper or a laptop with a spreadsheet",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Show all working; an answer without working cannot be assessed."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "SO1-AC5",
+     "SO1-AC6",
+     "SO1-AC7",
+     "SO1-AC8",
+     "SO1-AC9",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Situations or issues that can be dealt with through statistical methods are identified correctly.",
+     "Appropriate methods for collecting, recording and organising (data are used so as to maximise efficiency and ensure the resolution of a problem or issue.",
+     "Data sources and databases are selected in a manner that ensures the representativeness of the sample and the validity of resolutions.",
+     "Activities that could result in contamination of data are identified and explanations are provided of the effects of contaminated data.",
+     "Data is gathered using methods appropriate to the data type and purpose for gathering the data.",
+     "Data collection methods are used correctly.",
+     "Calculations and the use of statistics are correct.",
+     "Graphical representations and numerical summaries are consistent with the data, are clear and appropriate to the situation and target audience.",
+     "Resolutions for the situation or issue are supported by the data and are validated in terms of the context."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Experiments and simulations are chosen and/or designed appropriately in terms of the situation to be modelled.",
+     "Predictions are based on validated experimental or theoretical probabilities.",
+     "The results of experiments and simulations are interpreted correctly in terms of the real context.",
+     "The outcomes of experiments and simulations are communicated clearly."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Statistics generated from the data are interpreted meaningfully and interpretations are justified or critiqued.",
+     "Assumptions made in the collection or generation of data and statistics are defined or critiqued appropriately.",
+     "Tables, diagrams, charts and graphs are used or critiqued appropriately in the analysis and representation of data, statistics and probability values.",
+     "Predictions, conclusions and judgements are made on the basis of valid arguments and supporting data, statistics and probability models.",
+     "Evaluations of the statistics identify potential sources of bias, errors in measurement, potential uses and misuses and their effects."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use real hunting or game-count data. Practise the calculations and graphs and always say what the result means for the hunting operation."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: methods for collecting, organising and analysing data, measures of centre and spread, representing and evaluating statistics, randomness, probability and association",
+     "Responsible citizenship and self-development: Use mathematics: Use mathematics to critically analyse, describe and represent situations and to solve problems related to the life or work situations of the adult with increasing responsibilities.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119470": {
+  "minutes": "A language task of about 1 hour based on hunting texts, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your written tasks before the day.",
+   "Read or listen to hunting texts the assessor gives (for example a hunting story, a client letter, a conservation article or a speech).",
+   "Complete the oral, reading or writing task live (for example a briefing, a client e-mail or a short review).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook tasks and drafts",
+   "A dictionary (paper or app)",
+   "The hunting texts you used, with their sources",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Your own work only: say which sources you used."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Use a variety of listening/reading/viewing strategies effectively.",
+     "Responses to, and interpretations of texts clearly derive from personal perspectives and insights, and are supported by strong personal points of view.",
+     "Own arguments are supported with a simple range of reasons and facts relevant to the discussion."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Analyse how listeners'/readers'/viewers' different backgrounds might influence the way they understand, interpret and evaluate a text.",
+     "Critical thinking skills are demonstrated by identifying the differences between explicit and implicit messages in texts.",
+     "Authors' use of stylistic devices, diction/sign production, phrasing and design features to help communicate ideas and to achieve particular effects are analysed and evaluated.",
+     "Perceived ambiguities, nuances and complexities within the text are interpreted.",
+     "Values, attitudes and beliefs embedded in texts are analysed."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Knowledge of elements of the short story/folklore/short essays/signed narratives is used to understand, interpret and evaluate examples of the genre.",
+     "Knowledge of the elements of the novel/signed narrative are used to understand, interpret and evaluate examples of the genre.",
+     "Knowledge of the elements of poetry is used to understand, interpret and evaluate examples of the genre.",
+     "Knowledge of elements of drama is used to understand interpret and evaluate examples of the genre.",
+     "Knowledge of elements of the film and/or TV feature/serial/soap opera is used to understand, interpret and evaluate examples of the genre."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "SO4-AC5",
+     "SO4-AC6",
+     "CCFO4"
+    ],
+    "ticks": [
+     "An understanding of the elements of a wide variety of literary texts is demonstrated through various writing/signing options.",
+     "A judgement is advanced demonstrating a comprehensive grasp of the significant ideas of works or passages.",
+     "Literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and non-written forms and personal response is justified.",
+     "Own writing/signing is edited to improve grammar, style and content.",
+     "Sufficient significant evidence from a text to support opinions and judgements is presented.",
+     "Sources used in writing/signing are acknowledged and accurately recorded in format appropriate to the task or learning activity."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose",
+     "Communicate effectively about literature and the lessons to be learned from literary texts.",
+     "Use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields.",
+     "Understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition.",
+     "Contribute to the full development of oneself by discovering in literature ways of dealing with the human condition.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119461": {
+  "minutes": "A language task of about 1 hour based on hunting texts, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your written tasks before the day.",
+   "Read or listen to hunting texts the assessor gives (for example a hunting story, a client letter, a conservation article or a speech).",
+   "Complete the oral, reading or writing task live (for example a briefing, a client e-mail or a short review).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook tasks and drafts",
+   "A dictionary (paper or app)",
+   "The hunting texts you used, with their sources",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Your own work only: say which sources you used."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "A variety of listening/signing/reading/viewing strategies are used to extract meaning from texts.",
+     "Interpretations of texts and insights are supported with a range of reasons and facts relevant to the discussion.",
+     "Peer opinions are considered and own response confirmed or adapted as necessary."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "SO2-AC6",
+     "SO2-AC7",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Find clues in texts that reveal values, attitudes or beliefs of authors.",
+     "Analyse how readers'/audiences' different backgrounds might influence the way they understand a text.",
+     "Knowledge of elements of drama is used to understand and interpret examples of the genre.",
+     "Knowledge of elements of the short story/folklore/short essays/signed narrative is used to understand and interpret examples of the genre.",
+     "Knowledge of the elements of the novel/narration/story are used to understand and interpret examples of the genre.",
+     "Knowledge of the elements of poetry is used to understand and interpret examples of the genre.",
+     "Authors' techniques to help communicate ideas and to achieve particular effects are analysed."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "SO3-AC6",
+     "SO3-AC7",
+     "CCFO3"
+    ],
+    "ticks": [
+     "The way characters are revealed is analysed.",
+     "The plot is outlined and related to the theme.",
+     "Setting and background are described.",
+     "Personal interpretation of selected passages is given.",
+     "Relevant evidence from a text to support opinions and judgements is presented.",
+     "Literature is interpreted in imaginative ways, responding creatively to texts in a variety of written and/or non-written forms.",
+     "Own writing/signing is edited to improve grammar, style and content."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "CCFO4",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose",
+     "Collect, analyse, organise and synthesise information in order to critically evaluate literary texts.",
+     "Communicate effectively about literature and the lessons to be learned from literary texts.",
+     "Use science and technology effectively and critically by exploring the ethics of science and technology through literary texts about these fields.",
+     "Understand the world as a set of inter-related parts of a system by exploring the world through literature and learning the common characteristics of the human condition.",
+     "Contribute to the full development of oneself by discovering in literature ways of dealing with the human condition.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US119459": {
+  "minutes": "A language task of about 1 hour based on hunting texts, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your written tasks before the day.",
+   "Read or listen to hunting texts the assessor gives (for example a hunting story, a client letter, a conservation article or a speech).",
+   "Complete the oral, reading or writing task live (for example a briefing, a client e-mail or a short review).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook tasks and drafts",
+   "A dictionary (paper or app)",
+   "The hunting texts you used, with their sources",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Your own work only: say which sources you used."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Imaginative texts are convincing, and appropriate to the topic and purpose.",
+     "Expository/factual texts are convincing and well developed with respect to clearly articulated transactional purposes, using fully developed paragraphs and resulting in a unified text.",
+     "Writing/signing on personal interests is convincing in terms of issues and concerns addressed.",
+     "The narrative voice or register chosen is appropriate to context, purpose and audience."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Points in argument are logically and deliberately sequenced to build up to a convincing conclusion.",
+     "Devices are employed to create particular rhythmic or tonal effects.",
+     "Stylistic devices that enhance meaning are used effectively."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Text is checked for coherence, logical sequence and structure. Weaknesses and/or errors are identified and adjustments improve coherence and flow.",
+     "Information is rearranged in ways that promote interest in, and impact of, the text for a defined purpose, target audience and context.",
+     "Layout, spelling, punctuation, appropriate SASL structures (such as non-manual features) and syntax are checked for accuracy and readability. Major grammatical and linguistic errors are identified and changes made as required.",
+     "The completed text is checked against the purposes for writing/presenting to verify that these purposes have been satisfied."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use hunting texts: a client letter, a conservation article, a hunting story. Practise reading them aloud, summarising and writing a reply, and ask your mentor to check your work."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "CCFO4",
+     "CCFO5",
+     "CCFO6",
+     "CCFO7",
+     "CCFO8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the features and conventions of language and how to adapt them to context, audience and purpose",
+     "Collect, analyse, organise and critically evaluate information: fundamental to the process of growing language capability across language applications and fields of study.",
+     "Communicate effectively using visual, mathematical and/or language skills: in formal and informal communications in writing/signing.",
+     "Use science and technology effectively and critically: using technology to access and present texts.",
+     "Understand the world as a set of inter-related parts of a system: through using language to explore and express links, and exploring a global range of contexts and texts.",
+     "Contribute to the full development of oneself: by engaging with texts that stimulate awareness and development of life skills and the learning process.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US115409": {
+  "minutes": "A workplace task review of about 45 to 60 minutes, plus oral questions",
+  "clients": "Your assessor, with your supervisor or the outfitter where possible",
+  "day": [
+   "Upload your workplace tasks before the day (client details blacked out).",
+   "Explain how the departments or functions of the hunting business depend on each other.",
+   "Show the marketing, booking, budget, invoice or feedback records you completed.",
+   "Do a short live task (for example an invoice with VAT, or a short market questionnaire).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workplace tasks (price list, budget, invoices, marketing material, questionnaire)",
+   "A calculator",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Never show or upload real personal information of clients (POPIA, Act 4 of 2013); black it out."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "An explanation is given of the public relations function in an organisation.",
+     "An explanation is given of the marketing function in an organisation.",
+     "A comparison is made between the public relations and marketing functions.",
+     "An explanation is given of the ways in which public relations, communication and marketing integrate in support of strategic intent."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "CCFO2"
+    ],
+    "ticks": [
+     "An explanation is given of ways in which market attitudes can be measured.",
+     "A research tool is compiled to determine market attitude.",
+     "The recorded results of the research are summarised for analysis."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "An explanation is given of the objectives and elements of an effective promotion.",
+     "The target groups for a promotion are identified in terms of their relevance.",
+     "The media used to reach each target group is assessed to determine relevance and effectiveness."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "A description is given of the methods and activities involved in promoting a product / service / organisation.",
+     "The appropriate activities for a promotion are selected with reasons why they are most suited.",
+     "Administrative functions are carried out which support a promotion in accordance with organisational requirements."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "CCFO5",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the public relations and marketing environments; target markets",
+     "Communicating effectively using visual, mathematical and/or language skills in the modes of oral and/or written persuasion when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing administrative and support…",
+     "Using science and technology effectively and critically, showing responsibility towards the environment and health of others when: Assisting in determining market attitude.; Examining the effectiveness of promotions.; Performing administrative and support…",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US8553": {
+  "minutes": "A workplace task review of about 45 to 60 minutes, plus oral questions",
+  "clients": "Your assessor, with your supervisor or the outfitter where possible",
+  "day": [
+   "Upload your workplace tasks before the day (client details blacked out).",
+   "Explain how the departments or functions of the hunting business depend on each other.",
+   "Show the marketing, booking, budget, invoice or feedback records you completed.",
+   "Do a short live task (for example an invoice with VAT, or a short market questionnaire).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workplace tasks (price list, budget, invoices, marketing material, questionnaire)",
+   "A calculator",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Never show or upload real personal information of clients (POPIA, Act 4 of 2013); black it out."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Describe typical ways that departments in a business are inter-dependant to ensure sustainable profit.",
+     "Sales department dependant on marketing department; accounts dependant on administration."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO2",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Identify and locate the different facilities, departments and services of the organisation.",
+     "Conference facilities."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Describe products and services provided by the organisation."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Encourage and record feedback received from customers and initiate service improvement."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO5",
+     "CCFO5"
+    ],
+    "ticks": [
+     "Maintain confidentiality of sensitive information and documents to protect customers & the business.",
+     "Passports / ID documents; personal information of customers."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO6",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Understand and operate within given budgets."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO7",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Charge customers for services and process credit or cash sales in accordance with the accepted practice."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "SO8",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Issue invoices and receipts if necessary."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Use your own outfitter's price list, budget and marketing material. Practise an invoice with VAT and a short client questionnaire."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: typical departments in a business; different types of business (private company, public company, closed corporation, partnerships); different organisational structures; importance of Budgets; explain working aspects of the VAT system (paying VAT, receiving VAT and submitting returns to the Receiver of Revenue)",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246415": {
+  "minutes": "A planning presentation of about 45 minutes, a shooting test on the range, and a field session identifying dangerous game and habitats (about half a day in all)",
+  "clients": "Your assessor and a dangerous-game-licensed PH (backup)",
+  "day": [
+   "Present your dangerous game hunt plan: client needs, quarry, area, permits and laws, weapon and ammunition, risk and follow-up plan.",
+   "Shoot the marksmanship test with a dangerous game calibre under time pressure.",
+   "In the field, identify dangerous game, sign and habitats; explain the cover and food plants and how they change the plan.",
+   "Explain how a wounded animal behaves and what you do.",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your written dangerous game hunt plan, permits list and risk/follow-up plan",
+   "A dangerous game rifle (minimum calibre as the provincial regulations require) with solids and soft-points",
+   "Binoculars, field guides, first-aid kit with trauma dressings, radio and emergency numbers",
+   "Your firearm licence and LWEC learner ID"
+  ],
+  "safety": [
+   "Treat every firearm as loaded. Muzzle in a safe direction, finger off the trigger until you are on target and ready to shoot.",
+   "Chamber empty in the vehicle and in camp; load only on the professional hunter's instruction when the stalk starts; unload before getting back on the vehicle.",
+   "Positively identify the animal and know what is behind it: no shot without a safe backstop, never at a skyline or at water.",
+   "No alcohol or drugs before or during the hunt (the Firearms Control Act 60 of 2000 makes handling a firearm under the influence an offence).",
+   "Hunt only in legal hours and under a valid permit; the assessor stops the practical at once for any unsafe act.",
+   "Never approach dangerous game on foot without a licensed dangerous game PH as backup; keep the wind in your favour and an escape route in mind."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "The most important distinguishing characteristics of dangerous game species is identified.",
+     "The habitats of the dangerous wild animals within a conservation area is outlined an explained.",
+     "Dangerous wild animals are correctly identified in their natural habitats within a conservation area."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "CCFO2"
+    ],
+    "ticks": [
+     "The most important character traits and behaviours of dangerous wild animals are explained within the context of importance to the hunter.",
+     "An explanation is given of the ways in which dangerous wild animals interact with other species, as well as with other members of their own species.",
+     "A description is given of how the behaviours of dangerous wild animals are altered when they are wounded.",
+     "!The behavioural characteristics and interactions of dangerous and wounded wild animals are correctly interpreted, and the correct response is demonstrated by the professional hunter."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "The ways in which specific plant species are utilised by dangerous wild animals for the purpose of providing cover are explained.",
+     "The ways in which specific plant species are utilised by dangerous wild animals for purposes other than the provision of cover are described.",
+     "Knowledge of the utilisation of flora by dangerous wild animals are incorporated in the planning, preparation, conducting and conclusion of a dangerous game hunting experience."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "SO4-AC5",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of their requirements.",
+     "!A practical demonstration is given of marksmanship relevant to the intended dangerous game quarry.",
+     "A selection is made of a weapon and ammunition suited to the hunting of the intended dangerous game quarry.",
+     "A description is given of the locality in which the hunt is to take place, with special reference to its most important physical features.",
+     "A dangerous game hunt is planned and prepared to meet client needs and requirements to satisfaction."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Make a one-page checklist of every permit and law for a foreign client's hunt in your province, with the date you checked each.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "EEK9",
+     "CCFO5",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: legal requirements pertaining to dangerous game hunting; the contribution that dangerous game hunting makes to nature conservation; code of conduct; basic applied identification; age and sex classes; basic population characteristics (mortality, natality, reproduction classes/categories); visual condition assessment of dangerous animals; effect of climate and habitat on dangerous game; physical features of hunting terrain, behaviour, anatomy and ecology of range of dangerous game species",
+     "Inter-related systems: Special emphasis is placed on understanding the interaction between hunter and intended quarry, as well as the interaction between wild animals with their own and other species.",
+     "Responsible citizenship and self-development: Taking into account the overall context in which dangerous game hunting is practised.",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246420": {
+  "minutes": "A guided hunt of half a day to a full day with a client (or a role-playing client), plus oral questions (about 1 hour)",
+  "clients": "One real or role-playing client, with the outfitter's PH as backup",
+  "day": [
+   "Welcome and host the client; confirm the client's wishes, the quarry, the permit and the price list.",
+   "Brief the client on the hunt, safety, the rifle and shot placement; check the rifle on the range.",
+   "Lead the hunt: wind, approach, positive identification, trophy judging, shooting sticks, safe backstop, the shot.",
+   "Recover and field-dress the carcass, look after the trophy and dispose of offal as agreed with the landowner.",
+   "Conclude the hunt: register, trophy tag, accounts and tips by convention, client feedback; answer oral questions; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your hunt plan and risk assessment (uploaded, and on your phone)",
+   "Your firearm licence (or competency and permission to use the outfitter's rifle) and the hunting permits for the quarry",
+   "Rifle, correct ammunition, binoculars, knife, rangefinder and shooting sticks, all checked",
+   "A first-aid kit, water, and a charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the farm owner)",
+   "Clothes for the bush in neutral colours, hat, sunscreen, closed boots",
+   "The client feedback link or QR code from the portal",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Treat every firearm as loaded. Muzzle in a safe direction, finger off the trigger until you are on target and ready to shoot.",
+   "Chamber empty in the vehicle and in camp; load only on the professional hunter's instruction when the stalk starts; unload before getting back on the vehicle.",
+   "Positively identify the animal and know what is behind it: no shot without a safe backstop, never at a skyline or at water.",
+   "No alcohol or drugs before or during the hunt (the Firearms Control Act 60 of 2000 makes handling a firearm under the influence an offence).",
+   "Hunt only in legal hours and under a valid permit; the assessor stops the practical at once for any unsafe act."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "SO1-AC4",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Relevant sections of applicable legislation and regulations are detailed in a manner that reflects understanding of legislative requirements.",
+     "!A practical demonstration is given of marksmanship relevant to the intended quarry.",
+     "A selection is made of a weapon and ammunition suited to the hunting of the intended quarry.",
+     "A description is given of the locality in which the hunt is to take place, with special reference to its most important physical features."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "An outline is provided of the behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt.",
+     "An identification is made of the intended quarry as per the provided information.",
+     "An explanation is given of methods suited to the pursuit of the intended quarry.",
+     "Measures are identified, explained and implemented to minimise the environmental impact of the planned hunt.",
+     "Rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are adhered to in the execution of a recreational hunting experience."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "SO3-AC4",
+     "CCFO3"
+    ],
+    "ticks": [
+     "An indication is given of the vital areas of the anatomy of the quarry.",
+     "!A practical demonstration is provided of the accuracy with which vital areas are hit.",
+     "!A wounded animal (if applicable) is despatched swiftly and humanely in a manner reflecting sound ethical principles.",
+     "!Steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "SO4-AC4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "!Carcass recovery is carried out with due regard to hygiene, local protocols and relevant legal requirements.",
+     "A description is provided of the steps involved to field dress the carcass for its intended use.",
+     "!The carcass is skinned and the offal appropriately disposed of in terms of conventions or agreements with the landowner.",
+     "Trophy management is carried out with due regard to the physical condition of the carcass, the preservation of the environment and legal requirements."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed."
+   },
+   {
+    "codes": [
+     "SO5-AC1",
+     "SO5-AC2",
+     "SO5-AC3",
+     "CCFO5"
+    ],
+    "ticks": [
+     "Post-hunt protocol is observed with regard to the settlement of accounts and the payment of tips, as agreed or as required by convention.",
+     "An outline is provided of post-hunt administrative requirements that relate to necessary clerical duties.",
+     "!Steps are taken to ensure overall post-hunt safety."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO6-AC1",
+     "SO6-AC2",
+     "SO6-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "!A brief history is provided of the activity of hunting to demonstrate the context(s) in which it has been practised.",
+     "The impact of hunting activities on the environment is discussed with special reference to nature conservation and the ecology of the area in which recreational hunting is practised.",
+     "A description is given of the way in which the historical background (AC 6.1), relevant ethical principles and the potential impact on the environment and ecology (AC 6.2) inform the planning of a recreational hunting experience."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Prepare a two-minute talk on the history of hunting in South Africa and how hunting supports conservation on your hunting area, and link it to your hunt plan."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: legal requirements pertaining to game and game bird hunting; the contribution that hunting makes to nature conservation; code of conduct; historical, environmental and ecological context of hunting; physical features of hunting terrain, behaviour, anatomy and ecology of range of hunted species; shot placement; carcass recovery, field dressing and trophy management; protocols, administration and safety measures pertaining to the post-hunt phase",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US246417": {
+  "minutes": "A dangerous game hunt (or a full simulated pursuit with a role-playing client) of about a day, plus oral questions",
+  "clients": "One client (real or role-playing), a licensed dangerous game PH as backup, trackers",
+  "day": [
+   "Agree the quarry and selection criteria with the client.",
+   "Brief the party, the trackers and the backup PH (positions, signals, follow-up).",
+   "Track and approach the quarry: wind, cover, age and sex selection, safe backstop.",
+   "Show the vital areas and shoot (or simulate) the shot; plan and lead the follow-up of a wounded animal safely.",
+   "Judge the success of the hunt with the client; answer oral questions; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your hunt plan and risk assessment (uploaded, and on your phone)",
+   "Your firearm licence (or competency and permission to use the outfitter's rifle) and the hunting permits for the quarry",
+   "Rifle, correct ammunition, binoculars, knife, rangefinder and shooting sticks, all checked",
+   "A first-aid kit, water, and a charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the farm owner)",
+   "Clothes for the bush in neutral colours, hat, sunscreen, closed boots",
+   "The client feedback link or QR code from the portal",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Treat every firearm as loaded. Muzzle in a safe direction, finger off the trigger until you are on target and ready to shoot.",
+   "Chamber empty in the vehicle and in camp; load only on the professional hunter's instruction when the stalk starts; unload before getting back on the vehicle.",
+   "Positively identify the animal and know what is behind it: no shot without a safe backstop, never at a skyline or at water.",
+   "No alcohol or drugs before or during the hunt (the Firearms Control Act 60 of 2000 makes handling a firearm under the influence an offence).",
+   "Hunt only in legal hours and under a valid permit; the assessor stops the practical at once for any unsafe act.",
+   "A wounded dangerous animal is followed up only with the backup PH, in single file, rifles ready, never into thick cover without a plan."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1",
+     "SO1-AC2",
+     "SO1-AC3",
+     "CCFO1"
+    ],
+    "ticks": [
+     "The wishes of the client are determined in respect of the dangerous game quarry to be hunted.",
+     "The client's wishes are factored into the planning of a guided dangerous game hunting experience.",
+     "Appropriate selectivity is practiced by applying relevant criteria."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "SO2-AC3",
+     "SO2-AC4",
+     "SO2-AC5",
+     "CCFO2"
+    ],
+    "ticks": [
+     "An outline is provided of the appropriate weapon and ammunition, behaviour, anatomy and the ecology of the intended quarry, reflecting an ability to interpret this information to the requirements of the hunt.",
+     "The suitable quarry is identified according to the provided variables.",
+     "An explanation is given of methods suited to the pursuit of the intended quarry.",
+     "Relevant measures are implemented in order to minimise the environmental impact of the hunt.",
+     "Rules governing permissible hunting hours and the prohibition on the consumption of alcoholic beverages are applied."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Go out with a licensed dangerous game PH as often as you can. Write a debrief of every approach: wind, cover, behaviour and what you would do differently.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC2",
+     "SO3-AC3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "An indication of the vital areas of the anatomy of the quarry is provided.",
+     "!A practical demonstration is provided of the accuracy with which vital areas are hit.",
+     "!Steps are taken to ensure that there are no humans (or other animal life) within range behind the chosen quarry, with due regard to avoiding deaths or injuries due to ricochets and deflections."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Do at least two practice hunts with your mentor as the client. Ask them to tell you every point you missed.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO4-AC1",
+     "SO4-AC2",
+     "SO4-AC3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Self-assessment is conducted to determine the degree of success achieved in the selection, pursuit and dispatch of a dangerous game quarry.",
+     "The degree of client satisfaction achieved during the dangerous game hunt is evaluated.",
+     "Suggestions are offered for the improvement of future guided dangerous game hunting experiences."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Judge animals at every chance and check your estimate after the shot. Measure real trophies with your mentor by both methods."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4",
+     "EEK5",
+     "EEK6",
+     "EEK7",
+     "EEK8",
+     "CCFO5",
+     "CCFO6"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: legal requirements pertaining to dangerous game hunting; hunting Code of conduct; basic applied identification of animals; age and sex classes; basic population characteristics (mortality, natality, reproduction classes/categories); visual condition assessment of dangerous animals; effect of climate and habitat on dangerous game; physical features of hunting terrain, behaviour, anatomy and ecology of range of dangerous game species",
+     "Inter-relatedness of systems (special emphasis is placed on understanding the interaction between hunter and intended quarry, as well as the interaction between wild animals with their own and other species).",
+     "Responsible citizenship (taking into account the overall context in which dangerous game hunting is practised).",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US9242": {
+  "minutes": "A presentation of about 20 minutes and a discussion, plus oral questions",
+  "clients": "Your assessor",
+  "day": [
+   "Upload your workbook tasks before the day.",
+   "Describe disabilities common in South Africa and their causes.",
+   "Explain the philosophy behind SA disability policy and law.",
+   "Reflect on practices in your workplace and say how you would adapt management and supervision (for example for a client or staff member with a disability on a hunt).",
+   "Answer oral questions; get verbal feedback; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your workbook and the policies you used",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Use respectful language; no personal medical details of real people."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1",
+     "CCFO1"
+    ],
+    "ticks": [
+     "A wide spectrum of physical & intellectual disabilities in South Africa are identified.",
+     "Definition includes naming the disabilities.",
+     "Definition includes outlining the physical/intellectual, social, psychological and professional implications for people with disability."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+   },
+   {
+    "codes": [
+     "SO2",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Describe the causes of the physical and intellectual disability.",
+     "Causes include the social and economic factors contributing to the prevalence of the disability in South Africa."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+   },
+   {
+    "codes": [
+     "SO3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Identify the philosophy underpinning South African policy and legislation.",
+     "The philosophy refers to the underlying values and principles."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+   },
+   {
+    "codes": [
+     "SO4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Reflect on typical practices in South African workplaces.",
+     "Practices in the workplace are described.",
+     "The challenges presented by working with workers who have special needs are identified.",
+     "Own values and beliefs in relation to these challenges are outlined."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+   },
+   {
+    "codes": [
+     "SO5",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Describe the implications for management and supervision.",
+     "Possible issues and choices are reviewed.",
+     "Adaptations to management and supervision practices are explained."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Read the Employment Equity Act and the White Paper on the Rights of Persons with Disabilities, and write how a hunt could be adapted for a client with a disability."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: the physical/intellectual, social, psychological and professional features of a wide spectrum of physical and intellectual disabilities prevalent in South Africa; the philosophy underpinning legislative and policy requirements relating to disability in South Africa; the implications for management and supervision in the workplace of working with workers who have special needs",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US8665": {
+  "minutes": "Observation of you leading a team task (about 1 hour) and a team review (about 30 minutes), plus oral questions",
+  "clients": "Your team (trackers, skinners or fellow learners)",
+  "day": [
+   "Plan a task with the team and agree roles and responsibilities.",
+   "Lead the team through the task while the assessor observes.",
+   "Explain two theories on factors affecting teams and two on organisational structure, with examples from your team.",
+   "Lead the team in reviewing how well it worked; answer oral questions; both sign on the assessor's phone."
+  ],
+  "bring": [
+   "Your team plan and roles list",
+   "Your workbook (team theories)",
+   "A team review form",
+   "Your LWEC learner ID"
+  ],
+  "safety": [
+   "Plan the task safely; nobody does work they are not trained for."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Identify the structure and purpose of a wide range of teams across a wide range of workplaces and learning environments.",
+     "Structure includes team organisation, working dynamics and culture."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+   },
+   {
+    "codes": [
+     "SO2",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Lead a team in planning and carrying out the roles and responsibilities required to work in a team in the workplace and learning environment."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+   },
+   {
+    "codes": [
+     "SO3",
+     "CCFO3"
+    ],
+    "ticks": [
+     "Ability to describe and explain factors affecting particular teams.",
+     "Evaluate two theories in terms of their ability to describe and explain factors affecting particular teams."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+   },
+   {
+    "codes": [
+     "SO4",
+     "CCFO4"
+    ],
+    "ticks": [
+     "Ability to describe and explain the influence of organisational structure on team members & teams.",
+     "Evaluate two theories in terms of their ability to describe and explain the influence of organisational structure on team members and teams."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+   },
+   {
+    "codes": [
+     "SO5",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Lead a team in reviewing the effectiveness of the team and the individual's participation in the team within workplace and learning environments."
+    ],
+    "prep": "Practise every point in this row until you can do it without help. Lead your hunting crew or study group on a real task, then hold a short review and write down what you learned."
+   },
+   {
+    "codes": [
+     "EEK1",
+     "EEK2",
+     "EEK3",
+     "EEK4"
+    ],
+    "ticks": [
+     "Shows the knowledge underpinning the work: structure and functions of a wide variety of teams in a wide variety of workplaces and learning environments; at least two established theories dealing with factors influencing teamwork; how to lead a team in evaluating team effectiveness of the role of individuals in a team; at least two theories of the influences which of social structure on individual and team performance",
+     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    ],
+    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
    }
   ]
  }
