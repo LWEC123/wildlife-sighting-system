@@ -436,7 +436,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <p class="note">Type each student's name on its own line and press <b>Create codes</b>. Give each student their own code (or print the slips). A student creates their account with their code, or enters it after signing in with their Logbook account. Each code works once, for one student.</p>
     <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, or the Culture Site Guide NQF 2 or NQF 4 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
     <label>Programme for these codes</label>
-    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option></select>
+    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option></select>
     <label>Student names (one per line)</label>
     <textarea id="newNames" placeholder="Full name&#10;Full name"></textarea>
     <div class="btnrow"><button class="btn" onclick="createCodes()">Create codes</button><button class="btn ghost small" onclick="printSlips()">🖨️ Print slips for unused codes</button></div>
@@ -614,9 +614,15 @@ const PROGS = {
     courses:['us8478c','us8438']},
   CSG4:{name:'Skills programme: Culture Site Guide, NQF 4 (CATHSSETA TG/CULTSITEGD/4/0031)', short:'Culture Site Guide NQF 4 (TG/CULTSITEGD/4/0031)', nqf:4,
     poe:'Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)', saqa:'CATHSSETA skills programme TG/CULTSITEGD/4/0031', label:'Culture Site Guide L4',
-    courses:['us335802','us246740','us335801','us255914','us335803','us119869','us119877','us119870']}
+    courses:['us335802','us246740','us335801','us255914','us335803','us119869','us119877','us119870']},
+  // QCTO occupational skills programme (3 Dec 2026): one portal course 'us900026' holds the eight
+  // curriculum modules in the curriculum's sequence (M01 KM-01, M02 KM-02, M03 PM-01, M04 KM-04,
+  // M05 PM-02, M06 KM-03, M07 KM-05, M08 PM-03). The FISA is written supervised, not on the portal.
+  NVC:{name:'Skills programme: New Venture Creation, NQF 2 (QCTO curriculum 900026-000-01-00)', short:'New Venture Creation NQF 2 (QCTO 900026-000-01-00)', nqf:2,
+    poe:'New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)', saqa:'QCTO skills programme curriculum 900026-000-01-00', label:'New Venture Creation',
+    courses:['us900026']}
 };
-const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438'];
+const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
@@ -658,6 +664,8 @@ const US_LIST = [
   {id:'US262305', label:'US 262305: Plan and implement minimum environmental impact practices'},
   {id:'US119869', label:'US 119869: Iron Age archaeology'},
   {id:'US119870', label:'US 119870: Research an archaeological site'},
+  // Not a unit standard: the QCTO New Venture Creation curriculum (programme NVC). Course id us900026.
+  {id:'SP900026', label:'New Venture Creation (QCTO curriculum 900026-000-01-00, 32 credits)', short:'NVC 900026'},
   {id:'US119877', label:'US 119877: Demonstrate knowledge of Stone Age archaeology'},
   {id:'US8518',   label:'US 8518: Track animals and spoor'},
   {id:'US119472', label:'US 119472: Fundamental: accommodate audience and context needs in oral communication'},
@@ -2116,7 +2124,7 @@ async function endSession(){ flushVideo(); if(sessRef){ try{ await updateDoc(ses
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ pauseAll(); flushVideo(); } else lastAct=Date.now(); });
 
 /* ---------- evidence file ---------- */
-function usLabel(id){ if(id==='ADMIN') return 'Admin documents (programme)'; const u=US_LIST.find(x=>x.id===id); return u? u.label : 'US '+String(id).replace(/^US/,''); }
+function usLabel(id){ if(id==='ADMIN') return 'Admin documents (programme)'; const u=US_LIST.find(x=>x.id===id||(x.short&&'US'+x.id.replace(/^\D+/,'')===id)); return u? u.label : 'US '+String(id).replace(/^US/,''); }
 function fileIcon(t){ t=t||''; return t.startsWith('image/')?'🖼️': t.startsWith('video/')?'🎬': t.startsWith('audio/')?'🎙️': /presentation|powerpoint/.test(t)?'🖥️': /pdf/.test(t)?'📄': '📎'; }
 const EXT_TYPES={ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',mov:'video/quicktime',mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',opus:'audio/ogg',wav:'audio/wav',aac:'audio/aac',m4v:'video/mp4'};
@@ -2169,7 +2177,7 @@ function evGrouped(list, staff){
     +groups[us].sort((a,b)=>ms(b.at)-ms(a.at)).map(e=>evCard(e,staff)).join('')).join('');
 }
 function usOptions(withOther, uid){ const p=isMentor&&!uid? null : progFor(uid||(me&&me.uid));
-  return US_LIST.filter(u=>!p || progAllows(p, 'us'+u.id.slice(2).toLowerCase())).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
+  return US_LIST.filter(u=>!p || progAllows(p, 'us'+u.id.replace(/^\D+/,'').toLowerCase())).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
 function renderMyEvidence(){
   const sel=$('ev_us'), pg=progOf(enrol);
   if(!sel.options.length || sel.dataset.p!==pg){ sel.innerHTML=usOptions(true); sel.dataset.p=pg; }
@@ -2284,7 +2292,7 @@ const US_COLOURS={ us335815:'#1f6b3f', us335802:'#8a3b12', us335799:'#1b5e8a', u
   us246740:'#6e5200', us255914:'#a8271b', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417' };
 const US_SPARE=['#5b3a7a','#7a2e2e','#245e5e','#3d4f8a','#80460f'];
 function usColour(cid){ cid=String(cid||'').toLowerCase(); if(US_COLOURS[cid]) return US_COLOURS[cid]; let h=0; for(const ch of cid) h=(h*31+ch.charCodeAt(0))>>>0; return US_SPARE[h%US_SPARE.length]; }
-function usNum(cid){ return 'US '+String(cid||'').replace(/^us/i,''); }
+function usNum(cid){ const u=US_LIST.find(x=>x.short && 'us'+x.id.replace(/^\D+/,'').toLowerCase()===cid); return u? u.short : 'US '+String(cid||'').replace(/^us/i,''); }
 function usPill(cid){ return '<span class="uspill" style="background:'+usColour(cid)+'">'+esc(usNum(cid))+'</span>'; }
 function paintCourse(){
   if(!CID) return;
@@ -3200,7 +3208,7 @@ window.addCourse = async ()=>{
   let code=$('nu_us').value;
   if(!code){ toast('Choose the unit standard first.'); return; }
   if(code==='OTHER'){ const n=val('nu_num').replace(/\D/g,''); if(n.length<5){ toast('Type the unit standard number.'); return; } code='US'+n; }
-  const cid='us'+code.slice(2).toLowerCase(), title=val('nu_title')||('US '+code.slice(2)), n=Math.max(1,Math.min(40,parseInt(val('nu_n'),10)||10));
+  const cid='us'+code.replace(/^\D+/,'').toLowerCase(), title=val('nu_title')||('US '+code.slice(2)), n=Math.max(1,Math.min(40,parseInt(val('nu_n'),10)||10));
   if(courses[cid]||cid===PK){ toast('That unit standard is already added.'); return; }
   const i=US_LIST.findIndex(u=>u.id===code);
   try{
@@ -3319,7 +3327,7 @@ async function bulkRun(files, auto, relOf){
     const k=hit[1], r=bulkRank(k,name); if(!r) return;
     if(k==='sheet' && !/learner/i.test(rel)){ skipped.push(name); return; }
     let m;
-    if(k==='guide'){ if(!/learner/i.test(name)) return; m='all'; }
+    if(k==='guide'){ if(!/learner/i.test(name)) return; const gm=name.match(/^M(\d{2})([A-J])?(?=[_ .-])/i); m= gm? 'm'+gm[1]+(gm[2]||'').toLowerCase() : 'all'; if(m!=='all' && !setupMids(CID).includes(m)) return; }
     else { const mm=name.match(/^M(\d{2})([A-J])?(?=[_ .-])/i); if(!mm) return; m='m'+mm[1]+(mm[2]||'').toLowerCase(); if(!setupMids(CID).includes(m)) return; }
     const key=m+'|'+k; if(!best[key] || r>best[key].r) best[key]={f,m,k,r};
   });
