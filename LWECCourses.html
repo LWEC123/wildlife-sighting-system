@@ -2379,14 +2379,15 @@ function renderMonitorAll(){
   ].concat(Object.keys(PROGS).filter(p=>progs[p]).map(p=>[progs[p], esc(PROGS[p].label)])).map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
   $('classGrid').hidden=true;
   if(!rows.length){ $('monTable').innerHTML= S.enrol.length? '<tr><td class="note">No students on '+esc(progLabel())+' yet. Choose <b>All programmes</b> above to see everyone.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
-  $('monTable').innerHTML='<tr><th>Student</th><th>Programme</th><th>Last on</th><th>Busy with (latest)</th><th>Progress per unit standard</th><th>This week (all courses)</th><th>Total time (all courses)</th><th>Sessions (all, 90 days)</th></tr>'
+  $('monTable').innerHTML='<tr><th>Student</th><th>Programme</th><th>Last on</th><th>Busy with (latest)</th><th>Progress per unit standard</th><th>This week (all courses)</th><th>Total time (all courses)</th><th>Sessions (all, 90 days)</th><th>Workplace logbook</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStuAll(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td class="sm">'+esc(PROGS[progOf(r.e)].label)+'</td>'
       +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
       +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.x.lastSeen)+'</td>'
       +'<td>'+allProg(r.e)+'</td>'
-      +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td></tr>').join('');
+      +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td><td data-logc="'+r.e.uid+'" onclick="event.stopPropagation()"><span class="sm">…</span></td></tr>').join('');
+  logFill();
   if(curStu) openStu(curStu, true);
 }
 // From the All view, open the student on the unit standard they worked on last (or their first one).
@@ -5153,8 +5154,9 @@ function oralMemo(r){
 window.addOralRow = ()=>{ const i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{},false)); };
 function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value}; if(r.q||r.a) rows.push(r); } return {rows}; }
 async function logEntries(uid){ try{ const s=await getDocs(query(collection(db,'entries'), where('uid','==',uid))); return s.docs.map(d=>d.data()); }catch(e){ console.warn('entries',e); return null; } }
+function isGuided(e){ return (e.kind==='day' && /Guest-facing/i.test(e.type||'')) || (e.kind==='walk' && /lead/i.test(e.role||'')); }
 function logCount(list){
-  const guided=list.filter(e=>e.signed && ((e.kind==='day' && /Guest-facing/i.test(e.type||'')) || (e.kind==='walk' && /lead/i.test(e.role||''))));
+  const guided=list.filter(e=>e.signed && isGuided(e));
   return {all:list.length, signed:list.filter(e=>e.signed).length, guided:guided.length, hours:guided.reduce((a,e)=>a+(+e.hours||0),0), rows:guided.sort((a,b)=>String(a.date).localeCompare(String(b.date)))};
 }
 async function logHtml(v, ro, uid){
@@ -5167,6 +5169,39 @@ async function logHtml(v, ro, uid){
     +'<label>Requirement met?</label><select id="lg-r"'+(ro?' disabled':'')+'><option value=""></option>'+['C','NYC'].map(o=>'<option'+(v.res===o?' selected':'')+'>'+o+'</option>').join('')+'</select>'
     +'<label>Assessor comment</label><textarea id="lg-c"'+(ro?' disabled':'')+'>'+esc(v.comment||'')+'</textarea>';
 }
+/* Printable workplace logbook for the PoE PDF (Zeriah, 2 Dec 2026: "Do we have logbooks in place?").
+   Every field day and trail walk the learner logged in the Field Logbook, in date order, with what
+   they did, whether it counts toward the guiding requirement and the mentor's signature and date,
+   plus the wildlife encounters. Unsigned entries are printed as "awaiting mentor signature" so the
+   page shows the true state; only mentor-signed guided activities count toward the requirement. */
+function logSig(en){
+  if(!en.signed) return '<i>Awaiting mentor signature</i>';
+  return (en.signed.png?'<img src="'+esc(en.signed.png)+'" style="height:22px;vertical-align:middle;"> ':'')+esc(en.signed.name||'')+(en.signed.at?'<br><span style="font-size:8pt;">'+fmtD(en.signed.at)+'</span>':'');
+}
+function logPoeHtml(U, ent){
+  let b='<p style="font-size:9.5pt;"><b>Requirement:</b> '+esc(U.logRule)+'</p>';
+  if(!ent) return b+'<p class="prnote">The Field Logbook could not be read.</p>';
+  const c=logCount(ent), byDate=(a,z)=>String(a.date||'').localeCompare(String(z.date||''));
+  const act=ent.filter(e=>e.kind==='day'||e.kind==='walk').sort(byDate), enc=ent.filter(e=>e.kind==='enc').sort(byDate);
+  const met=c.guided>=5 && c.hours>=15;
+  b+='<table class="pr"><tr><th style="width:50%">Mentor-signed guided activities</th><td><b>'+c.guided+'</b> (at least 5 needed)</td></tr>'
+    +'<tr><th>Hours of mentor-signed guiding</th><td><b>'+c.hours+'</b> (at least 15 needed)</td></tr>'
+    +'<tr><th>Field days and trail walks logged</th><td>'+act.length+' ('+act.filter(e=>e.signed).length+' signed by a mentor)</td></tr>'
+    +'<tr><th>Wildlife encounters logged</th><td>'+enc.length+' ('+enc.filter(e=>e.signed).length+' signed by a mentor)</td></tr>'
+    +'<tr><th>Guiding requirement on the logbook</th><td><b>'+(met?'Met':'Not met yet')+'</b> (the assessor decides below)</td></tr></table>';
+  b+='<h3>Field days and trail walks</h3>'+(act.length? '<table class="pr"><tr><th>Date</th><th>Activity</th><th>Hours</th><th>Place</th><th>What the learner did</th><th>Counts as guiding</th><th>Mentor signature</th></tr>'
+    +act.map(en=>'<tr><td>'+esc(en.date||'')+'</td><td>'+esc(en.kind==='day'? (en.type||'Field day') : 'Trail walk: '+(en.role||''))+'</td><td>'+esc(en.hours||'')+'</td><td>'+esc(en.loc||en.area||'')+'</td><td style="white-space:pre-wrap;font-size:8.5pt;">'+esc(String(en.notes||'').slice(0,400))+'</td><td>'+(isGuided(en)?(en.signed?'Yes':'Yes, once signed'):'No')+'</td><td>'+logSig(en)+'</td></tr>').join('')+'</table>'
+    : '<p class="prnote">No field days or trail walks logged yet.</p>');
+  if(enc.length) b+='<h3>Wildlife encounters</h3><table class="pr"><tr><th>Date</th><th>Species</th><th>Group</th><th>What happened</th><th>Mentor signature</th></tr>'
+    +enc.map(en=>'<tr><td>'+esc(en.date||'')+(en.time?' '+esc(en.time):'')+'</td><td>'+esc(en.species||'')+'</td><td>'+esc(en.cat||'')+'</td><td style="font-size:8.5pt;">'+esc([en.beh,en.act].filter(Boolean).join(' · ').slice(0,200))+'</td><td>'+logSig(en)+'</td></tr>').join('')+'</table>';
+  return b+'<p style="font-size:8.5pt;margin-top:2mm;">Printed from the LWEC Field Logbook. Each entry was written by the learner on the day; the mentor signed it on their own account in the Field Logbook, with the date recorded.</p>';
+}
+// "Workplace logbook" column on Student monitor > All students: mentor-signed guided activities per learner.
+const LOGC={};
+async function logCountFor(uid){ const c=LOGC[uid]; if(c && Date.now()-c.t<300000) return c.v; const l=await logEntries(uid); const v=l? logCount(l) : null; LOGC[uid]={t:Date.now(), v}; return v; }
+function logPill(v){ if(!v) return '<span class="sm">Could not read</span>'; const ok=v.guided>=5 && v.hours>=15;
+  return '<span class="pill '+(ok?'live':v.guided?'wait':'bad')+'">'+v.guided+' of 5 guided · '+v.hours+' of 15 h</span><div class="sm">'+v.signed+' of '+v.all+' entries signed</div>'; }
+function logFill(){ document.querySelectorAll('[data-logc]').forEach(async el=>{ const v=await logCountFor(el.dataset.logc); if(el.isConnected) el.innerHTML=logPill(v); }); }
 function readLog(){ return {res:$('lg-r').value, comment:$('lg-c').value.trim(), snap:(PF&&PF.logSnap)||null}; }
 function repHtml(v, ro){
   const u=poeUnit(), ctx=SP.ctx||stuCtx(); v=v||{}; const it=v.items||{}, d=ro?' disabled':'';
@@ -5398,9 +5433,8 @@ window.printPoE = async uid=>{
       +'<p style="font-size:9.5pt;margin-top:2mm;"><b>Overall comment:</b> '+esc(ob.comment||'')+'<br><b>Practical outcome:</b> '+esc(ob.outcome||'')+'</p>'+sigHtml(A.obs.sig,'NOT SIGNED'); }
     else c5+='<p class="prnote">Not observed yet.</p>';
     h+=prPage('5. Integrated final practical', sub, c5);
-    const lg=(A.log||{}).v, ent=await logEntries(uid), lc=ent? logCount(ent) : null;
-    h+=prPage('5. Workplace logbook', sub, '<p style="font-size:9.5pt;"><b>Requirement:</b> '+esc(U.logRule)+'</p>'
-      +(lc? '<p style="font-size:9.5pt;">Field Logbook: '+lc.guided+' mentor-signed guided activities, '+lc.hours+' hours; '+lc.signed+' of '+lc.all+' entries signed.</p><table class="pr"><tr><th>Date</th><th>Activity</th><th>Hours</th><th>Place</th><th>Signed by mentor</th></tr>'+lc.rows.map(en=>'<tr><td>'+esc(en.date||'')+'</td><td>'+esc(en.type||en.role||en.kind)+'</td><td>'+esc(en.hours||'')+'</td><td>'+esc(en.loc||en.area||'')+'</td><td>'+(en.signed.png?'<img src="'+esc(en.signed.png)+'" style="height:22px;vertical-align:middle;"> ':'')+esc(en.signed.name||'')+'</td></tr>').join('')+'</table>' : '<p class="prnote">Field Logbook could not be read.</p>')
+    const lg=(A.log||{}).v, ent=await logEntries(uid);
+    h+=prPage('5. Workplace logbook', sub, logPoeHtml(U, ent)
       +'<h3>Assessor review</h3>'+(lg? '<p style="font-size:9.5pt;">Requirement met: <b>'+esc(lg.res||'')+'</b>. '+esc(lg.comment||'')+'</p>'+sigHtml(A.log.sig,'NOT SIGNED') : '<p class="prnote">Not reviewed yet.</p>'));
     ['mentor','client'].forEach(t=>{
       const fd=FB_FORMS[t], resp=SP.fb.filter(f=>f.type===t).flatMap(f=>SP.resp[f.id]||[]);
