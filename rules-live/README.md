@@ -11,6 +11,8 @@ does nothing the second time.
 - `deploy-culture-rules.sh`: adds the Culture Site Guide NQF 2 programme (CSG2: the culture
   version of US 8478, course us8478c, plus US 8438) and Culture Site Guide NQF 4
   (CSG4: 335802, 246740, 335801, 255914, 335803, 119869, 119870, 119877; all shared with 71549). Run after `deploy-programme-rules.sh`.
+- `deploy-nvc-rules.sh`: adds the New Venture Creation skills programme (NVC, QCTO curriculum
+  900026-000-01-00, portal course us900026). Run after `deploy-culture-rules.sh`.
 - `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
   emails and logged calls). See docs/student-reminders.md.
 - `deploy-modfb-rules.sh` + `modfb-firestore.part`: module feedback drafts (modfb, staff read only,
@@ -34,3 +36,7 @@ Programmes:
 Culture Site Guide NQF 2:
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-culture-rules.sh
+
+New Venture Creation (QCTO):
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-nvc-rules.sh
