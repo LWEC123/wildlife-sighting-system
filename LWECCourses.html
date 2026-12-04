@@ -1529,7 +1529,8 @@ function mediaErr(e){ return String(e&&e.message)==='no-access' ? "This file isn
 
 // View-only watermark: the college name only, faint. No viewer name, email or date (Zeriah, 4 Dec 2026).
 function wmText(){ return 'Limpopo Wildlife Eco College'; }
-function wmHTML(){ return '<div class="wm">'+esc(wmText())+'</div>'; }
+const COPY_LINE='© 2026 Limpopo Wildlife Eco College. All rights reserved. Not for copying or distribution.';
+function wmHTML(){ return '<div class="wm">'+esc(COPY_LINE)+'</div>'; }
 window.fullWrap = btn=>{
   const w=btn.parentElement;
   if(document.fullscreenElement){ document.exitFullscreen(); return; }
@@ -1540,14 +1541,22 @@ function videoHTML(src){
   return '<div class="vwrap" oncontextmenu="return false"><video controls controlsList="nodownload noplaybackrate nofullscreen noremoteplayback" disablePictureInPicture disableRemotePlayback preload="metadata" playsinline onloadedmetadata="if(this.videoWidth&&this.videoHeight)this.parentElement.style.setProperty(\'--ar\',this.videoWidth/this.videoHeight)" src="'+esc(src)+'"></video>'
     +wmHTML()+'<button class="fsbtn" type="button" onclick="fullWrap(this)" title="Full screen">⛶</button></div>';
 }
-function stamp(c){
-  const x=c.getContext('2d'), w=c.width, h=c.height, t=wmText();
-  x.save(); x.globalAlpha=.055; x.fillStyle='#1e3a2a'; x.textAlign='center';
-  x.font='600 '+Math.max(11,Math.round(w/52))+'px sans-serif';
+// Diagonal college-name watermark over the page (h = page height), then the copyright strip below it.
+function stamp(c, h){
+  const x=c.getContext('2d'), w=c.width, t=wmText(); h=h||c.height;
+  x.save(); x.beginPath(); x.rect(0,0,w,h); x.clip();
+  x.globalAlpha=.1; x.fillStyle='#1e3a2a'; x.textAlign='center';
+  x.font='bold '+Math.max(12,Math.round(w/46))+'px sans-serif';
   x.translate(w/2,h/2); x.rotate(-Math.atan2(h,w));
   const step=Math.max(60,Math.round(w/5)), span=Math.hypot(w,h)/2;
   for(let y=-span; y<span; y+=step) x.fillText(t, (y/step%2)*w*.08, y);
   x.restore();
+  if(c.height>h){
+    x.save(); x.fillStyle='#1e3a2a'; x.fillRect(0,h,w,c.height-h);
+    x.fillStyle='#f3ecd9'; x.textAlign='center'; x.textBaseline='middle';
+    x.font='600 '+Math.max(10,Math.round((c.height-h)*.42))+'px sans-serif';
+    x.fillText(COPY_LINE, w/2, h+(c.height-h)/2, w*.96); x.restore();
+  }
 }
 let pdfjsP=null;
 function loadPdfJs(){
@@ -1577,8 +1586,8 @@ async function showPdf(path, title, onOpen, noStore){
       const pg=await pdf.getPage(+d.dataset.n); if(tok!==viewTok) return;
       const v0=pg.getViewport({scale:1}), dpr=Math.min(2,window.devicePixelRatio||1), w=(d.clientWidth||800)*dpr;
       const vp=pg.getViewport({scale:w/v0.width}), c=document.createElement('canvas');
-      c.width=Math.round(vp.width); c.height=Math.round(vp.height); c.oncontextmenu=()=>false;
-      await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise; stamp(c);
+      const ph=Math.round(vp.height); c.width=Math.round(vp.width); c.height=ph+Math.max(18,Math.round(vp.width*.026)); c.oncontextmenu=()=>false;
+      await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise; stamp(c, ph);
       d.style.aspectRatio=''; d.appendChild(c);
     };
     if(viewIO) viewIO.disconnect();
