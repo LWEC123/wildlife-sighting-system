@@ -450,7 +450,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card">
     <h2>🛠️ Course setup</h2>
     <p class="note">Give each module a title and add each file. Students only ever receive the links of modules they've unlocked. <b>Never paste a link to an assessor memo here.</b></p>
-    <div class="callout"><b>Protected files:</b> anything uploaded here can only be opened by signed-in students of this qualification, inside the portal. Guides, presentations and tests must be <b>PDF</b> so students can view them without downloading (their email address is shown faintly across every page). Videos must be <b>.mp4</b> so watching is tracked. The learner answer sheet may be Word: students download it to fill in. Pasted links to other websites (OneDrive, YouTube) are not protected.</div>
+    <div class="callout"><b>Protected files:</b> anything uploaded here can only be opened by signed-in students of this qualification, inside the portal. Guides, presentations and tests must be <b>PDF</b> so students can view them without downloading (the college name is shown faintly across every page). Videos must be <b>.mp4</b> so watching is tracked. The learner answer sheet may be Word: students download it to fill in. Pasted links to other websites (OneDrive, YouTube) are not protected.</div>
     <div class="callout"><b>Fastest way:</b> click <b>📂 Upload the whole course folder</b> and choose the unit standard's folder (e.g. <i>US 335815 - Conduct a guided biome experience</i>) on your computer. The portal matches every guide, presentation, video, test and learner answer sheet to its module by the M01, M02… file names, uses the PDF versions in <i>06 Portal PDFs</i> where they exist, uploads them, and saves the course. Anything in an Assessor, CONF or memo folder, and the Facilitator and Assessor Guide, is skipped automatically.
       <div class="btnrow"><label class="btn secondary" id="bulkBtn" style="margin:0;cursor:pointer;">📂 Upload the whole course folder<span id="bulkBtnUs"></span><input type="file" id="bulkDir" webkitdirectory directory multiple hidden onchange="bulkUpload(this)"></label><span class="sm" id="bulkNote"></span></div>
       <div class="btnrow" style="margin-top:6px;"><label class="btn secondary" id="multiBtn" style="margin:0;cursor:pointer;">📚 Upload several unit standards at once<input type="file" id="multiDir" webkitdirectory directory multiple hidden onchange="multiPick(this)"></label><span class="sm">Choose the folder that holds the unit standard folders (e.g. <i>05 Training Material</i>). You can untick any you don't want, then each one is uploaded in turn.</span></div>
@@ -719,7 +719,7 @@ const AGREE_TEXT = [
   '1. Copyright. All learning material on this portal (learner guides, presentations, videos, tests and answer sheets) is the copyright of Limpopo Wildlife Eco College. I may use it only for my own studies on this programme, and only inside this portal.',
   '2. No copying or sharing. I will not download, copy, screen-record, photograph, print, upload, sell, share or pass on any of the material, in part or in full, to anyone, in any form.',
   '3. My account is personal. I will not share my password or my access code, or let anyone else use my account.',
-  '4. Personal watermark. I understand that my email address is shown on everything I view, so any copy can be traced back to me.',
+  '4. Watermark. I understand that the college name is shown on everything I view, and that the college records what I open, so any copy can be identified as LWEC material.',
   '5. My own work. The answers and evidence I hand in are my own work.',
   '6. Records. I agree that the college records my sign-ins, the time I spend, what I watch and what I hand in, to confirm my learning for my Portfolio of Evidence and for CATHSSETA. The college keeps this information safely and uses it only for my training and accreditation (POPIA).',
   '7. Marking. My assessor marks my tests and makes every decision on whether I am competent. To help with this, the college uses an AI tool (Claude, made by Anthropic) that reads the answers and answer sheets I hand in and suggests marks to my assessor. My work may be processed outside South Africa for this; Anthropic does not use it to train its AI and keeps it only for a limited time. The college uses it only for marking my work (POPIA).',
@@ -1527,8 +1527,8 @@ function getMedia(path, onProg, noStore){
 async function clearMedia(){ try{ await caches.delete(CACHE); }catch(e){} Object.keys(MEM).forEach(k=>{ URL.revokeObjectURL(MEM[k]); delete MEM[k]; }); }
 function mediaErr(e){ return String(e&&e.message)==='no-access' ? "This file isn't open to you. If you think it should be, ask your assessor." : 'The file could not be loaded ('+esc(e&&e.message||e)+'). Check your connection and try again.'; }
 
-// View-only watermark: the viewer's email (traces any copy) + LWEC. No name and no date (Zeriah, 4 Dec 2026).
-function wmText(){ return (me&&me.email||'')+' · LWEC'; }
+// View-only watermark: the college name only, faint. No viewer name, email or date (Zeriah, 4 Dec 2026).
+function wmText(){ return 'Limpopo Wildlife Eco College'; }
 function wmHTML(){ return '<div class="wm">'+esc(wmText())+'</div>'; }
 window.fullWrap = btn=>{
   const w=btn.parentElement;
@@ -1561,7 +1561,7 @@ function loadPdfJs(){
 let viewTok=0, viewIO=null, viewConf=false;
 async function showPdf(path, title, onOpen, noStore){
   const tok=++viewTok; $('viewer').hidden=false; document.body.style.overflow='hidden';
-  $('vTitle').textContent=title; $('vNote').textContent='View only · your email address is shown on every page';
+  $('vTitle').textContent=title; $('vNote').textContent='View only · LWEC watermark on every page';
   $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">Opening… <span id="vProg"></span><div class="bar"><i id="vBar" style="width:0%"></i></div></div>';
   try{
     const [lib,u]=await Promise.all([loadPdfJs(), getMedia(path,(g,t)=>{ const el=$('vProg'); if(el) el.textContent=t? Math.round(g/t*100)+'%' : fmtSize(g); const b=$('vBar'); if(b&&t) b.style.width=Math.round(g/t*100)+'%'; }, noStore)]);
@@ -1584,7 +1584,7 @@ async function showPdf(path, title, onOpen, noStore){
     if(viewIO) viewIO.disconnect();
     viewIO=new IntersectionObserver(en=>en.forEach(x=>{ if(x.isIntersecting) render(x.target).catch(e=>console.warn(e)); }), {root:body, rootMargin:'800px'});
     for(let i=1;i<=pdf.numPages;i++){ const d=document.createElement('div'); d.className='pg'; d.dataset.n=i; d.style.aspectRatio=vp1.width+'/'+vp1.height; body.appendChild(d); viewIO.observe(d); }
-    $('vNote').textContent=pdf.numPages+' page'+(pdf.numPages>1?'s':'')+' · view only · your email address is shown on every page';
+    $('vNote').textContent=pdf.numPages+' page'+(pdf.numPages>1?'s':'')+' · view only · LWEC watermark on every page';
   }catch(e){ console.warn(e); if(tok===viewTok) $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">'+mediaErr(e)+'</div>'; }
 }
 async function showVideo(path, title){
