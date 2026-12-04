@@ -1,0 +1,18 @@
+    // ---------- New material: review, sign-off and release (4 Dec 2026) ----------
+    // coursereview/<auto id>: a staff member's sign-off of a newly uploaded unit standard
+    // (kind 'signoff': decision 'approved' or 'changes', checklist, note, saved signature) and the
+    // release to students (kind 'release'). Written once by the signed-in staff member with the
+    // server's time, read by staff, never changed or deleted (CATHSSETA evidence).
+    match /coursereview/{id} {
+      allow read: if isCourseStaff();
+      allow create: if isCourseStaff()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.kind in ['signoff', 'release']
+        && request.resource.data.cid is string && request.resource.data.cid.matches('us[a-z0-9]+')
+        && (request.resource.data.kind == 'release' || request.resource.data.decision in ['approved', 'changes'])
+        && request.resource.data.get('note', '') is string && request.resource.data.get('note', '').size() <= 4000
+        && request.resource.data.get('png', '') is string && request.resource.data.get('png', '').size() < 120000
+        && request.resource.data.keys().hasOnly(['kind', 'cid', 'title', 'decision', 'checks', 'note', 'name', 'role', 'email', 'uid', 'png', 'at', 'opened', 'total', 'signoff']);
+      allow update, delete: if false;
+    }

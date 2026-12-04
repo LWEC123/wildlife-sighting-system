@@ -17,6 +17,8 @@ does nothing the second time.
   emails and logged calls). See docs/student-reminders.md.
 - `deploy-modfb-rules.sh` + `modfb-firestore.part`: module feedback drafts (modfb, staff read only,
   written by the Cloud Functions). See docs/module-feedback.md.
+- `deploy-review-rules.sh` + `review-firestore.part`: New material tab (coursereview: sign-offs of newly
+  uploaded unit standards and their release to students; create only, never changed or deleted).
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 
@@ -40,3 +42,7 @@ Culture Site Guide NQF 2:
 New Venture Creation (QCTO):
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-nvc-rules.sh
+
+New material review and sign-off:
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-review-rules.sh
