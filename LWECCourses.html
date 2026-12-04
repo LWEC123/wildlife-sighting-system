@@ -259,6 +259,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <button data-tab="tosign" id="navToSign" hidden>🖊️ To sign <span class="badge" id="signBadge" hidden></span></button>
   <button data-tab="codes" id="navCodes" hidden>🔑 Access codes</button>
   <button data-tab="setup" id="navSetup" hidden>🛠️ Course setup</button>
+  <button data-tab="review" id="navReview" hidden>🆕 New material <span class="badge" id="rvBadge" hidden></span></button>
   <button data-tab="staffres" id="navStaffRes" hidden>📚 Staff resources</button>
 </nav>
 
@@ -488,6 +489,27 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     </div>
     <div class="btnrow"><button class="btn secondary" onclick="addCourse()">Add unit standard</button></div>
     </details>
+  </div>
+</section>
+<!-- ================= STAFF: NEW MATERIAL (review, sign off, release) ================= -->
+<section id="tab-review" hidden>
+  <div class="card" id="rvListCard">
+    <h2>🆕 New material waiting for review</h2>
+    <p class="note">Unit standards that are uploaded but still <b>hidden from students</b>. Students cannot see anything on this page.</p>
+    <div class="callout"><b>How it works, in three steps:</b>
+      <ol style="margin:6px 0 0 18px;padding:0;">
+        <li><b>Open</b> a unit standard below and look at every module: learner guide, presentation, video, visual test, answer sheet and the online test with its answers.</li>
+        <li><b>Sign off</b>: tick the checks, write a short note and sign with your saved signature. Choose <i>Approved</i>, or <i>Changes needed</i> if something must be fixed first.</li>
+        <li><b>Release to students</b>: this button only works after an <i>Approved</i> sign-off. Until you click it, the unit standard stays hidden.</li>
+      </ol>
+      <span class="sm">Every sign-off and release is saved with the name, signature, date and time and can never be changed or deleted. Print it with <b>🖨️ Sign-off record</b> for the CATHSSETA file.</span></div>
+    <div id="rvList"><p class="note">Loading…</p></div>
+  </div>
+  <div id="rvBody"></div>
+  <div class="card" id="rvHistCard">
+    <h2>🧾 Sign-off and release history</h2>
+    <p class="note">Every sign-off and release on the portal, newest first.</p>
+    <div id="rvHist"></div>
   </div>
 </section>
 <!-- ================= STAFF: TO SIGN ================= -->
@@ -894,13 +916,13 @@ function listenCourses(){
   unsubs.push(onSnapshot(collection(db,'courses'), s=>{
     courses={}; s.docs.forEach(d=>courses[d.id]=d.data());
     if(CID) useCourse(CID);
-    if(isMentor){ firstProgFit(); fillStaffCourses(); renderMonitor(); renderMarking(); if(!$('tab-setup').hidden && !setupDirty) renderSetup(); }
+    if(isMentor){ firstProgFit(); fillStaffCourses(); renderMonitor(); renderMarking(); if(!$('tab-setup').hidden && !setupDirty) renderSetup(); renderReview(); }
     else { syncResults(); renderCourse(); }
   }, e=>console.warn('courses',e)));
 }
 
 /* ================= tabs ================= */
-const TABS=['course','evidence','monitor','marking','tosign','codes','setup','staffres'];
+const TABS=['course','evidence','monitor','marking','tosign','codes','setup','review','staffres'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -912,6 +934,7 @@ function showTab(t){
   if(isMentor && t==='monitor') renderMonitor();
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
+  if(t==='review') openReview();
   if(t==='tosign') renderToSign();
 }
 
@@ -1895,13 +1918,14 @@ window.importTests = async (inp, mid)=>{
   }
   if(out) out.innerHTML=msgs.join('<br>');
 };
-window.previewTest = async (mid)=>{
-  const ot=otOf(S.modules[mid]); if(!ot){ toast('No online test imported for this module yet.'); return; }
+window.previewTest = async (mid, cid, mods)=>{
+  cid=cid||CID; mods=mods||S.modules;
+  const ot=otOf(mods[mid]); if(!ot){ toast('No online test imported for this module yet.'); return; }
   $('viewer').hidden=false; document.body.style.overflow='hidden'; viewTok++;
-  $('vTitle').textContent=modTitle(mid)+' · online test (staff preview with answers)'; $('vNote').textContent='';
+  $('vTitle').textContent=modTitle(mid,cid)+' · online test (staff preview with answers)'; $('vNote').textContent='';
   let h='';
   for(const v of ot.vers){
-    const [p,k]=await Promise.all([getDoc(doc(db,'tests',CID+'_'+mid+'_'+v)), getDoc(doc(db,'testkeys',CID+'_'+mid+'_'+v))]);
+    const [p,k]=await Promise.all([getDoc(doc(db,'tests',cid+'_'+mid+'_'+v)), getDoc(doc(db,'testkeys',cid+'_'+mid+'_'+v))]);
     const P=p.data()||{questions:[]}, K=(k.data()||{}).keys||{};
     h+='<div class="card" style="max-width:900px;margin:0 auto 14px;"><h2>Version '+v+'</h2><p class="note">'+P.questions.length+' questions · '+P.questions.reduce((a,q)=>a+q.marks,0)+' marks'+(P.time?' · '+P.time+' minutes':' · no time limit')+'</p>'
       +P.questions.map(q=>'<div class="sub-entry"><b>'+q.n+'. ['+q.type+', '+q.marks+']</b> <span style="white-space:pre-wrap">'+esc(q.text)+'</span>'
@@ -2224,7 +2248,8 @@ function startStaff(){
   $('nav').hidden=false; ['navMonitor','navMarking','navCodes'].forEach(i=>$(i).hidden=false);
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
-  startToSign();
+  $('navReview').hidden = mentorLevel!=='full';
+  startToSign(); startReview();
   useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
   showTab('monitor');
   const a=assessor(); $('asName').value=a.name; $('asReg').value=a.reg;
@@ -2658,7 +2683,7 @@ async function openStaffRes(){
     try{ const e=await getDoc(doc(db,'enrol',PK+'_'+me.uid)); staffIsStudent=e.exists(); }catch(e){ staffIsStudent=false; }
     if(!staffIsStudent){
       const q= isConfStaff()? collection(db,'staffdocs') : query(collection(db,'staffdocs'), where('tier','==','fac'));
-      srUnsubs.push(onSnapshot(q, s=>{ SR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderStaffRes(); }, e=>{ console.warn('staffdocs',e); SR.err=e.code||e.message; renderStaffRes(); }));
+      srUnsubs.push(onSnapshot(q, s=>{ SR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderStaffRes(); renderRvBody(); }, e=>{ console.warn('staffdocs',e); SR.err=e.code||e.message; renderStaffRes(); }));
       if(isConfStaff()) srUnsubs.push(onSnapshot(query(collection(db,'staffviews'), orderBy('at','desc'), limit(500)), s=>{ SR.log=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderStaffLog(); }, e=>console.warn('staffviews',e)));
       unsubs.push(()=>{ srUnsubs.forEach(u=>{try{u();}catch(e){}}); srUnsubs=[]; SR.ready=false; SR.docs=[]; SR.log=[]; SR.mods={}; });
     }
@@ -2724,6 +2749,212 @@ window.openStaffMod = (cid, mid, k)=>{
   if(isVideoExt(e)) showVideo(s.path, title);
   else if(e==='pdf') showPdf(s.path, title);
   else getMedia(s.path).then(u=>{ const a=document.createElement('a'); a.href=u; a.download=title.replace(/[^A-Za-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+'.'+(e||'docx'); a.click(); }).catch(er=>toast(mediaErr(er)));
+};
+/* ---------- New material: review, sign off and release (Zeriah, 4 Dec 2026) ----------
+   One place for every unit standard that is uploaded but still hidden from students. Staff open
+   each module's files and the online tests with their answers (each opening is logged in
+   staffviews), sign off with a saved signature (coursereview kind 'signoff': 'approved' or
+   'changes') and, only after an approved sign-off, release it (published true + kind 'release',
+   written together). coursereview records are never changed or deleted (rules). */
+const RV={list:[], err:null, cid:null, mods:{}, seen:{}, ready:false};
+const RV_CHECKS=[
+  {k:'cover', l:'The material covers every specific outcome, assessment criterion, essential embedded knowledge and critical cross-field outcome of the unit standard (mapping table checked).'},
+  {k:'facts', l:'Facts, photos and sources are correct, current and credited (no AI-made pictures of real places, plants or animals).'},
+  {k:'files', l:'Every module has its learner guide, presentation, video, visual test and answer sheet, and each one opens properly.'},
+  {k:'tests', l:'The online tests, visual tests and memos are correct, match the outcomes and suit the NQF level.'},
+  {k:'conf',  l:'No memo or answer key can be seen by students.'},
+  {k:'lang',  l:'Language, layout, LWEC branding and version number are right for the learners.'}
+];
+function startReview(){
+  if(mentorLevel!=='full' || RV.ready) return; RV.ready=true;
+  unsubs.push(onSnapshot(collection(db,'coursereview'), s=>{
+    RV.err=null; RV.list=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(ms(b.at)||Date.now())-(ms(a.at)||Date.now()));
+    renderReview();
+  }, e=>{ console.warn('coursereview',e); RV.err=e.code||e.message; renderReview(); }));
+  unsubs.push(()=>{ RV.ready=false; RV.list=[]; RV.mods={}; RV.seen={}; RV.cid=null; });
+}
+function rvHidden(){ return courseIds(true).filter(c=>cdef(c).published===false); }
+function rvProgs(cid){ return Object.keys(PROGS).filter(p=>progAllows(p,cid)).map(p=>PROGS[p].label); }
+function rvLatest(cid){ return RV.list.find(r=>r.cid===cid && r.kind==='signoff')||null; }
+// A sign-off counts only if Course setup was not saved again after it.
+function rvStale(cid, so){ const u=ms(cdef(cid).updatedAt); return !!(so && u && ms(so.at) && u>ms(so.at)+60000); }
+function rvState(cid){
+  const so=rvLatest(cid);
+  if(!so) return {k:'none', html:'<span class="pill wait">Not reviewed yet</span>'};
+  if(rvStale(cid,so)) return {k:'stale', so, html:'<span class="pill wait">Changed after sign-off: check and sign again</span>'};
+  if(so.decision==='approved') return {k:'ok', so, html:'<span class="pill ok">✔ Approved '+esc(fmtDT(so.at))+' by '+esc(so.name||'')+': ready to release</span>'};
+  return {k:'changes', so, html:'<span class="pill" style="background:#fbe3e1;color:#8a1f17;">Changes needed ('+esc(fmtDT(so.at))+', '+esc(so.name||'')+')</span>'};
+}
+function rvBadge(){ const n=rvHidden().length, b=$('rvBadge'); if(!b) return; b.hidden=!n; b.textContent=n; }
+async function rvLoadMods(cid){
+  if(RV.mods[cid]) return RV.mods[cid];
+  try{ const s=await getDocs(collection(db,'courses',cid,'modules')); const o={}; s.docs.forEach(d=>o[d.id]=d.data()); RV.mods[cid]=o; }
+  catch(e){ console.warn('rv modules',e); RV.mods[cid]={}; }
+  SR.mods[cid]=RV.mods[cid];
+  return RV.mods[cid];
+}
+function rvCount(cid){
+  const mods=RV.mods[cid]; if(!mods) return null;
+  const mids=setupMids(cid); let have=0, tests=0;
+  mids.forEach(m=>{ const d=mods[m]||{}; have+=ITEMS.filter(it=>srcOf(d[it.k])).length; if(otOf(d)) tests++; });
+  return {mids:mids.length, have, need:mids.length*ITEMS.length, tests};
+}
+async function openReview(){
+  startReview(); renderReview();
+  openStaffRes().catch(()=>{});    // loads the facilitator and assessor files for step 1
+  await Promise.all(rvHidden().map(c=>rvLoadMods(c)));
+  renderReview();
+}
+function renderReview(){
+  rvBadge();
+  if(!$('tab-review') || $('tab-review').hidden) return;
+  const ids=rvHidden();
+  let h='';
+  if(RV.err) h+='<div class="callout" style="border-left-color:#b3261e;">⚠️ The sign-off register could not be read ('+esc(RV.err)+'). The database rules for it are probably not published yet. You can still open and look at everything, but signing off and releasing will only work once the rules are published.</div>';
+  if(!ids.length) h+='<p class="note">🎉 Nothing is waiting: every unit standard on the portal is visible to students.</p>';
+  else h+='<div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Programme(s)</th><th>Files uploaded</th><th>Status</th><th></th></tr>'
+    +ids.map(c=>{ const n=rvCount(c), st=rvState(c);
+      return '<tr'+(c===RV.cid?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+'</td><td class="sm">'+rvProgs(c).map(esc).join('<br>')+'</td>'
+        +'<td class="sm">'+(n? n.mids+' modules · '+n.have+' of '+n.need+' files · '+n.tests+' online test'+(n.tests===1?'':'s') : '…')+'</td>'
+        +'<td>'+st.html+'</td><td><button class="btn small" onclick="rvOpen(\''+c+'\')">'+(c===RV.cid?'Opened ↓':'Open and review')+'</button></td></tr>'; }).join('')+'</table></div>';
+  $('rvList').innerHTML=h;
+  renderRvBody(); renderRvHist();
+}
+window.rvOpen = async cid=>{
+  RV.cid=cid; renderReview();
+  await rvLoadMods(cid);
+  if(isConfStaff()){
+    try{ const s=await getDocs(query(collection(db,'staffviews'), where('cid','==',cid), where('uid','==',me.uid)));
+      const set=RV.seen[cid]=RV.seen[cid]||new Set(); s.docs.forEach(d=>set.add(d.data().title)); }catch(e){ console.warn('rv views',e); }
+  }
+  renderReview();
+  const b=$('rvBody'); if(b) b.scrollIntoView({behavior:'smooth', block:'start'});
+};
+window.rvClose = ()=>{ RV.cid=null; renderReview(); window.scrollTo({top:0, behavior:'smooth'}); };
+function rvSeen(cid, title){ return !!(RV.seen[cid] && RV.seen[cid].has(title)); }
+function rvMark(cid, title){ (RV.seen[cid]=RV.seen[cid]||new Set()).add(title); setTimeout(renderRvBody, 300); }
+function rvTestTitle(cid, mid){ return modTitle(mid,cid)+' · online test with answers'; }
+window.rvItem = (cid, mid, k)=>{ rvMark(cid, modTitle(mid,cid)+' · '+itemLabel(k)); openStaffMod(cid, mid, k); };
+window.rvTest = (cid, mid)=>{ const t=rvTestTitle(cid,mid); rvMark(cid,t); logStaffView(cid,'course',t,'tests/'+cid+'_'+mid); previewTest(mid, cid, RV.mods[cid]||{}); };
+window.rvDoc = id=>{ const d=SR.docs.find(x=>x.id===id); if(!d) return; rvMark(d.cid, d.title||d.name); openStaffDoc(id); };
+function rvItems(cid){
+  const mods=RV.mods[cid]||{}, out=[];
+  setupMids(cid).forEach(mid=>{ const d=mods[mid]||{};
+    ITEMS.forEach(it=>{ if(srcOf(d[it.k])) out.push(modTitle(mid,cid)+' · '+itemLabel(it.k)); });
+    if(otOf(d)) out.push(rvTestTitle(cid,mid)); });
+  SR.docs.filter(x=>x.cid===cid).forEach(x=>out.push(x.title||x.name));
+  return out;
+}
+function renderRvBody(){
+  const box=$('rvBody'); if(!box) return;
+  const cid=RV.cid; if(!cid || !courses[cid]){ box.innerHTML=''; return; }
+  const mods=RV.mods[cid];
+  if(!mods){ box.innerHTML='<div class="card"><p class="note">Loading '+esc(usNum(cid))+'…</p></div>'; return; }
+  const c=cdef(cid), st=rvState(cid), items=rvItems(cid), opened=items.filter(t=>rvSeen(cid,t)).length;
+  const tick=t=> rvSeen(cid,t)? ' ✔' : '';
+  let h='<div class="card" style="border-top:6px solid '+usColour(cid)+';"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2 style="margin:0;">'+usPill(cid)+' '+esc(c.title)+'</h2><span><button class="btn small ghost" onclick="rvPrint(\''+cid+'\')">🖨️ Sign-off record</button> <button class="btn small ghost" onclick="rvClose()">✕ Close</button></span></div>'
+    +'<p class="note" style="margin-top:6px;">Programme(s): '+rvProgs(cid).map(esc).join(' · ')+'<br>Status: '+st.html+'</p></div>';
+  // step 1
+  h+='<div class="card"><h2>1️⃣ Look at everything</h2><p class="note">Click each button. Files open view only, the way students will see them. A ✔ shows what you have opened. You have opened <b>'+opened+' of '+items.length+'</b> items.</p>';
+  setupMids(cid).forEach(mid=>{ const d=mods[mid]||{};
+    const btns=ITEMS.map(it=>srcOf(d[it.k])? '<button class="btn small secondary" onclick="rvItem(\''+cid+'\',\''+mid+'\',\''+it.k+'\')">'+it.label+tick(modTitle(mid,cid)+' · '+itemLabel(it.k))+'</button>' : '').join('')
+      +(otOf(d)? '<button class="btn small secondary" onclick="rvTest(\''+cid+'\',\''+mid+'\')">✅ Online test with answers'+tick(rvTestTitle(cid,mid))+'</button>' : '');
+    const miss=ITEMS.filter(it=>!srcOf(d[it.k])).map(it=>it.label.replace(/^\S+\s/,'')).concat(otOf(d)?[]:['online test']);
+    h+='<div class="item"><div style="flex:1 1 220px;"><div class="lbl">'+esc(modTitle(mid,cid))+'</div>'+(miss.length? '<div class="sm" style="color:#8a1f17;">Missing: '+esc(miss.join(', '))+'</div>' : '<div class="sm" style="color:var(--ok);">All files and the online test are there</div>')+'</div>'
+      +'<div class="btnrow" style="margin:0;">'+(btns||'<span class="sm">No files uploaded yet</span>')+'</div></div>';
+  });
+  const fac=SR.docs.filter(x=>x.cid===cid && x.tier==='fac'), conf=SR.docs.filter(x=>x.cid===cid && x.tier==='conf');
+  const docBtn=x=>'<button class="btn small secondary" onclick="rvDoc(\''+esc(x.id)+'\')">📄 '+esc(x.title||x.name)+tick(x.title||x.name)+'</button>';
+  h+='<h3 style="margin-top:12px;">Facilitator and assessor documents</h3>'
+    +(fac.length||conf.length? '<div class="btnrow">'+fac.map(docBtn).join('')+conf.map(x=>docBtn(x).replace('📄','🔒')).join('')+'</div>'
+      : '<p class="sm">None uploaded for '+esc(usNum(cid))+' yet (they are added in <b>Staff resources</b>). '+(isConfStaff()?'':'Memos show only for assessors and moderators.')+'</p>')
+    +'<p class="sm">To change a file, use <b>Course setup</b> (choose '+esc(usNum(cid))+' in the Unit standard bar). After a change, sign off again.</p></div>';
+  // step 2
+  const mine=RV.list.filter(r=>r.cid===cid);
+  h+='<div class="card"><h2>2️⃣ Sign off</h2>'
+    +(RV.err? '<p class="note">⚠️ Signing off works once the database rules for the sign-off register are published.</p>' : '')
+    +'<p class="note">Tick each check you are satisfied with. For <b>Approved</b> all six must be ticked. For <b>Changes needed</b>, write what must be fixed.</p>'
+    +RV_CHECKS.map(x=>'<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0;"><input type="checkbox" id="rvc_'+x.k+'" style="width:auto;margin-top:3px;"> <span>'+esc(x.l)+'</span></label>').join('')
+    +'<label>Your note (pre-moderation comments, or what must be changed)</label><textarea id="rv_note" maxlength="4000" placeholder="e.g. Checked all 12 modules against the unit standard. Photos verified. Module 7 test question 4 memo corrected before sign-off."></textarea>'
+    +'<label>Decision</label><div style="display:flex;gap:16px;flex-wrap:wrap;">'
+    +'<label style="display:flex;gap:6px;align-items:center;font-weight:600;"><input type="radio" name="rv_dec" id="rv_ok" value="approved" style="width:auto;"> ✔ Approved for release</label>'
+    +'<label style="display:flex;gap:6px;align-items:center;font-weight:600;"><input type="radio" name="rv_dec" id="rv_ch" value="changes" style="width:auto;"> ✏️ Changes needed</label></div>'
+    +'<div class="btnrow"><button class="btn" id="rv_sign" onclick="rvSign(\''+cid+'\')"'+(RV.err?' disabled':'')+'>✍️ Sign off</button><span class="sm">You choose your saved signature in the next window.</span></div>';
+  const sos=mine.filter(r=>r.kind==='signoff');
+  if(sos.length) h+='<h3 style="margin-top:12px;">Sign-offs so far</h3>'+sos.map(rvRecHtml).join('');
+  h+='</div>';
+  // step 3
+  h+='<div class="card"><h2>3️⃣ Release to students</h2>';
+  if(st.k!=='ok') h+='<p class="note">🔒 Release opens after an <b>Approved</b> sign-off'+(st.k==='stale'?' made after the last change in Course setup':'')+'.</p>';
+  else if(!isCourseAdmin()) h+='<p class="note">Approved. Only the college admin can release it to students.</p>';
+  else h+='<p class="note">When you click the button, <b>'+esc(usNum(cid))+'</b> becomes visible to every student on: '+rvProgs(cid).map(esc).join(', ')+'. Module 1 opens for them straight away. The release is saved with your name and the time.</p>'
+    +'<div class="btnrow"><button class="btn" style="background:#1f6b3f;" onclick="rvRelease(\''+cid+'\')">🚀 Release '+esc(usNum(cid))+' to students</button></div>';
+  h+='</div>';
+  keepInputs('rvBody', ()=>{ box.innerHTML=h; });
+}
+function rvRecHtml(r){
+  const ok=r.decision==='approved';
+  return '<div class="sub-entry" style="border-left:4px solid '+(r.kind==='release'?'#1b5e8a':ok?'var(--ok)':'#b3261e')+';">'
+    +'<b>'+(r.kind==='release'? '🚀 Released to students' : ok? '✔ Approved for release' : '✏️ Changes needed')+'</b> · '+esc(fmtDT(r.at))+' · '+esc(r.name||'')+(r.role?' ('+esc(r.role)+')':'')
+    +(r.kind==='signoff'? '<div class="sm">Opened '+(r.opened||0)+' of '+(r.total||0)+' items · checks: '+RV_CHECKS.map(x=>((r.checks||{})[x.k]?'✔ ':'✘ ')+x.k).join(', ')+'</div>' : '')
+    +(r.note? '<div class="sm" style="white-space:pre-wrap;margin-top:4px;">'+esc(r.note)+'</div>' : '')
+    +(r.png? '<img src="'+esc(r.png)+'" alt="signature" style="height:40px;display:block;margin-top:4px;">' : '')+'</div>';
+}
+window.rvSign = async cid=>{
+  const dec=$('rv_ok').checked? 'approved' : $('rv_ch').checked? 'changes' : '';
+  if(!dec){ toast('Choose Approved or Changes needed.'); return; }
+  const checks={}; RV_CHECKS.forEach(x=>checks[x.k]=!!($('rvc_'+x.k)||{}).checked);
+  const note=$('rv_note').value.trim();
+  if(dec==='approved' && !RV_CHECKS.every(x=>checks[x.k])){ toast('For Approved, tick all six checks first.'); return; }
+  if(dec==='changes' && note.length<5){ toast('Write what must be changed.'); $('rv_note').focus(); return; }
+  const items=rvItems(cid), opened=items.filter(t=>rvSeen(cid,t)).length;
+  if(dec==='approved' && opened<items.length && !confirm('You have opened '+opened+' of '+items.length+' items on this page. Sign off as Approved anyway?')) return;
+  const role=ROLE_LABEL[staffRole]||'Staff';
+  const sig=await askSignature((dec==='approved'
+    ? 'I have reviewed the learning material, tests and memos of '+usNum(cid)+' ('+cdef(cid).title+') and approve it for release to learners.'
+    : 'I have reviewed the learning material of '+usNum(cid)+' ('+cdef(cid).title+'). It may not be released until the changes in my note are made.'), role);
+  if(!sig) return;
+  $('rv_sign').disabled=true;
+  try{
+    await addDoc(collection(db,'coursereview'), {kind:'signoff', cid, title:cdef(cid).title, decision:dec, checks, note, name:sig.name, role, email:me.email||'', uid:me.uid, png:sig.png||'', at:serverTimestamp(), opened, total:items.length});
+    RV_CHECKS.forEach(x=>{ const el=$('rvc_'+x.k); if(el) el.checked=false; }); $('rv_note').value=''; $('rv_ok').checked=false; $('rv_ch').checked=false;
+    toast(dec==='approved'? 'Signed off as Approved. You can now release it in step 3.' : 'Saved: changes needed.');
+  }catch(e){ console.warn(e); toast('Could not save the sign-off ('+(e.code||e.message)+').'); }
+  const b=$('rv_sign'); if(b) b.disabled=false;
+};
+window.rvRelease = async cid=>{
+  const st=rvState(cid); if(st.k!=='ok' || !isCourseAdmin()) return;
+  if(!confirm('Release '+usNum(cid)+' ('+cdef(cid).title+') to students now?\n\nIt becomes visible to every student on: '+rvProgs(cid).join(', ')+'.')) return;
+  try{
+    const b=writeBatch(db);
+    b.set(doc(collection(db,'coursereview')), {kind:'release', cid, title:cdef(cid).title, name:profile.name||st.so.name||'', role:ROLE_LABEL[staffRole]||'Staff', email:me.email||'', uid:me.uid, at:serverTimestamp(), signoff:st.so.id});
+    b.update(doc(db,'courses',cid), {published:true, releasedAt:serverTimestamp()});
+    await b.commit();
+    toast(usNum(cid)+' is now visible to students.'); RV.cid=null;
+  }catch(e){ console.warn(e); toast('Could not release ('+(e.code||e.message)+'). Nothing was changed.'); }
+};
+function renderRvHist(){
+  const box=$('rvHist'); if(!box) return;
+  if(!RV.list.length){ box.innerHTML='<p class="sm">'+(RV.err?'Not available yet.':'No sign-offs yet.')+'</p>'; return; }
+  box.innerHTML='<div class="tablewrap"><table class="t"><tr><th>Date</th><th>Unit standard</th><th>What</th><th>By</th><th>Note</th><th></th></tr>'
+    +RV.list.slice(0,200).map(r=>'<tr><td style="white-space:nowrap;">'+esc(fmtDT(r.at))+'</td><td>'+usPill(r.cid)+'</td><td>'+(r.kind==='release'?'🚀 Released':r.decision==='approved'?'✔ Approved':'✏️ Changes needed')+'</td><td>'+esc(r.name||'')+'</td><td class="sm">'+esc(String(r.note||'').slice(0,140))+(String(r.note||'').length>140?'…':'')+'</td>'
+      +'<td><button class="btn small ghost" onclick="rvPrint(\''+esc(r.cid)+'\')">🖨️</button></td></tr>').join('')+'</table></div>';
+}
+window.rvPrint = async cid=>{
+  const mods=await rvLoadMods(cid), c=cdef(cid), recs=RV.list.filter(r=>r.cid===cid).slice().reverse();
+  const rows=setupMids(cid).map(mid=>{ const d=mods[mid]||{}, ot=otOf(d);
+    return '<tr><td>'+esc(modTitle(mid,cid))+'</td>'+ITEMS.map(it=>'<td style="text-align:center;">'+(srcOf(d[it.k])?'✔':'✘')+'</td>').join('')+'<td>'+(ot? 'Versions '+esc(ot.vers.join(', ')) : '✘')+'</td></tr>'; }).join('');
+  const rec=r=>'<tr><td>'+esc(fmtDT(r.at))+'</td><td>'+(r.kind==='release'?'Released to students':r.decision==='approved'?'Approved for release':'Changes needed')+'</td><td>'+esc(r.name||'')+'<br>'+esc(r.role||'')+'<br>'+esc(r.email||'')+'</td>'
+    +'<td>'+(r.kind==='signoff'? RV_CHECKS.map(x=>((r.checks||{})[x.k]?'✔ ':'✘ ')+esc(x.l)).join('<br>')+'<br><i>Opened '+(r.opened||0)+' of '+(r.total||0)+' items on the portal.</i>' : 'Based on the approved sign-off above.')+(r.note?'<br><b>Note:</b> '+esc(r.note):'')+'</td>'
+    +'<td>'+(r.png?'<img src="'+esc(r.png)+'" style="height:34px;display:block;">':'')+'</td></tr>';
+  $('slips').innerHTML='<div class="pr-page"><div class="pr-h"><img src="icons/lwec-logo.png" style="height:50px;"><h1>Learning material review and sign-off record</h1><div class="sub">'+esc(PROVIDER)+'</div></div>'
+    +'<table class="pr"><tr><th style="width:24%">Unit standard</th><td>'+esc(c.title)+'</td></tr><tr><th>Programme(s)</th><td>'+rvProgs(cid).map(esc).join('<br>')+'</td></tr>'
+    +'<tr><th>Status on the portal</th><td>'+(c.published===false?'Hidden from students':'Visible to students')+'</td></tr></table>'
+    +'<h3 style="margin-top:4mm;">Material on the LWEC Learning Portal</h3><table class="pr"><tr><th>Module</th>'+ITEMS.map(it=>'<th>'+esc(it.label.replace(/^\S+\s/,''))+'</th>').join('')+'<th>Online test</th></tr>'+rows+'</table>'
+    +'<h3 style="margin-top:4mm;">Sign-offs and release</h3>'+(recs.length? '<table class="pr"><tr><th>Date</th><th>Decision</th><th>By</th><th>Checks and note</th><th>Signature</th></tr>'+recs.map(rec).join('')+'</table>' : '<p>No sign-off recorded yet.</p>')
+    +'<p style="margin-top:3mm;font-size:8.5pt;">Printed from the LWEC Learning Portal on '+new Date().toLocaleString('en-ZA')+'. Each sign-off was made online by the signed-in account shown, with the date and time recorded by the server; records cannot be changed or deleted.</p></div>';
+  await Promise.all([...document.querySelectorAll('#slips img')].map(i=>i.complete?0:new Promise(r=>{ i.onload=i.onerror=r; setTimeout(r,8000); })));
+  document.title=usNum(cid)+' - material sign-off record'; window.print(); setTimeout(()=>{ document.title='LWEC Learning Portal'; },1500);
 };
 // Folder upload: "Staff resources upload/US 335815/Facilitator/x.pdf", ".../Assessor CONF/x.pdf".
 function srTarget(f){
