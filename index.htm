@@ -293,6 +293,7 @@
                             <p><strong>Conservation Status: </strong><span id="conservationStatus"></span></p>
                             <p id="speciesSourceLine" style="display:none;"><strong>Where I found this: </strong><span id="speciesSource"></span></p>
                             <p id="speciesCustomNote" class="badge bg-warning text-dark" style="display:none; white-space:normal;">📗 Added by you from your own research. Your mentor will check it.</p>
+                            <p id="speciesClassNote" class="badge bg-success" style="display:none; white-space:normal;"></p>
                         </div>
                     </div>
                 </div>
@@ -1305,13 +1306,30 @@ const animalTracksData = {
             function saveMySpecies(list) { localStorage.setItem(MY_SPECIES_KEY, JSON.stringify(list)); }
 
             function mergeMySpecies() {
-                // Take out earlier merged copies, then add the current list again
+                // Take out earlier merged copies, then add the current lists again
                 for (const g in taxonomicData) {
                     for (const f in taxonomicData[g]) {
-                        taxonomicData[g][f] = taxonomicData[g][f].filter(sp => !sp.custom);
+                        taxonomicData[g][f] = taxonomicData[g][f].filter(sp => !sp.custom && !sp.classList);
                         if (!taxonomicData[g][f].length) delete taxonomicData[g][f];
                     }
                 }
+                // Class species list: species students researched that a lecturer approved
+                // (downloaded from the Learning Portal when signed in, kept for offline use)
+                let cls = [];
+                try { cls = JSON.parse(localStorage.getItem('lwecClassSpecies') || '[]'); } catch (e) { cls = []; }
+                const mine = new Set(loadMySpecies().map(sp => (sp.scientific || '').toLowerCase()));
+                (Array.isArray(cls) ? cls : []).forEach(function(sp) {
+                    if (!sp || !sp.group || !sp.family || !sp.name) return;
+                    const key = (sp.scientific || '').toLowerCase();
+                    if (mine.has(key)) return;                       // the student's own copy is shown instead
+                    if (findSpecies(sp.scientific) || findSpecies(sp.name)) return; // already on the app
+                    if (!taxonomicData[sp.group]) taxonomicData[sp.group] = {};
+                    if (!taxonomicData[sp.group][sp.family]) taxonomicData[sp.group][sp.family] = [];
+                    taxonomicData[sp.group][sp.family].push({
+                        name: sp.name, scientific: sp.scientific, status: sp.status || 'Not checked yet',
+                        image: '', description: sp.notes || '', source: sp.source || '', classList: true, by: sp.student || ''
+                    });
+                });
                 for (const sp of loadMySpecies()) {
                     if (!sp || !sp.group || !sp.family || !sp.name) continue;
                     if (!taxonomicData[sp.group]) taxonomicData[sp.group] = {};
@@ -1332,7 +1350,7 @@ const animalTracksData = {
             function fillSpecies(group, family) {
                 const sel = $('#species').empty().append('<option value="">Select Species</option>');
                 ((taxonomicData[group] || {})[family] || []).forEach(function(sp) {
-                    sel.append($('<option>').val(sp.name).text(sp.name + (sp.custom ? ' 📗 (my species)' : '')));
+                    sel.append($('<option>').val(sp.name).text(sp.name + (sp.custom ? ' 📗 (my species)' : sp.classList ? ' 👥 (class list)' : '')));
                 });
             }
             function findSpecies(name) {
@@ -1458,6 +1476,12 @@ const animalTracksData = {
 
             mergeMySpecies();
             renderMySpecies();
+            // Called by the portal link after it downloads the class species list
+            window.LWECReloadSpecies = function() {
+                const g = $('#taxonomicGroup').val(), f = $('#taxonomicFamily').val(), sp = $('#species').val();
+                mergeMySpecies();
+                if (g) { fillFamilies(g); $('#taxonomicFamily').val(f); if (f) { fillSpecies(g, f); $('#species').val(sp); } }
+            };
 
             // ---- Track identification (optional; must never stop a sighting from saving) ----
             const trackInput = document.getElementById('trackUploadInput');
@@ -1587,6 +1611,7 @@ const animalTracksData = {
                         $('#speciesSource').text(speciesObj.source || '');
                         $('#speciesSourceLine').toggle(!!speciesObj.source);
                         $('#speciesCustomNote').toggle(!!speciesObj.custom);
+                        $('#speciesClassNote').text('👥 From the class species list' + (speciesObj.by ? ', researched by ' + speciesObj.by : '') + ' and approved by your lecturer.').toggle(!!speciesObj.classList);
                         if (speciesObj.image) {
                             $('#speciesImage').attr('src', speciesObj.image);
                             $('#speciesImageContainer').show();
@@ -1816,12 +1841,13 @@ const animalTracksData = {
                 
                 // Get scientific name from selected species
                 let scientificName = '';
-                let addedByStudent = false;
+                let addedByStudent = false, classList = false;
                 if (taxonomicGroup && taxonomicFamily && species) {
                     const speciesObj = ((taxonomicData[taxonomicGroup] || {})[taxonomicFamily] || []).find(s => s.name === species);
                     if (speciesObj) {
                         scientificName = speciesObj.scientific;
                         addedByStudent = !!speciesObj.custom;
+                        classList = !!speciesObj.classList;
                     }
                 }
                 
@@ -1835,7 +1861,8 @@ const animalTracksData = {
                         family: taxonomicFamily,
                         species: species,
                         scientificName: scientificName,
-                        addedByStudent: addedByStudent
+                        addedByStudent: addedByStudent,
+                        classList: classList
                     },
                     temporal: {
                         date: $('#sightingDate').val(),
@@ -2337,7 +2364,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/fireba
 import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
-         doc, getDoc, setDoc, deleteDoc, serverTimestamp
+         doc, getDoc, setDoc, deleteDoc, serverTimestamp, getDocs, collection, query, where
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -2365,7 +2392,7 @@ function sightingDoc(s) {
   return {
     uid: me.uid, student: myName || (s.observer && s.observer.name) || '', sightingId: s.sightingId,
     group: t.group || '', family: t.family || '', species: t.species || '', scientific: t.scientificName || '',
-    addedByStudent: !!t.addedByStudent,
+    addedByStudent: !!t.addedByStudent, classList: !!t.classList,
     date: tm.date || '', time: tm.time || '', season: tm.season || '',
     lat: num(co.latitude), lng: num(co.longitude), habitat: sp.habitatZone || '',
     distance: num(sp.distanceObserved), locationNotes: sp.locationNotes || '',
@@ -2467,7 +2494,17 @@ onAuthStateChanged(auth, async user => {
   if (oe && !oe.value && user.email) oe.value = user.email;
   showStatus();
   syncAll();
+  loadClassSpecies();
 });
+// Class species list: approved student species, shared with everyone
+async function loadClassSpecies() {
+  try {
+    const qs = await getDocs(query(collection(db, 'species'), where('review', '==', 'approved')));
+    const list = qs.docs.map(d => { const x = d.data(); return { group: x.group, family: x.family, name: x.name, scientific: x.scientific, status: x.status || '', notes: x.notes || '', source: x.source || '', student: x.student || '' }; });
+    localStorage.setItem('lwecClassSpecies', JSON.stringify(list));
+    if (window.LWECReloadSpecies) window.LWECReloadSpecies();
+  } catch (e) { console.warn('class species', e.code || e); }
+}
 </script>
 </body>
 </html>
