@@ -11,13 +11,15 @@
  *       reset        WordPress "Forgot password" email for one address
  *       account      does an account with this email exist / is it confirmed (yes/no only)
  *       verify-link  a signed one-time "Confirm my email" link (the Cloud Function emails it)
+ *       free-courses READ-ONLY list of the free Tutor LMS courses: enrolled students, progress,
+ *                    completion and certificates (for the portal tab "Free courses")
  *  4. WP Admin › Users: column "Email confirmed" and the link "Mark email verified".
  *  5. WP Admin › Tools › LWEC helper: status page.
  * Nothing is ever deleted.
  */
 if (!defined('ABSPATH')) { return; }
 if (defined('LWEC_HELPER')) { return; }
-define('LWEC_HELPER', '1.1');
+define('LWEC_HELPER', '1.2');
 
 const LWEC_AUD = 'https://limpopowildlifeecocollege.com';
 const LWEC_CALLERS = array('67985548748-compute@developer.gserviceaccount.com', 'lwec-field-logbook@appspot.gserviceaccount.com');
@@ -109,8 +111,64 @@ function lwec_user_by_email($email) {
 	return get_users(array('search' => $email, 'search_columns' => array('user_email'), 'number' => 10, 'orderby' => 'ID', 'order' => 'DESC'));
 }
 
+/* ---------- free Tutor LMS courses: students, progress, certificates (read only) ----------
+ * Tutor LMS keeps an enrolment as a post of type tutor_enrolled (post_parent = course,
+ * post_author = student, post_date = enrolled) and a finished course as a comment of type
+ * course_completed (comment_content = the certificate hash, comment_date = completed). */
+function lwec_cert_base() {
+	$page = function_exists('tutor_utils') ? (int) tutor_utils()->get_option('tutor_certificate_page') : 0;
+	$url = $page ? get_permalink($page) : '';
+	return $url ? $url : home_url('/tutor-certificate/');
+}
+function lwec_free_courses() {
+	global $wpdb;
+	$courses = get_posts(array('post_type' => 'courses', 'post_status' => array('publish', 'draft', 'private', 'pending', 'future'), 'numberposts' => 100, 'orderby' => 'ID', 'order' => 'ASC'));
+	$base = lwec_cert_base();
+	$out = array();
+	foreach ($courses as $c) {
+		$tpl = (string) get_post_meta($c->ID, 'tutor_course_certificate_template', true);
+		$hasCert = !in_array($tpl, array('none', 'off'), true);
+		$done = array();
+		foreach ((array) $wpdb->get_results($wpdb->prepare("SELECT user_id, comment_date_gmt, comment_content FROM {$wpdb->comments} WHERE comment_post_ID = %d AND comment_type = 'course_completed' AND comment_agent = 'TutorLMSPlugin'", $c->ID), ARRAY_A) as $r) {
+			$done[(int) $r['user_id']] = $r;
+		}
+		if (!$done) {   // older Tutor versions do not set comment_agent
+			foreach ((array) $wpdb->get_results($wpdb->prepare("SELECT user_id, comment_date_gmt, comment_content FROM {$wpdb->comments} WHERE comment_post_ID = %d AND comment_type = 'course_completed'", $c->ID), ARRAY_A) as $r) {
+				$done[(int) $r['user_id']] = $r;
+			}
+		}
+		$students = array();
+		foreach (get_posts(array('post_type' => 'tutor_enrolled', 'post_parent' => $c->ID, 'post_status' => 'any', 'numberposts' => 2000, 'orderby' => 'date', 'order' => 'ASC')) as $e) {
+			$uid = (int) $e->post_author;
+			$u = get_userdata($uid);
+			$pct = function_exists('tutor_utils') ? (int) tutor_utils()->get_course_completed_percent($c->ID, $uid) : null;
+			$d = isset($done[$uid]) ? $done[$uid] : null;
+			$hash = $d ? (string) $d['comment_content'] : '';
+			$students[] = array(
+				'wpId' => $uid,
+				'name' => $u ? (trim($u->first_name . ' ' . $u->last_name) ?: $u->display_name) : '(account deleted)',
+				'email' => $u ? $u->user_email : '',
+				'phone' => $u ? (string) get_user_meta($uid, 'phone_number', true) : '',
+				'enrolled' => strtotime($e->post_date_gmt . ' UTC'),
+				'status' => $e->post_status === 'completed' ? 'approved' : $e->post_status,
+				'progress' => $pct,
+				'completed' => $d ? strtotime($d['comment_date_gmt'] . ' UTC') : 0,
+				'certificate' => ($d && $hasCert && $hash) ? array('id' => $hash, 'url' => add_query_arg('cert_hash', $hash, $base)) : null,
+				'emailConfirmed' => $u ? lwec_is_verified($uid) : null,
+			);
+		}
+		$out[] = array('id' => $c->ID, 'title' => html_entity_decode(get_the_title($c), ENT_QUOTES), 'status' => $c->post_status, 'link' => get_permalink($c),
+			'certificate' => $hasCert, 'students' => $students);
+	}
+	return array('ok' => true, 'helper' => LWEC_HELPER, 'at' => time(), 'courses' => $out);
+}
+
 add_action('rest_api_init', function () {
 	$reg = function ($route, $cb) { register_rest_route('lwec/v1', '/' . $route, array('methods' => 'POST', 'callback' => $cb, 'permission_callback' => 'lwec_auth')); };
+
+	// Read only. Also open to a signed-in website administrator (to check it from WP Admin).
+	register_rest_route('lwec/v1', '/free-courses', array('methods' => 'POST', 'callback' => 'lwec_free_courses',
+		'permission_callback' => function (WP_REST_Request $req) { return current_user_can('manage_options') ? true : lwec_auth($req); }));
 
 	$reg('health', function () {
 		$test = null;
