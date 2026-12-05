@@ -24,6 +24,7 @@ header .t b{display:block; font-size:1.05rem; letter-spacing:.3px;}
 header .t span{font-size:.75rem; color:var(--gold);}
 .who{display:flex; align-items:center; gap:8px; font-size:.78rem; color:#dfe9e0;}
 #whoName{max-width:42vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.who .whoLink{border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:999px; padding:4px 12px; font-size:.72rem; text-decoration:none; white-space:nowrap;}
 .who button{background:none; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:999px; padding:4px 12px; font-size:.72rem; cursor:pointer;}
 @media (max-width:560px){ header img{height:36px;} header .t span{display:none;} #whoName{max-width:32vw;} }
 nav{display:flex; overflow-x:auto; background:var(--green); position:sticky; top:0; z-index:40;}
@@ -248,7 +249,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <header>
   <img src="icons/lwec-logo.png" alt="LWEC">
   <div class="t"><b>LWEC Learning Portal</b><span>Limpopo Wildlife Eco College · online courses</span></div>
-  <div class="who" id="whoBox" hidden><span id="whoName"></span><button onclick="doLogout()">Sign out</button></div>
+  <div class="who" id="whoBox" hidden><span id="whoName"></span><a class="whoLink" href="LWECFieldRecords.html" title="Your wildlife sightings from the Wildlife Sighting App">🔭 Field records</a><button onclick="doLogout()">Sign out</button></div>
 </header>
 
 <nav id="nav" hidden>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/lwec-192.png">
+<link rel="apple-touch-icon" href="icons/lwec-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LWEC Field Records — Wildlife sightings</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e3a2a">
+<style>
+:root{
+  --green-deep:#1e3a2a; --green:#2d5741; --green-soft:#3e7257;
+  --sand:#f4efe4; --sand-deep:#e8e0cd; --gold:#e9c87b; --gold-deep:#c4a054;
+  --ink:#25301f; --muted:#5c6653; --card:#ffffff; --danger:#a03c2e;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+[hidden]{display:none !important;}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--sand); color:var(--ink); min-height:100vh;}
+header{background:var(--green-deep); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+header img{height:46px; width:auto;}
+header .t{flex:1; min-width:0;}
+header .t b{display:block; font-size:1.05rem; letter-spacing:.3px;}
+header .t span{font-size:.75rem; color:var(--gold);}
+.who{display:flex; align-items:center; gap:8px; font-size:.78rem; color:#dfe9e0;}
+.who button,.who a{background:none; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:999px; padding:4px 12px; font-size:.72rem; cursor:pointer; text-decoration:none;}
+nav{display:flex; overflow-x:auto; background:var(--green); position:sticky; top:0; z-index:40;}
+nav button{flex:0 0 auto; background:none; border:none; color:#dfe9e0; padding:12px 16px; font-size:.9rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap;}
+nav button.active{color:#fff; border-bottom-color:var(--gold); background:rgba(255,255,255,.06);}
+main{max-width:1000px; margin:0 auto; padding:16px 12px 80px;}
+.card{background:var(--card); border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.08);}
+h2{font-size:1.1rem; color:var(--green-deep); margin-bottom:10px;}
+h3{font-size:.95rem; color:var(--green-deep); margin:8px 0;}
+label{display:block; font-size:.8rem; color:var(--muted); margin:8px 0 3px;}
+input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; border-radius:8px; font-size:.92rem; background:#fff; font-family:inherit;}
+.btn{display:inline-block; background:var(--green); color:#fff; border:none; border-radius:999px; padding:9px 18px; font-size:.9rem; cursor:pointer; text-decoration:none;}
+.btn.secondary{background:#fff; color:var(--green); border:1px solid var(--green);}
+.btn.small{padding:5px 12px; font-size:.78rem;}
+.btn.danger{background:var(--danger);}
+.btn:disabled{opacity:.5; cursor:default;}
+.note{font-size:.82rem; color:var(--muted); line-height:1.45;}
+.err{color:var(--danger); font-size:.85rem; margin-top:8px; min-height:1em;}
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:14px;}
+.tile{background:var(--card); border-radius:12px; padding:12px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.tile b{display:block; font-size:1.6rem; color:var(--green-deep);}
+.tile span{font-size:.76rem; color:var(--muted);}
+.filters{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; align-items:end;}
+.row{border:1px solid var(--sand-deep); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#fff;}
+.row .top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; cursor:pointer;}
+.row .sub{font-size:.78rem; color:var(--muted); margin-top:2px;}
+.row .more{margin-top:8px; font-size:.85rem; line-height:1.5; border-top:1px dashed var(--sand-deep); padding-top:8px;}
+.row .more img{max-width:260px; width:100%; border-radius:8px; margin-top:6px; display:block;}
+.pill{display:inline-block; font-size:.7rem; padding:2px 8px; border-radius:999px; background:var(--sand-deep); color:var(--ink); white-space:nowrap;}
+.pill.ok{background:#d8ecd9; color:#1f5a2c;} .pill.wait{background:#f7e8c4; color:#7a5a12;} .pill.no{background:#f3d6d1; color:#7d2a1e;}
+.empty{color:var(--muted); font-size:.9rem; padding:12px 0;}
+.groupbar{display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;}
+#boot{position:fixed; inset:0; background:var(--sand); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; z-index:99; color:var(--muted);}
+.spin{width:34px; height:34px; border:4px solid var(--sand-deep); border-top-color:var(--green); border-radius:50%; animation:sp 1s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--green-deep); color:#fff; padding:10px 16px; border-radius:999px; font-size:.85rem; opacity:0; transition:opacity .3s; pointer-events:none; z-index:100;}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div id="boot"><div class="spin"></div><div>Opening your field records…</div></div>
+
+<header>
+  <img src="icons/lwec-logo.png" alt="LWEC">
+  <div class="t"><b>LWEC Field Records</b><span>Wildlife sightings from the Wildlife Sighting App</span></div>
+  <div class="who" id="whoBox" hidden><span id="whoName"></span><a href="LWECCourses.html">Learning Portal</a><button id="logoutBtn">Sign out</button></div>
+</header>
+
+<nav id="nav" hidden>
+  <button data-tab="sightings" class="active">🔭 Sightings</button>
+  <button data-tab="species">📗 Species</button>
+</nav>
+
+<main>
+  <!-- Sign in -->
+  <section id="loginView" hidden>
+    <div class="card" style="max-width:420px; margin:30px auto;">
+      <h2>Sign in</h2>
+      <p class="note">Use your <b>Learning Portal</b> email and password.</p>
+      <label for="li_email">Email</label><input id="li_email" type="email" autocomplete="username">
+      <label for="li_pass">Password</label><input id="li_pass" type="password" autocomplete="current-password">
+      <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn" id="li_btn">Sign in</button>
+        <a href="#" id="li_forgot" class="note">Forgot your password?</a>
+      </div>
+      <div class="err" id="li_err"></div>
+    </div>
+  </section>
+
+  <!-- Sightings -->
+  <section id="tab-sightings" hidden>
+    <div class="card">
+      <h2 id="sTitle">My sightings</h2>
+      <p class="note" id="sIntro">Sightings you record in the <a href="index.htm">Wildlife Sighting App</a> while signed in appear here. Sightings saved before you signed in upload the first time you sign in on that phone.</p>
+      <div class="filters" style="margin-top:8px;">
+        <div id="fStudentWrap" hidden><label for="fStudent">Student</label><select id="fStudent"><option value="">All students</option></select></div>
+        <div><label for="fGroup">Group</label><select id="fGroup"><option value="">All groups</option></select></div>
+        <div><label for="fFrom">From</label><input id="fFrom" type="date"></div>
+        <div><label for="fTo">To</label><input id="fTo" type="date"></div>
+        <div><label for="fText">Search</label><input id="fText" placeholder="Species, Latin name, habitat…"></div>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <h3 id="sCount">Sightings</h3>
+        <button class="btn small secondary" id="csvBtn">⬇️ Export (CSV for Excel)</button>
+      </div>
+      <div id="sList"></div>
+    </div>
+  </section>
+
+  <!-- Species -->
+  <section id="tab-species" hidden>
+    <div class="card">
+      <h2 id="pTitle">My species</h2>
+      <p class="note" id="pIntro">Species you added in the app with <b>➕ New species</b>, from your own research.</p>
+      <div id="pList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
+       } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where
+       } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCBM6qjgvMZcpQDj_ZyIEFrWp5fzJjmNiY",
+  authDomain: "lwec-field-logbook.firebaseapp.com",
+  projectId: "lwec-field-logbook",
+  storageBucket: "lwec-field-logbook.firebasestorage.app",
+  messagingSenderId: "67985548748",
+  appId: "1:67985548748:web:a541ff7e7dba59ae7a6969"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+const GROUPS = ['Mammals', 'Birds', 'Reptiles', 'Amphibians', 'Insects & Arthropods'];
+const GLABEL = { 'Birds': 'Birds (Aves)' };
+const gl = g => GLABEL[g] || g || '—';
+
+// Shared state (other parts of this page read it through window.LWECRec)
+const R = window.LWECRec = { me: null, myName: '', isStaff: false, isCourseStaff: false, sightings: [], species: [], students: {}, db, auth, render: () => {} };
+
+/* ---------- sign in ---------- */
+$('li_btn').onclick = async () => {
+  $('li_err').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('li_email').value.trim(), $('li_pass').value); }
+  catch (e) { $('li_err').textContent = e.code === 'auth/network-request-failed' ? 'No connection. Try again when you have signal.' : 'That email and password did not work. Use your Learning Portal login.'; }
+};
+$('li_pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('li_btn').click(); });
+$('li_forgot').onclick = async e => {
+  e.preventDefault();
+  const em = $('li_email').value.trim();
+  if (!em) { $('li_err').textContent = 'Type your email first.'; return; }
+  try { await sendPasswordResetEmail(auth, em); $('li_err').textContent = 'A reset link was sent to ' + em + '.'; }
+  catch (er) { $('li_err').textContent = 'Could not send the reset email.'; }
+};
+$('logoutBtn').onclick = () => signOut(auth);
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t) {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  ['sightings', 'species'].concat(R.extraTabs || []).forEach(x => { const el = $('tab-' + x); if (el) el.hidden = x !== t; });
+}
+R.showTab = showTab;
+
+/* ---------- load ---------- */
+async function load() {
+  const me = R.me;
+  const sq = R.isStaff ? collection(db, 'sightings') : query(collection(db, 'sightings'), where('uid', '==', me.uid));
+  const pq = R.isStaff ? collection(db, 'species') : query(collection(db, 'species'), where('uid', '==', me.uid));
+  const [ss, ps] = await Promise.all([getDocs(sq), getDocs(pq).catch(() => ({ docs: [] }))]);
+  R.sightings = ss.docs.map(d => Object.assign({ _id: d.id }, d.data()));
+  R.species = ps.docs.map(d => Object.assign({ _id: d.id }, d.data()));
+  R.sightings.sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')));
+  R.students = {};
+  R.sightings.concat(R.species).forEach(x => { if (x.uid && !R.students[x.uid]) R.students[x.uid] = x.student || 'Student'; });
+  if (R.isStaff) {
+    const sel = $('fStudent'), cur = sel.value;
+    sel.innerHTML = '<option value="">All students</option>' + Object.entries(R.students).sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([u, n]) => '<option value="' + esc(u) + '">' + esc(n) + '</option>').join('');
+    sel.value = cur;
+  }
+}
+R.reload = async () => { await load(); renderAll(); };
+
+/* ---------- sightings ---------- */
+function filtered() {
+  const st = $('fStudent').value, g = $('fGroup').value, f = $('fFrom').value, t = $('fTo').value, q = $('fText').value.trim().toLowerCase();
+  return R.sightings.filter(s => (!st || s.uid === st) && (!g || s.group === g) && (!f || (s.date || '') >= f) && (!t || (s.date || '') <= t)
+    && (!q || [s.species, s.scientific, s.family, s.habitat, s.notes, s.student].join(' ').toLowerCase().includes(q)));
+}
+function renderTiles(list) {
+  const sp = new Set(list.map(s => (s.scientific || s.species || '').toLowerCase()).filter(Boolean));
+  const days = new Set(list.map(s => s.date).filter(Boolean));
+  const per = {}; list.forEach(s => { per[s.group] = (per[s.group] || 0) + 1; });
+  const tiles = [[list.length, 'Sightings'], [sp.size, 'Different species'], [days.size, 'Days in the field'], [list.filter(s => s.track).length, 'With tracks']];
+  if (R.isStaff && !$('fStudent').value) tiles.splice(1, 0, [new Set(list.map(s => s.uid)).size, 'Students']);
+  $('tiles').innerHTML = tiles.map(([n, l]) => '<div class="tile"><b>' + n + '</b><span>' + l + '</span></div>').join('')
+    + '<div class="tile" style="grid-column:1/-1; text-align:left;"><span>Per group</span><div class="groupbar">'
+    + GROUPS.map(g => '<span class="pill">' + esc(gl(g)) + ': ' + (per[g] || 0) + '</span>').join('') + '</div></div>';
+}
+function sightingRow(s) {
+  const sub = [s.date + (s.time ? ' ' + s.time : ''), gl(s.group) + ' › ' + (s.family || ''), s.habitat, s.groupSize ? s.groupSize + ' seen' : ''].filter(Boolean).map(esc).join(' · ');
+  const more = [];
+  if (s.scientific) more.push('<i>' + esc(s.scientific) + '</i>' + (s.addedByStudent ? ' <span class="pill wait">species added by the student</span>' : ''));
+  if (s.behaviors && s.behaviors.length) more.push('<b>Behaviour:</b> ' + esc(s.behaviors.join(', ')));
+  if (s.weather || s.temperature != null) more.push('<b>Weather:</b> ' + esc(s.weather || '') + (s.temperature != null ? ' · ' + esc(s.temperature) + '°C' : ''));
+  if (s.distance != null) more.push('<b>Distance:</b> ' + esc(s.distance) + ' m');
+  if (s.lat != null && s.lng != null) more.push('<b>GPS:</b> <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + encodeURIComponent(s.lat + ',' + s.lng) + '">' + esc(s.lat) + ', ' + esc(s.lng) + '</a>');
+  if (s.locationNotes) more.push('<b>Location notes:</b> ' + esc(s.locationNotes));
+  if (s.notes) more.push('<b>Notes:</b> ' + esc(s.notes));
+  if (s.track) more.push('<b>🐾 Track:</b> ' + esc(s.track.animal || 'animal not identified') + (s.track.notes ? ' · ' + esc(s.track.notes) : '')
+    + (s.trackPhoto && /^data:image\/(jpeg|png|webp);base64,/.test(s.trackPhoto) ? '<img alt="Track photo" src="' + s.trackPhoto + '">' : ''));
+  more.push('<span class="note">Sighting ' + esc(s.sightingId) + '</span>');
+  const extra = R.rowExtra ? R.rowExtra(s) : '';
+  return '<div class="row" data-id="' + esc(s._id) + '"><div class="top"><div><b>' + esc(s.species || 'Sighting') + '</b>'
+    + (R.isStaff ? ' <span class="pill">' + esc(s.student) + '</span>' : '') + (s.track ? ' 🐾' : '')
+    + '<div class="sub">' + sub + '</div></div><span class="note">▾</span></div>'
+    + '<div class="more" hidden>' + more.join('<br>') + extra + '</div></div>';
+}
+function renderSightings() {
+  const list = filtered();
+  renderTiles(list);
+  $('sCount').textContent = list.length + ' sighting' + (list.length === 1 ? '' : 's');
+  $('sList').innerHTML = list.length ? list.map(sightingRow).join('')
+    : '<div class="empty">' + (R.sightings.length ? 'No sightings match these filters.' : (R.isStaff ? 'No student has sent sightings yet.' : 'No sightings yet. Open the Wildlife Sighting App, sign in at the top, and record a sighting.')) + '</div>';
+}
+$('sList').addEventListener('click', e => {
+  if (e.target.closest('button, a')) return;
+  const top = e.target.closest('.top'); if (!top) return;
+  const more = top.parentElement.querySelector('.more'); more.hidden = !more.hidden;
+});
+['fStudent', 'fGroup', 'fFrom', 'fTo', 'fText'].forEach(id => $(id).addEventListener('input', renderSightings));
+$('fGroup').innerHTML = '<option value="">All groups</option>' + GROUPS.map(g => '<option value="' + esc(g) + '">' + esc(gl(g)) + '</option>').join('');
+
+$('csvBtn').onclick = () => {
+  const cols = [['student', 'Student'], ['date', 'Date'], ['time', 'Time'], ['season', 'Season'], ['group', 'Group'], ['family', 'Family'], ['species', 'Species'], ['scientific', 'Latin name'],
+    ['groupSize', 'Number seen'], ['behaviors', 'Behaviour'], ['habitat', 'Habitat'], ['lat', 'Latitude'], ['lng', 'Longitude'], ['distance', 'Distance (m)'],
+    ['weather', 'Weather'], ['temperature', 'Temperature (°C)'], ['notes', 'Notes'], ['track', 'Track'], ['sightingId', 'Sighting ID']];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const val = (s, k) => k === 'behaviors' ? (s.behaviors || []).join('; ') : k === 'track' ? (s.track ? (s.track.animal || 'yes') + (s.track.notes ? ' - ' + s.track.notes : '') : '') : s[k];
+  const rows = [cols.map(c => q(c[1])).join(',')].concat(filtered().map(s => cols.map(c => q(val(s, c[0]))).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'lwec_field_records_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---------- species ---------- */
+const REVIEW = { pending: ['wait', 'Waiting for the lecturer'], approved: ['ok', 'Approved: in everyone\'s app'], rejected: ['no', 'Not approved'] };
+function speciesRow(p) {
+  const r = REVIEW[p.review] || REVIEW.pending;
+  return '<div class="row" data-sp="' + esc(p._id) + '"><div class="top" style="cursor:default;"><div><b>' + esc(p.name) + '</b> <i>' + esc(p.scientific) + '</i>'
+    + (R.isStaff ? ' <span class="pill">' + esc(p.student) + '</span>' : '')
+    + '<div class="sub">' + esc(gl(p.group)) + ' › ' + esc(p.family) + (p.status ? ' · ' + esc(p.status) : '') + (p.added ? ' · added ' + esc(p.added) : '') + '</div>'
+    + (p.notes ? '<div class="note" style="margin-top:4px;">' + esc(p.notes) + '</div>' : '')
+    + (p.source ? '<div class="note">Source: ' + esc(p.source) + '</div>' : '')
+    + (p.reviewNote ? '<div class="note"><b>Lecturer:</b> ' + esc(p.reviewNote) + '</div>' : '')
+    + '</div><span class="pill ' + r[0] + '">' + r[1] + '</span></div>' + (R.speciesExtra ? R.speciesExtra(p) : '') + '</div>';
+}
+function renderSpecies() {
+  const list = R.species.filter(p => !R.isStaff || !$('fStudent').value || p.uid === $('fStudent').value)
+    .sort((a, b) => (GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group)) || String(a.family).localeCompare(b.family) || String(a.name).localeCompare(b.name));
+  $('pList').innerHTML = list.length ? list.map(speciesRow).join('')
+    : '<div class="empty">' + (R.isStaff ? 'No student has added a species yet.' : 'You have not added a species yet. In the app, tap ➕ New species under Species.') + '</div>';
+}
+
+function renderAll() { renderSightings(); renderSpecies(); if (R.renderExtra) R.renderExtra(); }
+R.render = renderAll;
+
+onAuthStateChanged(auth, async user => {
+  R.me = user;
+  $('boot').hidden = true;
+  $('loginView').hidden = !!user; $('whoBox').hidden = !user; $('nav').hidden = !user;
+  if (!user) { ['sightings', 'species'].concat(R.extraTabs || []).forEach(x => { const el = $('tab-' + x); if (el) el.hidden = true; }); return; }
+  R.myName = user.displayName || user.email;
+  try { const u = await getDoc(doc(db, 'users', user.uid)); if (u.exists() && u.data().name) R.myName = u.data().name; } catch (e) {}
+  try {
+    const m = await getDoc(doc(db, 'mentors', user.uid));
+    R.isStaff = m.exists();
+    R.isCourseStaff = m.exists() && (m.data().level || 'full') === 'full';
+  } catch (e) { R.isStaff = false; R.isCourseStaff = false; }
+  $('whoName').textContent = R.myName + (R.isStaff ? ' (staff)' : '');
+  $('fStudentWrap').hidden = !R.isStaff;
+  if (R.isStaff) {
+    $('sTitle').textContent = 'Students\' sightings';
+    $('sIntro').textContent = 'Every sighting students sent from the Wildlife Sighting App. Pick a student, group or dates, or search, then export for Excel.';
+    $('pTitle').textContent = 'Students\' species';
+    $('pIntro').textContent = 'Species students added from their own research.';
+  }
+  if (R.onSignedIn) R.onSignedIn();
+  showTab('sightings');
+  try { await load(); } catch (e) { toast('Could not load the records: ' + (e.code || e.message)); }
+  renderAll();
+});
+</script>
+</body>
+</html>

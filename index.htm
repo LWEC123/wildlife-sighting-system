@@ -186,6 +186,13 @@
             font-size: 0.92rem;
         }
         .new-species-bar .btn { white-space: nowrap; }
+        .cloud-card {
+            border: 1px solid #cfe3d3;
+            background: #f6fbf7;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.92rem;
+        }
     </style>
 </head>
 <body>
@@ -203,10 +210,30 @@
                     <b>What happens next:</b>
                     <ul class="mb-1" style="padding-left:1.2em;">
                         <li>Your sighting is stored on <b>this phone</b> — see it under “My sightings” below.</li>
+                        <li>Signed in with your portal login (box below)? It also goes to your <a href="LWECFieldRecords.html"><b>🔭 Field records</b></a> on the Learning Portal.</li>
                         <li>After your field day, export your sightings as CSV for your mentor.</li>
                         <li>Worth an official entry? Open your <a href="LWECFieldLogbook.html"><b>Field Logbook</b></a> → ➕ New Entry → 📥 Import from your Field Notebook.</li>
                     </ul>
                     You can record the next sighting right away.
+                </div>
+            </div>
+            <!-- Learning Portal link: sign in once and sightings also go to the student's portal account -->
+            <div class="cloud-card mb-3" id="cloudCard">
+                <div id="cloudOut">
+                    <div class="mb-2"><b>☁️ Send your sightings to the Learning Portal</b><br><small class="text-muted">Sign in once with your Learning Portal email and password. Your sightings and species then also go to your portal account (they upload when you have signal).</small></div>
+                    <div class="row g-2">
+                        <div class="col-sm-5"><input type="email" class="form-control form-control-sm" id="cloudEmail" placeholder="Portal email" autocomplete="username"></div>
+                        <div class="col-sm-4"><input type="password" class="form-control form-control-sm" id="cloudPass" placeholder="Password" autocomplete="current-password"></div>
+                        <div class="col-sm-3 d-grid"><button type="button" class="btn btn-success btn-sm" id="cloudSignIn">Sign in</button></div>
+                    </div>
+                    <small><a href="#" id="cloudForgot">Forgot your password?</a></small>
+                    <div class="error-message" id="cloudError"></div>
+                </div>
+                <div id="cloudIn" style="display:none;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>☁️ Signed in as <b id="cloudName"></b><br><small class="text-muted" id="cloudStatus"></small></div>
+                        <div class="d-flex gap-2"><a class="btn btn-outline-success btn-sm" href="LWECFieldRecords.html">🔭 My field records</a><button type="button" class="btn btn-outline-secondary btn-sm" id="cloudSignOut">Sign out</button></div>
+                    </div>
                 </div>
             </div>
             <div class="mb-3">
@@ -1237,7 +1264,7 @@ const animalTracksData = {
                     const sp = (sg.taxonomy && sg.taxonomy.species) || 'Sighting';
                     const dt = ((sg.temporal && sg.temporal.date) || '') + ' ' + ((sg.temporal && sg.temporal.time) || '');
                     return '<div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">'
-                        + '<div><b>' + sp + '</b><br><small class="text-muted">' + dt.trim() + (sg.sightingId ? ' · ' + sg.sightingId : '') + '</small></div>'
+                        + '<div><b>' + esc(sp) + '</b>' + (sg.cloudUid ? ' <span title="On your Learning Portal">☁️</span>' : '') + '<br><small class="text-muted">' + esc(dt.trim()) + (sg.sightingId ? ' · ' + esc(sg.sightingId) : '') + '</small></div>'
                         + '<button type="button" class="btn btn-outline-danger btn-sm" data-delidx="' + i + '">Delete</button></div>';
                 }).join(''));
             }
@@ -1247,11 +1274,13 @@ const animalTracksData = {
                 const list = JSON.parse(localStorage.getItem('wildlifeSightings') || '[]');
                 const sp = (list[i] && list[i].taxonomy && list[i].taxonomy.species) || 'this sighting';
                 if (!confirm('Delete ' + sp + ' from this phone? If it was wrong, delete it and record it again.')) return;
-                list.splice(i, 1);
+                const gone = list.splice(i, 1)[0];
                 localStorage.setItem('wildlifeSightings', JSON.stringify(list));
+                if (gone && gone.cloudUid && window.LWECCloud) window.LWECCloud.removeSighting(gone);
                 renderMySightings();
             });
             renderMySightings();
+            window.LWECRenderLocal = function() { renderMySightings(); renderMySpecies(); };
 
             // Tap anywhere on a date or time field to open its picker (not just the tiny icon)
             $(document).on('click', 'input[type="date"], input[type="time"]', function(){
@@ -1264,9 +1293,14 @@ const animalTracksData = {
             const GROUP_LABELS = { 'Birds': 'Birds (Aves)' };
             if (!taxonomicData['Insects & Arthropods']) taxonomicData['Insects & Arthropods'] = {};
 
+            function newLocalId() { return 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
             function loadMySpecies() {
-                try { const l = JSON.parse(localStorage.getItem(MY_SPECIES_KEY) || '[]'); return Array.isArray(l) ? l : []; }
-                catch (e) { return []; }
+                let l;
+                try { l = JSON.parse(localStorage.getItem(MY_SPECIES_KEY) || '[]'); } catch (e) { l = []; }
+                if (!Array.isArray(l)) return [];
+                // Species saved before ids existed get one now (needed to upload them once)
+                if (l.some(sp => sp && !sp.id)) { l.forEach(sp => { if (sp && !sp.id) sp.id = newLocalId(); }); localStorage.setItem(MY_SPECIES_KEY, JSON.stringify(l)); }
+                return l;
             }
             function saveMySpecies(list) { localStorage.setItem(MY_SPECIES_KEY, JSON.stringify(list)); }
 
@@ -1326,7 +1360,7 @@ const animalTracksData = {
                 box.html(sorted.map(function(x) {
                     const sp = x.sp;
                     return '<div class="border rounded p-2 mb-2"><div class="d-flex justify-content-between align-items-start">'
-                        + '<div><b>' + esc(sp.name) + '</b> <i>' + esc(sp.scientific) + '</i><br><small class="text-muted">'
+                        + '<div><b>' + esc(sp.name) + '</b> <i>' + esc(sp.scientific) + '</i>' + (sp.cloudUid ? ' <span title="On your Learning Portal">☁️</span>' : '') + '<br><small class="text-muted">'
                         + esc(GROUP_LABELS[sp.group] || sp.group) + ' › ' + esc(sp.family) + (sp.status ? ' · ' + esc(sp.status) : '')
                         + (sp.added ? ' · added ' + esc(sp.added) : '') + '</small>'
                         + (sp.notes ? '<div class="small mt-1">' + esc(sp.notes) + '</div>' : '')
@@ -1341,8 +1375,9 @@ const animalTracksData = {
                 const list = loadMySpecies();
                 if (!list[i]) return;
                 if (!confirm('Delete ' + list[i].name + ' from your species list? Sightings you already saved keep their names.')) return;
-                list.splice(i, 1);
+                const gone = list.splice(i, 1)[0];
                 saveMySpecies(list);
+                if (gone && gone.cloudUid && window.LWECCloud) window.LWECCloud.removeSpecies(gone);
                 mergeMySpecies();
                 $('#taxonomicGroup').val('').trigger('change');
                 renderMySpecies();
@@ -1402,12 +1437,14 @@ const animalTracksData = {
                 if (err) { $('#nsError').text(err); return; }
 
                 const list = loadMySpecies();
-                list.push({
-                    group: group, family: family, name: name, scientific: scientific,
+                const newSp = {
+                    id: newLocalId(), group: group, family: family, name: name, scientific: scientific,
                     status: $('#nsStatus').val() || '', notes: tidy($('#nsNotes').val()), source: tidy($('#nsSource').val()),
                     added: new Date().toISOString().slice(0, 10), addedBy: tidy($('#observerName').val())
-                });
+                };
+                list.push(newSp);
                 saveMySpecies(list);
+                if (window.LWECCloud) window.LWECCloud.pushSpecies(newSp);
                 mergeMySpecies();
                 renderMySpecies();
                 newSpeciesModal.hide();
@@ -1757,6 +1794,7 @@ const animalTracksData = {
                 $('#sightingIdValue').text(sightingId);
                 $('#sightingIdAlert').fadeIn();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (window.LWECCloud) window.LWECCloud.pushSighting(formData);
                 renderMySightings();
                 
                 // Reset form
@@ -1982,7 +2020,7 @@ const animalTracksData = {
                 $('#observationNotes').val('');
                 
                 // Reset observer email (keep name for convenience)
-                $('#observerEmail').val('');
+                if (!(window.LWECCloud && window.LWECCloud.user)) $('#observerEmail').val('');
                 
                 // Hide species info
                 hideSpeciesInfo();
@@ -2290,6 +2328,147 @@ function reduceImageQuality(dataUrl, quality) {
         </div>
     </div>
 </div>
+<!-- Learning Portal link (Firebase, same project and logins as the portal and the Field Logbook).
+     Sightings and own species stay on the phone as before; when the student is signed in they are
+     also written to Firestore (sightings/<uid>_<sightingId>, species/<uid>_<localId>). Offline
+     writes wait in the phone's Firestore cache and upload when there is signal. -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
+       } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
+         doc, getDoc, setDoc, deleteDoc, serverTimestamp
+       } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCBM6qjgvMZcpQDj_ZyIEFrWp5fzJjmNiY",
+  authDomain: "lwec-field-logbook.firebaseapp.com",
+  projectId: "lwec-field-logbook",
+  storageBucket: "lwec-field-logbook.firebasestorage.app",
+  messagingSenderId: "67985548748",
+  appId: "1:67985548748:web:a541ff7e7dba59ae7a6969"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = getFirestore(app); }
+
+const $ = id => document.getElementById(id);
+let me = null, myName = '';
+const SKEY = 'wildlifeSightings', PKEY = 'lwecMySpecies';
+const readList = k => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+
+function sightingDoc(s) {
+  const t = s.taxonomy || {}, tm = s.temporal || {}, sp = s.spatial || {}, c = s.contextual || {}, tr = s.tracks || null, co = sp.coordinates || {};
+  return {
+    uid: me.uid, student: myName || (s.observer && s.observer.name) || '', sightingId: s.sightingId,
+    group: t.group || '', family: t.family || '', species: t.species || '', scientific: t.scientificName || '',
+    addedByStudent: !!t.addedByStudent,
+    date: tm.date || '', time: tm.time || '', season: tm.season || '',
+    lat: num(co.latitude), lng: num(co.longitude), habitat: sp.habitatZone || '',
+    distance: num(sp.distanceObserved), locationNotes: sp.locationNotes || '',
+    groupSize: num(c.groupSize), behaviors: Array.isArray(c.behaviors) ? c.behaviors : [],
+    weather: c.weatherConditions || '', temperature: num(c.temperature), notes: c.notes || '',
+    track: tr ? { animal: tr.identifiedAnimal || '', notes: tr.notes || '' } : null,
+    trackPhoto: (tr && typeof tr.image === 'string' && tr.image.length < 700000) ? tr.image : null,
+    recordedAt: s.timestamp || '', uploadedAt: serverTimestamp()
+  };
+}
+function speciesDoc(p) {
+  return {
+    uid: me.uid, student: myName || p.addedBy || '', localId: p.id,
+    group: p.group, family: p.family, name: p.name, scientific: p.scientific,
+    status: p.status || '', notes: p.notes || '', source: p.source || '', added: p.added || '',
+    review: 'pending', uploadedAt: serverTimestamp()
+  };
+}
+// Mark a local record as uploaded once the server has it
+function markLocal(key, match, uid) {
+  const list = readList(key); const it = list.find(match);
+  if (it && it.cloudUid !== uid) { it.cloudUid = uid; localStorage.setItem(key, JSON.stringify(list)); }
+  if (window.LWECRenderLocal) window.LWECRenderLocal();
+  showStatus();
+}
+function pushSighting(s) {
+  if (!me || !s || !s.sightingId) return;
+  const uid = me.uid;
+  setDoc(doc(db, 'sightings', uid + '_' + s.sightingId), sightingDoc(s))
+    .then(() => markLocal(SKEY, x => x.sightingId === s.sightingId, uid))
+    .catch(e => console.warn('sighting upload', e.code || e));
+}
+function pushSpecies(p) {
+  if (!me || !p || !p.id) return;
+  const uid = me.uid;
+  setDoc(doc(db, 'species', uid + '_' + p.id), speciesDoc(p))
+    .then(() => markLocal(PKEY, x => x.id === p.id, uid))
+    .catch(e => console.warn('species upload', e.code || e));
+}
+function removeSighting(s) {
+  if (!me || !s || s.cloudUid !== me.uid) return;
+  deleteDoc(doc(db, 'sightings', me.uid + '_' + s.sightingId)).catch(e => console.warn('sighting delete', e.code || e));
+}
+function removeSpecies(p) {
+  if (!me || !p || p.cloudUid !== me.uid) return;
+  // An approved species belongs to the class list now; only the lecturer can remove it
+  deleteDoc(doc(db, 'species', me.uid + '_' + p.id)).catch(e => console.warn('species delete', e.code || e));
+}
+function syncAll() {
+  if (!me) return;
+  readList(SKEY).filter(s => s.sightingId && !s.cloudUid).forEach(pushSighting);
+  readList(PKEY).filter(p => p.id && !p.cloudUid).forEach(pushSpecies);
+}
+function showStatus() {
+  if (!me) return;
+  const s = readList(SKEY), p = readList(PKEY);
+  const up = s.filter(x => x.cloudUid === me.uid).length, wait = s.filter(x => !x.cloudUid).length;
+  $('cloudStatus').textContent = up + ' sighting' + (up === 1 ? '' : 's') + ' on your portal'
+    + (wait ? ' · ' + wait + ' waiting to upload' + (navigator.onLine ? '' : ' (no signal)') : '')
+    + ' · ' + p.filter(x => x.cloudUid === me.uid).length + ' of your species';
+}
+window.LWECCloud = { pushSighting, pushSpecies, removeSighting, removeSpecies, syncAll, get user() { return me; }, db, auth };
+
+$('cloudSignIn').addEventListener('click', async () => {
+  $('cloudError').textContent = '';
+  const em = $('cloudEmail').value.trim(), pw = $('cloudPass').value;
+  if (!em || !pw) { $('cloudError').textContent = 'Type your portal email and password.'; return; }
+  try { await signInWithEmailAndPassword(auth, em, pw); $('cloudPass').value = ''; }
+  catch (e) {
+    $('cloudError').textContent = (e.code === 'auth/network-request-failed') ? 'No signal. Your sightings stay on this phone; sign in later.'
+      : (e.code === 'auth/too-many-requests') ? 'Too many tries. Wait a few minutes or reset your password.'
+      : 'That email and password did not work. Use the same login as the Learning Portal.';
+  }
+});
+$('cloudForgot').addEventListener('click', async ev => {
+  ev.preventDefault();
+  const em = $('cloudEmail').value.trim();
+  if (!em) { $('cloudError').textContent = 'Type your portal email first, then tap "Forgot your password?".'; return; }
+  try { await sendPasswordResetEmail(auth, em); $('cloudError').textContent = 'A reset link was sent to ' + em + '.'; }
+  catch (e) { $('cloudError').textContent = 'Could not send the reset email. Check the address.'; }
+});
+$('cloudSignOut').addEventListener('click', async () => {
+  if (confirm('Sign out? Your sightings stay on this phone and upload again when you sign in.')) await signOut(auth);
+});
+window.addEventListener('online', () => { syncAll(); showStatus(); });
+window.addEventListener('offline', showStatus);
+
+onAuthStateChanged(auth, async user => {
+  me = user;
+  $('cloudOut').style.display = user ? 'none' : '';
+  $('cloudIn').style.display = user ? '' : 'none';
+  if (!user) return;
+  myName = user.displayName || user.email;
+  try { const u = await getDoc(doc(db, 'users', user.uid)); if (u.exists() && u.data().name) myName = u.data().name; } catch (e) {}
+  $('cloudName').textContent = myName;
+  // Fill the observer fields if empty, so the student does not retype them
+  const on = document.getElementById('observerName'), oe = document.getElementById('observerEmail');
+  if (on && !on.value) on.value = myName;
+  if (oe && !oe.value && user.email) oe.value = user.email;
+  showStatus();
+  syncAll();
+});
+</script>
 </body>
 </html>
 

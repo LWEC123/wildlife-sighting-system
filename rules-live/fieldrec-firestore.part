@@ -1,0 +1,34 @@
+    // ---------- Wildlife Sighting App -> Learning Portal field records (5 Dec 2026) ----------
+    // sightings/<uid>_<sightingId>: a student's sightings from the Wildlife Sighting App (index.htm),
+    // uploaded when they sign in there with their portal login. Shown on LWECFieldRecords.html.
+    // Students read/write only their own; mentors and staff read all. A sighting sent to the Field
+    // Logbook keeps the logbook entry id (logEntry) so it is not sent twice.
+    match /sightings/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isMentor());
+      allow create, update: if signedIn()
+        && id.split('_')[0] == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && (request.resource.data.get('trackPhoto', null) == null
+            || (request.resource.data.trackPhoto is string && request.resource.data.trackPhoto.size() < 700000));
+      allow delete: if isFullMentor()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    // species/<uid>_<localId>: a species a student added from their own research ("+ New species").
+    // It starts as review 'pending'; course staff approve (or reject with a note). Approved species
+    // are read by every signed-in student and appear in everyone's app. A student may change or
+    // delete their own species until it is approved.
+    match /species/{id} {
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || isMentor() || resource.data.review == 'approved');
+      allow create: if signedIn()
+        && id.split('_')[0] == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.review == 'pending';
+      allow update: if isCourseStaff()
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && resource.data.review != 'approved'
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.review == 'pending');
+      allow delete: if isCourseStaff()
+        || (signedIn() && resource.data.uid == request.auth.uid && resource.data.review != 'approved');
+    }
