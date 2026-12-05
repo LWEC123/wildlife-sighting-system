@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Limpopo Wildlife Eco College - Sighting Data Capture System</title>
+    <title>LWEC Wildlife Sightings</title>
     <meta name="description" content="Wildlife sighting data capture system for Limpopo Wildlife Eco College students">
     <meta name="theme-color" content="#158034">
     <link rel="manifest" href="manifest.json">
@@ -207,7 +207,7 @@
             <div class="lwec-banner">
                 <img src="icons/lweclogo.png" alt="Limpopo Wildlife Eco College Logo" class="header-logo">
                 <h1 class="mb-1">Limpopo Wildlife Eco College</h1>
-                <h3 class="mb-0">Wildlife Sighting Data Capture System</h3>
+                <h3 class="mb-0">Wildlife Sightings</h3>
             </div>
             
             <div id="sightingIdAlert" class="alert alert-success" role="alert">
@@ -580,7 +580,7 @@
                 <!-- Submit Button -->
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                     <button type="submit" class="btn btn-success btn-lg">💾 Save sighting</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm me-md-2" id="previewBtn">Preview the record</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm me-md-2" id="previewBtn" hidden>Preview the record</button>
                 </div>
             </form>
         </div>
@@ -641,6 +641,16 @@
                             <label for="nsSource" class="form-label">Where I found the information</label>
                             <input type="text" class="form-control" id="nsSource" placeholder="e.g. Branch, Field Guide to Snakes and Other Reptiles of Southern Africa" autocomplete="off">
                         </div>
+                        <div class="mb-1 mt-3">
+                            <label class="form-label">Your own photo of it (optional)</label>
+                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" id="nsPhotoBtn">📷 Add a photo</button>
+                                <input type="file" id="nsPhotoInput" accept="image/*" style="display:none;">
+                                <img id="nsPhotoPreview" alt="Your photo" style="max-height:90px; border-radius:6px; display:none;">
+                                <button type="button" class="btn btn-link btn-sm text-danger" id="nsPhotoRemove" style="display:none;">Remove</button>
+                            </div>
+                            <div class="form-text">Only a photo you took yourself. It is shown with this species in the app.</div>
+                        </div>
                         <div class="error-message mt-2" id="nsError"></div>
                     </div>
                     <div class="modal-footer">
@@ -686,7 +696,7 @@
         </div>
         
         <div class="footer">
-            <p>&copy; 2025 Africa Expectation Safari's t/a Limpopo Wildlife Eco College. All rights reserved.</p>
+            <p>&copy; <span id="footYear">2026</span> Africa Expectation Safari's t/a Limpopo Wildlife Eco College. All rights reserved.</p>
             <p class="mb-1">CATHSSETA Accreditation Number: 613/P/00392/2022 · QCTO Accreditation Number: 09-QCTO/SDP261022055054 · LEDET Nature Conservation: permitted Professional Hunting School Director</p>
             <p><a href="https://limpopowildlifeecocollege.com/">limpopowildlifeecocollege.com</a> · <a href="about.html">About Us</a> · <a href="saqa-58930-professional-hunting.html">Accredited provider for SAQA Qualification 58930</a> · <a href="rpl-professional-hunting.html">RPL for professional hunters</a> · <a href="accreditation.html">Accreditation scope</a> · <a href="contact.html">Contact</a></p>
         </div>
@@ -895,7 +905,7 @@ const animalTracksData = {
                     if (!taxonomicData[sp.group][sp.family]) taxonomicData[sp.group][sp.family] = [];
                     taxonomicData[sp.group][sp.family].push({
                         name: sp.name, scientific: sp.scientific, status: sp.status || 'Not checked yet',
-                        image: '', description: sp.notes || '', source: sp.source || '', classList: true, by: sp.student || ''
+                        image: /^data:image\/jpeg;base64,/.test(sp.photo || '') ? sp.photo : '', description: sp.notes || '', source: sp.source || '', classList: true, by: sp.student || ''
                     });
                 });
                 for (const sp of loadMySpecies()) {
@@ -904,7 +914,7 @@ const animalTracksData = {
                     if (!taxonomicData[sp.group][sp.family]) taxonomicData[sp.group][sp.family] = [];
                     taxonomicData[sp.group][sp.family].push({
                         name: sp.name, scientific: sp.scientific, status: sp.status || 'Not checked yet',
-                        image: '', description: sp.notes || '', source: sp.source || '', custom: true
+                        image: /^data:image\/jpeg;base64,/.test(sp.photo || '') ? sp.photo : '', description: sp.notes || '', source: sp.source || '', custom: true
                     });
                 }
             }
@@ -1016,11 +1026,20 @@ const animalTracksData = {
                 $('#nsFamily').val($('#taxonomicFamily').val() || '');
                 $('#nsName, #nsScientific, #nsNotes, #nsSource').val('');
                 $('#nsStatus').val('');
+                nsPhoto = null; $('#nsPhotoPreview, #nsPhotoRemove').hide(); $('#nsPhotoInput').val('');
                 $('#nsError').text('');
                 fillFamilyHints();
                 newSpeciesModal.show();
             });
 
+            let nsPhoto = null;
+            $('#nsPhotoBtn').on('click', function() { $('#nsPhotoInput').trigger('click'); });
+            $('#nsPhotoRemove').on('click', function() { nsPhoto = null; $('#nsPhotoPreview, #nsPhotoRemove').hide(); $('#nsPhotoInput').val(''); });
+            $('#nsPhotoInput').on('change', function() {
+                const f = this.files && this.files[0]; if (!f) return;
+                shrinkImage(f, 480, 0.7).then(function(u) { nsPhoto = u; $('#nsPhotoPreview').attr('src', u).show(); $('#nsPhotoRemove').show(); })
+                    .catch(function() { alert('That photo could not be opened. Try another one.'); });
+            });
             $('#nsSaveBtn').on('click', function() {
                 const tidy = v => String(v || '').replace(/\s+/g, ' ').trim();
                 const group = $('#nsGroup').val();
@@ -1051,6 +1070,7 @@ const animalTracksData = {
                     status: $('#nsStatus').val() || '', notes: tidy($('#nsNotes').val()), source: tidy($('#nsSource').val()),
                     added: new Date().toISOString().slice(0, 10), addedBy: tidy($('#observerName').val())
                 };
+                if (nsPhoto && nsPhoto.length < 200000) newSp.photo = nsPhoto;
                 list.push(newSp);
                 saveMySpecies(list);
                 if (window.LWECCloud) window.LWECCloud.pushSpecies(newSp);
@@ -1067,6 +1087,7 @@ const animalTracksData = {
 
             mergeMySpecies();
             renderMySpecies();
+            $('#footYear').text(new Date().getFullYear());
             // Called by the portal link after it downloads the class species list
             window.LWECReloadSpecies = function() {
                 const g = $('#taxonomicGroup').val(), f = $('#taxonomicFamily').val(), sp = $('#species').val();
@@ -2204,6 +2225,7 @@ function speciesDoc(p) {
     uid: me.uid, student: myName || p.addedBy || '', localId: p.id,
     group: p.group, family: p.family, name: p.name, scientific: p.scientific,
     status: p.status || '', notes: p.notes || '', source: p.source || '', added: p.added || '',
+    photo: (typeof p.photo === 'string' && p.photo.length < 200000) ? p.photo : null,
     review: 'pending', uploadedAt: serverTimestamp()
   };
 }
@@ -2296,7 +2318,7 @@ onAuthStateChanged(auth, async user => {
 async function loadClassSpecies() {
   try {
     const qs = await getDocs(query(collection(db, 'species'), where('review', '==', 'approved')));
-    const list = qs.docs.map(d => { const x = d.data(); return { group: x.group, family: x.family, name: x.name, scientific: x.scientific, status: x.status || '', notes: x.notes || '', source: x.source || '', student: x.student || '' }; });
+    const list = qs.docs.map(d => { const x = d.data(); return { group: x.group, family: x.family, name: x.name, scientific: x.scientific, status: x.status || '', notes: x.notes || '', source: x.source || '', student: x.student || '', photo: x.photo || '' }; });
     localStorage.setItem('lwecClassSpecies', JSON.stringify(list));
     if (window.LWECReloadSpecies) window.LWECReloadSpecies();
   } catch (e) { console.warn('class species', e.code || e); }
