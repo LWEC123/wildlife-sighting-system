@@ -80,6 +80,8 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
 
 <nav id="nav" hidden>
   <button data-tab="sightings" class="active">🔭 Sightings</button>
+  <button data-tab="life">🏆 Life list</button>
+  <button data-tab="map">🗺️ Map</button>
   <button data-tab="species">📗 Species</button>
   <button data-tab="review" id="navReview" hidden>✅ Species to check <span class="pill wait" id="reviewBadge">0</span></button>
 </nav>
@@ -121,6 +123,27 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
       </div>
       <p class="note" id="sendHint" hidden style="margin-bottom:8px;">Tick the sightings that belong in your official <a href="LWECFieldLogbook.html">Field Logbook</a> (Portfolio of Evidence) and send them. Your mentor then checks and signs them there.</p>
       <div id="sList"></div>
+    </div>
+  </section>
+
+  <!-- Life list -->
+  <section id="tab-life" hidden>
+    <div class="card">
+      <h2 id="lTitle">My life list</h2>
+      <p class="note" id="lIntro">Every different species you have recorded, with the first date you saw it. The bars show how far you are with the <b>LWEC course targets</b>.</p>
+      <div id="lStudentWrap" hidden style="max-width:320px;"><label for="lStudent">Student</label><select id="lStudent"><option value="">Whole class</option></select></div>
+    </div>
+    <div id="lifeBody"></div>
+  </section>
+
+  <!-- Map -->
+  <section id="tab-map" hidden>
+    <div class="card">
+      <h2>Map of sightings</h2>
+      <p class="note" id="mapNote">Each dot is a sighting with GPS. Tap a dot for details. The filters on the <b>Sightings</b> tab (student, group, dates, search) also apply here.</p>
+      <div class="groupbar" id="mapLegend" style="margin-top:8px;"></div>
+      <div id="map" style="height:62vh; min-height:320px; border-radius:10px; margin-top:10px; background:var(--sand-deep);"></div>
+      <div class="err" id="mapErr"></div>
     </div>
   </section>
 
@@ -197,6 +220,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => showTab(
 function showTab(t) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   ['sightings', 'species'].concat(R.extraTabs || []).forEach(x => { const el = $('tab-' + x); if (el) el.hidden = x !== t; });
+  if (R.onTab) R.onTab(t);
 }
 R.showTab = showTab;
 
@@ -218,6 +242,7 @@ async function load() {
     sel.value = cur;
   }
 }
+R.filtered = () => filtered();
 R.reload = async () => { await load(); renderAll(); };
 
 /* ---------- sightings ---------- */
@@ -236,6 +261,13 @@ function renderTiles(list) {
     + '<div class="tile" style="grid-column:1/-1; text-align:left;"><span>Per group</span><div class="groupbar">'
     + GROUPS.map(g => '<span class="pill">' + esc(gl(g)) + ': ' + (per[g] || 0) + '</span>').join('') + '</div></div>';
 }
+// Rhino and pangolin are poached: their exact GPS is only shown to course staff, and is blurred
+// to about 10 km in exports and logbook entries (which go into portfolios that are shared)
+const SENSITIVE = /rhino|renoster|pangolin|ietermagog|ceratotherium|diceros|smutsia/i;
+R.sensitive = s => SENSITIVE.test([s.species, s.scientific].join(' '));
+R.blur = v => Math.round(+v * 10) / 10;
+R.safeLL = (s, exact) => (s.lat == null || s.lng == null) ? null
+  : (R.sensitive(s) && !exact) ? { lat: R.blur(s.lat), lng: R.blur(s.lng), blurred: true } : { lat: +s.lat, lng: +s.lng, blurred: false };
 function compText(c) { return [c.male != null ? c.male + ' male' : '', c.female != null ? c.female + ' female' : '', c.young != null ? c.young + ' young' : ''].filter(Boolean).join(', '); }
 R.compText = compText;
 function sightingRow(s) {
@@ -247,7 +279,10 @@ function sightingRow(s) {
   if (s.behaviors && s.behaviors.length) more.push('<b>Behaviour:</b> ' + esc(s.behaviors.join(', ')));
   if (s.weather || s.temperature != null) more.push('<b>Weather:</b> ' + esc(s.weather || '') + (s.temperature != null ? ' · ' + esc(s.temperature) + '°C' : ''));
   if (s.distance != null) more.push('<b>Distance:</b> ' + esc(s.distance) + ' m');
-  if (s.lat != null && s.lng != null) more.push('<b>GPS:</b> <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + encodeURIComponent(s.lat + ',' + s.lng) + '">' + esc(s.lat) + ', ' + esc(s.lng) + '</a>');
+  const ll = R.safeLL(s, R.isCourseStaff);
+  if (ll) more.push('<b>GPS:</b> ' + (ll.blurred ? esc(ll.lat) + ', ' + esc(ll.lng) + ' <span class="pill wait">🔒 blurred to about 10 km to protect this species</span>'
+    : '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + encodeURIComponent(ll.lat + ',' + ll.lng) + '">' + esc(ll.lat) + ', ' + esc(ll.lng) + '</a>'
+      + (R.sensitive(s) ? ' <span class="pill wait">🔒 staff only: blurred for students and in exports</span>' : '')));
   if (s.locationNotes) more.push('<b>Location notes:</b> ' + esc(s.locationNotes));
   if (s.notes) more.push('<b>Notes:</b> ' + esc(s.notes));
   if (s.track) more.push('<b>🐾 Track:</b> ' + esc(s.track.animal || 'animal not identified') + (s.track.notes ? ' · ' + esc(s.track.notes) : '')
@@ -274,7 +309,7 @@ $('sList').addEventListener('click', e => {
   const top = e.target.closest('.top'); if (!top) return;
   const more = top.parentElement.querySelector('.more'); more.hidden = !more.hidden;
 });
-['fStudent', 'fGroup', 'fFrom', 'fTo', 'fText'].forEach(id => $(id).addEventListener('input', renderSightings));
+['fStudent', 'fGroup', 'fFrom', 'fTo', 'fText'].forEach(id => $(id).addEventListener('input', () => { renderSightings(); if (R.onFilter) R.onFilter(); }));
 $('fGroup').innerHTML = '<option value="">All groups</option>' + GROUPS.map(g => '<option value="' + esc(g) + '">' + esc(gl(g)) + '</option>').join('');
 
 $('csvBtn').onclick = () => {
@@ -282,7 +317,7 @@ $('csvBtn').onclick = () => {
     ['groupSize', 'Number seen'], ['composition', 'Males/females/young'], ['evidence', 'How recorded'], ['behaviors', 'Behaviour'], ['habitat', 'Habitat'], ['lat', 'Latitude'], ['lng', 'Longitude'], ['distance', 'Distance (m)'],
     ['weather', 'Weather'], ['temperature', 'Temperature (°C)'], ['notes', 'Notes'], ['track', 'Track'], ['sightingId', 'Sighting ID']];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const val = (s, k) => k === 'behaviors' || k === 'evidence' ? (s[k] || []).join('; ') : k === 'composition' ? (s.composition ? compText(s.composition) : '') : k === 'track' ? (s.track ? (s.track.animal || 'yes') + (s.track.notes ? ' - ' + s.track.notes : '') : '') : s[k];
+  const val = (s, k) => (k === 'lat' || k === 'lng') ? (R.safeLL(s, false) || {})[k] : k === 'notes' && R.sensitive(s) && s.lat != null ? [s.notes, 'GPS blurred to about 10 km to protect this species'].filter(Boolean).join(' / ') : k === 'behaviors' || k === 'evidence' ? (s[k] || []).join('; ') : k === 'composition' ? (s.composition ? compText(s.composition) : '') : k === 'track' ? (s.track ? (s.track.animal || 'yes') + (s.track.notes ? ' - ' + s.track.notes : '') : '') : s[k];
   const rows = [cols.map(c => q(c[1])).join(',')].concat(filtered().map(s => cols.map(c => q(val(s, c[0]))).join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -333,7 +368,8 @@ onAuthStateChanged(auth, async user => {
     $('pIntro').textContent = 'Species students added from their own research.';
   }
   if (R.onSignedIn) R.onSignedIn();
-  showTab('sightings');
+  const want = location.hash.slice(1);
+  showTab(document.querySelector('#nav button[data-tab="' + want + '"]:not([hidden])') ? want : 'sightings');
   try { await load(); } catch (e) { toast('Could not load the records: ' + (e.code || e.message)); }
   renderAll();
 });
@@ -455,6 +491,7 @@ function entryFor(s) {
   if (s.track) bits.push('Track: ' + (s.track.animal || 'seen') + (s.track.notes ? ' (' + s.track.notes + ')' : ''));
   if (s.locationNotes) bits.push(s.locationNotes);
   if (s.notes) bits.push(s.notes);
+  if (R.sensitive(s) && s.lat != null) bits.push('GPS blurred to about 10 km to protect this species');
   bits.push('From the Wildlife Sighting App ' + s.sightingId);
   return {
     uid: R.me.uid, createdAt: serverTimestamp(), kind: 'enc',
@@ -462,7 +499,7 @@ function entryFor(s) {
     species: (s.species || '') + (s.groupSize > 1 ? ' — group of ' + s.groupSize : ''),
     dist: s.distance != null ? String(s.distance) : '', mode: '', beh: (s.behaviors || []).join(', '), act: '',
     notes: bits.join('. '), mentor: profile.mentor || '',
-    gps: (s.lat != null && s.lng != null) ? { lat: +(+s.lat).toFixed(5), lng: +(+s.lng).toFixed(5) } : null,
+    gps: (s.lat != null && s.lng != null) ? (R.sensitive(s) ? { lat: R.blur(s.lat), lng: R.blur(s.lng) } : { lat: +(+s.lat).toFixed(5), lng: +(+s.lng).toFixed(5) }) : null,
     signed: null, fromSighting: s._id
   };
 }
@@ -486,6 +523,123 @@ $('sendSelBtn').addEventListener('click', async () => {
   const t = $('toast'); t.textContent = done + ' sent to your Field Logbook' + (failed ? ', ' + failed + ' could not be sent' : '') + '.'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500);
 });
 if (R.me) R.onSignedIn();
+</script>
+<script type="module">
+// Life list with LWEC targets, and the map of sightings
+const R = window.LWECRec, $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+R.extraTabs = (R.extraTabs || []).concat(['life', 'map']);
+const GROUPS = ['Mammals', 'Birds', 'Reptiles', 'Amphibians', 'Insects & Arthropods'];
+const GL = { 'Birds': 'Birds (Aves)' };
+// LWEC course targets: different species each student should record during the course
+const TARGETS = { 'Mammals': 40, 'Birds': 120, 'Reptiles': 12, 'Amphibians': 6, 'Insects & Arthropods': 20 };
+const BIG5 = [['Elephant', /loxodonta africana/i], ['Rhino', /ceratotherium simum|diceros bicornis/i], ['Buffalo', /syncerus caffer/i], ['Lion', /panthera leo\b/i], ['Leopard', /panthera pardus/i]];
+const COLORS = { 'Mammals': '#a0522d', 'Birds': '#1f6fb2', 'Reptiles': '#2e7d32', 'Amphibians': '#7b4fa0', 'Insects & Arthropods': '#c48a00' };
+const key = s => String(s.scientific || s.species || '').trim().toLowerCase();
+
+function lifeOf(list) {
+  const m = new Map();
+  list.slice().sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || ''))).forEach(s => {
+    const k = key(s); if (!k) return;
+    const e = m.get(k);
+    if (e) e.times++; else m.set(k, { species: s.species, scientific: s.scientific, group: s.group, family: s.family, first: s.date || '', times: 1 });
+  });
+  return [...m.values()];
+}
+const bar = (n, t) => { const pc = Math.min(100, Math.round(n / t * 100)); return '<div style="background:var(--sand-deep); border-radius:999px; height:10px; overflow:hidden;"><div style="width:' + pc + '%; height:100%; background:' + (pc >= 100 ? '#2e7d32' : 'var(--gold-deep)') + ';"></div></div>'; };
+
+function renderStudentLife(list) {
+  const life = lifeOf(list);
+  const total = Object.values(TARGETS).reduce((a, b) => a + b, 0);
+  const big = BIG5.map(([n, re]) => [n, list.some(s => re.test(s.scientific || ''))]);
+  let h = '<div class="tiles"><div class="tile"><b id="lifeTotal">' + life.length + '</b><span>Species on the life list</span></div>'
+    + '<div class="tile"><b>' + Math.min(100, Math.round(life.length / total * 100)) + '%</b><span>Of the course target (' + total + ')</span></div>'
+    + '<div class="tile"><b>' + big.filter(x => x[1]).length + '/5</b><span>Big Five</span></div></div>';
+  h += '<div class="card"><h3>Targets per group</h3>' + GROUPS.map(g => {
+    const n = life.filter(x => x.group === g).length;
+    return '<div style="margin:8px 0;"><div style="display:flex; justify-content:space-between; font-size:.85rem;"><span>' + esc(GL[g] || g) + '</span><span><b>' + n + '</b> of ' + TARGETS[g] + (n >= TARGETS[g] ? ' ✅' : '') + '</span></div>' + bar(n, TARGETS[g]) + '</div>';
+  }).join('') + '<div class="groupbar" style="margin-top:10px;">' + big.map(([n, ok]) => '<span class="pill ' + (ok ? 'ok' : '') + '">' + (ok ? '✅ ' : '⬜ ') + n + '</span>').join('') + '</div></div>';
+  h += GROUPS.map(g => {
+    const rows = life.filter(x => x.group === g).sort((a, b) => String(a.family).localeCompare(b.family) || String(a.species).localeCompare(b.species));
+    if (!rows.length) return '';
+    return '<div class="card"><h3>' + esc(GL[g] || g) + ' (' + rows.length + ')</h3>' + rows.map(x =>
+      '<div class="row" style="padding:7px 10px;"><b>' + esc(x.species) + '</b> <i>' + esc(x.scientific || '') + '</i><div class="sub">' + esc(x.family || '') + ' · first seen ' + esc(x.first || '—') + ' · seen ' + x.times + '×</div></div>').join('') + '</div>';
+  }).join('');
+  return life.length ? h : h + '<div class="card empty">No sightings yet. Every new species you record in the Wildlife Sighting App adds to this list.</div>';
+}
+function renderClassLife() {
+  const by = {};
+  R.sightings.forEach(s => { (by[s.uid] = by[s.uid] || []).push(s); });
+  const rows = Object.entries(by).map(([u, l]) => {
+    const life = lifeOf(l);
+    return { u, name: R.students[u] || 'Student', n: life.length, g: GROUPS.map(g => life.filter(x => x.group === g).length) };
+  }).sort((a, b) => b.n - a.n);
+  if (!rows.length) return '<div class="card empty">No student has sent sightings yet.</div>';
+  return '<div class="card" style="overflow-x:auto;"><h3>Whole class</h3><table style="width:100%; border-collapse:collapse; font-size:.85rem;" id="classLife"><tr style="text-align:left; color:var(--muted);"><th style="padding:6px;">Student</th><th>Species</th>'
+    + GROUPS.map(g => '<th>' + esc((GL[g] || g).replace(' & Arthropods', '')) + '<br><small>target ' + TARGETS[g] + '</small></th>').join('') + '</tr>'
+    + rows.map(r => '<tr style="border-top:1px solid var(--sand-deep);"><td style="padding:6px;"><a href="#" data-life="' + esc(r.u) + '">' + esc(r.name) + '</a></td><td><b>' + r.n + '</b></td>'
+      + r.g.map((n, i) => '<td' + (n >= TARGETS[GROUPS[i]] ? ' style="color:#2e7d32; font-weight:600;"' : '') + '>' + n + '</td>').join('') + '</tr>').join('') + '</table>'
+    + '<p class="note" style="margin-top:8px;">Tap a name to see that student\'s full life list.</p></div>';
+}
+function renderLife() {
+  if (!R.me) return;
+  $('lStudentWrap').hidden = !R.isStaff;
+  if (R.isStaff) {
+    const sel = $('lStudent'), cur = sel.value;
+    sel.innerHTML = '<option value="">Whole class</option>' + Object.entries(R.students).sort((a, b) => a[1].localeCompare(b[1])).map(([u, n]) => '<option value="' + esc(u) + '">' + esc(n) + '</option>').join('');
+    sel.value = cur;
+    $('lTitle').textContent = 'Life lists';
+    $('lIntro').textContent = 'How many different species each student has recorded, against the LWEC course targets. Pick a student to see their full list with first-seen dates.';
+    $('lifeBody').innerHTML = sel.value ? renderStudentLife(R.sightings.filter(s => s.uid === sel.value)) : renderClassLife();
+  } else $('lifeBody').innerHTML = renderStudentLife(R.sightings);
+}
+$('lStudent').addEventListener('input', renderLife);
+$('lifeBody').addEventListener('click', e => { const a = e.target.closest('a[data-life]'); if (!a) return; e.preventDefault(); $('lStudent').value = a.dataset.life; renderLife(); });
+
+/* ---------- map ---------- */
+let map = null, layer = null, leaflet = null;
+function loadLeaflet() {
+  if (leaflet) return leaflet;
+  leaflet = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+    js.onload = () => res(window.L); js.onerror = () => { leaflet = null; rej(new Error('offline')); }; document.head.appendChild(js);
+  });
+  return leaflet;
+}
+async function renderMap() {
+  if ($('tab-map').hidden || !R.me) return;
+  let L;
+  try { L = await loadLeaflet(); } catch (e) { $('mapErr').textContent = 'The map needs signal to load. Try again when you are connected.'; return; }
+  $('mapErr').textContent = '';
+  if (!map) {
+    map = L.map('map').setView([-23.9, 29.5], 7);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    $('mapLegend').innerHTML = GROUPS.map(g => '<span class="pill"><span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:' + COLORS[g] + ';"></span> ' + esc(GL[g] || g) + '</span>').join('');
+  }
+  setTimeout(() => map.invalidateSize(), 50);
+  if (layer) layer.remove();
+  layer = L.featureGroup().addTo(map);
+  const list = R.filtered();
+  let n = 0, blurred = 0;
+  list.forEach(s => {
+    const ll = R.safeLL(s, R.isCourseStaff); if (!ll || isNaN(ll.lat) || isNaN(ll.lng)) return;
+    n++; if (ll.blurred) blurred++;
+    const pop = '<b>' + esc(s.species) + '</b><br><i>' + esc(s.scientific || '') + '</i><br>' + esc(s.date || '') + ' ' + esc(s.time || '')
+      + (s.groupSize ? '<br>' + esc(s.groupSize) + ' seen' : '') + (R.isStaff ? '<br>' + esc(s.student) : '') + (ll.blurred ? '<br>🔒 Position blurred to about 10 km' : '');
+    (ll.blurred ? L.circle([ll.lat, ll.lng], { radius: 5000, color: COLORS[s.group] || '#555', weight: 1, fillOpacity: .15 })
+      : L.circleMarker([ll.lat, ll.lng], { radius: 7, color: '#fff', weight: 1.5, fillColor: COLORS[s.group] || '#555', fillOpacity: .9 })).bindPopup(pop).addTo(layer);
+  });
+  $('map').dataset.count = n;
+  $('mapNote').innerHTML = '<b>' + n + '</b> of ' + list.length + ' sighting' + (list.length === 1 ? '' : 's') + ' have GPS and are on the map. Tap a dot for details. The filters on the <b>Sightings</b> tab also apply here.'
+    + (blurred ? ' 🔒 Rhino and pangolin are shown as a wide circle, not the exact spot.' : '');
+  if (n) map.fitBounds(layer.getBounds().pad(0.2), { maxZoom: 14 });
+}
+const prevExtra = R.renderExtra;
+R.renderExtra = () => { if (prevExtra) prevExtra(); renderLife(); renderMap(); };
+R.onTab = t => { if (t === 'map') renderMap(); };
+R.onFilter = () => renderMap();
+if (R.me) R.render();
 </script>
 </body>
 </html>

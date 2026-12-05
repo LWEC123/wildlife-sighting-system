@@ -1153,6 +1153,10 @@ const animalTracksData = {
         ]
     }
 };
+          // Number of different species (by Latin name) in a list of saved sightings
+          function lifeCount(list) {
+              return new Set(list.map(sg => (((sg.taxonomy && (sg.taxonomy.scientificName || sg.taxonomy.species)) || '') + '').trim().toLowerCase()).filter(Boolean)).size;
+          }
           $(document).ready(function() {
 
             // My sightings on this phone: review and delete (to redo an entry)
@@ -1161,7 +1165,10 @@ const animalTracksData = {
                 $('#mySightingsCount').text(list.length);
                 const box = $('#mySightingsList');
                 if (!list.length) { box.html('<p class="text-muted mb-0">No sightings saved on this phone yet.</p>'); return; }
-                box.html(list.slice().reverse().map(function(sg, idx) {
+                const n = lifeCount(list);
+                box.html('<div class="alert alert-success py-2 mb-2" id="lifeSummary">🏆 <b>Life list on this phone: ' + n + ' species.</b> '
+                    + '<a href="LWECFieldRecords.html#life">See your full life list and targets</a></div>'
+                    + list.slice().reverse().map(function(sg, idx) {
                     const i = list.length - 1 - idx;
                     const sp = (sg.taxonomy && sg.taxonomy.species) || 'Sighting';
                     const dt = ((sg.temporal && sg.temporal.date) || '') + ' ' + ((sg.temporal && sg.temporal.time) || '');
@@ -1737,11 +1744,17 @@ const animalTracksData = {
                 // Here we'll just save to localStorage for demonstration
                 
                 // Generate a sighting ID based on date and random number
-                const sightingId = 'LWEC-' + new Date().toISOString().slice(0,10).replace(/-/g, '') + '-' + Math.floor(Math.random() * 10000);
+                // 8 random letters/digits: two sightings can never get the same ID
+                const rnd = Array.from((window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint8Array(8)) : Array.from({ length: 8 }, () => Math.floor(Math.random() * 256)))
+                    .map(b => '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[b % 34]).join('');
+                const sightingId = 'LWEC-' + new Date().toISOString().slice(0,10).replace(/-/g, '') + '-' + rnd;
                 formData.sightingId = sightingId;
                 
                 // Save to localStorage
                 const savedSightings = JSON.parse(localStorage.getItem('wildlifeSightings') || '[]');
+                const lifeKey = sg => (((sg.taxonomy && (sg.taxonomy.scientificName || sg.taxonomy.species)) || '') + '').trim().toLowerCase();
+                const newKey = lifeKey(formData);
+                const isNewForLife = !!newKey && !savedSightings.some(sg => lifeKey(sg) === newKey);
                 savedSightings.push(formData);
                 try {
                     localStorage.setItem('wildlifeSightings', JSON.stringify(savedSightings));
@@ -1762,6 +1775,7 @@ const animalTracksData = {
                 $('#savedWhere').html(window.LWECCloud && window.LWECCloud.user
                     ? (navigator.onLine ? 'It is on this phone and is being sent to your <b>Learning Portal</b> ☁️.' : 'It is on this phone. No signal now: it goes to your <b>Learning Portal</b> ☁️ by itself when you have signal.')
                     : 'It is on this phone under “📒 My sightings”. <b>Sign in below</b> to send your sightings to the Learning Portal.');
+                if (isNewForLife) $('#savedWhere').append('<div class="mt-1" id="lifeNew">🎉 <b>New on your life list:</b> ' + esc((formData.taxonomy && formData.taxonomy.species) || '') + ' (species no. ' + lifeCount(savedSightings) + ')</div>');
                 $('#sightingIdAlert').fadeIn();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 if (window.LWECCloud) window.LWECCloud.pushSighting(formData);
