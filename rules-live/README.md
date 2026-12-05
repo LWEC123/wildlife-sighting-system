@@ -23,6 +23,8 @@ does nothing the second time.
   and student-added species with lecturer approval), shown on LWECFieldRecords.html.
 - `deploy-fieldrec2-rules.sh` + `fieldrec2-firestore.part`: Field records part 2 (sightnotes: mentor
   comments on sightings; weekly: weekly sightings summaries signed by a mentor). Run after `deploy-fieldrec-rules.sh`.
+- `deploy-feedback-rules.sh` + `feedback-firestore.part`: student suggestions and corrections (feedback), sent from
+  the app or Field records and answered by staff on Field records › 💬 Suggestions. Run after `deploy-fieldrec2-rules.sh`.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 

@@ -42,6 +42,13 @@ assert.match(s.text, /Quiet for 7\+ days[\s\S]*Kyle Talbot/);
 assert.match(s.text, /14 days left: Google Cloud free trial ends/);
 assert.doesNotMatch(s.text, /Paused Person/);
 assert.ok(!buildSummary(data, Date.parse('2026-12-01T05:00:00Z')).text.includes('free trial'));   // >30 days before
+{ // open student suggestions show in Who must do what
+  const f = buildSummary(Object.assign({}, data, { feedback: [{ at: now - 4 * 86400000, status: 'open' }, { at: now - 3600000, status: 'open' }] }), now).text;
+  assert.ok(f.includes('Course staff: 2 student suggestions to answer (1 new), 1 waiting 3+ days (oldest 4 days)'), f.slice(0, 600));
+  assert.ok(!buildSummary(data, now).text.includes('student suggestion'));
+  // one open, 2 days old: not new, not overdue -> not mentioned
+  assert.ok(!buildSummary(Object.assign({}, data, { feedback: [{ at: now - 2 * 86400000, status: 'open' }] }), now).text.includes('student suggestion'));
+}
 
 // Reminder emails: who got one in the last 24 hours, and who is still away after two.
 const r = buildSummary(Object.assign({}, data, { log: [

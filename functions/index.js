@@ -231,6 +231,7 @@ exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Joh
   const data = await loadData(db, now);
   try { data.field = await loadSightingsForDaily(db, now); } catch (e) { console.error('sightings for daily summary failed', e.message); }
   try { data.queue = require('./signqueue').buildQueues(await loadQueueData(db), now); } catch (e) { console.error('sign queue for daily summary failed', e.message); }
+  try { data.feedback = (await db.collection('feedback').where('status', '==', 'open').select('at', 'status').get()).docs.map(d => ({ at: d.get('at'), status: 'open' })); } catch (e) { console.error('suggestions for daily summary failed', e.message); }
   const s = buildSummary(data, now);
   const sheets = monitorCids(data.courses).map(cid => buildMonitorCsv(data, cid, now)).map(f => Object.assign({ dir: 'student-monitor/' + f.code + '/' }, f));
   try { sheets.push(Object.assign({ dir: 'staff-access-log/', code: 'staff access log' }, buildStaffLogCsv((await db.collection('staffviews').get()).docs.map(d => d.data()), data.courses, now))); }
@@ -384,6 +385,23 @@ exports.mentorSignReminders = onSchedule({ schedule: '0 8 * * 1-5', timeZone: 'A
     (to, m) => tr.sendMail({ from: COLLEGE_FROM, to, replyTo: NOTIFY_FROM, subject: m.subject, html: m.html, text: m.text }),
     async uid => (await getAuth().getUser(uid)).email || '');
   console.log('mentor sign emails', JSON.stringify(r));
+});
+
+// Student suggestions (feedback.js): when staff answer one (or change the answer or status), the
+// student gets one email with the answer. Nothing is ever emailed to staff about suggestions: open
+// ones appear in the daily summary only when new or waiting 3+ days.
+exports.feedbackReplyEmail = onDocumentWritten({ document: 'feedback/{id}', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async ev => {
+  const F = require('./feedback');
+  const before = ev.data.before.exists ? ev.data.before.data() : null, after = ev.data.after.exists ? ev.data.after.data() : null;
+  if (!F.replyChanged(before, after)) return;
+  const tr = mailer(); if (!tr) { console.warn('no GMAIL_APP_PASSWORD, suggestion reply not sent'); return; }
+  let to = '';
+  try { to = (await getAuth().getUser(after.uid)).email || ''; } catch (e) { console.error('suggestion reply: no student', e.message); }
+  if (!to) return;
+  const m = F.replyEmail(after, after.name);
+  await tr.sendMail({ from: COLLEGE_FROM, to, replyTo: NOTIFY_FROM, subject: m.subject, html: m.html, text: m.text });
+  await ev.data.after.ref.update({ mailedAt: Timestamp.now() }).catch(() => {});
+  console.log('suggestion reply emailed', ev.params.id, after.status);
 });
 
 exports.studentReminders = onSchedule({ schedule: '0 9 * * *', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 300, memory: '512MiB', retryCount: 0 }, async () => {
