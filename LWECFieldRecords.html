@@ -364,6 +364,7 @@ function speciesRow(p) {
     + '<div class="sub">' + esc(gl(p.group)) + ' › ' + esc(p.family) + (p.status ? ' · ' + esc(p.status) : '') + (p.added ? ' · added ' + esc(p.added) : '') + '</div>'
     + (p.notes ? '<div class="note" style="margin-top:4px;">' + esc(p.notes) + '</div>' : '')
     + (p.source ? '<div class="note">Source: ' + esc(p.source) + '</div>' : '')
+    + (/^data:image\/jpeg;base64,/.test(p.photo || '') ? '<img alt="Student photo" style="max-width:160px; border-radius:8px; margin-top:6px; display:block;" src="' + p.photo + '">' : '')
     + (p.reviewNote ? '<div class="note"><b>Lecturer:</b> ' + esc(p.reviewNote) + '</div>' : '')
     + '</div><span class="pill ' + r[0] + '">' + r[1] + '</span></div>' + (R.speciesExtra ? R.speciesExtra(p) : '') + '</div>';
 }
@@ -428,6 +429,7 @@ function rvRow(p) {
     + '</div>'
     + (p.notes ? '<div class="note" style="margin-top:6px;"><b>Student\'s research:</b> ' + esc(p.notes) + '</div>' : '')
     + (p.source ? '<div class="note"><b>Source:</b> ' + esc(p.source) + '</div>' : '')
+    + (/^data:image\/jpeg;base64,/.test(p.photo || '') ? '<img alt="Student photo" style="max-width:200px; border-radius:8px; margin-top:6px; display:block;" src="' + p.photo + '">' : '')
     + '<label>Note to the student (needed if not approved)</label><input data-f="note" value="' + esc(p.reviewNote || '') + '" placeholder="e.g. Check the family: pythons are Pythonidae">'
     + '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button class="btn small" data-act="approve">✔ Approve for the class list</button><button class="btn small danger" data-act="reject">✖ Not approved</button></div>'
     + '<div class="err" data-err></div></div>';

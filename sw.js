@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wildlife-sighting-v12';
+const CACHE_NAME = 'wildlife-sighting-v13';
 const urlsToCache = [
   './',
   './index.html',
