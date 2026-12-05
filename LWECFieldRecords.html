@@ -236,10 +236,14 @@ function renderTiles(list) {
     + '<div class="tile" style="grid-column:1/-1; text-align:left;"><span>Per group</span><div class="groupbar">'
     + GROUPS.map(g => '<span class="pill">' + esc(gl(g)) + ': ' + (per[g] || 0) + '</span>').join('') + '</div></div>';
 }
+function compText(c) { return [c.male != null ? c.male + ' male' : '', c.female != null ? c.female + ' female' : '', c.young != null ? c.young + ' young' : ''].filter(Boolean).join(', '); }
+R.compText = compText;
 function sightingRow(s) {
   const sub = [s.date + (s.time ? ' ' + s.time : ''), gl(s.group) + ' › ' + (s.family || ''), s.habitat, s.groupSize ? s.groupSize + ' seen' : ''].filter(Boolean).map(esc).join(' · ');
   const more = [];
   if (s.scientific) more.push('<i>' + esc(s.scientific) + '</i>' + (s.addedByStudent ? ' <span class="pill wait">species added by the student</span>' : ''));
+  if (s.evidence && s.evidence.length) more.push('<b>How recorded:</b> ' + esc(s.evidence.join(', ')));
+  if (s.composition) more.push('<b>Make-up:</b> ' + esc(compText(s.composition)));
   if (s.behaviors && s.behaviors.length) more.push('<b>Behaviour:</b> ' + esc(s.behaviors.join(', ')));
   if (s.weather || s.temperature != null) more.push('<b>Weather:</b> ' + esc(s.weather || '') + (s.temperature != null ? ' · ' + esc(s.temperature) + '°C' : ''));
   if (s.distance != null) more.push('<b>Distance:</b> ' + esc(s.distance) + ' m');
@@ -275,10 +279,10 @@ $('fGroup').innerHTML = '<option value="">All groups</option>' + GROUPS.map(g =>
 
 $('csvBtn').onclick = () => {
   const cols = [['student', 'Student'], ['date', 'Date'], ['time', 'Time'], ['season', 'Season'], ['group', 'Group'], ['family', 'Family'], ['species', 'Species'], ['scientific', 'Latin name'],
-    ['groupSize', 'Number seen'], ['behaviors', 'Behaviour'], ['habitat', 'Habitat'], ['lat', 'Latitude'], ['lng', 'Longitude'], ['distance', 'Distance (m)'],
+    ['groupSize', 'Number seen'], ['composition', 'Males/females/young'], ['evidence', 'How recorded'], ['behaviors', 'Behaviour'], ['habitat', 'Habitat'], ['lat', 'Latitude'], ['lng', 'Longitude'], ['distance', 'Distance (m)'],
     ['weather', 'Weather'], ['temperature', 'Temperature (°C)'], ['notes', 'Notes'], ['track', 'Track'], ['sightingId', 'Sighting ID']];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const val = (s, k) => k === 'behaviors' ? (s.behaviors || []).join('; ') : k === 'track' ? (s.track ? (s.track.animal || 'yes') + (s.track.notes ? ' - ' + s.track.notes : '') : '') : s[k];
+  const val = (s, k) => k === 'behaviors' || k === 'evidence' ? (s[k] || []).join('; ') : k === 'composition' ? (s.composition ? compText(s.composition) : '') : k === 'track' ? (s.track ? (s.track.animal || 'yes') + (s.track.notes ? ' - ' + s.track.notes : '') : '') : s[k];
   const rows = [cols.map(c => q(c[1])).join(',')].concat(filtered().map(s => cols.map(c => q(val(s, c[0]))).join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -444,6 +448,8 @@ $('sList').addEventListener('change', e => {
 function entryFor(s) {
   const bits = [];
   if (s.scientific) bits.push(s.scientific);
+  if (s.evidence && s.evidence.length && s.evidence.join() !== 'Seen') bits.push('Recorded by: ' + s.evidence.join(', '));
+  if (s.composition) bits.push(R.compText(s.composition));
   if (s.habitat) bits.push('Habitat: ' + s.habitat);
   if (s.weather) bits.push('Weather: ' + s.weather + (s.temperature != null ? ', ' + s.temperature + '°C' : ''));
   if (s.track) bits.push('Track: ' + (s.track.animal || 'seen') + (s.track.notes ? ' (' + s.track.notes + ')' : ''));
