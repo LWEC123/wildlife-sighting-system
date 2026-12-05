@@ -172,6 +172,20 @@
             color: var(--text-dark);
             font-size: 0.9rem;
         }
+
+        .new-species-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: #f1f8e9;
+            border: 1px dashed #8bc34a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.92rem;
+        }
+        .new-species-bar .btn { white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -198,6 +212,8 @@
             <div class="mb-3">
                 <button type="button" class="btn btn-outline-success btn-sm" id="mySightingsBtn">📒 My sightings on this phone (<span id="mySightingsCount">0</span>)</button>
                 <div id="mySightingsList" style="display:none; margin-top:10px;"></div>
+                <button type="button" class="btn btn-outline-success btn-sm mt-2" id="mySpeciesBtn">📗 My species list (<span id="mySpeciesCount">0</span>)</button>
+                <div id="mySpeciesList" style="display:none; margin-top:10px;"></div>
             </div>
 
             <form id="wildlifeSightingForm">
@@ -209,9 +225,10 @@
                         <select class="form-select" id="taxonomicGroup" required>
                             <option value="">Select Group</option>
                             <option value="Mammals">Mammals</option>
-                            <option value="Birds">Birds</option>
+                            <option value="Birds">Birds (Aves)</option>
                             <option value="Reptiles">Reptiles</option>
                             <option value="Amphibians">Amphibians</option>
+                            <option value="Insects & Arthropods">Insects &amp; Arthropods</option>
                         </select>
                         <div class="error-message" id="taxonomicGroupError"></div>
                     </div>
@@ -232,6 +249,10 @@
                         <div class="error-message" id="speciesError"></div>
                     </div>
                 </div>
+                <div class="new-species-bar mb-4">
+                    <div><b>Animal not on the list?</b> Do your own research and add it: find its family and its Latin name, then record your sighting.</div>
+                    <button type="button" class="btn btn-success btn-sm" id="addSpeciesBtn">➕ New species</button>
+                </div>
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <div id="speciesImageContainer" class="text-center" style="display: none;">
@@ -243,6 +264,8 @@
                             <h5 id="speciesScientificName" class="fst-italic"></h5>
                             <p id="speciesDescription"></p>
                             <p><strong>Conservation Status: </strong><span id="conservationStatus"></span></p>
+                            <p id="speciesSourceLine" style="display:none;"><strong>Where I found this: </strong><span id="speciesSource"></span></p>
+                            <p id="speciesCustomNote" class="badge bg-warning text-dark" style="display:none; white-space:normal;">📗 Added by you from your own research. Your mentor will check it.</p>
                         </div>
                     </div>
                 </div>
@@ -538,6 +561,72 @@
                     <button type="submit" class="btn btn-success">Submit Sighting</button>
                 </div>
             </form>
+        </div>
+
+        <!-- New Species Modal: students add an animal that is not on the list yet, from their own research -->
+        <div class="modal fade" id="newSpeciesModal" tabindex="-1" aria-labelledby="newSpeciesModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="newSpeciesModalLabel">➕ Add a new species</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted">Look it up in your field guide or a trusted app first. It is saved in <b>your own species list on this phone</b> and you can choose it for your sightings straight away.</p>
+                        <div class="mb-3">
+                            <label for="nsGroup" class="form-label required">Group</label>
+                            <select class="form-select" id="nsGroup">
+                                <option value="">Select Group</option>
+                                <option value="Mammals">Mammals</option>
+                                <option value="Birds">Birds (Aves)</option>
+                                <option value="Reptiles">Reptiles</option>
+                                <option value="Amphibians">Amphibians</option>
+                                <option value="Insects & Arthropods">Insects &amp; Arthropods</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nsFamily" class="form-label required">Family</label>
+                            <input type="text" class="form-control" id="nsFamily" list="nsFamilyList" placeholder="e.g. Pythonidae" autocomplete="off">
+                            <datalist id="nsFamilyList"></datalist>
+                            <div class="form-text">Animal family names always end in <b>-idae</b>.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nsName" class="form-label required">Common name</label>
+                            <input type="text" class="form-control" id="nsName" placeholder="e.g. African Rock Python" autocomplete="off">
+                        </div>
+                        <div class="mb-3">
+                            <label for="nsScientific" class="form-label required">Latin (scientific) name</label>
+                            <input type="text" class="form-control fst-italic" id="nsScientific" placeholder="e.g. Python sebae" autocomplete="off">
+                            <div class="form-text">Genus (capital letter) + species (small letters).</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nsStatus" class="form-label">Conservation status</label>
+                            <select class="form-select" id="nsStatus">
+                                <option value="">Not sure yet</option>
+                                <option>Least Concern</option>
+                                <option>Near Threatened</option>
+                                <option>Vulnerable</option>
+                                <option>Endangered</option>
+                                <option>Critically Endangered</option>
+                                <option>Data Deficient</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nsNotes" class="form-label">What I found out</label>
+                            <textarea class="form-control" id="nsNotes" rows="3" placeholder="Key features, habitat, diet, behaviour..."></textarea>
+                        </div>
+                        <div class="mb-1">
+                            <label for="nsSource" class="form-label">Where I found the information</label>
+                            <input type="text" class="form-control" id="nsSource" placeholder="e.g. Branch, Field Guide to Snakes and Other Reptiles of Southern Africa" autocomplete="off">
+                        </div>
+                        <div class="error-message mt-2" id="nsError"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-success" id="nsSaveBtn">Save species</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Data Preview Modal -->
@@ -1166,6 +1255,171 @@ const animalTracksData = {
             $(document).on('click', 'input[type="date"], input[type="time"]', function(){
                 if (typeof this.showPicker === 'function') { try { this.showPicker(); } catch(e){} }
             });
+            // ---- My own species (added by the student from their own research) ----
+            // Saved on this phone only, like the sightings. They are merged into the lists below,
+            // so they can be chosen for a sighting like any built-in species.
+            const MY_SPECIES_KEY = 'lwecMySpecies';
+            const GROUP_LABELS = { 'Birds': 'Birds (Aves)' };
+            if (!taxonomicData['Insects & Arthropods']) taxonomicData['Insects & Arthropods'] = {};
+
+            function loadMySpecies() {
+                try { const l = JSON.parse(localStorage.getItem(MY_SPECIES_KEY) || '[]'); return Array.isArray(l) ? l : []; }
+                catch (e) { return []; }
+            }
+            function saveMySpecies(list) { localStorage.setItem(MY_SPECIES_KEY, JSON.stringify(list)); }
+
+            function mergeMySpecies() {
+                // Take out earlier merged copies, then add the current list again
+                for (const g in taxonomicData) {
+                    for (const f in taxonomicData[g]) {
+                        taxonomicData[g][f] = taxonomicData[g][f].filter(sp => !sp.custom);
+                        if (!taxonomicData[g][f].length) delete taxonomicData[g][f];
+                    }
+                }
+                for (const sp of loadMySpecies()) {
+                    if (!sp || !sp.group || !sp.family || !sp.name) continue;
+                    if (!taxonomicData[sp.group]) taxonomicData[sp.group] = {};
+                    if (!taxonomicData[sp.group][sp.family]) taxonomicData[sp.group][sp.family] = [];
+                    taxonomicData[sp.group][sp.family].push({
+                        name: sp.name, scientific: sp.scientific, status: sp.status || 'Not checked yet',
+                        image: '', description: sp.notes || '', source: sp.source || '', custom: true
+                    });
+                }
+            }
+
+            function fillFamilies(group) {
+                const sel = $('#taxonomicFamily').empty().append('<option value="">Select Family</option>');
+                Object.keys(taxonomicData[group] || {}).sort().forEach(function(family) {
+                    sel.append($('<option>').val(family).text(family));
+                });
+            }
+            function fillSpecies(group, family) {
+                const sel = $('#species').empty().append('<option value="">Select Species</option>');
+                ((taxonomicData[group] || {})[family] || []).forEach(function(sp) {
+                    sel.append($('<option>').val(sp.name).text(sp.name + (sp.custom ? ' 📗 (my species)' : '')));
+                });
+            }
+            function findSpecies(name) {
+                const n = String(name || '').trim().toLowerCase();
+                for (const g in taxonomicData) for (const f in taxonomicData[g]) {
+                    const hit = taxonomicData[g][f].find(sp => sp.name.toLowerCase() === n || (sp.scientific || '').toLowerCase() === n);
+                    if (hit) return { group: g, family: f, species: hit };
+                }
+                return null;
+            }
+
+            function esc(t) { return $('<div>').text(t == null ? '' : String(t)).html(); }
+
+            function renderMySpecies() {
+                const list = loadMySpecies();
+                $('#mySpeciesCount').text(list.length);
+                const box = $('#mySpeciesList');
+                if (!list.length) {
+                    box.html('<p class="text-muted mb-0">You have not added any species yet. Animal not on the list? Tap <b>➕ New species</b> under Species.</p>');
+                    return;
+                }
+                const order = ['Mammals', 'Birds', 'Reptiles', 'Amphibians', 'Insects & Arthropods'];
+                const sorted = list.map((sp, i) => ({ sp: sp, i: i })).sort((a, b) =>
+                    (order.indexOf(a.sp.group) - order.indexOf(b.sp.group)) || a.sp.family.localeCompare(b.sp.family) || a.sp.name.localeCompare(b.sp.name));
+                box.html(sorted.map(function(x) {
+                    const sp = x.sp;
+                    return '<div class="border rounded p-2 mb-2"><div class="d-flex justify-content-between align-items-start">'
+                        + '<div><b>' + esc(sp.name) + '</b> <i>' + esc(sp.scientific) + '</i><br><small class="text-muted">'
+                        + esc(GROUP_LABELS[sp.group] || sp.group) + ' › ' + esc(sp.family) + (sp.status ? ' · ' + esc(sp.status) : '')
+                        + (sp.added ? ' · added ' + esc(sp.added) : '') + '</small>'
+                        + (sp.notes ? '<div class="small mt-1">' + esc(sp.notes) + '</div>' : '')
+                        + (sp.source ? '<div class="small text-muted">Source: ' + esc(sp.source) + '</div>' : '')
+                        + '</div><button type="button" class="btn btn-outline-danger btn-sm ms-2" data-delsp="' + x.i + '">Delete</button></div></div>';
+                }).join('') + '<button type="button" class="btn btn-outline-secondary btn-sm" id="exportMySpeciesBtn">⬇️ Export my species list (CSV)</button>');
+            }
+
+            $('#mySpeciesBtn').on('click', function() { renderMySpecies(); $('#mySpeciesList').toggle(); });
+            $('#mySpeciesList').on('click', 'button[data-delsp]', function() {
+                const i = +$(this).attr('data-delsp');
+                const list = loadMySpecies();
+                if (!list[i]) return;
+                if (!confirm('Delete ' + list[i].name + ' from your species list? Sightings you already saved keep their names.')) return;
+                list.splice(i, 1);
+                saveMySpecies(list);
+                mergeMySpecies();
+                $('#taxonomicGroup').val('').trigger('change');
+                renderMySpecies();
+            });
+            $('#mySpeciesList').on('click', '#exportMySpeciesBtn', function() {
+                const cols = ['group', 'family', 'name', 'scientific', 'status', 'notes', 'source', 'added', 'addedBy'];
+                const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+                const rows = [['Group', 'Family', 'Common name', 'Latin name', 'Conservation status', 'What I found out', 'Source', 'Date added', 'Added by'].map(q).join(',')]
+                    .concat(loadMySpecies().map(sp => cols.map(c => q(sp[c])).join(',')));
+                const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'my_species_list.csv';
+                document.body.appendChild(a); a.click(); a.remove();
+            });
+
+            // Open the New species form, pre-filled with what is already chosen above
+            const newSpeciesModal = new bootstrap.Modal(document.getElementById('newSpeciesModal'));
+            function fillFamilyHints() {
+                const g = $('#nsGroup').val();
+                const dl = $('#nsFamilyList').empty();
+                Object.keys(taxonomicData[g] || {}).sort().forEach(f => dl.append($('<option>').val(f)));
+            }
+            $('#nsGroup').on('change', fillFamilyHints);
+            $('#addSpeciesBtn').on('click', function() {
+                $('#nsGroup').val($('#taxonomicGroup').val() || '');
+                $('#nsFamily').val($('#taxonomicFamily').val() || '');
+                $('#nsName, #nsScientific, #nsNotes, #nsSource').val('');
+                $('#nsStatus').val('');
+                $('#nsError').text('');
+                fillFamilyHints();
+                newSpeciesModal.show();
+            });
+
+            $('#nsSaveBtn').on('click', function() {
+                const tidy = v => String(v || '').replace(/\s+/g, ' ').trim();
+                const group = $('#nsGroup').val();
+                let family = tidy($('#nsFamily').val());
+                const name = tidy($('#nsName').val());
+                let scientific = tidy($('#nsScientific').val());
+                family = family.charAt(0).toUpperCase() + family.slice(1).toLowerCase();
+                scientific = scientific ? scientific.charAt(0).toUpperCase() + scientific.slice(1).toLowerCase() : '';
+
+                let err = '';
+                if (!group) err = 'Choose the group.';
+                else if (!family) err = 'Type the family name.';
+                else if (!/^[A-Z][a-z]+idae$/.test(family)) err = 'Check the family name: animal families end in -idae (e.g. Pythonidae, Accipitridae).';
+                else if (!name) err = 'Type the common name.';
+                else if (!scientific) err = 'Type the Latin (scientific) name.';
+                else if (!/^[A-Z][a-z]+ [a-z]+(-[a-z]+)?( [a-z]+(-[a-z]+)?)?$/.test(scientific)) err = 'Check the Latin name: Genus + species, e.g. Python sebae.';
+                else {
+                    const dupName = findSpecies(name), dupSci = findSpecies(scientific);
+                    const dup = dupName || dupSci;
+                    if (dup) err = dup.species.name + ' (' + dup.species.scientific + ') is already on the app under '
+                        + (GROUP_LABELS[dup.group] || dup.group) + ' › ' + dup.family + '. Choose it from the list.';
+                }
+                if (err) { $('#nsError').text(err); return; }
+
+                const list = loadMySpecies();
+                list.push({
+                    group: group, family: family, name: name, scientific: scientific,
+                    status: $('#nsStatus').val() || '', notes: tidy($('#nsNotes').val()), source: tidy($('#nsSource').val()),
+                    added: new Date().toISOString().slice(0, 10), addedBy: tidy($('#observerName').val())
+                });
+                saveMySpecies(list);
+                mergeMySpecies();
+                renderMySpecies();
+                newSpeciesModal.hide();
+
+                // Select the new species in the sighting form straight away
+                $('#taxonomicGroup').val(group).trigger('change');
+                $('#taxonomicFamily').val(family).trigger('change');
+                $('#species').val(name).trigger('change');
+                $('#speciesError, #taxonomicGroupError, #taxonomicFamilyError').text('');
+            });
+
+            mergeMySpecies();
+            renderMySpecies();
+
             // Handle group selection
             $('#taxonomicGroup').change(function() {
                 const selectedGroup = $(this).val();
@@ -1174,13 +1428,11 @@ const animalTracksData = {
                 
                 if (selectedGroup) {
                     $('#taxonomicFamily').prop('disabled', false);
-                    for (const family in taxonomicData[selectedGroup]) {
-                        $('#taxonomicFamily').append(`<option value="${family}">${family}</option>`);
-                    }
+                    fillFamilies(selectedGroup);
                 } else {
                     $('#taxonomicFamily').prop('disabled', true);
-                    $('#species').prop('disabled', true);
                 }
+                $('#species').prop('disabled', true);
                 
                 // Clear species info
                 hideSpeciesInfo();
@@ -1194,10 +1446,7 @@ const animalTracksData = {
                 
                 if (selectedFamily) {
                     $('#species').prop('disabled', false);
-                    const species = taxonomicData[selectedGroup][selectedFamily];
-                    for (const speciesObj of species) {
-                        $('#species').append(`<option value="${speciesObj.name}">${speciesObj.name}</option>`);
-                    }
+                    fillSpecies(selectedGroup, selectedFamily);
                 } else {
                     $('#species').prop('disabled', true);
                 }
@@ -1214,7 +1463,7 @@ const animalTracksData = {
                 
                 if (selectedSpecies) {
                     // Find the selected species object
-                    const species = taxonomicData[selectedGroup][selectedFamily];
+                    const species = (taxonomicData[selectedGroup] || {})[selectedFamily] || [];
                     const speciesObj = species.find(s => s.name === selectedSpecies);
                     
                     // Display species info
@@ -1222,10 +1471,15 @@ const animalTracksData = {
                         $('#speciesScientificName').text(speciesObj.scientific);
                         $('#speciesDescription').text(speciesObj.description);
                         $('#conservationStatus').text(speciesObj.status);
-                        $('#speciesImage').attr('src', speciesObj.image);
-                        
-                        // Show species info
-                        $('#speciesImageContainer').show();
+                        $('#speciesSource').text(speciesObj.source || '');
+                        $('#speciesSourceLine').toggle(!!speciesObj.source);
+                        $('#speciesCustomNote').toggle(!!speciesObj.custom);
+                        if (speciesObj.image) {
+                            $('#speciesImage').attr('src', speciesObj.image);
+                            $('#speciesImageContainer').show();
+                        } else {
+                            $('#speciesImageContainer').hide();
+                        }
                         $('#speciesInfoContainer').show();
                     }
                 } else {
@@ -1436,10 +1690,12 @@ const animalTracksData = {
                 
                 // Get scientific name from selected species
                 let scientificName = '';
+                let addedByStudent = false;
                 if (taxonomicGroup && taxonomicFamily && species) {
-                    const speciesObj = taxonomicData[taxonomicGroup][taxonomicFamily].find(s => s.name === species);
+                    const speciesObj = ((taxonomicData[taxonomicGroup] || {})[taxonomicFamily] || []).find(s => s.name === species);
                     if (speciesObj) {
                         scientificName = speciesObj.scientific;
+                        addedByStudent = !!speciesObj.custom;
                     }
                 }
                 
@@ -1452,7 +1708,8 @@ const animalTracksData = {
                         group: taxonomicGroup,
                         family: taxonomicFamily,
                         species: species,
-                        scientificName: scientificName
+                        scientificName: scientificName,
+                        addedByStudent: addedByStudent
                     },
                     temporal: {
                         date: $('#sightingDate').val(),
