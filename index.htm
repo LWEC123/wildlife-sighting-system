@@ -387,11 +387,22 @@
 
                 <!-- Contextual Factors Section -->
                 <h3 class="section-title"><i class="fas fa-list-ul me-2"></i>4. What was happening?</h3>
+                <div class="mb-3">
+                    <label class="form-label">How did you know it was there? <small class="text-muted">(tap all that apply)</small></label>
+                    <div id="evidenceChips"></div>
+                    <input type="hidden" id="evidenceList" value="Seen">
+                </div>
                 <div class="row mb-4">
                     <div class="col-md-4">
                         <label for="groupSize" class="form-label required">How many?</label>
                         <input type="number" class="form-control" id="groupSize" min="1" value="1" inputmode="numeric" required>
                         <div class="error-message" id="groupSizeError"></div>
+                        <div class="row g-1 mt-1">
+                            <div class="col-4"><input type="number" min="0" inputmode="numeric" class="form-control form-control-sm" id="cMale" placeholder="♂ Males" aria-label="Males"></div>
+                            <div class="col-4"><input type="number" min="0" inputmode="numeric" class="form-control form-control-sm" id="cFemale" placeholder="♀ Females" aria-label="Females"></div>
+                            <div class="col-4"><input type="number" min="0" inputmode="numeric" class="form-control form-control-sm" id="cYoung" placeholder="Young" aria-label="Young"></div>
+                        </div>
+                        <small class="text-muted">Optional: how many males, females and young, if you could tell.</small>
                     </div>
                     <div class="col-md-4">
                         <label for="weatherConditions" class="form-label">Weather</label>
@@ -441,6 +452,19 @@
                                     <option value="Browsing Vegetation">Browsing Vegetation</option>
                                     <option value="Grazing">Grazing</option>
                                     <option value="Migration">Migration</option>
+                                    <option value="Alert / vigilant">Alert / vigilant</option>
+                                    <option value="Fleeing">Fleeing</option>
+                                    <option value="Calling / singing">Calling / singing</option>
+                                    <option value="Perching">Perching</option>
+                                    <option value="Soaring">Soaring</option>
+                                    <option value="Displaying">Displaying</option>
+                                    <option value="Preening">Preening</option>
+                                    <option value="Bathing">Bathing</option>
+                                    <option value="Nest building">Nest building</option>
+                                    <option value="Feeding young">Feeding young</option>
+                                    <option value="Mobbing">Mobbing</option>
+                                    <option value="Basking">Basking</option>
+                                    <option value="Suckling">Suckling</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
@@ -1802,6 +1826,12 @@ const animalTracksData = {
                     contextual: {
                         groupSize: parseInt($('#groupSize').val()),
                         behaviors: behaviors,
+                        evidence: $('#evidenceList').val().split(',').filter(Boolean),
+                        composition: (function() {
+                            const n = id => $(id).val() === '' ? null : Math.max(0, parseInt($(id).val(), 10) || 0);
+                            const c = { male: n('#cMale'), female: n('#cFemale'), young: n('#cYoung') };
+                            return (c.male === null && c.female === null && c.young === null) ? null : c;
+                        })(),
                         weatherConditions: $('#weatherConditions').val(),
                         temperature: $('#temperature').val() ? parseFloat($('#temperature').val()) : null,
                         notes: $('#observationNotes').val()
@@ -1914,6 +1944,17 @@ const animalTracksData = {
                     isValid = false;
                 }
                 
+                // Males + females + young cannot be more than the number seen
+                const cTot = ['#cMale', '#cFemale', '#cYoung'].reduce((t, id) => t + (parseInt($(id).val(), 10) || 0), 0);
+                if (cTot > (parseInt($('#groupSize').val(), 10) || 0)) {
+                    $('#groupSizeError').text('Males + females + young (' + cTot + ') is more than how many you saw. Fix one of them.');
+                    isValid = false;
+                }
+                if (!$('#evidenceList').val()) {
+                    $('#groupSizeError').text($('#groupSizeError').text() || 'Tap how you knew it was there (seen, heard, tracks...).');
+                    isValid = false;
+                }
+
                 // Validate observer fields
                 if (!$('#observerName').val()) {
                     $('#observerNameError').text('Please enter your name');
@@ -1960,6 +2001,8 @@ const animalTracksData = {
                 
                 // Reset contextual fields
                 $('#groupSize').val('1');
+                $('#cMale, #cFemale, #cYoung').val('');
+                $('#evidenceList').val('Seen');
                 $('#weatherConditions').val('');
                 $('#temperature').val('');
                 $('#behaviorSelect').val('');
@@ -2341,6 +2384,25 @@ $(function() {
         chipsFromList();
     });
 
+    // How did you know: seen / heard / signs
+    const EVIDENCE = ['Seen', 'Heard (call)', 'Tracks', 'Dung', 'Nest / burrow', 'Feeding signs', 'Other signs'];
+    $('#evidenceChips').html(EVIDENCE.map(() => '<span class="chip" role="button" tabindex="0"></span>').join(''));
+    $('#evidenceChips .chip').each(function(i) { $(this).text(EVIDENCE[i]).data('e', EVIDENCE[i]); });
+    function evChips() { const on = $('#evidenceList').val().split(',').filter(Boolean); $('#evidenceChips .chip').each(function() { $(this).toggleClass('on', on.includes($(this).data('e'))); }); }
+    evChips();
+    $('#evidenceChips').on('click keydown', '.chip', function(e) {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        const v = $(this).data('e');
+        let on = $('#evidenceList').val().split(',').filter(Boolean);
+        on = on.includes(v) ? on.filter(x => x !== v) : on.concat(v);
+        $('#evidenceList').val(on.join(','));
+        evChips();
+        // Tracks ticked here opens the tracks section
+        if (v === 'Tracks' && on.includes('Tracks') && !$('#trackIdentificationCheck').prop('checked')) $('#trackIdentificationCheck').prop('checked', true).trigger('change');
+    });
+    $(document).on('lwec:reset', evChips);
+
     // GPS: the big button uses the existing location code
     $('#gpsBigBtn').on('click', function() {
         if (!navigator.geolocation) { $('#gpsMsg').text('This phone/browser cannot give a location. Type the numbers instead.').addClass('text-danger'); return; }
@@ -2420,6 +2482,7 @@ function sightingDoc(s) {
     lat: num(co.latitude), lng: num(co.longitude), habitat: sp.habitatZone || '',
     distance: num(sp.distanceObserved), locationNotes: sp.locationNotes || '',
     groupSize: num(c.groupSize), behaviors: Array.isArray(c.behaviors) ? c.behaviors : [],
+    evidence: Array.isArray(c.evidence) ? c.evidence : ['Seen'], composition: c.composition || null,
     weather: c.weatherConditions || '', temperature: num(c.temperature), notes: c.notes || '',
     track: tr ? { animal: tr.identifiedAnimal || '', notes: tr.notes || '' } : null,
     trackPhoto: (tr && typeof tr.image === 'string' && tr.image.length < 700000) ? tr.image : null,
