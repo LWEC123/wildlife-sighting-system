@@ -85,6 +85,7 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
   <button data-tab="weekly">📅 Weekly <span class="pill wait" id="wCount" hidden></span></button>
   <button data-tab="tracks">🐾 Tracks</button>
   <button data-tab="species">📗 Species</button>
+  <button data-tab="ideas">💬 Suggestions <span class="pill wait" id="ideaBadge" hidden></span></button>
   <button data-tab="review" id="navReview" hidden>✅ Species to check <span class="pill wait" id="reviewBadge">0</span></button>
 </nav>
 
@@ -178,6 +179,25 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
       <h2 id="pTitle">My species</h2>
       <p class="note" id="pIntro">Species you added in the app with <b>➕ New species</b>, from your own research.</p>
       <div id="pList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+  <!-- Suggestions and corrections from students -->
+  <section id="tab-ideas" hidden>
+    <div class="card" id="ideaForm">
+      <h2>💬 Suggest a correction or an idea</h2>
+      <p class="note">Know something we can do better, or found a mistake in a species name or fact? Tell us. Course staff read every suggestion and answer you here. Good corrections are added to the app.</p>
+      <label for="idKind">What is it about?</label>
+      <select id="idKind"><option value="species">A species name, Latin name or fact is wrong</option><option value="idea">An idea to make the app better</option><option value="problem">Something does not work</option></select>
+      <label for="idAbout">Which animal or part of the app? <span class="note">(optional)</span></label>
+      <input id="idAbout" maxlength="150" placeholder="e.g. Red-billed Hornbill">
+      <label for="idText">Your suggestion</label>
+      <textarea id="idText" rows="4" maxlength="1900" placeholder="What is wrong, and what should it be? Where did you check it (field guide and page)?"></textarea>
+      <div style="margin-top:10px;"><button class="btn" id="idSend">Send</button></div>
+    </div>
+    <div class="card">
+      <h2 id="idTitle">My suggestions</h2>
+      <p class="note" id="idIntro"></p>
+      <div id="idList" style="margin-top:10px;"></div>
     </div>
   </section>
   <!-- Species to check (course staff) -->
@@ -309,6 +329,7 @@ function sightingRow(s) {
   const sub = [s.date + (s.time ? ' ' + s.time : ''), gl(s.group) + ' › ' + (s.family || ''), s.habitat, s.groupSize ? s.groupSize + ' seen' : ''].filter(Boolean).map(esc).join(' · ');
   const more = [];
   if (s.scientific) more.push('<i>' + esc(s.scientific) + '</i>' + (s.addedByStudent ? ' <span class="pill wait">species added by the student</span>' : ''));
+  if (s.certainty && s.certainty !== 'Sure') more.push('<b>How sure of the ID:</b> ' + esc(s.certainty) + ' <span class="note">(the student said so; please help confirm)</span>');
   if (s.evidence && s.evidence.length) more.push('<b>How recorded:</b> ' + esc(s.evidence.join(', ')));
   if (s.composition) more.push('<b>Make-up:</b> ' + esc(compText(s.composition)));
   if (s.behaviors && s.behaviors.length) more.push('<b>Behaviour:</b> ' + esc(s.behaviors.join(', ')));
@@ -328,6 +349,7 @@ function sightingRow(s) {
   const extra = R.rowExtra ? R.rowExtra(s) : '';
   return '<div class="row" data-id="' + esc(s._id) + '"><div class="top"><div>' + (R.rowCheck ? R.rowCheck(s) : '') + '<b>' + esc(s.species || 'Sighting') + '</b>'
     + ((s.photos || []).length ? ' 📷' : '')
+    + (s.certainty && s.certainty !== 'Sure' ? ' <span class="pill wait">ID: ' + esc(s.certainty.toLowerCase()) + '</span>' : '')
     + (R.isStaff ? ' <span class="pill">' + esc(s.student) + '</span>' : '') + (s.track ? ' 🐾' : '') + (R.rowBadge ? R.rowBadge(s) : '')
     + '<div class="sub">' + sub + '</div></div><span class="note">▾</span></div>'
     + '<div class="more" hidden>' + more.join('<br>') + extra + '</div></div>';
@@ -355,7 +377,7 @@ $('sList').addEventListener('click', e => {
 $('fGroup').innerHTML = '<option value="">All groups</option>' + GROUPS.map(g => '<option value="' + esc(g) + '">' + esc(gl(g)) + '</option>').join('');
 
 $('csvBtn').onclick = () => {
-  const cols = [['student', 'Student'], ['date', 'Date'], ['time', 'Time'], ['season', 'Season'], ['group', 'Group'], ['family', 'Family'], ['species', 'Species'], ['scientific', 'Latin name'],
+  const cols = [['student', 'Student'], ['date', 'Date'], ['time', 'Time'], ['season', 'Season'], ['group', 'Group'], ['family', 'Family'], ['species', 'Species'], ['scientific', 'Latin name'], ['certainty', 'How sure of the ID'],
     ['groupSize', 'Number seen'], ['composition', 'Males/females/young'], ['evidence', 'How recorded'], ['behaviors', 'Behaviour'], ['habitat', 'Habitat'], ['lat', 'Latitude'], ['lng', 'Longitude'], ['distance', 'Distance (m)'],
     ['weather', 'Weather'], ['temperature', 'Temperature (°C)'], ['notes', 'Notes'], ['track', 'Track'], ['sightingId', 'Sighting ID']];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
@@ -530,6 +552,7 @@ $('sList').addEventListener('change', e => {
 function entryFor(s) {
   const bits = [];
   if (s.scientific) bits.push(s.scientific);
+  if (s.certainty && s.certainty !== 'Sure') bits.push('ID: ' + s.certainty.toLowerCase() + ' (please confirm)');
   if (s.evidence && s.evidence.length && s.evidence.join() !== 'Seen') bits.push('Recorded by: ' + s.evidence.join(', '));
   if (s.composition) bits.push(R.compText(s.composition));
   if (s.habitat) bits.push('Habitat: ' + s.habitat);
@@ -890,6 +913,78 @@ R.onSignedIn = async () => {
 };
 const prevExtra = R.renderExtra;
 R.renderExtra = () => { if (prevExtra) prevExtra(); renderWeekly(); };
+if (R.me) R.onSignedIn();
+</script>
+<script src="functions/feedback.js"></script>
+<script type="module">
+// Suggestions and corrections from students (feedback/<auto id>): students send, course staff answer
+import { getDocs, addDoc, updateDoc, doc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const R = window.LWECRec, $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); };
+const fmtAt = t => { const d = t && t.toDate ? t.toDate() : t ? new Date(t) : null; return d && !isNaN(d) ? d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+const KIND = { species: '🦓 Species correction', idea: '💡 Idea', problem: '🛠️ Something does not work' };
+const FB = window.LWECFeedback, DAY = 86400000;
+const atMs = x => FB.ms(x.at), waitDays = x => Math.floor((Date.now() - atMs(x)) / DAY);
+const BTN = { thanks: '👍 Thank you', willdo: '🛠️ We will do it', done: '✅ Done', notnow: '⏸️ Not now' };
+R.extraTabs = (R.extraTabs || []).concat(['ideas']);
+let ideas = [], ideasOk = true;
+async function loadIdeas() {
+  try {
+    const q = R.isStaff ? collection(R.db, 'feedback') : query(collection(R.db, 'feedback'), where('uid', '==', R.me.uid));
+    ideas = (await getDocs(q)).docs.map(d => Object.assign({ _id: d.id }, d.data()));
+    ideas.sort((a, b) => ((b.at && b.at.toMillis ? b.at.toMillis() : 0) - (a.at && a.at.toMillis ? a.at.toMillis() : 0)));
+    ideasOk = true;
+  } catch (e) { ideas = []; ideasOk = false; }
+}
+function renderIdeas() {
+  const open = ideas.filter(x => (x.status || 'open') === 'open').sort((a, b) => atMs(a) - atMs(b));
+  $('ideaBadge').hidden = !(R.isStaff && open.length); $('ideaBadge').textContent = open.length;
+  $('ideaForm').hidden = R.isStaff;
+  $('idTitle').textContent = R.isStaff ? 'Students\' suggestions' : 'My suggestions';
+  $('idIntro').textContent = R.isStaff
+    ? 'Corrections and ideas students sent from the app or this page. Write a short answer and tap a status: the student sees it here and gets it by email. ⚠️ = waiting 3+ days. You can change an answer later (e.g. "We will do it" → "Done"). Species corrections: fix the name in the class list (Species to check) or ask the developer to fix the built-in list.'
+    : 'What you sent, and the answer from course staff.';
+  if (!ideasOk) { $('idList').innerHTML = '<div class="empty">Suggestions switch on soon.</div>'; return; }
+  const controls = (x, again) => '<textarea data-ans="' + esc(x._id) + '" rows="2" maxlength="1900" placeholder="Your answer to the student (e.g. Thank you, fixed. / We checked Roberts p. 312: the name is correct because…)" style="margin-top:8px;">' + (again ? esc(x.answer || '') : '') + '</textarea>'
+      + '<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">' + FB.ANSWERS.map(k => '<button class="btn" data-st="' + k + '" data-id="' + esc(x._id) + '">' + BTN[k] + '</button>').join('') + '</div>';
+  const row = x => { const st = x.status || 'open', isOpen = st === 'open', late = isOpen && waitDays(x) >= FB.OVERDUE_DAYS;
+    return '<div class="row"><div class="top"><div><b>' + esc(KIND[x.kind] || 'Suggestion') + '</b>' + (x.about ? ' · ' + esc(x.about) : '')
+    + (R.isStaff ? ' <span class="pill">' + esc(x.name || '') + '</span>' : '')
+    + ' <span class="pill ' + (isOpen ? (late ? 'no' : 'wait') : 'ok') + '">' + esc(FB.STATUS[st] || st) + (late && R.isStaff ? ' · ⚠️ ' + waitDays(x) + ' days' : '') + '</span>'
+    + '<div class="sub">' + esc(fmtAt(x.at)) + (x.page === 'app' ? ' · from the app' : '') + '</div></div></div>'
+    + '<div style="white-space:pre-wrap; margin-top:6px;">' + esc(x.text) + '</div>'
+    + (x.answer ? '<div class="note" style="margin-top:6px; background:#f1f8f2; padding:8px; border-radius:8px; white-space:pre-wrap;"><b>Answer' + (x.answeredBy ? ' from ' + esc(x.answeredBy) : '') + ':</b> ' + esc(x.answer) + '</div>' : '')
+    + (R.isStaff ? (isOpen ? controls(x, false) : '<details style="margin-top:6px;"><summary class="note">Change the answer or status</summary>' + controls(x, true) + '</details>') : '')
+    + '</div>'; };
+  $('idList').innerHTML = ideas.length ? open.concat(ideas.filter(x => (x.status || 'open') !== 'open')).map(row).join('')
+    : '<div class="empty">' + (R.isStaff ? 'No suggestions yet.' : 'You have not sent a suggestion yet.') + '</div>';
+}
+$('idSend').onclick = async () => {
+  const text = $('idText').value.trim();
+  if (text.length < 5) { toast('Write your suggestion first.'); return; }
+  $('idSend').disabled = true;
+  try {
+    await addDoc(collection(R.db, 'feedback'), { uid: R.me.uid, name: R.myName || '', kind: $('idKind').value, text: text.slice(0, 1900), about: $('idAbout').value.trim().slice(0, 150), page: 'records', status: 'open', at: serverTimestamp() });
+    $('idText').value = ''; $('idAbout').value = '';
+    toast('Thank you! Course staff will read it and answer here.');
+    await loadIdeas(); renderIdeas();
+  } catch (e) { toast('It could not be sent: ' + (e.code || e.message)); }
+  $('idSend').disabled = false;
+};
+$('idList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const id = b.dataset.id, ans = (document.querySelector('[data-ans="' + id + '"]') || {}).value || '';
+  if (ans.trim().length < 2) { toast('Write a short answer for the student first.'); return; }
+  b.disabled = true;
+  try {
+    await updateDoc(doc(R.db, 'feedback', id), { status: b.dataset.st, answer: ans.trim().slice(0, 1900), answeredBy: R.myName || '', answeredAt: serverTimestamp() });
+    toast('Answered (' + FB.STATUS[b.dataset.st] + '). The student sees it here and gets an email.');
+    await loadIdeas(); renderIdeas();
+  } catch (er) { toast('Could not save: ' + (er.code || er.message)); b.disabled = false; }
+});
+const prevSignedIn = R.onSignedIn;
+R.onSignedIn = async () => { if (prevSignedIn) prevSignedIn(); await loadIdeas(); renderIdeas(); };
 if (R.me) R.onSignedIn();
 </script>
 </body>

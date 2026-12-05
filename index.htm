@@ -199,6 +199,19 @@
             padding: 10px 12px;
             font-size: 0.92rem;
         }
+        @media (max-width: 576px) {
+            .form-container { padding: 14px; margin-top: 10px; }
+            .lwec-banner { display:flex; align-items:center; gap:12px; text-align:left; padding:12px 14px; margin-bottom:14px; }
+            .lwec-banner .header-logo { max-height:56px; margin-bottom:0; }
+            .lwec-banner h1 { font-size:1.05rem; }
+            .lwec-banner h3 { font-size:.9rem; }
+        }
+        .howto { background:#fffbe6; border:1px solid #f0d77a; border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+        .form-mode { font-size:.88rem; background:#f1f8f2; border-radius:8px; padding:8px 12px; margin-bottom:14px; }
+        .quick-hits { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+        .quick-hits .qh { text-align:left; border:1px solid #b9d9bc; background:#fff; border-radius:8px; padding:8px 10px; line-height:1.25; }
+        .quick-hits .qh:active, .quick-hits .qh:hover { background:#e8f5e9; }
+        #recentSp .chip, #certChips .chip { margin-bottom:4px; }
     </style>
 </head>
 <body>
@@ -206,13 +219,14 @@
         <div class="form-container">
             <div class="lwec-banner">
                 <img src="icons/lweclogo.png" alt="Limpopo Wildlife Eco College Logo" class="header-logo">
-                <h1 class="mb-1">Limpopo Wildlife Eco College</h1>
-                <h3 class="mb-0">Wildlife Sightings</h3>
+                <div><h1 class="mb-1">Limpopo Wildlife Eco College</h1>
+                <h3 class="mb-0">Wildlife Sightings</h3></div>
             </div>
             
             <div id="sightingIdAlert" class="alert alert-success" role="alert">
                 <strong>✔ Sighting saved!</strong> <small>(<span id="sightingIdValue"></span>)</small>
                 <div class="mt-1" style="font-size:.92em;" id="savedWhere">It is on this phone under “📒 My sightings”.</div>
+                <div class="mt-2"><button type="button" class="btn btn-success btn-sm" id="sameSpotBtn">➕ Another animal at this same spot</button></div>
                 <div class="mt-1" style="font-size:.92em;">Want it in your official logbook? Open <a href="LWECFieldRecords.html"><b>🔭 Field records</b></a>, tick it and send it to your Field Logbook. You can record the next sighting right away.</div>
                 </div>
             </div>
@@ -236,7 +250,7 @@
                 </div>
                 <div id="cloudIn" style="display:none;">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <div>☁️ Signed in as <b id="cloudName"></b><br><small class="text-muted" id="cloudStatus"></small></div>
+                        <div>☁️ Signed in as <b id="cloudName"></b><br><small class="text-muted" id="cloudStatus"></small><div id="fbNews" class="small mt-1" style="display:none;"></div></div>
                         <div class="d-flex gap-2"><a class="btn btn-outline-success btn-sm" href="LWECFieldRecords.html">🔭 My field records</a><button type="button" class="btn btn-outline-secondary btn-sm" id="cloudSignOut">Sign out</button></div>
                     </div>
                 </div>
@@ -248,14 +262,18 @@
                 <div id="mySpeciesList" style="display:none; margin-top:10px;"></div>
             </div>
 
-            <form id="wildlifeSightingForm">
+            <form id="wildlifeSightingForm" novalidate>
+                <div id="howTo" class="howto" style="display:none;"></div>
+                <div id="formMode" class="form-mode"></div>
                 <!-- Taxonomic Classification Section -->
                 <h3 class="section-title"><i class="fas fa-binoculars me-2"></i>1. What did you see?</h3>
                 <div class="mb-3">
                     <label for="quickSpecies" class="form-label">🔎 Quick find: type the animal's name</label>
-                    <input type="search" class="form-control" id="quickSpecies" list="quickSpeciesList" placeholder="e.g. leopard, hornbill, Panthera…" autocomplete="off">
+                    <input type="search" class="form-control" id="quickSpecies" placeholder="e.g. leopard, hornbill, kameelperd, Panthera…" autocomplete="off" enterkeyhint="search">
+                    <div id="quickHits" class="quick-hits"></div>
                     <datalist id="quickSpeciesList"></datalist>
                     <small class="text-muted" id="quickMsg">Pick it from the list and the group, family and species below fill in by themselves.</small>
+                    <div id="recentSp" class="mt-2"></div>
                 </div>
                 <div class="row mb-4">
                     <div class="col-md-4">
@@ -287,6 +305,12 @@
                         <div class="error-message" id="speciesError"></div>
                     </div>
                 </div>
+                <div class="mb-4" id="certWrap">
+                    <label class="form-label">How sure are you that it is this animal?</label>
+                    <div id="certChips"></div>
+                    <input type="hidden" id="certainty" value="Sure">
+                    <small class="text-muted d-block" id="certHelp">It is fine not to be sure. Say so, and your mentor helps you confirm it.</small>
+                </div>
                 <div class="new-species-bar mb-4">
                     <div><b>Animal not on the list?</b> Do your own research and add it: find its family and its Latin name, then record your sighting.</div>
                     <button type="button" class="btn btn-success btn-sm" id="addSpeciesBtn">➕ New species</button>
@@ -306,6 +330,7 @@
                             <p id="speciesSourceLine" style="display:none;"><strong>Where I found this: </strong><span id="speciesSource"></span></p>
                             <p id="speciesCustomNote" class="badge bg-warning text-dark" style="display:none; white-space:normal;">📗 Added by you from your own research. Your mentor will check it.</p>
                             <p id="speciesClassNote" class="badge bg-success" style="display:none; white-space:normal;"></p>
+                            <p class="small mb-0"><a href="#" id="fbSpecies">💬 Something wrong with this species? Tell us</a></p>
                         </div>
                     </div>
                 </div>
@@ -374,7 +399,7 @@
                         <div class="error-message" id="habitatZoneError"></div>
                     </div>
                 </div>
-                <div class="row mb-4">
+                <div class="row mb-4 opt">
                     <div class="col-md-4">
                         <label for="distanceObserved" class="form-label">Distance from you (m)</label>
                         <input type="number" class="form-control" id="distanceObserved" min="0">
@@ -397,14 +422,14 @@
                         <label for="groupSize" class="form-label required">How many?</label>
                         <input type="number" class="form-control" id="groupSize" min="1" value="1" inputmode="numeric" required>
                         <div class="error-message" id="groupSizeError"></div>
-                        <div class="row g-1 mt-1">
+                        <div class="opt"><div class="row g-1 mt-1">
                             <div class="col-4"><input type="number" min="0" inputmode="numeric" class="form-control form-control-sm" id="cMale" placeholder="♂ Males" aria-label="Males"></div>
                             <div class="col-4"><input type="number" min="0" inputmode="numeric" class="form-control form-control-sm" id="cFemale" placeholder="♀ Females" aria-label="Females"></div>
                             <div class="col-4"><input type="number" min="0" inputmode="numeric" class="form-control form-control-sm" id="cYoung" placeholder="Young" aria-label="Young"></div>
                         </div>
-                        <small class="text-muted">Optional: how many males, females and young, if you could tell.</small>
+                        <small class="text-muted">Optional: how many males, females and young, if you could tell.</small></div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4 opt">
                         <label for="weatherConditions" class="form-label">Weather</label>
                         <select class="form-select" id="weatherConditions">
                             <option value="">Select Weather</option>
@@ -420,12 +445,12 @@
                             <option value="Cold">Cold</option>
                         </select>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4 opt">
                         <label for="temperature" class="form-label">Temperature (°C)</label>
                         <input type="number" class="form-control" id="temperature" step="0.1">
                     </div>
                 </div>
-                <div class="row mb-4">
+                <div class="row mb-4 opt">
                     <div class="col-12">
                         <label class="form-label">What was it doing? <small class="text-muted">(tap all that apply)</small></label>
                         <div id="behaviorChips" class="mb-1"></div>
@@ -499,7 +524,8 @@
                 </div>
                 
                <!-- Tracks -->
-    <h3 class="section-title"><i class="fas fa-paw me-2"></i>6. Tracks <small class="text-muted fs-6">(optional)</small></h3>
+<div class="opt">
+    <h3 class="section-title"><i class="fas fa-paw me-2"></i>Tracks <small class="text-muted fs-6">(optional)</small></h3>
 <div class="row mb-4">
     <div class="col-md-6">
         <div class="form-check mb-3">
@@ -552,7 +578,8 @@
         </div>
     </div>
 </div>
-<h3 class="section-title"><i class="fas fa-camera me-2"></i>7. Photos <small class="text-muted fs-6">(optional)</small></h3>
+</div>
+<h3 class="section-title"><i class="fas fa-camera me-2"></i>Photos <small class="text-muted fs-6">(optional)</small></h3>
 <div class="row mb-4">
     <div class="col-md-6">
         <label class="form-label">Add Photos</label>
@@ -577,13 +604,32 @@
     </div>
 </div>
            
+                <div id="needBox" class="alert alert-danger py-2" role="alert" style="display:none;"></div>
                 <!-- Submit Button -->
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                     <button type="submit" class="btn btn-success btn-lg">💾 Save sighting</button>
                     <button type="button" class="btn btn-outline-secondary btn-sm me-md-2" id="previewBtn" hidden>Preview the record</button>
                 </div>
+                <div class="text-center mt-3"><button type="button" class="btn btn-link btn-sm" id="fbOpen">💬 Suggest a correction or an idea</button></div>
             </form>
         </div>
+
+<div class="modal fade" id="fbModal" tabindex="-1" aria-labelledby="fbTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="fbTitle">💬 Suggest a correction or an idea</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <p class="small text-muted">Know something we can do better? Tell us. Course staff read every suggestion and answer you in 🔭 Field records › 💬 Suggestions. Good corrections are added to the app.</p>
+      <label class="form-label" for="fbKind">What is it about?</label>
+      <select class="form-select mb-2" id="fbKind"><option value="species">A species name, Latin name or fact is wrong</option><option value="idea">An idea to make the app better</option><option value="problem">Something does not work</option></select>
+      <label class="form-label" for="fbAbout">Which animal or part of the app? <small class="text-muted">(optional)</small></label>
+      <input type="text" class="form-control mb-2" id="fbAbout" maxlength="150" placeholder="e.g. Red-billed Hornbill">
+      <label class="form-label" for="fbText">Your suggestion</label>
+      <textarea class="form-control" id="fbText" rows="4" maxlength="1900" placeholder="What is wrong, and what should it be? Where did you check it (field guide and page)?"></textarea>
+      <div id="fbMsg" class="small mt-2"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-success" id="fbSend">Send</button></div>
+  </div></div>
+</div>
 
         <!-- New Species Modal: students add an animal that is not on the list yet, from their own research -->
         <div class="modal fade" id="newSpeciesModal" tabindex="-1" aria-labelledby="newSpeciesModalLabel" aria-hidden="true">
@@ -1431,6 +1477,7 @@ const animalTracksData = {
                 
                 // Validate the form
                 if (!validateForm()) {
+                    if (window.lwecNeeded) window.lwecNeeded();
                     const first = $('.error-message').filter(function() { return $(this).text().trim() !== ''; }).first();
                     if (first.length) {
                         const field = first.closest('[class*="col"]').find('input, select').first();
@@ -1485,6 +1532,7 @@ const animalTracksData = {
                 $('#sightingIdAlert').fadeIn();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 if (window.LWECCloud) window.LWECCloud.pushSighting(formData);
+                $(document).trigger('lwec:saved', [formData]);
                 renderMySightings();
                 
                 // Reset form
@@ -1547,6 +1595,7 @@ const animalTracksData = {
                         groupSize: parseInt($('#groupSize').val()),
                         behaviors: behaviors,
                         evidence: $('#evidenceList').val().split(',').filter(Boolean),
+                        certainty: $('#certainty').val() || 'Sure',
                         composition: (function() {
                             const n = id => $(id).val() === '' ? null : Math.max(0, parseInt($(id).val(), 10) || 0);
                             const c = { male: n('#cMale'), female: n('#cFemale'), young: n('#cYoung') };
@@ -2167,12 +2216,217 @@ $(function() {
      Sightings and own species stay on the phone as before; when the student is signed in they are
      also written to Firestore (sightings/<uid>_<sightingId>, species/<uid>_<localId>). Offline
      writes wait in the phone's Firestore cache and upload when there is signal. -->
+<script>
+// ---- For every kind of student (5 Dec 2026): first-time help, short form, smarter quick find,
+// recent animals, "how sure", what is still needed, another animal at the same spot, suggestions ----
+$(function() {
+    const LS = { get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+    const esc = t => $('<div>').text(t == null ? '' : String(t)).html();
+
+    // First-time help card
+    function showHowTo() {
+        $('#howTo').html('<b>👋 New here? Four steps:</b><ol class="mb-2 mt-1 ps-3">'
+            + '<li>Type the animal\'s name below and tap it in the list.</li>'
+            + '<li>Tap <b>📍 Use my location</b> and choose the habitat.</li>'
+            + '<li>Say how many you saw.</li>'
+            + '<li>Tap <b>💾 Save sighting</b> at the bottom.</li></ol>'
+            + '<div class="small mb-2">Date and time fill in by themselves. Not sure what animal it was? Choose <b>Not sure</b>: your mentor helps you. It works without signal.</div>'
+            + '<button type="button" class="btn btn-success btn-sm" id="howToOk">Got it</button>').show();
+    }
+    if (!LS.get('lwecHowToDone', false)) showHowTo();
+    $(document).on('click', '#howToOk', function() { LS.set('lwecHowToDone', true); $('#howTo').slideUp(150); });
+    $(document).on('click', '#howToLink', function(e) { e.preventDefault(); showHowTo(); $('#howTo')[0].scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+    // Short form (only what is needed) or full form; new phones start short
+    let mode = LS.get('lwecFormMode', null) || (LS.get('wildlifeSightings', []).length ? 'full' : 'short');
+    function applyMode() {
+        $('#wildlifeSightingForm .opt').toggle(mode === 'full');
+        $('#formMode').html(mode === 'short'
+            ? '📝 <b>Short form:</b> only what is needed. <a href="#" id="modeFull">Show all details</a> (behaviour, weather, tracks…) · <a href="#" id="howToLink">How to use</a>'
+            : '📋 <b>Full form</b> with all details. <a href="#" id="modeShort">Short form</a> · <a href="#" id="howToLink">How to use</a>');
+    }
+    function setMode(m) { mode = m; LS.set('lwecFormMode', m); applyMode(); }
+    applyMode();
+    $(document).on('click', '#modeFull', function(e) { e.preventDefault(); setMode('full'); });
+    $(document).on('click', '#modeShort', function(e) { e.preventDefault(); setMode('short'); });
+    // Ticking "Tracks" opens the tracks section, so show the full form
+    $('#evidenceChips').on('click', '.chip', function() { if ($(this).data('e') === 'Tracks' && mode === 'short' && $('#evidenceList').val().split(',').includes('Tracks')) setMode('full'); });
+
+    // Smarter quick find: tappable list, Afrikaans and Latin names, small spelling mistakes
+    const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    function lev(a, b) {
+        if (Math.abs(a.length - b.length) > 2) return 9;
+        let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+            const cur = [i];
+            for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            prev = cur;
+        }
+        return prev[b.length];
+    }
+    function allSp() {
+        const out = [];
+        for (const g in taxonomicData) for (const f in taxonomicData[g]) taxonomicData[g][f].forEach(sp => out.push({ g: g, f: f, sp: sp }));
+        return out;
+    }
+    function score(x, q) {
+        const names = [x.sp.name, x.sp.af, x.sp.scientific].filter(Boolean).map(norm);
+        if (names.some(n => n === q)) return 0;
+        if (names.some(n => n.startsWith(q))) return 1;
+        const words = names.join(' ').split(' ');
+        if (words.some(w => w.startsWith(q))) return 2;
+        if (names.some(n => n.includes(q))) return 3;
+        if (q.length >= 4) {
+            const max = q.length >= 6 ? 2 : 1;
+            let best = 9;
+            names.concat(words).forEach(w => { best = Math.min(best, lev(q, w), w.length > q.length ? lev(q, w.slice(0, q.length)) + 0.5 : 9); });
+            if (best <= max + 0.5) return 4 + best;
+        }
+        return -1;
+    }
+    function findSp(q) {
+        q = norm(q); if (!q) return [];
+        return allSp().map(x => ({ x: x, s: score(x, q) })).filter(r => r.s >= 0)
+            .sort((a, b) => a.s - b.s || a.x.sp.name.localeCompare(b.x.sp.name)).map(r => r.x);
+    }
+    window.lwecFindSpecies = findSp;
+    function pick(x) {
+        $('#taxonomicGroup').val(x.g).trigger('change');
+        $('#taxonomicFamily').val(x.f).trigger('change');
+        $('#species').val(x.sp.name).trigger('change');
+        $('#taxonomicGroupError, #taxonomicFamilyError, #speciesError').text('');
+        $('#quickHits').empty(); $('#quickSpecies').val(x.sp.name);
+        $('#quickMsg').removeClass('text-danger').text('✔ ' + x.sp.name + ' selected below.');
+    }
+    let hits = [];
+    function showHits() {
+        const v = $('#quickSpecies').val();
+        hits = findSp(v).slice(0, 6);
+        if (!norm(v)) { $('#quickHits').empty(); return; }
+        $('#quickHits').html(hits.length
+            ? hits.map((x, i) => '<button type="button" class="qh" data-qh="' + i + '"><b>' + esc(x.sp.name) + '</b>' + (x.sp.af ? ' <span class="text-muted">(' + esc(x.sp.af) + ')</span>' : '') + '<br><small><i>' + esc(x.sp.scientific) + '</i> · ' + esc(x.g) + '</small></button>').join('')
+            : '<div class="small text-danger">Not found. Check the spelling, try the Afrikaans or Latin name, or use ➕ New species below.</div>');
+        $('#quickMsg').removeClass('text-danger').text(hits.length ? 'Tap the right one.' : '');
+    }
+    $('#quickSpecies').off('change').on('input', showHits).on('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (hits.length) pick(hits[0]); }
+    });
+    $('#quickHits').on('click', '[data-qh]', function() { pick(hits[+$(this).data('qh')]); });
+    // Leaving the box (or a pasted full name) still works: exact name or only one match selects it
+    $('#quickSpecies').on('change', function() {
+        const v = norm($(this).val()); if (!v) return;
+        const label = x => norm(x.sp.name + ' ' + (x.sp.af || '') + ' ' + x.sp.scientific);
+        const all = allSp(), found = findSp(v);
+        const hit = all.find(x => label(x) === v) || all.find(x => [x.sp.name, x.sp.af, x.sp.scientific].some(n => n && norm(n) === v)) || (found.length === 1 ? found[0] : null);
+        if (hit) { if ($('#species').val() !== hit.sp.name) pick(hit); return; }
+        if (found.length) $('#quickMsg').removeClass('text-danger').text(found.length + ' animals match. Tap the right one.');
+    });
+
+    // Recent animals on this phone: one tap
+    function renderRecent() {
+        const list = LS.get('lwecRecentSp', []).filter(r => ((taxonomicData[r.g] || {})[r.f] || []).some(sp => sp.name === r.name));
+        $('#recentSp').html(list.length ? '<small class="text-muted">Recent: </small>' + list.map((r, i) => '<span class="chip" role="button" tabindex="0" data-rs="' + i + '">' + esc(r.name) + '</span>').join('') : '');
+        $('#recentSp').data('list', list);
+    }
+    renderRecent();
+    $('#recentSp').on('click', '[data-rs]', function() {
+        const r = $('#recentSp').data('list')[+$(this).data('rs')];
+        const sp = ((taxonomicData[r.g] || {})[r.f] || []).find(s => s.name === r.name);
+        if (sp) pick({ g: r.g, f: r.f, sp: sp });
+    });
+
+    // How sure are you?
+    const CERT = ['Sure', 'Probably', 'Not sure'];
+    $('#certChips').html(CERT.map(c => '<span class="chip" role="button" tabindex="0" data-cert="' + c + '">' + c + '</span>').join(''));
+    function certChips() { const v = $('#certainty').val(); $('#certChips .chip').each(function() { $(this).toggleClass('on', $(this).data('cert') === v); }); }
+    certChips();
+    $('#certChips').on('click keydown', '.chip', function(e) {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); $('#certainty').val($(this).data('cert')); certChips();
+        $('#certHelp').text($('#certainty').val() === 'Sure' ? 'It is fine not to be sure. Say so, and your mentor helps you confirm it.'
+            : 'Good: honest IDs make good records. A photo, a call or tracks help your mentor confirm it.');
+    });
+
+    // What is still needed (all at once, with a tap to go there)
+    const NEED = [
+        ['taxonomicGroupError taxonomicFamilyError speciesError', 'Which animal: type its name at the top', '#quickSpecies'],
+        ['sightingDateError sightingTimeError', 'Date and time', '#sightingDate'],
+        ['latitudeError longitudeError', 'Where: tap 📍 Use my location', '#gpsBigBtn'],
+        ['habitatZoneError', 'Habitat', '#habitatZone'],
+        ['groupSizeError', 'How many, and how you knew it was there', '#groupSize'],
+        ['observerNameError', 'Your name', '#observerName'],
+        ['observerEmailError', 'Your email is not correct (or leave it empty)', '#observerEmail']
+    ];
+    window.lwecNeeded = function() {
+        const miss = NEED.filter(n => n[0].split(' ').some(id => $('#' + id).text().trim()));
+        if (!miss.length) { $('#needBox').hide(); return; }
+        $('#needBox').html('<b>Almost there. Still needed:</b><ul class="mb-0 ps-3">' + miss.map(n => '<li><a href="#" data-goto="' + n[2] + '">' + esc(n[1]) + '</a></li>').join('') + '</ul>').show();
+    };
+    $('#needBox').on('click', '[data-goto]', function(e) {
+        e.preventDefault(); const el = $($(this).data('goto'));
+        el[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el.trigger('focus'), 400);
+    });
+
+    // After saving: remember the animal and the place
+    let lastPlace = null;
+    $(document).on('lwec:saved', function(e, f) {
+        $('#needBox').hide();
+        const t = f.taxonomy || {};
+        if (t.group && t.family && t.species) {
+            const list = LS.get('lwecRecentSp', []).filter(r => r.name !== t.species);
+            list.unshift({ g: t.group, f: t.family, name: t.species }); LS.set('lwecRecentSp', list.slice(0, 8));
+        }
+        lastPlace = { date: $('#sightingDate').val(), lat: $('#latitude').val(), lng: $('#longitude').val(), habitat: $('#habitatZone').val(),
+            where: $('#locationNotes').val(), weather: $('#weatherConditions').val(), temp: $('#temperature').val() };
+        $('#sameSpotBtn').toggle(!!(lastPlace.lat && lastPlace.lng));
+    });
+    $(document).on('lwec:reset', function() {
+        $('#certainty').val('Sure'); certChips(); $('#quickHits').empty(); renderRecent();
+        $('#certHelp').text('It is fine not to be sure. Say so, and your mentor helps you confirm it.');
+    });
+    $('#sameSpotBtn').on('click', function() {
+        if (!lastPlace) return;
+        $('#sightingDate').val(lastPlace.date).trigger('change');
+        $('#latitude').val(lastPlace.lat); $('#longitude').val(lastPlace.lng);
+        $('#habitatZone').val(lastPlace.habitat); $('#locationNotes').val(lastPlace.where);
+        $('#weatherConditions').val(lastPlace.weather); $('#temperature').val(lastPlace.temp);
+        $('#gpsMsg').removeClass('text-danger').text('Same spot as your last sighting.');
+        $('#sightingIdAlert').hide();
+        $('#quickMsg').removeClass('text-danger').text('Same place filled in. Now pick the next animal.');
+        $('#quickSpecies')[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => $('#quickSpecies').trigger('focus'), 400);
+    });
+
+    // Suggestions and corrections
+    function openFb(kind, about) {
+        $('#fbKind').val(kind || 'idea'); $('#fbAbout').val(about || ''); $('#fbText').val('');
+        $('#fbMsg').removeClass('text-danger text-success').text(window.LWECCloud && window.LWECCloud.user ? '' : 'Sign in at the top of the app first (your portal login), so staff know who to answer.');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('fbModal')).show();
+    }
+    $('#fbOpen').on('click', function() { openFb('idea', ''); });
+    $('#fbSpecies').on('click', function(e) { e.preventDefault(); openFb('species', $('#species').val() || ''); });
+    $('#fbSend').on('click', async function() {
+        const text = $('#fbText').val().trim();
+        if (!window.LWECCloud || !window.LWECCloud.user) { $('#fbMsg').addClass('text-danger').text('Sign in at the top of the app first (your portal login).'); return; }
+        if (text.length < 5) { $('#fbMsg').addClass('text-danger').text('Write your suggestion first.'); return; }
+        $(this).prop('disabled', true);
+        const send = window.LWECCloud.sendFeedback({ kind: $('#fbKind').val(), text: text.slice(0, 1900), about: $('#fbAbout').val().trim().slice(0, 150) });
+        const res = await Promise.race([send.then(() => 'ok', () => 'err'), new Promise(r => setTimeout(() => r('wait'), 5000))]);
+        $(this).prop('disabled', false);
+        if (res === 'err') { $('#fbMsg').addClass('text-danger').text('It could not be sent. Try again later.'); return; }
+        $('#fbMsg').removeClass('text-danger').addClass('text-success').text(res === 'ok'
+            ? 'Thank you! Course staff will read it. You see their answer in 🔭 Field records › 💬 Suggestions.'
+            : 'Saved. No signal now: it sends by itself when you have signal.');
+        $('#fbText').val('');
+    });
+});
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
-         doc, getDoc, setDoc, deleteDoc, serverTimestamp, getDocs, collection, query, where
+         doc, getDoc, setDoc, deleteDoc, addDoc, serverTimestamp, getDocs, collection, query, where
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -2206,6 +2460,7 @@ function sightingDoc(s) {
     distance: num(sp.distanceObserved), locationNotes: sp.locationNotes || '',
     groupSize: num(c.groupSize), behaviors: Array.isArray(c.behaviors) ? c.behaviors : [],
     evidence: Array.isArray(c.evidence) ? c.evidence : ['Seen'], composition: c.composition || null,
+    certainty: ['Sure', 'Probably', 'Not sure'].indexOf(c.certainty) >= 0 ? c.certainty : 'Sure',
     weather: c.weatherConditions || '', temperature: num(c.temperature), notes: c.notes || '',
     track: tr ? { animal: tr.identifiedAnimal || '', notes: tr.notes || '', lengthCm: num(tr.lengthCm), widthCm: num(tr.widthCm), strideCm: num(tr.strideCm) } : null,
     trackPhoto: (tr && typeof tr.image === 'string' && tr.image.length < 700000) ? tr.image : null,
@@ -2273,7 +2528,12 @@ function showStatus() {
     + (wait ? ' · ' + wait + ' waiting to upload' + (navigator.onLine ? '' : ' (no signal)') : '')
     + ' · ' + p.filter(x => x.cloudUid === me.uid).length + ' of your species';
 }
-window.LWECCloud = { pushSighting, pushSpecies, removeSighting, removeSpecies, syncAll, get user() { return me; }, db, auth };
+// Suggestions and corrections from students (feedback/<auto id>), read by course staff in Field records
+async function sendFeedback(f) {
+  if (!me) throw new Error('signin');
+  await addDoc(collection(db, 'feedback'), { uid: me.uid, name: myName || '', kind: f.kind, text: f.text, about: f.about || '', page: 'app', status: 'open', at: serverTimestamp() });
+}
+window.LWECCloud = { pushSighting, pushSpecies, removeSighting, removeSpecies, syncAll, sendFeedback, get user() { return me; }, db, auth };
 
 $('cloudSignIn').addEventListener('click', async () => {
   $('cloudError').textContent = '';
@@ -2314,7 +2574,21 @@ onAuthStateChanged(auth, async user => {
   showStatus();
   syncAll();
   loadClassSpecies();
+  checkAnswers();
 });
+// Staff answered one of my suggestions since I last looked? Show it under the sign-in line.
+async function checkAnswers() {
+  try {
+    const qs = await getDocs(query(collection(db, 'feedback'), where('uid', '==', me.uid)));
+    const seen = +(localStorage.getItem('lwecFbSeen') || 0);
+    const t = x => (x && x.toMillis) ? x.toMillis() : 0;
+    const fresh = qs.docs.map(d => d.data()).filter(x => x.answer && t(x.answeredAt) > seen);
+    if (!fresh.length) { $('fbNews').style.display = 'none'; return; }
+    $('fbNews').innerHTML = '💬 <b>Staff answered ' + (fresh.length === 1 ? 'your suggestion' : fresh.length + ' of your suggestions') + '.</b> <a href="LWECFieldRecords.html#ideas" id="fbNewsLink">Read the answer</a>';
+    $('fbNews').style.display = '';
+    $('fbNewsLink').onclick = () => localStorage.setItem('lwecFbSeen', String(Math.max(...fresh.map(x => t(x.answeredAt)))));
+  } catch (e) { /* suggestions not switched on yet */ }
+}
 // Class species list: approved student species, shared with everyone
 async function loadClassSpecies() {
   try {

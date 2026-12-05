@@ -126,6 +126,11 @@ function buildSummary(data, now) {
       Object.values(data.queue.mentors).filter(m => m.items.length).forEach(m => d.push('<b>Field mentor ' + esc(m.name || '') + '</b>: ' + m.items.length + ' to sign (oldest ' + m.items[0].days + ' days)' + (m.items[0].days >= 3 ? ' ⚠️' : '')));
       if (data.queue.unmatched.length) d.push('<b>You</b>: ' + data.queue.unmatched.length + ' field record' + (data.queue.unmatched.length === 1 ? '' : 's') + ' not linked to a mentor ⚠️');
     }
+    // Student suggestions: only when there is a new one (24 h) or one waiting 3+ days; otherwise nothing
+    const fb = require('./feedback').digest(data.feedback || [], now);
+    if (fb.show) d.push('<b>Course staff</b>: ' + fb.open + ' student suggestion' + (fb.open === 1 ? '' : 's') + ' to answer'
+      + (fb.fresh ? ' (' + fb.fresh + ' new)' : '') + (fb.overdue ? ', ' + fb.overdue + ' waiting 3+ days (oldest ' + fb.oldest + ' days) ⚠️' : '')
+      + ' · <a href="' + require('./feedback').RECORDS + '">Field records › 💬 Suggestions</a>');
     h.push('<h3 style="margin-bottom:2px">👥 Who must do what</h3>' + (d.length ? li(d) : '<p style="margin-top:0">Nothing is waiting for anyone. ✔</p>')
       + '<p style="margin-top:0;color:#666;font-size:12px">PoE forms to sign and moderation: portal › <a href="' + PORTAL + '">👥 Who must do what</a>.</p>');
   }

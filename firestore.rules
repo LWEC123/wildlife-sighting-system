@@ -537,5 +537,28 @@ service cloud.firestore {
         || (isMentor() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mentorSigned', 'mentorNote'])
             && (request.resource.data.mentorSigned == null || request.resource.data.mentorSigned.by == request.auth.uid));
     }
+    // ---------- Student suggestions and corrections (5 Dec 2026) ----------
+    // feedback/<auto id>: a student's correction (species name/fact), idea or problem, sent from the
+    // Wildlife Sighting App or Field records. The student reads their own; staff read all and answer
+    // with a status (thanks / willdo / done / notnow), and may change it later (e.g. willdo -> done).
+    // The student sees the answer and gets one email per answer (Cloud Function feedbackReplyEmail).
+    match /feedback/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isMentor());
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['species', 'idea', 'problem']
+        && request.resource.data.text is string && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.get('about', '') is string && request.resource.data.get('about', '').size() <= 200
+        && request.resource.data.status == 'open'
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'text', 'about', 'page', 'status', 'at']);
+      allow update: if isMentor()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answer', 'answeredBy', 'answeredAt'])
+        && request.resource.data.status in ['thanks', 'willdo', 'done', 'notnow']
+        && request.resource.data.answer is string && request.resource.data.answer.size() > 0
+        && request.resource.data.answer.size() <= 2000;
+      allow delete: if isFullMentor();
+    }
   }
 }

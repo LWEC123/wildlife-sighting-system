@@ -10,6 +10,7 @@ daily 07:00 email ("👥 Who must do what").
 | ✍️ Assessor | CATHSSETA-registered assessors | Marks handed-in tests, accepts or returns evidence, signs PoE forms (plan, induction, module feedback, observations, final report) | Marking, To sign | 3 days (a test waiting blocks the next module) |
 | 🔎 Moderator | CATHSSETA-registered, not the assessor of that student | Moderates and signs each unit standard after the assessor's final report | To sign | — |
 | 🦁 Field mentor | the name the student typed as "mentor" (matched to a staff account) | Checks and signs Field Logbook entries and weekly wildlife-sightings summaries | Field Logbook › Students › ✍️ To sign; Field records › 📅 Weekly | 3 days; emailed when new, reminded every 3 days |
+| 💬 Course staff | any staff member | Answers student suggestions and corrections (species names, ideas, problems) and closes them; fixes real species errors | Field records › 💬 Suggestions | 3 days |
 | 🎓 School Director | admin | Watches 👥 Who must do what, fixes "not linked" rows (facilitator or mentor name), steps in where ⚠️ shows | Portal | daily |
 
 ## Mentor emails
@@ -22,4 +23,17 @@ matches nobody are listed in the director's daily email instead.
 ```bash
 cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss
 cd ~/wss/functions && npm ci && cd .. && firebase deploy --only functions:mentorSignReminders,functions:dailySummary --project lwec-field-logbook
+```
+
+## Student suggestions (5 Dec 2026)
+Students send corrections and ideas from the app (💬 under Save, or "Something wrong with this
+species?") or Field records › 💬 Suggestions. Staff write a short answer and tap a status
+(👍 Thank you / 🛠️ We will do it / ✅ Done / ⏸️ Not now); the student sees it on Suggestions, in the
+app, and gets one email per answer (Cloud Function `feedbackReplyEmail`). Staff are never emailed
+about suggestions: open ones show on 👥 Who must do what, and in the daily summary ONLY when one is
+new (24 h) or has waited 3+ days (⚠️). No suggestions = nothing in the email.
+
+Switch on (rules, then the two functions):
+```bash
+cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-feedback-rules.sh && cd ~/wss/functions && npm ci && cd .. && firebase deploy --only functions:feedbackReplyEmail,functions:dailySummary --project lwec-field-logbook
 ```
