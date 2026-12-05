@@ -82,6 +82,7 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
   <button data-tab="sightings" class="active">🔭 Sightings</button>
   <button data-tab="life">🏆 Life list</button>
   <button data-tab="map">🗺️ Map</button>
+  <button data-tab="weekly">📅 Weekly <span class="pill wait" id="wCount" hidden></span></button>
   <button data-tab="tracks">🐾 Tracks</button>
   <button data-tab="species">📗 Species</button>
   <button data-tab="review" id="navReview" hidden>✅ Species to check <span class="pill wait" id="reviewBadge">0</span></button>
@@ -146,6 +147,19 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
       <div id="map" style="height:62vh; min-height:320px; border-radius:10px; margin-top:10px; background:var(--sand-deep);"></div>
       <div class="err" id="mapErr"></div>
     </div>
+  </section>
+
+  <!-- Weekly summaries -->
+  <section id="tab-weekly" hidden>
+    <div class="card">
+      <h2>Weekly summaries</h2>
+      <p class="note" id="wIntro"></p>
+      <div id="wStaffBar" hidden class="filters" style="margin-top:8px;">
+        <div><label for="wStudent">Student</label><select id="wStudent"><option value="">All students</option></select></div>
+        <div><label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" id="wOpen" style="width:auto;" checked> Only weeks still to sign</label></div>
+      </div>
+    </div>
+    <div id="wList"></div>
   </section>
 
   <!-- Track photos -->
@@ -386,7 +400,9 @@ onAuthStateChanged(auth, async user => {
   if (R.onSignedIn) R.onSignedIn();
   const want = location.hash.slice(1);
   showTab(document.querySelector('#nav button[data-tab="' + want + '"]:not([hidden])') ? want : 'sightings');
+  R.loaded = false;
   try { await load(); } catch (e) { toast('Could not load the records: ' + (e.code || e.message)); }
+  R.loaded = true;
   renderAll();
 });
 </script>
@@ -665,6 +681,187 @@ R.renderExtra = () => { if (prevExtra) prevExtra(); renderLife(); renderMap(); r
 R.onTab = t => { if (t === 'map') renderMap(); };
 R.onFilter = () => { renderMap(); renderTracks(); };
 if (R.me) R.render();
+</script>
+<script src="functions/weekly.js"></script>
+<script type="module">
+// Mentor comments on sightings, students changing their own sightings, and weekly summaries
+import { doc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const R = window.LWECRec, W = window.LWECWeekly, $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); };
+const fmtAt = t => { const d = t && t.toDate ? t.toDate() : t ? new Date(t) : null; return d && !isNaN(d) ? d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+R.extraTabs = (R.extraTabs || []).concat(['weekly']);
+let notes = {}, weeks = [], weeklyOk = true, editing = null;
+
+/* ---------- comments and changes on each sighting ---------- */
+R.rowExtra = s => {
+  let h = (notes[s._id] || []).map(n => '<div class="note" style="margin-top:6px; background:#f3f7f1; border-radius:8px; padding:6px 8px;">💬 <b>' + esc(n.byName || 'Mentor') + '</b> (' + esc(fmtAt(n.at)) + '): ' + esc(n.text)
+    + (R.isStaff && (n.by === R.me.uid || R.isCourseStaff) ? ' <a href="#" data-delnote="' + esc(n._id) + '">delete</a>' : '') + '</div>').join('');
+  if (s.editedAt) h += '<div class="note">✏️ Changed by the student on ' + esc(fmtAt(s.editedAt)) + '</div>';
+  if (R.isStaff) h += '<div style="display:flex; gap:6px; margin-top:8px;"><input data-notefor="' + esc(s._id) + '" placeholder="Comment for the student (e.g. check the ID, well recorded)" maxlength="1900"><button class="btn small" data-addnote="' + esc(s._id) + '">Add comment</button></div>';
+  else if (s.uid === R.me.uid) {
+    if (editing === s._id) {
+      const c = s.composition || {};
+      h += '<div class="card" style="margin-top:8px; background:#fbf9f3;" data-editbox="' + esc(s._id) + '"><b>Change this sighting</b>'
+        + '<div class="filters"><div><label>How many</label><input type="number" min="1" data-e="groupSize" value="' + esc(s.groupSize || 1) + '"></div>'
+        + '<div><label>Males</label><input type="number" min="0" data-e="male" value="' + esc(c.male != null ? c.male : '') + '"></div>'
+        + '<div><label>Females</label><input type="number" min="0" data-e="female" value="' + esc(c.female != null ? c.female : '') + '"></div>'
+        + '<div><label>Young</label><input type="number" min="0" data-e="young" value="' + esc(c.young != null ? c.young : '') + '"></div></div>'
+        + '<label>Habitat</label><input data-e="habitat" value="' + esc(s.habitat || '') + '">'
+        + '<label>Where exactly</label><input data-e="locationNotes" value="' + esc(s.locationNotes || '') + '">'
+        + '<label>Notes</label><textarea rows="3" data-e="notes">' + esc(s.notes || '') + '</textarea>'
+        + '<div class="err" data-eerr></div><div style="display:flex; gap:8px; margin-top:6px;"><button class="btn small" data-esave="' + esc(s._id) + '">Save changes</button><button class="btn small secondary" data-ecancel>Cancel</button></div>'
+        + '<p class="note" style="margin-top:6px;">The species, date and GPS cannot be changed here: if those are wrong, delete the sighting in the app and record it again.</p></div>';
+    } else if (s.logEntry) h += '<div class="note" style="margin-top:6px;">This sighting is in your Field Logbook: make changes there.</div>';
+    else h += '<button class="btn small secondary" style="margin-top:8px;" data-edit="' + esc(s._id) + '">✏️ Change this sighting</button>';
+  }
+  return h;
+};
+$('sList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-addnote],[data-delnote],[data-edit],[data-esave],[data-ecancel]'); if (!b) return;
+  e.preventDefault();
+  if (b.dataset.edit) { editing = b.dataset.edit; R.render(); openRow(editing); return; }
+  if (b.hasAttribute('data-ecancel')) { const id = editing; editing = null; R.render(); openRow(id); return; }
+  if (b.dataset.esave) return saveEdit(b.dataset.esave, b.closest('[data-editbox]'));
+  if (b.dataset.addnote) {
+    const id = b.dataset.addnote, inp = document.querySelector('input[data-notefor="' + CSS.escape(id) + '"]'), t = inp.value.trim();
+    const s = R.sightings.find(x => x._id === id); if (!t || !s) return;
+    b.disabled = true;
+    try {
+      const n = { sid: id, uid: s.uid, text: t, by: R.me.uid, byName: R.myName, at: serverTimestamp() };
+      const ref = await addDoc(collection(R.db, 'sightnotes'), n);
+      (notes[id] = notes[id] || []).push(Object.assign({ _id: ref.id }, n, { at: new Date() }));
+      R.render(); openRow(id); toast('Comment saved. The student sees it on Field records.');
+    } catch (er) { b.disabled = false; toast(er.code === 'permission-denied' ? 'Comments switch on once the new Field records rules are live.' : 'Could not save the comment.'); }
+    return;
+  }
+  if (b.dataset.delnote) {
+    if (!confirm('Delete this comment?')) return;
+    try {
+      await deleteDoc(doc(R.db, 'sightnotes', b.dataset.delnote));
+      for (const k in notes) notes[k] = notes[k].filter(n => n._id !== b.dataset.delnote);
+      R.render();
+    } catch (er) { toast('Could not delete the comment.'); }
+  }
+});
+function openRow(id) { const r = document.querySelector('#sList .row[data-id="' + CSS.escape(id) + '"] .more'); if (r) r.hidden = false; }
+async function saveEdit(id, box) {
+  const v = k => box.querySelector('[data-e="' + k + '"]').value.trim();
+  const n = k => v(k) === '' ? null : Math.max(0, parseInt(v(k), 10) || 0);
+  const g = Math.max(1, parseInt(v('groupSize'), 10) || 1);
+  const comp = { male: n('male'), female: n('female'), young: n('young') };
+  const tot = (comp.male || 0) + (comp.female || 0) + (comp.young || 0);
+  if (tot > g) { box.querySelector('[data-eerr]').textContent = 'Males + females + young (' + tot + ') is more than how many you saw (' + g + ').'; return; }
+  const upd = { groupSize: g, composition: (comp.male == null && comp.female == null && comp.young == null) ? null : comp,
+    habitat: v('habitat'), locationNotes: v('locationNotes'), notes: v('notes'), editedAt: serverTimestamp() };
+  try {
+    await updateDoc(doc(R.db, 'sightings', id), upd);
+    Object.assign(R.sightings.find(x => x._id === id), upd, { editedAt: new Date() });
+    editing = null; R.render(); openRow(id); toast('Changes saved.');
+  } catch (er) { box.querySelector('[data-eerr]').textContent = 'Could not save: ' + (er.code || er.message); }
+}
+
+/* ---------- weekly summaries ---------- */
+function weekCard(w, live) {
+  const signed = w.mentorSigned;
+  const pills = W.GROUPS.filter(g => w.groups && w.groups[g]).map(g => '<span class="pill">' + esc(g === 'Birds' ? 'Birds (Aves)' : g) + ': ' + w.groups[g] + '</span>').join('');
+  let h = '<div class="card" data-week="' + esc(w._id || '') + '"><div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;"><h3 style="margin:0;">' + (live ? 'This week so far · ' : '') + esc(W.title(w)) + '</h3>'
+    + (live ? '<span class="pill">not finished yet</span>' : signed ? '<span class="pill ok">✍️ Signed by ' + esc(signed.name) + ', ' + esc(fmtAt(signed.at)) + '</span>' : w._unsaved ? '<span class="pill">not saved yet</span>' : '<span class="pill wait">Waiting for mentor</span>') + '</div>'
+    + (R.isStaff ? '<div class="sub">' + esc(w.student) + '</div>' : '')
+    + '<p style="margin:6px 0;">' + esc(W.line(w)) + '.</p><div class="groupbar">' + pills + '</div>'
+    + (w.newLife && w.newLife.length ? '<p class="note" style="margin-top:6px;">🎉 <b>New on the life list:</b> ' + esc(w.newLife.join(', ')) + '</p>' : '')
+    + (w.dg && w.dg.length ? '<p class="note">⚠️ <b>Dangerous game:</b> ' + esc(w.dg.map(d => d.species + ' (' + d.date + ')').join(', ')) + '</p>' : '')
+    + '<p class="note">Days in the field: ' + esc((w.days || []).join(', ')) + '</p>';
+  if (w.mentorNote) h += '<div class="note" style="margin-top:6px; background:#f3f7f1; border-radius:8px; padding:6px 8px;">💬 <b>Mentor:</b> ' + esc(w.mentorNote) + '</div>';
+  if (R.isStaff && !live && !w._unsaved) {
+    h += signed ? '<div style="margin-top:8px;"><button class="btn small secondary" data-unsign="' + esc(w._id) + '">Undo signature</button></div>'
+      : '<label>Comment for the student (optional)</label><textarea rows="2" data-wnote="' + esc(w._id) + '">' + esc(w.mentorNote || '') + '</textarea>'
+        + '<div style="margin-top:6px;"><button class="btn small" data-sign="' + esc(w._id) + '">✍️ Sign this week</button></div>';
+  }
+  return h + '</div>';
+}
+function renderWeekly() {
+  if (!R.me) return;
+  let list = weeks.slice();
+  if (R.isStaff) {
+    const sel = $('wStudent'), cur = sel.value;
+    sel.innerHTML = '<option value="">All students</option>' + Object.entries(R.students).sort((a, b) => a[1].localeCompare(b[1])).map(([u, n]) => '<option value="' + esc(u) + '">' + esc(n) + '</option>').join('');
+    sel.value = cur;
+    if (sel.value) list = list.filter(w => w.uid === sel.value);
+    if ($('wOpen').checked) list = list.filter(w => !w.mentorSigned);
+  }
+  list.sort((a, b) => b.weekStart.localeCompare(a.weekStart) || String(a.student).localeCompare(b.student));
+  let h = '';
+  if (!R.isStaff) {
+    const today = W.todaySA(), mon = W.monday(today);
+    const cur = R.sightings.filter(s => (s.date || '') >= mon && (s.date || '') <= today);
+    if (cur.length) {
+      // build the running week as if it were over
+      const wk = W.buildWeeks(R.sightings.filter(s => (s.date || '') <= today), {}, W.addDays(mon, 7)).find(x => x.weekStart === mon);
+      if (wk) h += weekCard(wk, true);
+    }
+  }
+  h += list.map(w => weekCard(w, false)).join('');
+  if (!weeklyOk) h = '<div class="card note">' + (R.isStaff ? 'Weekly summaries switch on once the new Field records rules are live (Zeriah runs one line in Google Cloud Shell).' : 'Your weekly summaries are shown below but cannot be saved to the portal yet. They will be saved automatically once the college switches this on.') + '</div>' + h;
+  $('wList').innerHTML = h || '<div class="card empty">' + (R.isStaff ? 'No weekly summaries yet. They appear after the first full week with sightings.' : 'No weekly summaries yet. After each week in which you record sightings, a summary appears here (and in your PoE) for your mentor to sign.') + '</div>';
+  $('wCount').textContent = R.isStaff ? weeks.filter(w => !w.mentorSigned && !w._unsaved).length : '';
+  $('wCount').hidden = !R.isStaff || !weeks.some(w => !w.mentorSigned && !w._unsaved);
+}
+async function loadWeekly() {
+  weeklyOk = true;
+  const q = R.isStaff ? collection(R.db, 'weekly') : query(collection(R.db, 'weekly'), where('uid', '==', R.me.uid));
+  let saved = [];
+  try { saved = (await getDocs(q)).docs.map(d => Object.assign({ _id: d.id }, d.data())); } catch (e) { weeklyOk = false; }
+  weeks = saved;
+  if (R.isStaff) return;
+  // Student: make or refresh the summaries of finished weeks
+  let entries = {};
+  try { (await getDocs(query(collection(R.db, 'entries'), where('uid', '==', R.me.uid)))).forEach(d => { entries[d.id] = { signed: d.data().signed || null }; }); } catch (e) {}
+  const fresh = W.buildWeeks(R.sightings.filter(s => s.uid === R.me.uid), entries, W.todaySA());
+  for (const w of fresh) {
+    const id = R.me.uid + '_' + w.weekStart, cur = saved.find(x => x._id === id);
+    if (cur && (cur.mentorSigned || !W.changed(cur, w))) continue;
+    if (!weeklyOk) { weeks.push(Object.assign({ _id: id, _unsaved: true }, w)); continue; }
+    try {
+      if (!cur) { const d = Object.assign({}, w, { mentorNote: '', mentorSigned: null, createdBy: 'student page', createdAt: serverTimestamp() }); await setDoc(doc(R.db, 'weekly', id), d); weeks.push(Object.assign({ _id: id }, d)); }
+      else { await updateDoc(doc(R.db, 'weekly', id), Object.assign({}, w, { updatedAt: serverTimestamp() })); Object.assign(cur, w); }
+    } catch (e) { weeklyOk = false; if (!cur) weeks.push(Object.assign({ _id: id, _unsaved: true }, w)); }
+  }
+}
+$('wList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sign],[data-unsign]'); if (!b) return;
+  const id = b.dataset.sign || b.dataset.unsign, w = weeks.find(x => x._id === id); if (!w) return;
+  const upd = b.dataset.sign ? { mentorNote: (document.querySelector('textarea[data-wnote="' + CSS.escape(id) + '"]') || {}).value || '', mentorSigned: { by: R.me.uid, name: R.myName, at: new Date() } } : { mentorSigned: null };
+  b.disabled = true;
+  try { await updateDoc(doc(R.db, 'weekly', id), upd); Object.assign(w, upd); renderWeekly(); toast(b.dataset.sign ? 'Week signed.' : 'Signature removed.'); }
+  catch (er) { b.disabled = false; toast('Could not save: ' + (er.code || er.message)); }
+});
+$('wStudent').addEventListener('input', renderWeekly);
+$('wOpen').addEventListener('change', renderWeekly);
+
+async function loadNotes() {
+  notes = {};
+  try {
+    const q = R.isStaff ? collection(R.db, 'sightnotes') : query(collection(R.db, 'sightnotes'), where('uid', '==', R.me.uid));
+    (await getDocs(q)).forEach(d => { const n = Object.assign({ _id: d.id }, d.data()); (notes[n.sid] = notes[n.sid] || []).push(n); });
+    for (const k in notes) notes[k].sort((a, b) => ((a.at && a.at.toMillis ? a.at.toMillis() : 0) - (b.at && b.at.toMillis ? b.at.toMillis() : 0)));
+  } catch (e) { /* rules not live yet */ }
+}
+const prevSignedIn = R.onSignedIn;
+R.onSignedIn = async () => {
+  if (prevSignedIn) prevSignedIn();
+  $('wStaffBar').hidden = !R.isStaff;
+  $('wIntro').textContent = R.isStaff
+    ? 'One summary per student for every week with sightings. Read it, add a comment if you like, and sign it. Signed summaries go into the student\'s Portfolio of Evidence.'
+    : 'After every week in which you record sightings, a summary of that week is saved here and in your Portfolio of Evidence. Your mentor reads it, comments and signs it.';
+  // wait for the sightings to be loaded by the main part of the page
+  for (let i = 0; i < 60 && !R.loaded; i++) await new Promise(r => setTimeout(r, 250));
+  await Promise.all([loadNotes(), loadWeekly()]);
+  R.render();
+};
+const prevExtra = R.renderExtra;
+R.renderExtra = () => { if (prevExtra) prevExtra(); renderWeekly(); };
+if (R.me) R.onSignedIn();
 </script>
 </body>
 </html>

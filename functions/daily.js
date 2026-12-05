@@ -136,6 +136,29 @@ function buildSummary(data, now) {
       + li(away.map(r => esc(r.name) + ' · ' + (r.lastSeen ? 'last seen ' + agoText(r.lastSeen, now) : 'never started') + ' · second reminder ' + agoText(r.second, now))));
   }
 
+  // 5. Wildlife Sighting App (data.field from weekly-run.js loadSightingsForDaily; missing = skipped)
+  const field = data.field;
+  let fieldCount = 0;
+  if (field) {
+    const today = sast(now).toISOString().slice(0, 10);
+    const yday = sast(now - DAY).toISOString().slice(0, 10);
+    const recent = (field.sightings || []).filter(x => x.date >= yday && x.date <= today);
+    fieldCount = recent.length;
+    const per = {}; recent.forEach(x => { const n = x.student || 'Student'; per[n] = (per[n] || 0) + 1; });
+    const isMon = sast(now).getUTCDay() === 1;
+    const lwFrom = sast(now - 7 * DAY).toISOString().slice(0, 10);
+    const lw = {}; if (isMon) (field.sightings || []).filter(x => x.date >= lwFrom && x.date < today).forEach(x => {
+      const n = x.student || 'Student'; lw[n] = lw[n] || { c: 0, sp: new Set() }; lw[n].c++; lw[n].sp.add(String(x.species || '').toLowerCase()); });
+    const open = (field.weeklyOpen || []).length;
+    if (recent.length || open || Object.keys(lw).length) {
+      h.push('<h3 style="margin-bottom:2px">🔭 Wildlife sightings: ' + recent.length + ' yesterday and today</h3>');
+      if (recent.length) h.push(li(Object.entries(per).map(([n, c]) => esc(n) + ': ' + c)));
+      if (isMon && Object.keys(lw).length) h.push('<p style="margin:0 0 2px"><b>Last week</b> (each student\'s weekly summary is now on Field records and in the PoE):</p>'
+        + li(Object.entries(lw).map(([n, v]) => esc(n) + ': ' + v.c + ' sighting' + (v.c === 1 ? '' : 's') + ', ' + v.sp.size + ' species')));
+      if (open) h.push('<p style="margin-top:0">' + open + ' weekly summar' + (open === 1 ? 'y waits' : 'ies wait') + ' for a mentor\'s comment and signature: <a href="https://lwec123.github.io/wildlife-sighting-system/LWECFieldRecords.html#weekly">Field records</a> › <b>Weekly</b>.</p>');
+    }
+  }
+
   const others = rows.filter(r => r.last < since && r.last >= now - QUIET_DAYS * DAY);
   if (others.length) h.push('<p style="margin:0 0 2px">Others this week:</p>' + li(others.map(r => esc(r.name) + ' · ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
 
@@ -145,7 +168,7 @@ function buildSummary(data, now) {
     + (away.length ? ' · ' + away.length + ' to phone' : '') + (reminders.length ? ' · reminder' : '');
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:640px">' + h.join('') + '</div>';
   const text = html.replace(/<li>/g, '\n- ').replace(/<\/(p|h3|ul)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
-  return { subject, html, text, counts: { waiting: waiting.length, newEvidence: newEv.length, toReview: toReview.length, active: activeToday.length, quiet: quiet.length, students: rows.length, mailed: mailed.length, away: away.length } };
+  return { subject, html, text, counts: { waiting: waiting.length, newEvidence: newEv.length, toReview: toReview.length, active: activeToday.length, quiet: quiet.length, students: rows.length, mailed: mailed.length, away: away.length, sightings: fieldCount } };
 }
 
 // Reads everything the summary needs. Read-only: only .get() calls.
