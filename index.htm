@@ -186,6 +186,12 @@
             font-size: 0.92rem;
         }
         .new-species-bar .btn { white-space: nowrap; }
+        .chip {
+            display: inline-block; border: 1px solid #8bc34a; color: #2e5d1f; background: #fff;
+            border-radius: 999px; padding: 6px 12px; margin: 3px 4px 3px 0; font-size: 0.9rem; cursor: pointer; user-select: none;
+        }
+        .chip.on { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+        .form-control, .form-select { min-height: 44px; }
         .cloud-card {
             border: 1px solid #cfe3d3;
             background: #f6fbf7;
@@ -205,28 +211,27 @@
             </div>
             
             <div id="sightingIdAlert" class="alert alert-success" role="alert">
-                <strong>✔ Sighting saved on this phone!</strong> ID: <span id="sightingIdValue"></span>
-                <div class="mt-2" style="font-size:.92em;">
-                    <b>What happens next:</b>
-                    <ul class="mb-1" style="padding-left:1.2em;">
-                        <li>Your sighting is stored on <b>this phone</b> — see it under “My sightings” below.</li>
-                        <li>Signed in with your portal login (box below)? It also goes to your <a href="LWECFieldRecords.html"><b>🔭 Field records</b></a> on the Learning Portal.</li>
-                        <li>After your field day, export your sightings as CSV for your mentor.</li>
-                        <li>Worth an official entry? Open your <a href="LWECFieldLogbook.html"><b>Field Logbook</b></a> → ➕ New Entry → 📥 Import from your Field Notebook.</li>
-                    </ul>
-                    You can record the next sighting right away.
+                <strong>✔ Sighting saved!</strong> <small>(<span id="sightingIdValue"></span>)</small>
+                <div class="mt-1" style="font-size:.92em;" id="savedWhere">It is on this phone under “📒 My sightings”.</div>
+                <div class="mt-1" style="font-size:.92em;">Want it in your official logbook? Open <a href="LWECFieldRecords.html"><b>🔭 Field records</b></a>, tick it and send it to your Field Logbook. You can record the next sighting right away.</div>
                 </div>
             </div>
+            <div class="alert alert-warning py-2 mb-3" id="offlineBanner" style="display:none;">📴 <b>No signal.</b> That's fine: everything you save stays on this phone and goes to the portal when you have signal again.</div>
             <!-- Learning Portal link: sign in once and sightings also go to the student's portal account -->
             <div class="cloud-card mb-3" id="cloudCard">
                 <div id="cloudOut">
-                    <div class="mb-2"><b>☁️ Send your sightings to the Learning Portal</b><br><small class="text-muted">Sign in once with your Learning Portal email and password. Your sightings and species then also go to your portal account (they upload when you have signal).</small></div>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div><b>☁️ Send your sightings to the Learning Portal</b><br><small class="text-muted">Sign in once with your portal login. Works without signal: they upload later.</small></div>
+                        <button type="button" class="btn btn-success btn-sm" id="cloudOpen" style="white-space:nowrap;">Sign in</button>
+                    </div>
+                    <div id="cloudForm" style="display:none;" class="mt-2">
                     <div class="row g-2">
                         <div class="col-sm-5"><input type="email" class="form-control form-control-sm" id="cloudEmail" placeholder="Portal email" autocomplete="username"></div>
                         <div class="col-sm-4"><input type="password" class="form-control form-control-sm" id="cloudPass" placeholder="Password" autocomplete="current-password"></div>
                         <div class="col-sm-3 d-grid"><button type="button" class="btn btn-success btn-sm" id="cloudSignIn">Sign in</button></div>
                     </div>
                     <small><a href="#" id="cloudForgot">Forgot your password?</a></small>
+                    </div>
                     <div class="error-message" id="cloudError"></div>
                 </div>
                 <div id="cloudIn" style="display:none;">
@@ -245,7 +250,13 @@
 
             <form id="wildlifeSightingForm">
                 <!-- Taxonomic Classification Section -->
-                <h3 class="section-title"><i class="fas fa-sitemap me-2"></i>Taxonomic Classification</h3>
+                <h3 class="section-title"><i class="fas fa-binoculars me-2"></i>1. What did you see?</h3>
+                <div class="mb-3">
+                    <label for="quickSpecies" class="form-label">🔎 Quick find: type the animal's name</label>
+                    <input type="search" class="form-control" id="quickSpecies" list="quickSpeciesList" placeholder="e.g. leopard, hornbill, Panthera…" autocomplete="off">
+                    <datalist id="quickSpeciesList"></datalist>
+                    <small class="text-muted" id="quickMsg">Pick it from the list and the group, family and species below fill in by themselves.</small>
+                </div>
                 <div class="row mb-4">
                     <div class="col-md-4">
                         <label for="taxonomicGroup" class="form-label required">Group</label>
@@ -283,7 +294,7 @@
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <div id="speciesImageContainer" class="text-center" style="display: none;">
-                            <img id="speciesImage" class="species-image" src="" alt="Species Image">
+                            <img id="speciesImage" class="species-image" src="" alt="Species photo" onerror="this.parentNode.style.display='none'">
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -299,7 +310,7 @@
                 </div>
 
                 <!-- Temporal Data Section -->
-                <h3 class="section-title"><i class="fas fa-clock me-2"></i>Temporal Data</h3>
+                <h3 class="section-title"><i class="fas fa-clock me-2"></i>2. When?</h3>
                 <div class="row mb-4">
                     <div class="col-md-4">
                         <label for="sightingDate" class="form-label required">Date</label>
@@ -318,7 +329,11 @@
                 </div>
 
                 <!-- Spatial Data Section -->
-                <h3 class="section-title"><i class="fas fa-map-marker-alt me-2"></i>Spatial Data</h3>
+                <h3 class="section-title"><i class="fas fa-map-marker-alt me-2"></i>3. Where?</h3>
+                <div class="d-grid mb-2">
+                    <button type="button" class="btn btn-success" id="gpsBigBtn">📍 Use my location (GPS)</button>
+                    <small class="text-muted mt-1" id="gpsMsg">Stand where you saw the animal and tap the button. It works without signal; you can also type the numbers.</small>
+                </div>
                 <div class="row mb-4">
                     <div class="col-md-4">
                         <label for="latitude" class="form-label required">Latitude</label>
@@ -336,7 +351,7 @@
                         <div class="error-message" id="longitudeError"></div>
                     </div>
                     <div class="col-md-4">
-                        <label for="habitatZone" class="form-label required">Habitat Zone</label>
+                        <label for="habitatZone" class="form-label required">Habitat</label>
                         <select class="form-select" id="habitatZone" required>
                             <option value="">Select Habitat</option>
                             <option value="Savanna">Savanna</option>
@@ -356,25 +371,25 @@
                 </div>
                 <div class="row mb-4">
                     <div class="col-md-4">
-                        <label for="distanceObserved" class="form-label">Distance Observed (m)</label>
+                        <label for="distanceObserved" class="form-label">Distance from you (m)</label>
                         <input type="number" class="form-control" id="distanceObserved" min="0">
                     </div>
                     <div class="col-md-8">
-                        <label for="locationNotes" class="form-label">Location Notes</label>
+                        <label for="locationNotes" class="form-label">Where exactly? <small class="text-muted">(e.g. at the dam, road to camp)</small></label>
                         <textarea class="form-control" id="locationNotes" rows="1"></textarea>
                     </div>
                 </div>
 
                 <!-- Contextual Factors Section -->
-                <h3 class="section-title"><i class="fas fa-list-ul me-2"></i>Contextual Factors</h3>
+                <h3 class="section-title"><i class="fas fa-list-ul me-2"></i>4. What was happening?</h3>
                 <div class="row mb-4">
                     <div class="col-md-4">
-                        <label for="groupSize" class="form-label required">Group Size</label>
-                        <input type="number" class="form-control" id="groupSize" min="1" required>
+                        <label for="groupSize" class="form-label required">How many?</label>
+                        <input type="number" class="form-control" id="groupSize" min="1" value="1" inputmode="numeric" required>
                         <div class="error-message" id="groupSizeError"></div>
                     </div>
                     <div class="col-md-4">
-                        <label for="weatherConditions" class="form-label">Weather Conditions</label>
+                        <label for="weatherConditions" class="form-label">Weather</label>
                         <select class="form-select" id="weatherConditions">
                             <option value="">Select Weather</option>
                             <option value="Clear">Clear</option>
@@ -396,8 +411,9 @@
                 </div>
                 <div class="row mb-4">
                     <div class="col-12">
-                        <label class="form-label">Observed Behaviors</label>
-                        <div class="row">
+                        <label class="form-label">What was it doing? <small class="text-muted">(tap all that apply)</small></label>
+                        <div id="behaviorChips" class="mb-1"></div>
+                        <div class="row" id="behaviorPickerOld" style="display:none;">
                             <div class="col-md-6">
                                 <select class="form-select" id="behaviorSelect">
                                     <option value="">Select Behavior</option>
@@ -433,16 +449,16 @@
                 </div>
                 <div class="row mb-4">
                     <div class="col-12">
-                        <label for="observationNotes" class="form-label">Additional Notes</label>
+                        <label for="observationNotes" class="form-label">Notes</label>
                         <textarea class="form-control" id="observationNotes" rows="3"></textarea>
                     </div>
                 </div>
 
                 <!-- Observer Information -->
-                <h3 class="section-title"><i class="fas fa-user me-2"></i>Observer Information</h3>
+                <h3 class="section-title"><i class="fas fa-user me-2"></i>5. Your name</h3>
                 <div class="row mb-4">
                     <div class="col-md-6">
-                        <label for="observerName" class="form-label required">Observer Name</label>
+                        <label for="observerName" class="form-label required">Your name</label>
                         <input type="text" class="form-control" id="observerName" required>
                         <div class="error-message" id="observerNameError"></div>
                     </div>
@@ -454,7 +470,7 @@
                 </div>
                 
                <!-- Track Identification Feature HTML -->
-    <h3 class="section-title"><i class="fas fa-paw me-2"></i>Track Identification</h3>
+    <h3 class="section-title"><i class="fas fa-paw me-2"></i>6. Tracks <small class="text-muted fs-6">(optional)</small></h3>
 <div class="row mb-4">
     <div class="col-md-6">
         <div class="form-check mb-3">
@@ -557,7 +573,7 @@
         </div>
     </div>
 </div> 
-<h3 class="section-title"><i class="fas fa-camera me-2"></i>Photo Documentation</h3>
+<h3 class="section-title"><i class="fas fa-camera me-2"></i>7. Photos <small class="text-muted fs-6">(optional)</small></h3>
 <div class="row mb-4">
     <div class="col-md-6">
         <label class="form-label">Add Photos</label>
@@ -571,7 +587,7 @@
     <div class="col-md-6">
         <div id="photoCounter" class="mb-2">0 photos added</div>
         <div class="alert alert-info d-none" id="photoAlert">
-            <i class="fas fa-info-circle me-2"></i>Photos will be stored locally with your sighting data
+            <i class="fas fa-info-circle me-2"></i>Photos are saved with the sighting (made smaller so they fit on your phone)
         </div>
     </div>
 </div>
@@ -584,8 +600,8 @@
            
                 <!-- Submit Button -->
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <button type="button" class="btn btn-primary me-md-2" id="previewBtn">Preview Data</button>
-                    <button type="submit" class="btn btn-success">Submit Sighting</button>
+                    <button type="submit" class="btn btn-success btn-lg">💾 Save sighting</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm me-md-2" id="previewBtn">Preview the record</button>
                 </div>
             </form>
         </div>
@@ -1672,12 +1688,19 @@ const animalTracksData = {
                             $('#latitude').val(position.coords.latitude.toFixed(6));
                             $('#longitude').val(position.coords.longitude.toFixed(6));
                             $('#getLocationBtn').html('<i class="fas fa-crosshairs"></i>');
+                            $('#gpsBigBtn').prop('disabled', false).text('📍 Location captured ✔ (tap to update)');
+                            $('#gpsMsg').removeClass('text-danger').text('Accurate to about ' + Math.round(position.coords.accuracy) + ' m.');
+                            $('#latitudeError, #longitudeError').text('');
                         },
                         function(error) {
-                            alert('Error getting location: ' + error.message);
+                            const why = error.code === 1 ? 'Location is blocked for this page. Allow location for this site in your browser settings, then try again.'
+                                : error.code === 3 ? 'The GPS took too long. Step into the open, wait a moment and try again, or type the numbers.'
+                                : 'Your phone could not find your location. Switch on Location/GPS and try again.';
+                            $('#gpsMsg').text(why).addClass('text-danger');
                             $('#getLocationBtn').html('<i class="fas fa-crosshairs"></i>');
+                            $('#gpsBigBtn').prop('disabled', false).text('📍 Use my location (GPS)');
                         },
-                        { enableHighAccuracy: true }
+                        { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 }
                     );
                 } else {
                     alert('Geolocation is not supported by this browser.');
@@ -1785,11 +1808,20 @@ const animalTracksData = {
                 
                 // Validate the form
                 if (!validateForm()) {
+                    const first = $('.error-message').filter(function() { return $(this).text().trim() !== ''; }).first();
+                    if (first.length) {
+                        const field = first.closest('[class*="col"]').find('input, select').first();
+                        first[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        if (field.length) setTimeout(function() { field.trigger('focus'); }, 400);
+                    }
                     return;
                 }
                 
                 // Get form data
                 const formData = collectFormData();
+                if (typeof sightingPhotos !== 'undefined' && sightingPhotos.length) {
+                    formData.photos = sightingPhotos.map(ph => ({ caption: ph.caption || '', timestamp: ph.timestamp, dataUrl: ph.dataUrl }));
+                }
                 
                 // In a real application, this would send data to a server
                 // Here we'll just save to localStorage for demonstration
@@ -1804,12 +1836,12 @@ const animalTracksData = {
                 try {
                     localStorage.setItem('wildlifeSightings', JSON.stringify(savedSightings));
                 } catch (e) {
-                    // Phone storage full: keep the sighting, drop the track photo
-                    if (formData.tracks && formData.tracks.image) {
-                        formData.tracks.image = null;
-                        formData.tracks.photoNotSaved = true;
+                    // Phone storage full: keep the sighting, drop the photos
+                    if ((formData.tracks && formData.tracks.image) || formData.photos) {
+                        if (formData.tracks) { formData.tracks.image = null; formData.tracks.photoNotSaved = true; }
+                        if (formData.photos) { formData.photosNotSaved = formData.photos.length; delete formData.photos; }
                         localStorage.setItem('wildlifeSightings', JSON.stringify(savedSightings));
-                        alert('Your sighting is saved, but the track photo did not fit in this phone\'s storage. Export your sightings and delete old ones to make space.');
+                        alert('Your sighting is saved, but the photos did not fit in this phone\'s storage. Sign in so your sightings go to the portal, then delete old ones from “My sightings” to make space.');
                     } else {
                         throw e;
                     }
@@ -1817,6 +1849,9 @@ const animalTracksData = {
                 
                 // Show success message with ID and bring it into view
                 $('#sightingIdValue').text(sightingId);
+                $('#savedWhere').html(window.LWECCloud && window.LWECCloud.user
+                    ? (navigator.onLine ? 'It is on this phone and is being sent to your <b>Learning Portal</b> ☁️.' : 'It is on this phone. No signal now: it goes to your <b>Learning Portal</b> ☁️ by itself when you have signal.')
+                    : 'It is on this phone under “📒 My sightings”. <b>Sign in below</b> to send your sightings to the Learning Portal.');
                 $('#sightingIdAlert').fadeIn();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 if (window.LWECCloud) window.LWECCloud.pushSighting(formData);
@@ -1828,7 +1863,7 @@ const animalTracksData = {
                 // Hide success message after a delay
                 setTimeout(function() {
                     $('#sightingIdAlert').fadeOut();
-                }, 15000);
+                }, 20000);
             });
 
             // Helper Functions
@@ -2027,7 +2062,7 @@ const animalTracksData = {
                 const day = String(today.getDate()).padStart(2, '0');
                 const formattedDate = `${year}-${month}-${day}`;
                 $('#sightingDate').val(formattedDate);
-                $('#sightingTime').val('');
+                $('#sightingTime').val(new Date().toTimeString().slice(0, 5));
                 updateSeason();
                 
                 // Reset spatial fields
@@ -2038,7 +2073,7 @@ const animalTracksData = {
                 $('#locationNotes').val('');
                 
                 // Reset contextual fields
-                $('#groupSize').val('');
+                $('#groupSize').val('1');
                 $('#weatherConditions').val('');
                 $('#temperature').val('');
                 $('#behaviorSelect').val('');
@@ -2059,6 +2094,14 @@ const animalTracksData = {
                 
                 // Clear validation errors
                 $('.error-message').text('');
+                $('#gpsBigBtn').text('📍 Use my location (GPS)');
+                $('#gpsMsg').removeClass('text-danger').text('Stand where you saw the animal and tap the button. It works without signal; you can also type the numbers.');
+                // Clear photos for the next sighting
+                sightingPhotos.length = 0;
+                $('#photoPreviewContainer').empty();
+                updatePhotoCounter();
+                $('#photoAlert').addClass('d-none');
+                $(document).trigger('lwec:reset');
             }
             
             // Hide species info containers
@@ -2228,6 +2271,21 @@ function capturePhoto() {
 
 // Add photo to the collection
 function addPhotoToCollection(imageData, caption) {
+    // Make the photo smaller first (max 800 px) so several fit on the phone and on the portal
+    if (!addPhotoToCollection.shrunk) {
+        const img = new Image();
+        img.onload = function() {
+            const k = Math.min(1, 800 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            addPhotoToCollection.shrunk = true;
+            try { addPhotoToCollection(c.toDataURL('image/jpeg', 0.6), caption); } finally { addPhotoToCollection.shrunk = false; }
+        };
+        img.onerror = function() { alert('That photo could not be opened. Try another one.'); };
+        img.src = imageData;
+        return;
+    }
     // Add to photo collection
     sightingPhotos.push({
         dataUrl: imageData,
@@ -2302,15 +2360,6 @@ function removePhoto(index) {
     }
 }
 
-// Add photos to the form data object
-if (sightingPhotos.length > 0) {
-    formData.photos = sightingPhotos.map(photo => ({
-        caption: photo.caption,
-        timestamp: photo.timestamp,
-        // Store a reduced quality version to save space
-        dataUrl: reduceImageQuality(photo.dataUrl, 0.7)
-    }));
-}
 
 // Add this function to reduce image quality for storage
 function reduceImageQuality(dataUrl, quality) {
@@ -2355,6 +2404,92 @@ function reduceImageQuality(dataUrl, quality) {
         </div>
     </div>
 </div>
+
+<script>
+// ---- Easier to use on a phone (quick find, behaviour chips, GPS button, remembered name, offline note) ----
+$(function() {
+    // Quick find: one box for every species (built-in, my species, class list)
+    function allSpecies() {
+        const out = [];
+        for (const g in taxonomicData) for (const f in taxonomicData[g]) taxonomicData[g][f].forEach(sp => out.push({ g: g, f: f, sp: sp }));
+        return out;
+    }
+    function fillQuick() {
+        const dl = $('#quickSpeciesList').empty();
+        allSpecies().forEach(x => dl.append($('<option>').val(x.sp.name + ' — ' + x.sp.scientific)));
+    }
+    fillQuick();
+    $('#quickSpecies').on('focus', fillQuick).on('change', function() {
+        const v = $(this).val().trim().toLowerCase(); if (!v) return;
+        const list = allSpecies();
+        const hit = list.find(x => (x.sp.name + ' — ' + x.sp.scientific).toLowerCase() === v)
+            || list.find(x => x.sp.name.toLowerCase() === v || (x.sp.scientific || '').toLowerCase() === v)
+            || (list.filter(x => (x.sp.name + ' ' + x.sp.scientific).toLowerCase().includes(v)).length === 1 ? list.find(x => (x.sp.name + ' ' + x.sp.scientific).toLowerCase().includes(v)) : null);
+        if (!hit) { $('#quickMsg').text('Not found. Pick from the list, or use ➕ New species if it is not on the app yet.').addClass('text-danger'); return; }
+        $('#taxonomicGroup').val(hit.g).trigger('change');
+        $('#taxonomicFamily').val(hit.f).trigger('change');
+        $('#species').val(hit.sp.name).trigger('change');
+        $('#taxonomicGroupError, #taxonomicFamilyError, #speciesError').text('');
+        $('#quickMsg').removeClass('text-danger').text('✔ ' + hit.sp.name + ' selected below.');
+    });
+
+    // Behaviour: tap chips instead of select + "Add"
+    const behaviours = $('#behaviorSelect option').map(function() { return this.value; }).get().filter(Boolean);
+    function chipsFromList() {
+        const on = $('#behaviorsList').val().split(',').filter(Boolean);
+        $('#behaviorChips .chip').each(function() { $(this).toggleClass('on', on.includes($(this).data('b'))); });
+    }
+    $('#behaviorChips').html(behaviours.map(b => '<span class="chip" role="button" tabindex="0"></span>').join(''));
+    $('#behaviorChips .chip').each(function(i) { $(this).text(behaviours[i]).data('b', behaviours[i]); });
+    $('#selectedBehaviors').hide();
+    $('#behaviorChips').on('click keydown', '.chip', function(e) {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        const b = $(this).data('b');
+        let on = $('#behaviorsList').val().split(',').filter(Boolean);
+        on = on.includes(b) ? on.filter(x => x !== b) : on.concat(b);
+        $('#behaviorsList').val(on.join(','));
+        $('#selectedBehaviors').empty();
+        chipsFromList();
+    });
+
+    // GPS: the big button uses the existing location code
+    $('#gpsBigBtn').on('click', function() {
+        if (!navigator.geolocation) { $('#gpsMsg').text('This phone/browser cannot give a location. Type the numbers instead.').addClass('text-danger'); return; }
+        $(this).prop('disabled', true).text('📍 Finding you… (keep the phone still)');
+        $('#getLocationBtn').trigger('click');
+    });
+
+    // Time defaults to now
+    if (!$('#sightingTime').val()) $('#sightingTime').val(new Date().toTimeString().slice(0, 5));
+
+    // Remember the student's name and email on this phone
+    const NAMEKEY = 'lwecObserver';
+    function fillObserver() {
+        let o = {}; try { o = JSON.parse(localStorage.getItem(NAMEKEY) || '{}'); } catch (e) {}
+        if (!$('#observerName').val() && o.name) $('#observerName').val(o.name);
+        if (!$('#observerEmail').val() && o.email) $('#observerEmail').val(o.email);
+    }
+    fillObserver();
+    $('#observerName, #observerEmail').on('change', function() {
+        localStorage.setItem(NAMEKEY, JSON.stringify({ name: $('#observerName').val().trim(), email: $('#observerEmail').val().trim() }));
+    });
+
+    // After saving: clear photos and chips, keep name
+    $(document).on('lwec:reset', function() {
+        chipsFromList();
+        $('#quickSpecies').val(''); $('#quickMsg').removeClass('text-danger').text('Pick it from the list and the group, family and species below fill in by themselves.');
+        fillObserver();
+    });
+
+    // Sign-in box opens on tap
+    $('#cloudOpen').on('click', function() { $(this).hide(); $('#cloudForm').slideDown(150); $('#cloudEmail').trigger('focus'); });
+
+    // No-signal note
+    function net() { $('#offlineBanner').toggle(!navigator.onLine); }
+    window.addEventListener('online', net); window.addEventListener('offline', net); net();
+});
+</script>
 <!-- Learning Portal link (Firebase, same project and logins as the portal and the Field Logbook).
      Sightings and own species stay on the phone as before; when the student is signed in they are
      also written to Firestore (sightings/<uid>_<sightingId>, species/<uid>_<localId>). Offline
@@ -2400,8 +2535,17 @@ function sightingDoc(s) {
     weather: c.weatherConditions || '', temperature: num(c.temperature), notes: c.notes || '',
     track: tr ? { animal: tr.identifiedAnimal || '', notes: tr.notes || '' } : null,
     trackPhoto: (tr && typeof tr.image === 'string' && tr.image.length < 700000) ? tr.image : null,
-    recordedAt: s.timestamp || '', uploadedAt: serverTimestamp()
+    photos: fitPhotos(s, tr), recordedAt: s.timestamp || '', uploadedAt: serverTimestamp()
   };
+}
+// Sighting photos go along as long as the record stays well under Firestore's 1 MB limit
+function fitPhotos(s, tr) {
+  let room = 850000 - ((tr && typeof tr.image === 'string') ? tr.image.length : 0);
+  const out = [];
+  (Array.isArray(s.photos) ? s.photos : []).forEach(ph => {
+    if (ph && typeof ph.dataUrl === 'string' && ph.dataUrl.length < room) { out.push(ph.dataUrl); room -= ph.dataUrl.length; }
+  });
+  return out;
 }
 function speciesDoc(p) {
   return {
