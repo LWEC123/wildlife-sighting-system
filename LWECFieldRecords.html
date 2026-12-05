@@ -82,6 +82,7 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
   <button data-tab="sightings" class="active">🔭 Sightings</button>
   <button data-tab="life">🏆 Life list</button>
   <button data-tab="map">🗺️ Map</button>
+  <button data-tab="tracks">🐾 Tracks</button>
   <button data-tab="species">📗 Species</button>
   <button data-tab="review" id="navReview" hidden>✅ Species to check <span class="pill wait" id="reviewBadge">0</span></button>
 </nav>
@@ -144,6 +145,15 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
       <div class="groupbar" id="mapLegend" style="margin-top:8px;"></div>
       <div id="map" style="height:62vh; min-height:320px; border-radius:10px; margin-top:10px; background:var(--sand-deep);"></div>
       <div class="err" id="mapErr"></div>
+    </div>
+  </section>
+
+  <!-- Track photos -->
+  <section id="tab-tracks" hidden>
+    <div class="card">
+      <h2>Track photos</h2>
+      <p class="note" id="tgNote">Real track photos from the field, with the animal and measurements the student recorded. The filters on the <b>Sightings</b> tab also apply here.</p>
+      <div id="tgList" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:10px;"></div>
     </div>
   </section>
 
@@ -268,6 +278,12 @@ R.sensitive = s => SENSITIVE.test([s.species, s.scientific].join(' '));
 R.blur = v => Math.round(+v * 10) / 10;
 R.safeLL = (s, exact) => (s.lat == null || s.lng == null) ? null
   : (R.sensitive(s) && !exact) ? { lat: R.blur(s.lat), lng: R.blur(s.lng), blurred: true } : { lat: +s.lat, lng: +s.lng, blurred: false };
+function trackText(t) {
+  if (!t) return '';
+  const m = [t.lengthCm != null ? 'L ' + t.lengthCm + ' cm' : '', t.widthCm != null ? 'W ' + t.widthCm + ' cm' : '', t.strideCm != null ? 'stride ' + t.strideCm + ' cm' : ''].filter(Boolean).join(', ');
+  return (t.animal || 'animal not identified') + (m ? ' (' + m + ')' : '') + (t.notes ? ' · ' + t.notes : '');
+}
+R.trackText = trackText;
 function compText(c) { return [c.male != null ? c.male + ' male' : '', c.female != null ? c.female + ' female' : '', c.young != null ? c.young + ' young' : ''].filter(Boolean).join(', '); }
 R.compText = compText;
 function sightingRow(s) {
@@ -285,7 +301,7 @@ function sightingRow(s) {
       + (R.sensitive(s) ? ' <span class="pill wait">🔒 staff only: blurred for students and in exports</span>' : '')));
   if (s.locationNotes) more.push('<b>Location notes:</b> ' + esc(s.locationNotes));
   if (s.notes) more.push('<b>Notes:</b> ' + esc(s.notes));
-  if (s.track) more.push('<b>🐾 Track:</b> ' + esc(s.track.animal || 'animal not identified') + (s.track.notes ? ' · ' + esc(s.track.notes) : '')
+  if (s.track) more.push('<b>🐾 Track:</b> ' + esc(trackText(s.track))
     + (s.trackPhoto && /^data:image\/(jpeg|png|webp);base64,/.test(s.trackPhoto) ? '<img alt="Track photo" src="' + s.trackPhoto + '">' : ''));
   const pics = (s.photos || []).filter(x => /^data:image\/(jpeg|png|webp);base64,/.test(x));
   if (pics.length) more.push('<b>📷 Photos:</b><div style="display:flex; gap:6px; flex-wrap:wrap;">' + pics.map(x => '<img alt="Sighting photo" style="max-width:160px;" src="' + x + '">').join('') + '</div>');
@@ -317,7 +333,7 @@ $('csvBtn').onclick = () => {
     ['groupSize', 'Number seen'], ['composition', 'Males/females/young'], ['evidence', 'How recorded'], ['behaviors', 'Behaviour'], ['habitat', 'Habitat'], ['lat', 'Latitude'], ['lng', 'Longitude'], ['distance', 'Distance (m)'],
     ['weather', 'Weather'], ['temperature', 'Temperature (°C)'], ['notes', 'Notes'], ['track', 'Track'], ['sightingId', 'Sighting ID']];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const val = (s, k) => (k === 'lat' || k === 'lng') ? (R.safeLL(s, false) || {})[k] : k === 'notes' && R.sensitive(s) && s.lat != null ? [s.notes, 'GPS blurred to about 10 km to protect this species'].filter(Boolean).join(' / ') : k === 'behaviors' || k === 'evidence' ? (s[k] || []).join('; ') : k === 'composition' ? (s.composition ? compText(s.composition) : '') : k === 'track' ? (s.track ? (s.track.animal || 'yes') + (s.track.notes ? ' - ' + s.track.notes : '') : '') : s[k];
+  const val = (s, k) => (k === 'lat' || k === 'lng') ? (R.safeLL(s, false) || {})[k] : k === 'notes' && R.sensitive(s) && s.lat != null ? [s.notes, 'GPS blurred to about 10 km to protect this species'].filter(Boolean).join(' / ') : k === 'behaviors' || k === 'evidence' ? (s[k] || []).join('; ') : k === 'composition' ? (s.composition ? compText(s.composition) : '') : k === 'track' ? (s.track ? trackText(s.track) : '') : s[k];
   const rows = [cols.map(c => q(c[1])).join(',')].concat(filtered().map(s => cols.map(c => q(val(s, c[0]))).join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -488,7 +504,7 @@ function entryFor(s) {
   if (s.composition) bits.push(R.compText(s.composition));
   if (s.habitat) bits.push('Habitat: ' + s.habitat);
   if (s.weather) bits.push('Weather: ' + s.weather + (s.temperature != null ? ', ' + s.temperature + '°C' : ''));
-  if (s.track) bits.push('Track: ' + (s.track.animal || 'seen') + (s.track.notes ? ' (' + s.track.notes + ')' : ''));
+  if (s.track) bits.push('Track: ' + R.trackText(s.track));
   if (s.locationNotes) bits.push(s.locationNotes);
   if (s.notes) bits.push(s.notes);
   if (R.sensitive(s) && s.lat != null) bits.push('GPS blurred to about 10 km to protect this species');
@@ -528,7 +544,7 @@ if (R.me) R.onSignedIn();
 // Life list with LWEC targets, and the map of sightings
 const R = window.LWECRec, $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-R.extraTabs = (R.extraTabs || []).concat(['life', 'map']);
+R.extraTabs = (R.extraTabs || []).concat(['life', 'map', 'tracks']);
 const GROUPS = ['Mammals', 'Birds', 'Reptiles', 'Amphibians', 'Insects & Arthropods'];
 const GL = { 'Birds': 'Birds (Aves)' };
 // LWEC course targets: different species each student should record during the course
@@ -635,10 +651,19 @@ async function renderMap() {
     + (blurred ? ' 🔒 Rhino and pangolin are shown as a wide circle, not the exact spot.' : '');
   if (n) map.fitBounds(layer.getBounds().pad(0.2), { maxZoom: 14 });
 }
+function renderTracks() {
+  const list = R.filtered().filter(s => s.track);
+  const withPic = list.filter(s => s.trackPhoto && /^data:image\/(jpeg|png|webp);base64,/.test(s.trackPhoto));
+  $('tgList').innerHTML = withPic.map(s => '<div class="row" style="margin:0;"><img alt="Track photo" style="width:100%; border-radius:8px;" src="' + s.trackPhoto + '">'
+    + '<div style="margin-top:6px;"><b>' + esc((s.track && s.track.animal) || 'Not identified') + '</b></div><div class="sub">' + esc(R.trackText(s.track).replace(/^[^(·]*/, '').trim())
+    + '</div><div class="sub">' + esc(s.date || '') + (R.isStaff ? ' · ' + esc(s.student) : '') + ' · sighting of ' + esc(s.species || '') + '</div></div>').join('')
+    || '<div class="empty">No track photos yet. In the app, tick "I found tracks" and take a photo of the track with a pen or ruler next to it.</div>';
+  $('tgNote').firstChild.textContent = withPic.length + ' track photo' + (withPic.length === 1 ? '' : 's') + ' (' + list.length + ' sightings with tracks). Real track photos from the field, with the animal and measurements the student recorded. The filters on the ';
+}
 const prevExtra = R.renderExtra;
-R.renderExtra = () => { if (prevExtra) prevExtra(); renderLife(); renderMap(); };
+R.renderExtra = () => { if (prevExtra) prevExtra(); renderLife(); renderMap(); renderTracks(); };
 R.onTab = t => { if (t === 'map') renderMap(); };
-R.onFilter = () => renderMap();
+R.onFilter = () => { renderMap(); renderTracks(); };
 if (R.me) R.render();
 </script>
 </body>
