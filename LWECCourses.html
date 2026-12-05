@@ -1732,7 +1732,7 @@ function drawTest(mid){
           +'<li>A big clock stays at the top of your screen. It turns <b style="color:#d9731a">orange</b> at 10 minutes and <b style="color:#b3261e">red</b> at 5 minutes. You get a warning at 5 minutes and at 1 minute.</li>'
           +'<li>What you type is kept as you go. When the time runs out, the test saves your current answer and <b>hands itself in</b>.</li>'
           +'<li>You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</li></ul>'
-          +'<label class="tick"><input type="checkbox" id="otOk-'+mid+'" onchange="$(\'otGo-'+mid+'\').disabled=!this.checked"> I understand: I have '+ot.time+' minutes, and I cannot go back to a saved answer.</label></div>'
+          +'<label class="tick"><input type="checkbox" id="otOk-'+mid+'" onchange="document.getElementById(\'otGo-'+mid+'\').disabled=!this.checked"> I understand: I have '+ot.time+' minutes, and I cannot go back to a saved answer.</label></div>'
         : '<p class="note" style="margin-top:6px;">You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</p>')
       +'<p class="note" style="margin-top:6px;">Make sure you have time and a good connection before you start.</p>'
       +'<div class="btnrow"><button class="btn" id="otGo-'+mid+'"'+(ot.time?' disabled':'')+' onclick="startTest(\''+mid+'\')">Start the test</button></div></div>';
