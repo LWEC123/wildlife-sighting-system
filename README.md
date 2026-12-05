@@ -42,35 +42,9 @@ A comprehensive digital tool for wildlife sighting data collection, designed spe
    - For GitHub Pages: Upload to your repository and enable GitHub Pages
    - Access your site at: https://[username].github.io/[repository-name]/
 
-## South African Wildlife Database
+## Species list
 
-The system includes an extensive database of South African wildlife categorized by:
-
-### Mammals
-- Felidae (Lions, Leopards, Cheetahs, etc.)
-- Canidae (Jackals, Foxes, Wild Dogs)
-- Bovidae (Impalas, Kudus, Wildebeests, Springboks)
-- Elephantidae (African Bush Elephant)
-- Rhinocerotidae (White and Black Rhinoceros)
-
-### Birds
-- Accipitridae (Eagles and Hawks)
-- Struthionidae (Ostriches)
-- Bucerotidae (Hornbills)
-- Phoenicopteridae (Flamingos)
-- Psittacidae (Parrots)
-- Otididae (Bustards)
-
-### Reptiles
-- Crocodylidae (Nile Crocodile)
-- Viperidae (Adders)
-- Colubridae (Boomslang)
-- Testudinidae (Tortoises)
-
-### Amphibians
-- Pipidae (African Clawed Frog)
-- Bufonidae (Toads)
-- Hyperoliidae (Reed Frogs)
+`species-data.js` holds the LWEC / Limpopo bushveld species list (about 390 animals: mammals, birds, reptiles, amphibians, insects and other arthropods), each with its common name, Afrikaans name, scientific name and IUCN status where it is not Least Concern. Birds follow the IOC World Bird List. Pictures and short descriptions are looked up on Wikipedia by the scientific name when there is signal and kept on the phone. Students add missing species themselves; lecturers approve them into the shared class list.
 
 ## South African Biomes
 
