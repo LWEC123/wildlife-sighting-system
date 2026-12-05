@@ -73,6 +73,7 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
 <nav id="nav" hidden>
   <button data-tab="sightings" class="active">🔭 Sightings</button>
   <button data-tab="species">📗 Species</button>
+  <button data-tab="review" id="navReview" hidden>✅ Species to check <span class="pill wait" id="reviewBadge">0</span></button>
 </nav>
 
 <main>
@@ -120,6 +121,18 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
       <h2 id="pTitle">My species</h2>
       <p class="note" id="pIntro">Species you added in the app with <b>➕ New species</b>, from your own research.</p>
       <div id="pList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+  <!-- Species to check (course staff) -->
+  <section id="tab-review" hidden>
+    <div class="card">
+      <h2>Species to check</h2>
+      <p class="note">Species students added from their own research. Check the group, family, common name and Latin name (fix spelling here if needed), then approve it. <b>Approved species go into the class species list in every student's app</b>, with credit to the student. If it is wrong, choose "Not approved" and tell the student why.</p>
+      <div id="rvList" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <h3>Class species list (approved)</h3>
+      <div id="rvApproved"></div>
     </div>
   </section>
 </main>
@@ -307,6 +320,71 @@ onAuthStateChanged(auth, async user => {
   showTab('sightings');
   try { await load(); } catch (e) { toast('Could not load the records: ' + (e.code || e.message)); }
   renderAll();
+});
+</script>
+<script type="module">
+// Species review by course staff (step 2): approve student species into the shared class list
+import { doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const R = window.LWECRec, $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GROUPS = ['Mammals', 'Birds', 'Reptiles', 'Amphibians', 'Insects & Arthropods'];
+R.extraTabs = ['review'];
+R.onSignedIn = () => { $('navReview').hidden = !R.isCourseStaff; };
+function rvRow(p) {
+  const dup = R.species.find(x => x !== p && x.review === 'approved' && (x.scientific || '').toLowerCase() === (p.scientific || '').toLowerCase());
+  const id = esc(p._id);
+  return '<div class="row" data-rv="' + id + '">'
+    + '<div class="sub" style="margin-bottom:6px;">From <b>' + esc(p.student) + '</b>' + (p.added ? ' · added ' + esc(p.added) : '') + (p.status ? ' · ' + esc(p.status) : '') + '</div>'
+    + (dup ? '<div class="err" style="min-height:0;">⚠️ Already on the class list as ' + esc(dup.name) + ' (' + esc(dup.scientific) + '), from ' + esc(dup.student) + '.</div>' : '')
+    + '<div class="filters">'
+    + '<div><label>Group</label><select data-f="group">' + GROUPS.map(g => '<option' + (g === p.group ? ' selected' : '') + ' value="' + esc(g) + '">' + esc(g === 'Birds' ? 'Birds (Aves)' : g) + '</option>').join('') + '</select></div>'
+    + '<div><label>Family</label><input data-f="family" value="' + esc(p.family) + '"></div>'
+    + '<div><label>Common name</label><input data-f="name" value="' + esc(p.name) + '"></div>'
+    + '<div><label>Latin name</label><input data-f="scientific" style="font-style:italic" value="' + esc(p.scientific) + '"></div>'
+    + '</div>'
+    + (p.notes ? '<div class="note" style="margin-top:6px;"><b>Student\'s research:</b> ' + esc(p.notes) + '</div>' : '')
+    + (p.source ? '<div class="note"><b>Source:</b> ' + esc(p.source) + '</div>' : '')
+    + '<label>Note to the student (needed if not approved)</label><input data-f="note" value="' + esc(p.reviewNote || '') + '" placeholder="e.g. Check the family: pythons are Pythonidae">'
+    + '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button class="btn small" data-act="approve">✔ Approve for the class list</button><button class="btn small danger" data-act="reject">✖ Not approved</button></div>'
+    + '<div class="err" data-err></div></div>';
+}
+function render() {
+  if (!R.isCourseStaff) return;
+  const pend = R.species.filter(p => (p.review || 'pending') === 'pending');
+  $('reviewBadge').textContent = pend.length;
+  $('rvList').innerHTML = pend.length ? pend.map(rvRow).join('') : '<div class="empty">Nothing to check. ✔</div>';
+  const appr = R.species.filter(p => p.review === 'approved').sort((a, b) => String(a.name).localeCompare(b.name));
+  $('rvApproved').innerHTML = appr.length ? appr.map(p => '<div class="row"><div class="top" style="cursor:default;"><div><b>' + esc(p.name) + '</b> <i>' + esc(p.scientific) + '</i>'
+    + '<div class="sub">' + esc(p.group === 'Birds' ? 'Birds (Aves)' : p.group) + ' › ' + esc(p.family) + ' · researched by ' + esc(p.student) + (p.reviewBy ? ' · approved by ' + esc(p.reviewBy) : '') + '</div></div>'
+    + '<button class="btn small secondary" data-undo="' + esc(p._id) + '">Take off the class list</button></div></div>').join('')
+    : '<div class="empty">No approved species yet.</div>';
+}
+R.renderExtra = render;
+$('rvList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const row = b.closest('[data-rv]'), id = row.dataset.rv, f = k => row.querySelector('[data-f="' + k + '"]').value.trim();
+  const err = row.querySelector('[data-err]'); err.textContent = '';
+  const approve = b.dataset.act === 'approve';
+  let family = f('family'), sci = f('scientific');
+  family = family.charAt(0).toUpperCase() + family.slice(1).toLowerCase();
+  sci = sci ? sci.charAt(0).toUpperCase() + sci.slice(1).toLowerCase() : '';
+  if (approve) {
+    if (!/^[A-Z][a-z]+idae$/.test(family)) { err.textContent = 'The family must end in -idae.'; return; }
+    if (!/^[A-Z][a-z]+ [a-z]+(-[a-z]+)?( [a-z]+(-[a-z]+)?)?$/.test(sci)) { err.textContent = 'The Latin name must be Genus species.'; return; }
+    if (!f('name')) { err.textContent = 'Type the common name.'; return; }
+  } else if (!f('note')) { err.textContent = 'Write a short note so the student knows what to fix.'; return; }
+  b.disabled = true;
+  try {
+    await updateDoc(doc(R.db, 'species', id), Object.assign(approve ? { group: f('group'), family: family, name: f('name'), scientific: sci } : {},
+      { review: approve ? 'approved' : 'rejected', reviewNote: f('note'), reviewBy: R.myName, reviewAt: serverTimestamp() }));
+    await R.reload();
+  } catch (x) { err.textContent = 'Could not save: ' + (x.code || x.message); b.disabled = false; }
+});
+$('rvApproved').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-undo]'); if (!b) return;
+  if (!confirm('Take this species off the class list? It goes back to "Species to check".')) return;
+  try { await updateDoc(doc(R.db, 'species', b.dataset.undo), { review: 'pending', reviewBy: R.myName, reviewAt: serverTimestamp() }); await R.reload(); }
+  catch (x) { alert('Could not save: ' + (x.code || x.message)); }
 });
 </script>
 </body>
