@@ -15,11 +15,13 @@
  *                    completion and certificates (for the portal tab "Free courses")
  *  4. WP Admin › Users: column "Email confirmed" and the link "Mark email verified".
  *  5. WP Admin › Tools › LWEC helper: status page.
+ *  6. Country: a required "Country" list on the student sign-up form, and a small "Where are you
+ *     from?" bar for signed-in students who have not given it yet (saved as user meta lwec_country).
  * Nothing is ever deleted.
  */
 if (!defined('ABSPATH')) { return; }
 if (defined('LWEC_HELPER')) { return; }
-define('LWEC_HELPER', '1.2');
+define('LWEC_HELPER', '1.3');
 
 const LWEC_AUD = 'https://limpopowildlifeecocollege.com';
 const LWEC_CALLERS = array('67985548748-compute@developer.gserviceaccount.com', 'lwec-field-logbook@appspot.gserviceaccount.com');
@@ -111,6 +113,84 @@ function lwec_user_by_email($email) {
 	return get_users(array('search' => $email, 'search_columns' => array('user_email'), 'number' => 10, 'orderby' => 'ID', 'order' => 'DESC'));
 }
 
+/* ---------- 6. Country of each student ----------
+ * Saved as user meta lwec_country (ISO code) + lwec_country_at. Asked on the Tutor sign-up form
+ * (required) and, once, from students who signed up before the form had it. */
+const LWEC_COUNTRIES = array('AF' => 'Afghanistan', 'AL' => 'Albania', 'DZ' => 'Algeria', 'AS' => 'American Samoa', 'AD' => 'Andorra', 'AO' => 'Angola', 'AI' => 'Anguilla', 'AQ' => 'Antarctica', 'AG' => 'Antigua and Barbuda', 'AR' => 'Argentina', 'AM' => 'Armenia', 'AW' => 'Aruba', 'AU' => 'Australia', 'AT' => 'Austria', 'AZ' => 'Azerbaijan', 'BS' => 'Bahamas', 'BH' => 'Bahrain', 'BD' => 'Bangladesh', 'BB' => 'Barbados', 'BY' => 'Belarus', 'BE' => 'Belgium', 'BZ' => 'Belize', 'BJ' => 'Benin', 'BM' => 'Bermuda', 'BT' => 'Bhutan', 'BO' => 'Bolivia', 'BQ' => 'Bonaire, Sint Eustatius and Saba', 'BA' => 'Bosnia and Herzegovina', 'BW' => 'Botswana', 'BV' => 'Bouvet Island', 'BR' => 'Brazil', 'IO' => 'British Indian Ocean Territory', 'BN' => 'Brunei Darussalam', 'BG' => 'Bulgaria', 'BF' => 'Burkina Faso', 'BI' => 'Burundi', 'CV' => 'Cabo Verde', 'KH' => 'Cambodia', 'CM' => 'Cameroon', 'CA' => 'Canada', 'KY' => 'Cayman Islands', 'CF' => 'Central African Republic', 'TD' => 'Chad', 'CL' => 'Chile', 'CN' => 'China', 'CX' => 'Christmas Island', 'CC' => 'Cocos (Keeling) Islands', 'CO' => 'Colombia', 'KM' => 'Comoros', 'CG' => 'Congo', 'CD' => 'Congo, The Democratic Republic of the', 'CK' => 'Cook Islands', 'CR' => 'Costa Rica', 'HR' => 'Croatia', 'CU' => 'Cuba', 'CW' => 'Curaçao', 'CY' => 'Cyprus', 'CZ' => 'Czechia', 'CI' => 'Côte d\'Ivoire', 'DK' => 'Denmark', 'DJ' => 'Djibouti', 'DM' => 'Dominica', 'DO' => 'Dominican Republic', 'EC' => 'Ecuador', 'EG' => 'Egypt', 'SV' => 'El Salvador', 'GQ' => 'Equatorial Guinea', 'ER' => 'Eritrea', 'EE' => 'Estonia', 'SZ' => 'Eswatini', 'ET' => 'Ethiopia', 'FK' => 'Falkland Islands (Malvinas)', 'FO' => 'Faroe Islands', 'FJ' => 'Fiji', 'FI' => 'Finland', 'FR' => 'France', 'GF' => 'French Guiana', 'PF' => 'French Polynesia', 'TF' => 'French Southern Territories', 'GA' => 'Gabon', 'GM' => 'Gambia', 'GE' => 'Georgia', 'DE' => 'Germany', 'GH' => 'Ghana', 'GI' => 'Gibraltar', 'GR' => 'Greece', 'GL' => 'Greenland', 'GD' => 'Grenada', 'GP' => 'Guadeloupe', 'GU' => 'Guam', 'GT' => 'Guatemala', 'GG' => 'Guernsey', 'GN' => 'Guinea', 'GW' => 'Guinea-Bissau', 'GY' => 'Guyana', 'HT' => 'Haiti', 'HM' => 'Heard Island and McDonald Islands', 'VA' => 'Holy See (Vatican City State)', 'HN' => 'Honduras', 'HK' => 'Hong Kong', 'HU' => 'Hungary', 'IS' => 'Iceland', 'IN' => 'India', 'ID' => 'Indonesia', 'IR' => 'Iran', 'IQ' => 'Iraq', 'IE' => 'Ireland', 'IM' => 'Isle of Man', 'IL' => 'Israel', 'IT' => 'Italy', 'JM' => 'Jamaica', 'JP' => 'Japan', 'JE' => 'Jersey', 'JO' => 'Jordan', 'KZ' => 'Kazakhstan', 'KE' => 'Kenya', 'KI' => 'Kiribati', 'KW' => 'Kuwait', 'KG' => 'Kyrgyzstan', 'LA' => 'Laos', 'LV' => 'Latvia', 'LB' => 'Lebanon', 'LS' => 'Lesotho', 'LR' => 'Liberia', 'LY' => 'Libya', 'LI' => 'Liechtenstein', 'LT' => 'Lithuania', 'LU' => 'Luxembourg', 'MO' => 'Macao', 'MG' => 'Madagascar', 'MW' => 'Malawi', 'MY' => 'Malaysia', 'MV' => 'Maldives', 'ML' => 'Mali', 'MT' => 'Malta', 'MH' => 'Marshall Islands', 'MQ' => 'Martinique', 'MR' => 'Mauritania', 'MU' => 'Mauritius', 'YT' => 'Mayotte', 'MX' => 'Mexico', 'FM' => 'Micronesia, Federated States of', 'MD' => 'Moldova', 'MC' => 'Monaco', 'MN' => 'Mongolia', 'ME' => 'Montenegro', 'MS' => 'Montserrat', 'MA' => 'Morocco', 'MZ' => 'Mozambique', 'MM' => 'Myanmar', 'NA' => 'Namibia', 'NR' => 'Nauru', 'NP' => 'Nepal', 'NL' => 'Netherlands', 'NC' => 'New Caledonia', 'NZ' => 'New Zealand', 'NI' => 'Nicaragua', 'NE' => 'Niger', 'NG' => 'Nigeria', 'NU' => 'Niue', 'NF' => 'Norfolk Island', 'KP' => 'North Korea', 'MK' => 'North Macedonia', 'MP' => 'Northern Mariana Islands', 'NO' => 'Norway', 'OM' => 'Oman', 'PK' => 'Pakistan', 'PW' => 'Palau', 'PS' => 'Palestine, State of', 'PA' => 'Panama', 'PG' => 'Papua New Guinea', 'PY' => 'Paraguay', 'PE' => 'Peru', 'PH' => 'Philippines', 'PN' => 'Pitcairn', 'PL' => 'Poland', 'PT' => 'Portugal', 'PR' => 'Puerto Rico', 'QA' => 'Qatar', 'RO' => 'Romania', 'RU' => 'Russian Federation', 'RW' => 'Rwanda', 'RE' => 'Réunion', 'BL' => 'Saint Barthélemy', 'SH' => 'Saint Helena, Ascension and Tristan da Cunha', 'KN' => 'Saint Kitts and Nevis', 'LC' => 'Saint Lucia', 'MF' => 'Saint Martin (French part)', 'PM' => 'Saint Pierre and Miquelon', 'VC' => 'Saint Vincent and the Grenadines', 'WS' => 'Samoa', 'SM' => 'San Marino', 'ST' => 'Sao Tome and Principe', 'SA' => 'Saudi Arabia', 'SN' => 'Senegal', 'RS' => 'Serbia', 'SC' => 'Seychelles', 'SL' => 'Sierra Leone', 'SG' => 'Singapore', 'SX' => 'Sint Maarten (Dutch part)', 'SK' => 'Slovakia', 'SI' => 'Slovenia', 'SB' => 'Solomon Islands', 'SO' => 'Somalia', 'ZA' => 'South Africa', 'GS' => 'South Georgia and the South Sandwich Islands', 'KR' => 'South Korea', 'SS' => 'South Sudan', 'ES' => 'Spain', 'LK' => 'Sri Lanka', 'SD' => 'Sudan', 'SR' => 'Suriname', 'SJ' => 'Svalbard and Jan Mayen', 'SE' => 'Sweden', 'CH' => 'Switzerland', 'SY' => 'Syria', 'TW' => 'Taiwan', 'TJ' => 'Tajikistan', 'TZ' => 'Tanzania', 'TH' => 'Thailand', 'TL' => 'Timor-Leste', 'TG' => 'Togo', 'TK' => 'Tokelau', 'TO' => 'Tonga', 'TT' => 'Trinidad and Tobago', 'TN' => 'Tunisia', 'TM' => 'Turkmenistan', 'TC' => 'Turks and Caicos Islands', 'TV' => 'Tuvalu', 'TR' => 'Türkiye', 'UG' => 'Uganda', 'UA' => 'Ukraine', 'AE' => 'United Arab Emirates', 'GB' => 'United Kingdom', 'US' => 'United States', 'UM' => 'United States Minor Outlying Islands', 'UY' => 'Uruguay', 'UZ' => 'Uzbekistan', 'VU' => 'Vanuatu', 'VE' => 'Venezuela', 'VN' => 'Vietnam', 'VG' => 'Virgin Islands, British', 'VI' => 'Virgin Islands, U.S.', 'WF' => 'Wallis and Futuna', 'EH' => 'Western Sahara', 'YE' => 'Yemen', 'ZM' => 'Zambia', 'ZW' => 'Zimbabwe', 'AX' => 'Åland Islands');
+const LWEC_DIAL = array('27' => 'ZA', '264' => 'NA', '267' => 'BW', '263' => 'ZW', '258' => 'MZ', '260' => 'ZM', '266' => 'LS', '268' => 'SZ', '254' => 'KE', '255' => 'TZ', '256' => 'UG',
+	'44' => 'GB', '353' => 'IE', '49' => 'DE', '31' => 'NL', '32' => 'BE', '33' => 'FR', '41' => 'CH', '43' => 'AT', '34' => 'ES', '351' => 'PT', '39' => 'IT', '45' => 'DK', '46' => 'SE', '47' => 'NO', '358' => 'FI', '48' => 'PL',
+	'1' => 'US', '61' => 'AU', '64' => 'NZ', '91' => 'IN', '86' => 'CN', '81' => 'JP', '971' => 'AE', '55' => 'BR');
+/** array(code, source): source form = the student chose it, phone = from the phone number, email = ESTIMATE from the email address ending */
+function lwec_country_of($uid, $email, $phone) {
+	$c = strtoupper((string) get_user_meta($uid, 'lwec_country', true));
+	if ($c && isset(LWEC_COUNTRIES[$c])) { return array($c, 'form'); }
+	$p = preg_replace('/[^0-9+]/', '', (string) $phone);
+	if ($p !== '' && ($p[0] === '+' || substr($p, 0, 2) === '00')) {
+		$p = ltrim($p, '+'); if (substr($p, 0, 2) === '00') { $p = substr($p, 2); }
+		foreach (array(3, 2, 1) as $n) { $k = substr($p, 0, $n); if (isset(LWEC_DIAL[$k])) { return array(LWEC_DIAL[$k], 'phone'); } }
+	}
+	if (preg_match('/\.([a-z]{2})$/i', (string) $email, $m)) {
+		$t = strtoupper($m[1]); if ($t === 'UK') { $t = 'GB'; }
+		if (isset(LWEC_COUNTRIES[$t])) { return array($t, 'email'); }
+	}
+	return array('', '');
+}
+function lwec_country_select($name, $selected, $required) {
+	$h = '<select class="tutor-form-control tutor-input" name="' . esc_attr($name) . '" id="' . esc_attr($name) . '"' . ($required ? ' required' : '') . ' autocomplete="country">';
+	$h .= '<option value="">Choose your country…</option><option value="ZA"' . selected($selected, 'ZA', false) . '>South Africa</option><option disabled>──────────</option>';
+	foreach (LWEC_COUNTRIES as $code => $label) { $h .= '<option value="' . esc_attr($code) . '"' . selected($selected, $code, false) . '>' . esc_html($label) . '</option>'; }
+	return $h . '</select>';
+}
+function lwec_post_country() {
+	$c = isset($_POST['lwec_country']) ? strtoupper(sanitize_text_field(wp_unslash($_POST['lwec_country']))) : '';
+	return isset(LWEC_COUNTRIES[$c]) ? $c : '';
+}
+// Sign-up form: required Country list (Tutor LMS student registration).
+add_action('tutor_student_reg_form_middle', function () {
+	$old = isset($_POST['lwec_country']) ? strtoupper(sanitize_text_field(wp_unslash($_POST['lwec_country']))) : '';
+	echo '<div class="tutor-input-field" style="width:100%;margin-bottom:12px;"><label for="lwec_country" class="tutor-label tutor-label-required">Country you live in</label><div class="tutor-input-wrapper">'
+		. lwec_country_select('lwec_country', $old, true) . '</div></div>';
+});
+add_filter('tutor_student_registration_required_fields', function ($f) {
+	if (is_array($f)) { $f['lwec_country'] = 'Please choose the country you live in.'; }
+	return $f;
+});
+add_action('tutor_after_student_signup', function ($uid) {
+	$c = lwec_post_country();
+	if ($c) { update_user_meta($uid, 'lwec_country', $c); update_user_meta($uid, 'lwec_country_at', time()); }
+});
+// Students who signed up earlier: a small bar on the website until they choose (or close it).
+add_action('wp_footer', function () {
+	if (!is_user_logged_in() || is_admin() || current_user_can('edit_posts')) { return; }
+	$uid = get_current_user_id();
+	if (get_user_meta($uid, 'lwec_country', true) || get_user_meta($uid, 'lwec_country_skip', true)) { return; }
+	$act = esc_url(admin_url('admin-post.php'));
+	echo '<form method="post" action="' . $act . '" id="lwec-country-bar" style="position:fixed;left:12px;bottom:12px;z-index:9999;max-width:min(560px,calc(100vw - 24px));background:#1f4d2b;color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25);font:14px/1.4 sans-serif;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'
+		. '<input type="hidden" name="action" value="lwec_country"><input type="hidden" name="back" value="' . esc_attr(esc_url_raw(home_url(add_query_arg(array())))) . '">' . wp_nonce_field('lwec_country', '_lwec', false, false)
+		. '<b style="flex-basis:100%;">🌍 Which country do you live in?</b><span style="flex-basis:100%;font-size:12px;opacity:.9;">It helps the college plan courses for students like you.</span>'
+		. '<span style="flex:1;min-width:180px;color:#000;">' . lwec_country_select('lwec_country', '', true) . '</span>'
+		. '<button type="submit" style="background:#e8c547;color:#1f2b1f;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;">Save</button>'
+		. '<button type="submit" name="skip" value="1" formnovalidate style="background:transparent;color:#fff;border:1px solid #fff;border-radius:6px;padding:7px 10px;cursor:pointer;">Not now</button></form>';
+}, 50);
+add_action('admin_post_lwec_country', function () {
+	check_admin_referer('lwec_country', '_lwec');
+	$uid = get_current_user_id();
+	if ($uid) {
+		if (!empty($_POST['skip'])) { update_user_meta($uid, 'lwec_country_skip', time()); }
+		elseif ($c = lwec_post_country()) { update_user_meta($uid, 'lwec_country', $c); update_user_meta($uid, 'lwec_country_at', time()); }
+	}
+	$back = isset($_POST['back']) ? esc_url_raw(wp_unslash($_POST['back'])) : home_url('/');
+	wp_safe_redirect(wp_validate_redirect($back, home_url('/')));
+	exit;
+});
+// WP Admin › Users: Country column.
+add_filter('manage_users_columns', function ($c) { $c['lwec_country'] = 'Country'; return $c; });
+add_filter('manage_users_custom_column', function ($out, $col, $uid) {
+	if ($col !== 'lwec_country') { return $out; }
+	$c = (string) get_user_meta($uid, 'lwec_country', true);
+	return $c && isset(LWEC_COUNTRIES[$c]) ? esc_html(LWEC_COUNTRIES[$c]) : '—';
+}, 10, 3);
+
 /* ---------- free Tutor LMS courses: students, progress, certificates (read only) ----------
  * Tutor LMS keeps an enrolment as a post of type tutor_enrolled (post_parent = course,
  * post_author = student, post_date = enrolled) and a finished course as a comment of type
@@ -137,6 +217,11 @@ function lwec_free_courses() {
 				$done[(int) $r['user_id']] = $r;
 			}
 		}
+		// Lessons, quizzes and assignments of this course (topics are children of the course).
+		$items = $wpdb->get_col($wpdb->prepare("SELECT i.ID FROM {$wpdb->posts} i JOIN {$wpdb->posts} t ON i.post_parent = t.ID WHERE t.post_parent = %d AND t.post_type = 'topics'", $c->ID));
+		$keys = array_map(function ($id) { return '_tutor_completed_lesson_id_' . (int) $id; }, (array) $items);
+		$qa = $wpdb->prefix . 'tutor_quiz_attempts';
+		$hasQa = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $qa)) === $qa;
 		$students = array();
 		foreach (get_posts(array('post_type' => 'tutor_enrolled', 'post_parent' => $c->ID, 'post_status' => 'any', 'numberposts' => 2000, 'orderby' => 'date', 'order' => 'ASC')) as $e) {
 			$uid = (int) $e->post_author;
@@ -144,11 +229,24 @@ function lwec_free_courses() {
 			$pct = function_exists('tutor_utils') ? (int) tutor_utils()->get_course_completed_percent($c->ID, $uid) : null;
 			$d = isset($done[$uid]) ? $done[$uid] : null;
 			$hash = $d ? (string) $d['comment_content'] : '';
+			$last = 0;
+			if ($keys) {
+				$in = implode(',', array_fill(0, count($keys), '%s'));
+				$last = (int) $wpdb->get_var($wpdb->prepare("SELECT MAX(CAST(meta_value AS UNSIGNED)) FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key IN ($in)", array_merge(array($uid), $keys)));
+			}
+			if ($hasQa) {
+				$q = $wpdb->get_var($wpdb->prepare("SELECT MAX(attempt_ended_at) FROM $qa WHERE user_id = %d AND course_id = %d", $uid, $c->ID));
+				if ($q) { $last = max($last, (int) strtotime($q . ' UTC')); }
+			}
+			$phone = $u ? (string) get_user_meta($uid, 'phone_number', true) : '';
+			list($cc, $csrc) = $u ? lwec_country_of($uid, $u->user_email, $phone) : array('', '');
 			$students[] = array(
 				'wpId' => $uid,
 				'name' => $u ? (trim($u->first_name . ' ' . $u->last_name) ?: $u->display_name) : '(account deleted)',
 				'email' => $u ? $u->user_email : '',
-				'phone' => $u ? (string) get_user_meta($uid, 'phone_number', true) : '',
+				'phone' => $phone,
+				'country' => $cc, 'countryName' => $cc ? LWEC_COUNTRIES[$cc] : '', 'countrySource' => $csrc,
+				'lastActive' => $last ? $last : ($d ? strtotime($d['comment_date_gmt'] . ' UTC') : 0),
 				'enrolled' => strtotime($e->post_date_gmt . ' UTC'),
 				'status' => $e->post_status === 'completed' ? 'approved' : $e->post_status,
 				'progress' => $pct,
