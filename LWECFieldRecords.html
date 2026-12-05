@@ -109,8 +109,9 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
         <h3 id="sCount">Sightings</h3>
-        <button class="btn small secondary" id="csvBtn">⬇️ Export (CSV for Excel)</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn small" id="sendSelBtn" hidden disabled>📒 Send selected to my Field Logbook</button><button class="btn small secondary" id="csvBtn">⬇️ Export (CSV for Excel)</button></div>
       </div>
+      <p class="note" id="sendHint" hidden style="margin-bottom:8px;">Tick the sightings that belong in your official <a href="LWECFieldLogbook.html">Field Logbook</a> (Portfolio of Evidence) and send them. Your mentor then checks and signs them there.</p>
       <div id="sList"></div>
     </div>
   </section>
@@ -241,8 +242,8 @@ function sightingRow(s) {
     + (s.trackPhoto && /^data:image\/(jpeg|png|webp);base64,/.test(s.trackPhoto) ? '<img alt="Track photo" src="' + s.trackPhoto + '">' : ''));
   more.push('<span class="note">Sighting ' + esc(s.sightingId) + '</span>');
   const extra = R.rowExtra ? R.rowExtra(s) : '';
-  return '<div class="row" data-id="' + esc(s._id) + '"><div class="top"><div><b>' + esc(s.species || 'Sighting') + '</b>'
-    + (R.isStaff ? ' <span class="pill">' + esc(s.student) + '</span>' : '') + (s.track ? ' 🐾' : '')
+  return '<div class="row" data-id="' + esc(s._id) + '"><div class="top"><div>' + (R.rowCheck ? R.rowCheck(s) : '') + '<b>' + esc(s.species || 'Sighting') + '</b>'
+    + (R.isStaff ? ' <span class="pill">' + esc(s.student) + '</span>' : '') + (s.track ? ' 🐾' : '') + (R.rowBadge ? R.rowBadge(s) : '')
     + '<div class="sub">' + sub + '</div></div><span class="note">▾</span></div>'
     + '<div class="more" hidden>' + more.join('<br>') + extra + '</div></div>';
 }
@@ -254,7 +255,7 @@ function renderSightings() {
     : '<div class="empty">' + (R.sightings.length ? 'No sightings match these filters.' : (R.isStaff ? 'No student has sent sightings yet.' : 'No sightings yet. Open the Wildlife Sighting App, sign in at the top, and record a sighting.')) + '</div>';
 }
 $('sList').addEventListener('click', e => {
-  if (e.target.closest('button, a')) return;
+  if (e.target.closest('button, a, input, label')) return;
   const top = e.target.closest('.top'); if (!top) return;
   const more = top.parentElement.querySelector('.more'); more.hidden = !more.hidden;
 });
@@ -386,6 +387,88 @@ $('rvApproved').addEventListener('click', async e => {
   try { await updateDoc(doc(R.db, 'species', b.dataset.undo), { review: 'pending', reviewBy: R.myName, reviewAt: serverTimestamp() }); await R.reload(); }
   catch (x) { alert('Could not save: ' + (x.code || x.message)); }
 });
+</script>
+<script type="module">
+// Step 3: students pick sightings to send to their Field Logbook (entries collection) for mentor sign-off
+import { doc, getDoc, getDocs, addDoc, updateDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const R = window.LWECRec, $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let entries = {}, profile = {}, picked = new Set();
+// Dangerous-game categories used by the Field Logbook
+const DG = [[/elephant/i, 'Elephant'], [/rhino/i, 'Rhino'], [/\blion\b/i, 'Lion'], [/leopard/i, 'Leopard'], [/buffalo/i, 'Buffalo'], [/hippo/i, 'Hippo']];
+const catFor = s => { for (const [re, c] of DG) if (re.test(s.species || '')) return c; return 'General sighting / other wildlife'; };
+const student = () => R.me && !R.isStaff;
+
+R.rowCheck = s => student() && !s.logEntry ? '<input type="checkbox" data-pick="' + esc(s._id) + '"' + (picked.has(s._id) ? ' checked' : '') + ' style="width:auto; margin-right:8px; transform:scale(1.25);" aria-label="Pick for the Field Logbook">' : '';
+R.rowBadge = s => {
+  if (!s.logEntry) return '';
+  const en = entries[s.logEntry];
+  if (!R.isStaff && !en) return ' <span class="pill">📒 Sent to logbook</span>';
+  if (en && en.signed) return ' <span class="pill ok">📒 Signed in logbook</span>';
+  return ' <span class="pill wait">📒 In logbook, waiting for mentor</span>';
+};
+function updateSendBtn() {
+  $('sendSelBtn').hidden = !student(); $('sendHint').hidden = !student();
+  $('sendSelBtn').disabled = !picked.size;
+  $('sendSelBtn').textContent = '📒 Send ' + (picked.size || '') + (picked.size === 1 ? ' sighting' : ' selected') + ' to my Field Logbook';
+}
+const prevSignedIn = R.onSignedIn;
+R.onSignedIn = async () => {
+  if (prevSignedIn) prevSignedIn();
+  picked = new Set(); entries = {};
+  updateSendBtn();
+  if (!student()) return;
+  try { const u = await getDoc(doc(R.db, 'users', R.me.uid)); profile = u.exists() ? u.data() : {}; } catch (e) { profile = {}; }
+  try {
+    const qs = await getDocs(query(collection(R.db, 'entries'), where('uid', '==', R.me.uid)));
+    qs.forEach(d => { entries[d.id] = d.data(); });
+    R.render();
+  } catch (e) { console.warn('entries', e.code || e); }
+};
+$('sList').addEventListener('change', e => {
+  const c = e.target.closest('input[data-pick]'); if (!c) return;
+  if (c.checked) picked.add(c.dataset.pick); else picked.delete(c.dataset.pick);
+  updateSendBtn();
+});
+function entryFor(s) {
+  const bits = [];
+  if (s.scientific) bits.push(s.scientific);
+  if (s.habitat) bits.push('Habitat: ' + s.habitat);
+  if (s.weather) bits.push('Weather: ' + s.weather + (s.temperature != null ? ', ' + s.temperature + '°C' : ''));
+  if (s.track) bits.push('Track: ' + (s.track.animal || 'seen') + (s.track.notes ? ' (' + s.track.notes + ')' : ''));
+  if (s.locationNotes) bits.push(s.locationNotes);
+  if (s.notes) bits.push(s.notes);
+  bits.push('From the Wildlife Sighting App ' + s.sightingId);
+  return {
+    uid: R.me.uid, createdAt: serverTimestamp(), kind: 'enc',
+    date: s.date || new Date().toISOString().slice(0, 10), time: s.time || '', cat: catFor(s),
+    species: (s.species || '') + (s.groupSize > 1 ? ' — group of ' + s.groupSize : ''),
+    dist: s.distance != null ? String(s.distance) : '', mode: '', beh: (s.behaviors || []).join(', '), act: '',
+    notes: bits.join('. '), mentor: profile.mentor || '',
+    gps: (s.lat != null && s.lng != null) ? { lat: +(+s.lat).toFixed(5), lng: +(+s.lng).toFixed(5) } : null,
+    signed: null, fromSighting: s._id
+  };
+}
+$('sendSelBtn').addEventListener('click', async () => {
+  const list = R.sightings.filter(s => picked.has(s._id) && !s.logEntry);
+  if (!list.length) return;
+  const dg = list.filter(s => catFor(s).indexOf('General') !== 0).length;
+  if (!confirm('Send ' + list.length + ' sighting' + (list.length === 1 ? '' : 's') + ' to your Field Logbook? Your mentor will check and sign ' + (list.length === 1 ? 'it' : 'them') + ' there.'
+    + (dg ? '\n\n' + dg + ' of them ' + (dg === 1 ? 'is a dangerous-game encounter' : 'are dangerous-game encounters') + ': open the Field Logbook afterwards and add whether you were on foot or in a vehicle, and your response.' : ''))) return;
+  $('sendSelBtn').disabled = true;
+  let done = 0, failed = 0;
+  for (const s of list) {
+    try {
+      const data = entryFor(s);
+      const ref = await addDoc(collection(R.db, 'entries'), data);
+      await updateDoc(doc(R.db, 'sightings', s._id), { logEntry: ref.id, loggedAt: serverTimestamp() });
+      s.logEntry = ref.id; entries[ref.id] = data; done++;
+    } catch (e) { failed++; console.warn('send', e.code || e); }
+  }
+  picked = new Set(); updateSendBtn(); R.render();
+  const t = $('toast'); t.textContent = done + ' sent to your Field Logbook' + (failed ? ', ' + failed + ' could not be sent' : '') + '.'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500);
+});
+if (R.me) R.onSignedIn();
 </script>
 </body>
 </html>
