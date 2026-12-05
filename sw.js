@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wildlife-sighting-v8';
+const CACHE_NAME = 'wildlife-sighting-v9';
 const urlsToCache = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const urlsToCache = [
   './WildlifePhotoTutorLWEC.html',
   './LWECFieldLogbook.html',
   './LWECFieldRecords.html',
+  './species-data.js',
   './about.html',
   './saqa-58930-professional-hunting.html',
   './rpl-professional-hunting.html',

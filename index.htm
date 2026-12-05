@@ -301,6 +301,7 @@
                         <div id="speciesInfoContainer" style="display: none;">
                             <h5 id="speciesScientificName" class="fst-italic"></h5>
                             <p id="speciesDescription"></p>
+                            <p id="speciesWikiLink" style="display:none;" class="small"><a target="_blank" rel="noopener">Read more on Wikipedia</a> · <span class="text-muted">picture and text: Wikipedia (CC BY-SA)</span></p>
                             <p><strong>Conservation Status: </strong><span id="conservationStatus"></span></p>
                             <p id="speciesSourceLine" style="display:none;"><strong>Where I found this: </strong><span id="speciesSource"></span></p>
                             <p id="speciesCustomNote" class="badge bg-warning text-dark" style="display:none; white-space:normal;">📗 Added by you from your own research. Your mentor will check it.</p>
@@ -354,17 +355,21 @@
                         <label for="habitatZone" class="form-label required">Habitat</label>
                         <select class="form-select" id="habitatZone" required>
                             <option value="">Select Habitat</option>
-                            <option value="Savanna">Savanna</option>
-                            <option value="Bushveld">Bushveld</option>
-                            <option value="Fynbos">Fynbos</option>
-                            <option value="Karoo">Karoo</option>
-                            <option value="Grassland">Grassland</option>
-                            <option value="Wetland">Wetland</option>
-                            <option value="Riverine">Riverine</option>
-                            <option value="Forest">Indigenous Forest</option>
-                            <option value="Mountain">Mountain</option>
-                            <option value="Thicket">Thicket</option>
-                            <option value="Kalahari">Kalahari Desert</option>
+                            <option value="Mopane veld">Mopane veld</option>
+                            <option value="Mixed bushveld">Mixed bushveld</option>
+                            <option value="Thornveld">Thornveld (acacia)</option>
+                            <option value="Open grassland">Open grassland / plains</option>
+                            <option value="Rocky koppie">Rocky koppie / ridge</option>
+                            <option value="Mountain / kloof">Mountain / kloof</option>
+                            <option value="Riverine bush">River / riverine bush</option>
+                            <option value="Dry riverbed">Dry riverbed</option>
+                            <option value="Dam / waterhole">Dam / waterhole / pan</option>
+                            <option value="Wetland / vlei">Wetland / vlei</option>
+                            <option value="Forest">Forest</option>
+                            <option value="Camp / lodge area">Camp / lodge area</option>
+                            <option value="Road / track">Road / track</option>
+                            <option value="Farmland">Farmland</option>
+                            <option value="Other">Other</option>
                         </select>
                         <div class="error-message" id="habitatZoneError"></div>
                     </div>
@@ -718,165 +723,21 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 
+    <script src="species-data.js"></script>
     <script>
-        // Taxonomic data structure with South African wildlife
-        const taxonomicData = {
-            "Mammals": {
-                "Felidae": [
-                    { name: "African Lion", scientific: "Panthera leo", status: "Vulnerable", image: "https://upload.wikimedia.org/wikipedia/commons/7/73/Lion_waiting_in_Namibia.jpg", description: "The lion is the second-largest living cat after the tiger. Found in grasslands and savannas across sub-Saharan Africa." },
-                    { name: "Leopard", scientific: "Panthera pardus", status: "Vulnerable", image: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Leopard_in_South_Africa.jpg", description: "The leopard is one of the five extant species in the genus Panthera. Common in the savanna regions and mountainous areas of South Africa." },
-                    { name: "Cheetah", scientific: "Acinonyx jubatus", status: "Vulnerable", image: "https://upload.wikimedia.org/wikipedia/commons/0/09/TheCheethcat.jpg", description: "The cheetah is a large cat native to Africa and central Iran. It is the fastest land animal, capable of running at 80 to 128 km/h." },
-                    { name: "Caracal", scientific: "Caracal caracal", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/6/65/Caracal001.jpg", description: "The caracal is a medium-sized wild cat native to Africa, the Middle East, Central Asia, and India. Often found in semi-desert regions of South Africa." }
-                ],
-                "Canidae": [
-                    { name: "Black-backed Jackal", scientific: "Canis mesomelas", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/9/9b/Blackbacked_Jackal2.jpg", description: "The black-backed jackal is a canine native to eastern and southern Africa. Common throughout South Africa's nature reserves." },
-                    { name: "Bat-eared Fox", scientific: "Otocyon megalotis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Bat-eared_fox_%28Otocyon_megalotis%29.jpg", description: "The bat-eared fox is a species of fox found on the African savanna, named for its large ears. Common in the western and northern parts of South Africa." },
-                    { name: "African Wild Dog", scientific: "Lycaon pictus", status: "Endangered", image: "https://upload.wikimedia.org/wikipedia/commons/8/8c/African_wild_dog_%28Lycaon_pictus_pictus%29.jpg", description: "The African wild dog, also called the painted wolf, is one of the world's most endangered mammals. Found in isolated populations in South Africa's protected areas." }
-                ],
-                "Bovidae": [
-                    { name: "Impala", scientific: "Aepyceros melampus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Impala_standing_on_rock.jpg", description: "The impala is a medium-sized antelope common in eastern and southern Africa. One of the most abundant antelopes in South African game reserves." },
-                    { name: "Greater Kudu", scientific: "Tragelaphus strepsiceros", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/d/dc/Male_greater_kudu_2.jpg", description: "The greater kudu is a woodland antelope with distinctive spiral horns. Widely distributed throughout eastern and southern Africa." },
-                    { name: "Blue Wildebeest", scientific: "Connochaetes taurinus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/3/37/Blue_Wildebeest%2C_Ngorongoro.jpg", description: "The blue wildebeest is a large antelope found in the open woodlands and plains of South Africa." },
-                    { name: "Springbok", scientific: "Antidorcas marsupialis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/2/29/Springbok_drinking_at_waterhole.jpg", description: "The springbok is a medium-sized antelope and the national animal of South Africa. Known for its distinctive jumping display called 'pronking'." }
-                ],
-                "Elephantidae": [
-                    { name: "African Bush Elephant", scientific: "Loxodonta africana", status: "Endangered", image: "https://upload.wikimedia.org/wikipedia/commons/b/bf/African_Bush_Elephant.jpg", description: "The African bush elephant is the largest living terrestrial animal. Found in various habitats across South Africa, particularly in Kruger National Park." }
-                ],
-                "Rhinocerotidae": [
-                    { name: "White Rhinoceros", scientific: "Ceratotherium simum", status: "Near Threatened", image: "https://upload.wikimedia.org/wikipedia/commons/3/38/Southern_white_rhinoceros_in_Lake_Nakuru.jpg", description: "The white rhinoceros is the second-largest land mammal. South Africa is home to the majority of the world's white rhinos." },
-                    { name: "Black Rhinoceros", scientific: "Diceros bicornis", status: "Critically Endangered", image: "https://upload.wikimedia.org/wikipedia/commons/6/63/Black_Rhinoceros_in_Ngorongoro.jpg", description: "The black rhinoceros is a species of rhinoceros native to eastern and southern Africa. Critically endangered due to poaching." }
-                ]
-            },
-            "Birds": {
-    "Accipitridae": [
-        { name: "African Fish Eagle", scientific: "Haliaeetus vocifer", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/9/9b/Haliaeetus_vocifer_-Tanzania_-flying-8.jpg", description: "The African fish eagle is a large species of eagle found throughout sub-Saharan Africa near large bodies of open water." },
-        { name: "Martial Eagle", scientific: "Polemaetus bellicosus", status: "Endangered", image: "https://upload.wikimedia.org/wikipedia/commons/0/01/Martial_Eagle_%28Polemaetus_bellicosus%29_%286045223695%29.jpg", description: "The martial eagle is a large eagle native to sub-Saharan Africa. It is the largest eagle in Africa." },
-        { name: "Bateleur", scientific: "Terathopius ecaudatus", status: "Near Threatened", image: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Bateleur_eagle_%28Terathopius_ecaudatus%29.jpg", description: "The bateleur is a distinctive medium-sized eagle with a very short tail, known for its acrobatic flight." },
-        { name: "Tawny Eagle", scientific: "Aquila rapax", status: "Vulnerable", image: "https://upload.wikimedia.org/wikipedia/commons/d/d7/Aquila_rapax00.jpg", description: "The tawny eagle is a large, long-lived bird of prey. It breeds in most of Africa both north and south of the Sahara Desert." },
-        { name: "Brown Snake Eagle", scientific: "Circaetus cinereus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/a/a0/Brown_Snake_Eagle.jpg", description: "The brown snake eagle is a fairly large African raptor with a distinct small head. As the name suggests, it primarily feeds on snakes and other reptiles." },
-        { name: "Black-breasted Snake Eagle", scientific: "Circaetus pectoralis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/9/97/Black-breasted_Snake-eagle_%28Circaetus_pectoralis%29.jpg", description: "The black-breasted snake eagle is a species of bird of prey in the family Accipitridae, found in the savannas of eastern and southern Africa." }
-    ],
-    "Alcedinidae": [
-        { name: "Giant Kingfisher", scientific: "Megaceryle maxima", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/d/d6/Giant_Kingfisher_%28Megaceryle_maxima%29_female_%2846872673341%29.jpg", description: "The giant kingfisher is the largest kingfisher in Africa, often found perched over water bodies waiting to dive for fish." },
-        { name: "Pied Kingfisher", scientific: "Ceryle rudis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/d/dd/Pied_Kingfisher_%28Ceryle_rudis%29.jpg", description: "The pied kingfisher is a water kingfisher and is found widely distributed across Africa and Asia. It hovers over clear lakes and rivers before diving for fish." },
-        { name: "Malachite Kingfisher", scientific: "Corythornis cristatus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/3/3d/Malachite_Kingfisher_%28Alcedo_cristata%29_%2816670293206%29.jpg", description: "The malachite kingfisher is a small, vividly colored kingfisher with metallic blue upperparts and bright orange underparts." },
-        { name: "Brown-hooded Kingfisher", scientific: "Halcyon albiventris", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/4/47/Brown-hooded_Kingfisher_%28Halcyon_albiventris%29_%2845690566815%29.jpg", description: "The brown-hooded kingfisher is a tree kingfisher found in Africa south of the Sahara, not always associated with water bodies." }
-    ],
-    "Ardeidae": [
-        { name: "Grey Heron", scientific: "Ardea cinerea", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/d/d5/Grey_heron_at_Marseille.jpg", description: "The grey heron is a long-legged predatory wading bird, common throughout Africa, Asia and Europe." },
-        { name: "Goliath Heron", scientific: "Ardea goliath", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/3/3d/Goliath_Heron_%28Ardea_goliath%29_%2849320260761%29.jpg", description: "The goliath heron is the world's largest heron, standing up to 1.5 meters tall with a wingspan of over 2 meters." },
-        { name: "Black-headed Heron", scientific: "Ardea melanocephala", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Black-headed_Heron_0046.jpg", description: "The black-headed heron is a wading bird common throughout much of sub-Saharan Africa, inhabiting wetlands, grasslands and urban environments." },
-        { name: "Cattle Egret", scientific: "Bubulcus ibis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/d/d7/Cattle_egret_%28Bubulcus_ibis%29_Madagascar.jpg", description: "The cattle egret is a cosmopolitan species of heron found in the tropics, often seen following cattle or other large mammals to feed on insects disturbed by their movement." }
-    ],
-    "Bucorvidae": [
-        { name: "Southern Ground Hornbill", scientific: "Bucorvus leadbeateri", status: "Vulnerable", image: "https://upload.wikimedia.org/wikipedia/commons/5/54/Southern_Ground_Hornbill_%28Bucorvus_leadbeateri%29_%286002095046%29.jpg", description: "The southern ground hornbill is the largest species of hornbill, with adults averaging 4 kg in weight." }
-    ],
-    "Bucerotidae": [
-        { name: "Southern Yellow-billed Hornbill", scientific: "Tockus leucomelas", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/0/07/Southern_yellow-billed_hornbill_%28Tockus_leucomelas%29_male.jpg", description: "This distinctive hornbill species is often associated with scenes from The Lion King movie. Common in savanna habitats." },
-        { name: "Red-billed Hornbill", scientific: "Tockus erythrorhynchus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/ef/Red-billed_Hornbill_%28Tockus_erythrorhynchus%29_%2846903797494%29.jpg", description: "The red-billed hornbill is a common savanna species with a distinctive bright red bill. They're often seen foraging on the ground." },
-        { name: "African Grey Hornbill", scientific: "Lophoceros nasutus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/d/d2/African_Grey_Hornbill_%28Tockus_nasutus%29_%2816746369141%29.jpg", description: "The African grey hornbill is widely distributed across Africa's savannas. It has a grey-black body with white underparts and a black casque on its bill." }
-    ],
-    "Columbidae": [
-        { name: "Cape Turtle Dove", scientific: "Streptopelia capicola", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/f/f4/Cape_Turtle_Dove_%28Streptopelia_capicola%29_%2850435066348%29.jpg", description: "The Cape turtle dove is one of Africa's most common and widespread birds, known for its distinctive three-part call." },
-        { name: "Laughing Dove", scientific: "Spilopelia senegalensis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/c/c8/Laughing_dove_%28Spilopelia_senegalensis%29.jpg", description: "The laughing dove is a small, long-tailed dove with a distinctive call that sounds like soft laughter." },
-        { name: "African Green Pigeon", scientific: "Treron calvus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/0/0c/African_Green_Pigeon_%28Treron_calvus%29_%2847927977751%29.jpg", description: "The African green pigeon is a fruit-eating bird with predominantly green plumage. They are often found in groups feeding in fruiting trees." }
-    ],
-    "Coraciidae": [
-        { name: "Lilac-breasted Roller", scientific: "Coracias caudatus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/0/09/Lilac_Breasted_Roller_Botswana.jpg", description: "The lilac-breasted roller is one of the most colorful birds in Africa and is the national bird of Kenya and Botswana. It's known for its spectacular aerial displays." },
-        { name: "Purple Roller", scientific: "Coracias naevius", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/5/54/Purple_roller_%28Coracias_naevius%29.jpg", description: "The purple roller is a larger species of roller with mainly purple-brown plumage and bright blue wing and tail panels visible in flight." },
-        { name: "European Roller", scientific: "Coracias garrulus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/9/96/Coracias_garrulus_-_Dubai.jpg", description: "The European roller is a migratory species that visits southern Africa during the summer months. It has striking blue and chestnut plumage." }
-    ],
-    "Falconidae": [
-        { name: "Lanner Falcon", scientific: "Falco biarmicus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/2/25/Lanner_falcon_%28Falco_biarmicus%29.jpg", description: "The lanner falcon is a large falcon found in Africa, southeastern Europe, and parts of Asia. It has a reddish crown and nape with a malar stripe." },
-        { name: "Peregrine Falcon", scientific: "Falco peregrinus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/b/bb/Falco_peregrinus_good_-_Christopher_Watson.jpg", description: "The peregrine falcon is one of the world's fastest birds, capable of diving at speeds over 320 km/h. It has a distinctive black 'helmet' marking." },
-        { name: "Pygmy Falcon", scientific: "Polihierax semitorquatus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/6/60/White-rumped_PygmyFalcon_%28Polihierax_semitorquatus%29_%2819483765510%29.jpg", description: "The pygmy falcon is Africa's smallest raptor, often associated with sociable weaver colonies where it nests in their large communal nests." }
-    ],
-    "Meropidae": [
-        { name: "European Bee-eater", scientific: "Merops apiaster", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Bienenfresser_merops_apiaster.jpg", description: "The European bee-eater is a migratory species with colorful plumage that visits southern Africa in summer. As the name suggests, it feeds primarily on bees and other flying insects." },
-        { name: "Carmine Bee-eater", scientific: "Merops nubicoides", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/7/75/Southern_carmine_bee-eater_%28Merops_nubicoides%29.jpg", description: "The carmine bee-eater is one of the most striking birds in Africa with its brilliant carmine (deep red) plumage, blue throat and turquoise crown." },
-        { name: "Little Bee-eater", scientific: "Merops pusillus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/7/7c/Little_Bee-eater_%28Merops_pusillus%29_%2816709726270%29.jpg", description: "The little bee-eater is the smallest African bee-eater. It has green upperparts, yellow throat, black breast band, and chestnut underparts." }
-    ],
-    "Musophagidae": [
-        { name: "Purple-crested Turaco", scientific: "Gallirex porphyreolophus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/f/f8/Purple-crested_turaco.JPG", description: "The purple-crested turaco is a brightly colored bird with green plumage, crimson wing patches, and a distinctive purple crest." },
-        { name: "Grey Go-away Bird", scientific: "Corythaixoides concolor", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/7/74/Grey_Go-away-bird_%28Corythaixoides_concolor%29_%2848805086103%29.jpg", description: "The grey go-away bird gets its name from its distinctive 'go-away' call. It has an elaborate crest and is predominantly grey in color." },
-        { name: "Knysna Turaco", scientific: "Tauraco corythaix", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/3/3d/Knysna_turaco_%28Tauraco_corythaix%29.jpg", description: "The Knysna turaco is a spectacular green and blue bird with a prominent crest. It's endemic to the forests of southern Africa." }
-    ],
-    "Numididae": [
-        { name: "Helmeted Guineafowl", scientific: "Numida meleagris", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/1/17/Helmeted_Guineafowl_Kruger_Apr_2019_1.jpg", description: "The helmeted guineafowl is a distinctive grey-speckled bird with a blue-grey helmet-like casque on its head. They are commonly seen in groups foraging on the ground." },
-        { name: "Crested Guineafowl", scientific: "Guttera pucherani", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/2/21/Crested_Guineafowl%2C_Kruger.jpg", description: "The crested guineafowl has black plumage with light blue spots and a distinctive black crest of curly feathers. They prefer more wooded habitats than the helmeted guineafowl." }
-    ],
-    "Otididae": [
-        { name: "Kori Bustard", scientific: "Ardeotis kori", status: "Near Threatened", image: "https://upload.wikimedia.org/wikipedia/commons/e/e4/Kori_bustard_%28Ardeotis_kori_struthiunculus%29_male_courting.jpg", description: "The kori bustard is one of the heaviest flying birds in the world, found in open grasslands and lightly wooded savanna." },
-        { name: "Blue Korhaan", scientific: "Eupodotis caerulescens", status: "Near Threatened", image: "https://upload.wikimedia.org/wikipedia/commons/7/77/Blue_Korhaan%2C_Eupodotis_caerulescens_at_Suikerbosrand_Nature_Reserve%2C_Gauteng%2C_South_Africa_%2843416542324%29.jpg", description: "The blue korhaan is endemic to South Africa, found in grassland habitats primarily in the central and eastern regions." },
-        { name: "Northern Black Korhaan", scientific: "Afrotis afraoides", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/c/c8/Northern_Black_Korhaan_%28Eupodotis_afraoides%29_%2850288848236%29.jpg", description: "The northern black korhaan is commonly found in dry grasslands and scrub. The male has a distinctive black throat and breast." },
-        { name: "Red-crested Korhaan", scientific: "Lophotis ruficrista", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/5/5f/Red-crested_Korhaan_%28Lophotis_ruficrista%29_%286001584941%29.jpg", description: "The red-crested korhaan is a smallish bustard species known for its spectacular aerial displays where males rocket upward then plummet toward the ground." }
-    ],
-    "Phasianidae": [
-    { name: "Natal Spurfowl", scientific: "Pternistis natalensis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/e2/Natal_Spurfowl_%28Pternistis_natalensis%29_%287013517621%29.jpg", description: "The Natal spurfowl is a game bird with brown plumage, red bare skin around the eyes, and red legs with spurs." },
-    { name: "Crested Francolin", scientific: "Dendroperdix sephaena", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Crested_Francolin_%28Dendroperdix_sephaena%29_%2853121071604%29.jpg", description: "The crested francolin has a distinctive dark crown and crest. They're often seen in pairs or small groups on the ground, scurrying for cover when disturbed." },
-    { name: "Red-billed Spurfowl", scientific: "Pternistis adspersus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/b/bc/Red-billed_spurfowl_%28Pternistis_adspersus%29.jpg", description: "The red-billed spurfowl is characterized by its bright red bill and legs. It's commonly found in thornveld and scrub habitats." },
-    { name: "Cape Spurfowl", scientific: "Pternistis capensis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/8/89/Cape_Spurfowl_%28Pternistis_capensis%29_%2815891288432%29.jpg", description: "The Cape spurfowl is endemic to South Africa and is found in fynbos and coastal scrub habitats of the Western and Eastern Cape. It has a darker appearance than other spurfowl species." },
-    { name: "Swainson's Spurfowl", scientific: "Pternistis swainsonii", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/8/85/Swainson%27s_Spurfowl.jpg", description: "Swainson's spurfowl is one of the larger members of the spurfowl family, with a bright red throat and distinctive brown plumage with white spotting." },
-    { name: "Grey-winged Francolin", scientific: "Scleroptila afra", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Grey-winged_Francolin_%28Scleroptila_afra%29_%284583923195%29.jpg", description: "The grey-winged francolin inhabits grasslands in eastern South Africa. It has distinctive markings with a white eyebrow stripe and chestnut patches on its wings." },
-    { name: "Red-winged Francolin", scientific: "Scleroptila levaillantii", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/7/71/Red-winged_Francolin_%28Scleroptila_levaillantii%29_%2846683583485%29.jpg", description: "The red-winged francolin is found in grassland habitats, particularly on mountain slopes. It has distinctive reddish-brown patches on its wings." },
-    { name: "Coqui Francolin", scientific: "Peliperdix coqui", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/b/b3/Coqui_Francolin_1a_%2813551947995%29.jpg", description: "The coqui francolin is a small, attractive francolin with a distinctive whistling call that sounds like its name 'co-qui'. It inhabits grassy savanna and woodland edges." }
-],
-    "Ploceidae": [
-        { name: "Village Weaver", scientific: "Ploceus cucullatus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/0/05/Village_Weaver.jpg", description: "The village weaver is a colonial nesting bird that builds intricate hanging nests. Males have black faces and bright yellow bodies during breeding season." },
-        { name: "Red-billed Quelea", scientific: "Quelea quelea", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/7/7c/Red-billed_Quelea_%28Quelea_quelea%29_%2846934800254%29.jpg", description: "The red-billed quelea is one of the world's most numerous bird species and forms massive flocks. They're considered agricultural pests in many areas." },
-        { name: "Southern Masked Weaver", scientific: "Ploceus velatus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Southern_Masked_Weaver_%28Ploceus_velatus%29_%26_weaver_nest_%286029891063%29.jpg", description: "The southern masked weaver is known for its skillfully woven nests. Males have a black face 'mask' during breeding season." }
-    ],
-    "Psittacidae": [
-        { name: "Cape Parrot", scientific: "Poicephalus robustus", status: "Endangered", image: "https://upload.wikimedia.org/wikipedia/commons/0/05/Poicephalus_robustus_-perching_on_branch-8a-2c.jpg", description: "The Cape parrot is South Africa's only endemic parrot species, found primarily in the mistbelt forests of Eastern Cape, KwaZulu-Natal and Limpopo provinces." },
-        { name: "Brown-headed Parrot", scientific: "Poicephalus cryptoxanthus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Brown-headed_Parrot_%28Poicephalus_cryptoxanthus%29_%2826426679277%29.jpg", description: "The brown-headed parrot is found in woodland and savanna in South Africa, particularly in the eastern regions." },
-        { name: "Meyer's Parrot", scientific: "Poicephalus meyeri", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Meyer%27s_Parrot_%28Poicephalus_meyeri%29_%2845889756475%29.jpg", description: "Meyer's parrot is a smaller species with a greenish body and distinctive yellow markings on the wings and crown." }
-    ],
-    "Strigidae": [
-        { name: "Spotted Eagle-owl", scientific: "Bubo africanus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/6/6d/Spotted_Eagle-Owl_%28Bubo_africanus%29_%2811863025253%29.jpg", description: "The spotted eagle-owl is a medium-sized owl with distinctive yellow eyes and feather tufts that look like ears. It's one of the most common owls in South Africa." },
-        { name: "Verreaux's Eagle-owl", scientific: "Bubo lacteus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/1/17/Verreaux%27s_Eagle-Owl_%28Bubo_lacteus%29_%2821935681142%29.jpg", description: "Verreaux's eagle-owl is the largest owl species in Africa. It has distinctive pink eyelids that are visible when the bird blinks." },
-        { name: "Pearl-spotted Owlet", scientific: "Glaucidium perlatum", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/a/ae/Pearl-spotted_Owlet_%2843723949242%29.jpg", description: "The pearl-spotted owlet is a tiny owl with false eye spots on the back of its head, thought to deter predators." }
-    ],
-    "Sturnidae": [
-        { name: "Cape Glossy Starling", scientific: "Lamprotornis nitens", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/e8/Cape_Glossy_Starling_%28Lamprotornis_nitens%29_%2845672061485%29.jpg", description: "The Cape glossy starling has iridescent blue-green plumage that shimmers in sunlight. They're common in many habitats including urban areas." },
-        { name: "Red-billed Oxpecker", scientific: "Buphagus erythrorhynchus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/5/5a/Red-billed_oxpecker_%28Buphagus_erythrorhynchus%29.jpg", description: "The red-billed oxpecker has a mutualistic relationship with large mammals, feeding on ticks and other parasites from their skin." },
-        { name: "Yellow-billed Oxpecker", scientific: "Buphagus africanus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/b/b3/Yellow-billed_Oxpecker_%28Buphagus_africanus%29_%287638339342%29.jpg", description: "The yellow-billed oxpecker is similar to the red-billed species but has a yellow bill base. It's also commonly seen on large mammals like buffalo, rhino, and giraffe." }
-    ],
-    "Struthionidae": [
-        { name: "Common Ostrich", scientific: "Struthio camelus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/ed/Struthio_camelus_portrait_Ngorongoro.jpg", description: "The common ostrich is a flightless bird native to Africa. It is the largest living species of bird." }
-    ],
-    "Threskiornithidae": [
-        { name: "African Sacred Ibis", scientific: "Threskiornis aethiopicus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/c/cc/Sacred_Ibis_%28Threskiornis_aethiopicus%29_%2820346632815%29.jpg", description: "The African sacred ibis is a white bird with a bare black head and neck, and a curved black bill. In ancient Egypt, it was revered as a symbol of the god Thoth." },
-        { name: "Hadeda Ibis", scientific: "Bostrychia hagedash", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/1/12/Hadada_Ibis.jpg", description: "The hadeda ibis is known for its loud 'haa-haa-haa-de-dah' call, especially at dawn and dusk. It's become well-adapted to urban environments across South Africa." },
-        { name: "African Spoonbill", scientific: "Platalea alba", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/9/98/African_Spoonbill.jpg", description: "The African spoonbill has a distinctive spoon-shaped bill which it uses to filter small aquatic organisms by sweeping its bill from side to side through shallow water." }
-    ]
-                            },
-            "Reptiles": {
-                "Crocodylidae": [
-                    { name: "Nile Crocodile", scientific: "Crocodylus niloticus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/b/bd/Crocodylus_niloticus_-_Crocodile_-_Nile_Crocodile_3.jpg", description: "The Nile crocodile is an African crocodile, the largest freshwater predator in Africa, and the second-largest reptile worldwide." }
-                ],
-                "Viperidae": [
-                    { name: "Puff Adder", scientific: "Bitis arietans", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/3/33/Bitis_arietans1.jpg", description: "The puff adder is responsible for more snakebite fatalities in Africa than any other snake." },
-                    { name: "Berg Adder", scientific: "Bitis atropos", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/c/cd/Berg_Adder_%28Bitis_atropos%29_%286908960413%29.jpg", description: "The berg adder is a venomous viper species found in mountainous regions of South Africa." }
-                ],
-                "Colubridae": [
-                    { name: "Boomslang", scientific: "Dispholidus typus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/6/66/Dispholidus_typus_viridus_2.jpg", description: "The boomslang is a large, venomous snake native to sub-Saharan Africa. Its name means 'tree snake' in Afrikaans." }
-                ],
-                "Testudinidae": [
-                    { name: "Leopard Tortoise", scientific: "Stigmochelys pardalis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Leopard_Tortoise_%28Stigmochelys_pardalis%29_%2816498611873%29.jpg", description: "The leopard tortoise is the fourth-largest tortoise species in the world, widely distributed in the savannas of eastern and southern Africa." }
-                ]
-            },
-            "Amphibians": {
-                "Pipidae": [
-                    { name: "African Clawed Frog", scientific: "Xenopus laevis", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Xenopus-laevis-male-and-female.jpg", description: "The African clawed frog is a species of aquatic frog native to sub-Saharan Africa, primarily in South Africa." }
-                ],
-                "Bufonidae": [
-                    { name: "Western Leopard Toad", scientific: "Sclerophrys pantherina", status: "Endangered", image: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Western_Leopard_Toad.jpg", description: "The western leopard toad is endemic to the southwestern Cape region of South Africa and is endangered due to habitat loss." }
-                ],
-                "Hyperoliidae": [
-                    { name: "Painted Reed Frog", scientific: "Hyperolius marmoratus", status: "Least Concern", image: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Hyperolius_marmoratus.jpg", description: "The painted reed frog is known for its vibrant colors and patterns that vary widely between individuals." }
-                ]
+        // Species list: species-data.js (LWEC / Limpopo animals, with Afrikaans names).
+        // Pictures and short descriptions come from Wikipedia when there is signal (see showSpeciesInfo).
+        const taxonomicData = (function() {
+            const out = {}, src = window.LWEC_SPECIES || {};
+            for (const g in src) {
+                out[g] = {};
+                for (const f in src[g]) {
+                    out[g][f] = src[g][f].map(r => ({ name: r[0], af: r[1] || '', scientific: r[2], status: r[3] || 'Least Concern', image: '', description: '' }));
+                }
             }
-        };
+            ['Mammals', 'Birds', 'Reptiles', 'Amphibians', 'Insects & Arthropods'].forEach(g => { if (!out[g]) out[g] = {}; });
+            return out;
+        })();
 // Animal Tracks Database for South African Wildlife
 
 // Expanded Animal Tracks Database (Birds Removed) for South African Wildlife
@@ -1366,7 +1227,7 @@ const animalTracksData = {
             function fillSpecies(group, family) {
                 const sel = $('#species').empty().append('<option value="">Select Species</option>');
                 ((taxonomicData[group] || {})[family] || []).forEach(function(sp) {
-                    sel.append($('<option>').val(sp.name).text(sp.name + (sp.custom ? ' 📗 (my species)' : sp.classList ? ' 👥 (class list)' : '')));
+                    sel.append($('<option>').val(sp.name).text(sp.name + (sp.af ? ' · ' + sp.af : '') + (sp.custom ? ' 📗 (my species)' : sp.classList ? ' 👥 (class list)' : '')));
                 });
             }
             function findSpecies(name) {
@@ -1376,6 +1237,29 @@ const animalTracksData = {
                     if (hit) return { group: g, family: f, species: hit };
                 }
                 return null;
+            }
+
+            // Picture + short description from Wikipedia (looked up by the Latin name, kept on the phone for offline use)
+            const WIKI_KEY = 'lwecWikiCache';
+            function loadWikiInfo(sp) {
+                let cache = {};
+                try { cache = JSON.parse(localStorage.getItem(WIKI_KEY) || '{}'); } catch (e) {}
+                const show = function(w) {
+                    if ($('#species').val() !== sp.name || !w) return;
+                    if (w.text && !$('#speciesDescription').text()) $('#speciesDescription').text(w.text);
+                    if (w.img) { $('#speciesImage').attr('src', w.img); $('#speciesImageContainer').show(); }
+                    if (w.url) { $('#speciesWikiLink a').attr('href', w.url); $('#speciesWikiLink').show(); }
+                };
+                if (cache[sp.scientific]) { show(cache[sp.scientific]); return; }
+                if (!navigator.onLine || !window.fetch) return;
+                fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(sp.scientific.replace(/ /g, '_')))
+                    .then(r => r.ok ? r.json() : null)
+                    .then(function(j) {
+                        if (!j || j.type === 'disambiguation') return;
+                        const w = { text: (j.extract || '').slice(0, 600), img: j.thumbnail && j.thumbnail.source || '', url: j.content_urls && j.content_urls.mobile && j.content_urls.mobile.page || '' };
+                        try { cache[sp.scientific] = w; const keys = Object.keys(cache); if (keys.length > 400) delete cache[keys[0]]; localStorage.setItem(WIKI_KEY, JSON.stringify(cache)); } catch (e) {}
+                        show(w);
+                    }).catch(function() {});
             }
 
             function esc(t) { return $('<div>').text(t == null ? '' : String(t)).html(); }
@@ -1621,8 +1505,10 @@ const animalTracksData = {
                     
                     // Display species info
                     if (speciesObj) {
-                        $('#speciesScientificName').text(speciesObj.scientific);
+                        $('#speciesScientificName').text(speciesObj.scientific + (speciesObj.af ? '  ·  ' + speciesObj.af : ''));
                         $('#speciesDescription').text(speciesObj.description);
+                        $('#speciesWikiLink').hide();
+                        if (!speciesObj.image && !speciesObj.custom) loadWikiInfo(speciesObj);
                         $('#conservationStatus').text(speciesObj.status);
                         $('#speciesSource').text(speciesObj.source || '');
                         $('#speciesSourceLine').toggle(!!speciesObj.source);
@@ -2414,18 +2300,20 @@ $(function() {
         for (const g in taxonomicData) for (const f in taxonomicData[g]) taxonomicData[g][f].forEach(sp => out.push({ g: g, f: f, sp: sp }));
         return out;
     }
+    const qLabel = sp => sp.name + (sp.af ? ' (' + sp.af + ')' : '') + ' — ' + sp.scientific;
     function fillQuick() {
         const dl = $('#quickSpeciesList').empty();
-        allSpecies().forEach(x => dl.append($('<option>').val(x.sp.name + ' — ' + x.sp.scientific)));
+        allSpecies().forEach(x => dl.append($('<option>').val(qLabel(x.sp))));
     }
     fillQuick();
     $('#quickSpecies').on('focus', fillQuick).on('change', function() {
         const v = $(this).val().trim().toLowerCase(); if (!v) return;
         const list = allSpecies();
-        const hit = list.find(x => (x.sp.name + ' — ' + x.sp.scientific).toLowerCase() === v)
-            || list.find(x => x.sp.name.toLowerCase() === v || (x.sp.scientific || '').toLowerCase() === v)
-            || (list.filter(x => (x.sp.name + ' ' + x.sp.scientific).toLowerCase().includes(v)).length === 1 ? list.find(x => (x.sp.name + ' ' + x.sp.scientific).toLowerCase().includes(v)) : null);
-        if (!hit) { $('#quickMsg').text('Not found. Pick from the list, or use ➕ New species if it is not on the app yet.').addClass('text-danger'); return; }
+        const parts = list.filter(x => qLabel(x.sp).toLowerCase().includes(v));
+        const hit = list.find(x => qLabel(x.sp).toLowerCase() === v)
+            || list.find(x => [x.sp.name, x.sp.af, x.sp.scientific].some(n => (n || '').toLowerCase() === v))
+            || (parts.length === 1 ? parts[0] : null);
+        if (!hit) { $('#quickMsg').text(parts.length ? parts.length + ' animals match. Pick one from the list.' : 'Not found. Check the spelling, or use ➕ New species if it is not on the app yet.').addClass('text-danger'); return; }
         $('#taxonomicGroup').val(hit.g).trigger('change');
         $('#taxonomicFamily').val(hit.f).trigger('change');
         $('#species').val(hit.sp.name).trigger('change');
