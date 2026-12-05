@@ -316,6 +316,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <h2>⏸️ Your access is paused</h2>
     <p class="note">Please contact the LWEC office to have your course access switched back on.</p>
   </div>
+  <div id="staffOverview" hidden></div>
   <div class="card" id="staffCourseNote" hidden>
     <h2>Staff account</h2>
     <p class="note">You're signed in as staff. Use <b>Student monitor</b> to follow students, <b>Marking</b> to mark tests, <b>Access codes</b> to give students their codes and <b>Course setup</b> to add the module links.</p>
@@ -978,6 +979,7 @@ function showTab(t){
   if(t==='review') openReview();
   if(t==='tosign') renderToSign();
   if(t==='duties') renderDuties();
+  if(t==='course' && isMentor) renderStaffOverview();
   if(t==='free') loadFree(false);
 }
 
@@ -1070,7 +1072,7 @@ const STATUS_PILL={
 
 function renderCourse(){
   if(!me) return;
-  if(isMentor){ ['claimCard','pausedCard','courseView','courseList','agreeCard'].forEach(i=>$(i).hidden=true); $('staffCourseNote').hidden=false; return; }
+  if(isMentor){ ['claimCard','pausedCard','courseView','courseList','agreeCard','staffCourseNote'].forEach(i=>$(i).hidden=true); renderStaffOverview(); return; }
   $('staffCourseNote').hidden=true;
   const active=!!(enrol && enrol.active), ready=active && !!agreed;
   $('claimCard').hidden=!!enrol; $('pausedCard').hidden=!(enrol && !enrol.active);
@@ -2298,6 +2300,7 @@ window.deleteEvidence = async id=>{
    STAFF
    ========================================================= */
 function startStaff(){
+  $('navCourse').textContent='🏠 My overview';
   $('nav').hidden=false; ['navMonitor','navMarking','navCodes'].forEach(i=>$(i).hidden=false);
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
@@ -4158,6 +4161,68 @@ function tsItems(e, cid, roles){
   });
   return {now, later};
 }
+/* ---------- Staff "My overview" (Zeriah, 5 Dec 2026): the My courses tab for staff ----------
+   It used to show only a short "Staff account" note (staff have no enrolment, so no courses of their
+   own). Now: what needs you today, each unit standard with its students and progress, and
+   "View as student" to see a unit standard's modules and material as learners see them. */
+let OV_PREVIEW=null;   // cid being previewed
+function ovCourseStats(cid){
+  const st=S.enrol.filter(e=>e.active!==false && allowedFor(e,cid) && !isOwnWork(e));
+  let done=0, total=0, wk=0, complete=0, waiting=0;
+  st.forEach(e=>{ const x=stuSummary(e,cid); done+=x.done; total+=x.mids.length; if(x.lastSeen && Date.now()-x.lastSeen<7*86400000) wk++; if(x.mids.length && x.done===x.mids.length) complete++; waiting+=x.waiting.length; });
+  return {n:st.length, pct: total? Math.round(done/total*100) : 0, wk, complete, waiting};
+}
+function renderStaffOverview(){
+  const box=$('staffOverview'); if(!box || !isMentor || $('tab-course').hidden) return;
+  box.hidden=false;
+  if(OV_PREVIEW){ renderPreview(); return; }
+  const name=(profile.name||assessor().name||'').split(' ')[0];
+  const mark=(MARK_ITEMS||[]).length, oldest=mark? Math.max(...MARK_ITEMS.map(i=>dDays(i.pm.submittedAt))) : 0;
+  const sign=Number(($('signBadge')&&!$('signBadge').hidden&&$('signBadge').textContent)||0);
+  const q=DUTY.field, mine=q&&me&&q.mentors[me.uid]? q.mentors[me.uid].items : [];
+  if(!q) dutyLoadField();
+  const tiles=[];
+  if(!$('navMarking').hidden) tiles.push(['✍️', mark, 'test'+(mark===1?'':'s')+' to mark'+(mark? ' · oldest '+oldest+' d':''), "showTab('marking')", oldest>=3]);
+  if(!$('navToSign').hidden) tiles.push(['🖊️', sign, 'PoE form'+(sign===1?'':'s')+' to sign', "showTab('tosign')", false]);
+  tiles.push(['🦁', mine.length, 'field record'+(mine.length===1?'':'s')+' of your students to sign'+(mine.length? ' · oldest '+mine[0].days+' d':''), "window.open('LWECFieldLogbook.html','_blank')", mine.length&&mine[0].days>=3]);
+  if(!$('navDuties').hidden){ const w=dutyRows().filter(r=>r.warn); tiles.push(['👥', w.length, 'role'+(w.length===1?'':'s')+' with work waiting too long', "showTab('duties')", w.length>0]); }
+  let h='<div class="card"><h2>🏠 Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+(name?' '+esc(name):'')+'</h2><p class="note">What needs you today, and how each unit standard is going. Click a box to go there.</p>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;">'
+    +tiles.map(([ic,n,t,go,warn])=>'<div class="card" style="margin:0;cursor:pointer;border:1px solid '+(warn?'#e0a23a':'var(--sand-deep,#e8e0cd)')+';" onclick="'+go+'"><div style="font-size:1.7rem;font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+n+(warn?' ⚠️':'')+'</div><div class="sm">'+t+'</div></div>').join('')
+    +'</div></div>';
+  const ids=courseIds(true).filter(c=>c===PK || cdef(c).published!==false || S.enrol.some(e=>allowedFor(e,c)));
+  h+='<div class="card"><h2>📘 Unit standards</h2><p class="note">Students on each unit standard (active), how far they are, who worked this week, and tests waiting. "View as student" shows the modules and material the way learners see them.</p>'
+    +'<div style="overflow-x:auto;"><table class="pr" id="ovTable" style="width:100%;font-size:.88rem;"><tr><th style="text-align:left;">Unit standard</th><th>Students</th><th>Progress</th><th>Active this week</th><th>Complete</th><th>Tests waiting</th><th></th></tr>'
+    +ids.map(c=>{ const x=ovCourseStats(c), d=cdef(c); return '<tr><td><b>'+esc(d.code||c)+'</b> '+esc(d.title||'')+(d.published===false?' <span class="pill">not published</span>':'')+'</td><td style="text-align:center;">'+x.n+'</td>'
+      +'<td style="min-width:110px;"><div class="bar" style="height:8px;"><i style="width:'+x.pct+'%"></i></div><span class="sm">'+x.pct+'%</span></td><td style="text-align:center;">'+x.wk+'</td><td style="text-align:center;">'+x.complete+'</td><td style="text-align:center;">'+(x.waiting? '<b>'+x.waiting+'</b>':'0')+'</td>'
+      +'<td style="white-space:nowrap;"><button class="btn small ghost" onclick="ovMonitor(\''+c+'\')">📊 Students</button> <button class="btn small secondary" onclick="ovPreview(\''+c+'\')">👁️ View as student</button></td></tr>'; }).join('')+'</table></div></div>';
+  box.innerHTML=h;
+}
+window.ovMonitor = cid=>{ useCourse(cid); listenModules(); fillStaffCourses(); showTab('monitor'); };
+window.ovPreview = cid=>{ OV_PREVIEW=cid; useCourse(cid); listenModules(); fillStaffCourses(); renderStaffOverview(); window.scrollTo({top:0}); };
+window.ovClosePreview = ()=>{ OV_PREVIEW=null; renderStaffOverview(); };
+window.ovOpen = async (mid,k)=>{
+  const sr=srcOf(((S.modules||{})[mid]||{})[k]); if(!sr) return;
+  if(sr.kind==='url'){ window.open(sr.url,'_blank','noopener'); return; }
+  if(extOf(((S.modules||{})[mid]||{})[k])==='pdf'){ showPdf(sr.path, modTitle(mid)+' · '+itemLabel(k), ()=>{}); return; }
+  try{ toast('Opening…'); const u=await getMedia(sr.path); window.open(u,'_blank','noopener'); }catch(e){ toast('Could not open: '+(e.code||e.message)); }
+};
+function renderPreview(){
+  const cid=OV_PREVIEW, d=cdef(cid), mids=midsOf(cid), ready=MOD_READY===cid;
+  if(!ready) setTimeout(()=>{ if(OV_PREVIEW===cid) renderStaffOverview(); }, 700);
+  let h='<div class="card"><div class="btnrow" style="margin:0 0 8px;"><button class="btn small ghost" onclick="ovClosePreview()">← Back to my overview</button></div>'
+    +'<h2>👁️ '+esc(d.title||cid)+' <span class="pill gold">as a student sees it</span></h2>'
+    +'<p class="note">Preview only: nothing you open here is recorded as student progress. Students see the modules in this order; each opens once the one before is marked competent. Module 1 is open from the start.</p></div>';
+  h+=mids.map((mid,i)=>{
+    const m=(S.modules||{})[mid]||{}, ot=otOf(m);
+    const rows=ITEMS.map(it=>{ const sr=srcOf(m[it.k]); return '<div class="item" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e8e0cd;"><span>'+esc(it.label)+'</span>'
+      +(sr? '<button class="btn small secondary" onclick="ovOpen(\''+mid+'\',\''+it.k+'\')">'+(sr.kind==='url'?'Open':'👁 View')+'</button>' : '<span class="sm">Not added yet</span>')+'</div>'; }).join('');
+    return '<div class="mod'+(i?' locked':'')+'"><div class="mh"><b>'+esc(modTitle(mid,cid))+'</b>'+(i? '<span class="pill lock">🔒 Opens after module '+i+'</span>' : '<span class="pill gold">Open</span>')+'</div>'
+      +'<div class="mb">'+(ready? rows+'<p class="sm" style="margin-top:6px;">'+(ot? (mid===mids[mids.length-1]? '🎓 Final assessment: online test ('+(ot.vers||[]).length+' versions)' : '📝 Module quiz: online test ('+(ot.vers||[]).length+' versions)') : '📝 Test: answer sheet, answered on screen or handed in')+'</p>' : '<p class="note">Loading…</p>')+'</div></div>';
+  }).join('');
+  $('staffOverview').innerHTML=h;
+}
+setInterval(()=>{ if(isMentor && $('tab-course') && !$('tab-course').hidden && !OV_PREVIEW) renderStaffOverview(); }, 60000);
 /* ---------- Who must do what (Zeriah, 5 Dec 2026): every waiting item by role and person ---------- */
 const DUTY={field:null, loading:false, at:0};
 const dDays=t=>{ const x=ms(t); return x? Math.max(0,Math.floor((Date.now()-x)/86400000)) : 0; };
