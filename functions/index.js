@@ -398,3 +398,18 @@ exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 6
   if (out.status !== 'sent') throw new HttpsError('internal', 'The email could not be sent: ' + out.error);
   return { ok: true, id: out.id, to: e.email };
 });
+
+// ---------- free short courses on the college website (Tutor LMS) ----------
+// freeCourses: the staff tab "Free courses". Read only: asks the LWEC helper snippet on the website
+// (wordpress/lwec-helper.php, action free-courses) for each course's students, progress and
+// certificates. Nothing is stored in Firestore; the website stays the only record.
+exports.freeCourses = onCall({ timeoutSeconds: 60, memory: '256MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  try {
+    const r = await makeWp()('free-courses', {});
+    return { at: r.at || Math.floor(Date.now() / 1000), courses: Array.isArray(r.courses) ? r.courses : [] };
+  } catch (e) {
+    console.warn('freeCourses', e.message);
+    throw new HttpsError('unavailable', 'The college website did not answer: ' + e.message);
+  }
+});
