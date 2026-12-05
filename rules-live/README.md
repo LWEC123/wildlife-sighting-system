@@ -19,6 +19,8 @@ does nothing the second time.
   written by the Cloud Functions). See docs/module-feedback.md.
 - `deploy-review-rules.sh` + `review-firestore.part`: New material tab (coursereview: sign-offs of newly
   uploaded unit standards and their release to students; create only, never changed or deleted).
+- `deploy-fieldrec-rules.sh` + `fieldrec-firestore.part`: Wildlife Sighting App field records (sightings
+  and student-added species with lecturer approval), shown on LWECFieldRecords.html.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 
@@ -46,3 +48,7 @@ New Venture Creation (QCTO):
 New material review and sign-off:
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-review-rules.sh
+
+Wildlife Sighting App field records:
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-fieldrec-rules.sh
