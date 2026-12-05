@@ -498,110 +498,60 @@
                     </div>
                 </div>
                 
-               <!-- Track Identification Feature HTML -->
+               <!-- Tracks -->
     <h3 class="section-title"><i class="fas fa-paw me-2"></i>6. Tracks <small class="text-muted fs-6">(optional)</small></h3>
 <div class="row mb-4">
     <div class="col-md-6">
         <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="trackIdentificationCheck">
-            <label class="form-check-label" for="trackIdentificationCheck">
-                This sighting includes animal tracks
-            </label>
+            <label class="form-check-label" for="trackIdentificationCheck">I found tracks (spoor) of this animal</label>
         </div>
         <div id="trackIdentificationSection" style="display: none;">
-            <div class="mb-3">
-                <label class="form-label">Identify Animal Tracks</label>
-                <div class="d-grid gap-2 d-md-flex mb-3">
-                    <button type="button" class="btn btn-secondary" id="captureTrackBtn"><i class="fas fa-camera me-2"></i>Capture Track</button>
-                    <button type="button" class="btn btn-secondary" id="uploadTrackBtn"><i class="fas fa-upload me-2"></i>Upload Track Image</button>
-                    <input type="file" id="trackUploadInput" accept="image/*" style="display: none;">
-                </div>
-                <div id="trackPreviewContainer" class="d-none">
-                    <div class="card mb-3">
-                        <div class="row g-0">
-                            <div class="col-md-4">
-                                <img id="trackPreviewImage" class="img-fluid rounded-start" alt="Track preview">
-                            </div>
-                            <div class="col-md-8">
-                                <div class="card-body">
-                                    <h5 class="card-title">Your track</h5>
-                                    <div class="mb-2">
-                                        <label class="form-label" for="identifiedAnimalSelect">Which animal made it? (if you know)</label>
-                                        <select class="form-select" id="identifiedAnimalSelect">
-                                            <option value="">Not sure yet</option>
-                                        </select>
-                                    </div>
-                                    <p class="card-text small" id="trackDescription"></p>
-                                    <div class="mb-2">
-                                        <label class="form-label" for="trackNotes">Track notes</label>
-                                        <textarea class="form-control" id="trackNotes" rows="2" placeholder="Size, stride, claw marks, direction..."></textarea>
-                                    </div>
-                                    <button type="button" class="btn btn-outline-danger btn-sm" id="removeTrackBtn">Remove photo</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-text">Optional. Add a photo of the track if you have one. Your sighting saves either way.</div>
+            <div class="mb-2">
+                <label class="form-label" for="identifiedAnimalSelect">Which animal made the tracks? (if you know)</label>
+                <select class="form-select" id="identifiedAnimalSelect"><option value="">Not sure yet</option></select>
             </div>
+            <div class="small mb-2" id="trackDescription"></div>
+            <div class="row g-2 mb-2">
+                <div class="col-4"><label class="form-label small" for="trackLength">Length (cm)</label><input type="number" inputmode="decimal" min="0" max="100" step="0.5" class="form-control" id="trackLength"></div>
+                <div class="col-4"><label class="form-label small" for="trackWidth">Width (cm)</label><input type="number" inputmode="decimal" min="0" max="100" step="0.5" class="form-control" id="trackWidth"></div>
+                <div class="col-4"><label class="form-label small" for="trackStride">Stride (cm)</label><input type="number" inputmode="decimal" min="0" max="1000" step="1" class="form-control" id="trackStride"></div>
+            </div>
+            <div class="form-text mb-2">Measure the clearest <b>front</b> track: length from the front of the toes to the back of the heel pad, width at the widest point. Stride = from one track to the next track of the <b>same</b> foot.</div>
+            <div class="mb-2">
+                <label class="form-label" for="trackNotes">Track notes</label>
+                <textarea class="form-control" id="trackNotes" rows="2" placeholder="Claw marks? Direction? Fresh or old? Dung or other signs nearby?"></textarea>
+            </div>
+            <div class="d-grid gap-2 d-md-flex mb-2">
+                <button type="button" class="btn btn-secondary" id="captureTrackBtn"><i class="fas fa-camera me-2"></i>Photo of the track</button>
+                <button type="button" class="btn btn-outline-secondary" id="uploadTrackBtn"><i class="fas fa-upload me-2"></i>Choose a photo</button>
+                <input type="file" id="trackUploadInput" accept="image/*" style="display: none;">
+            </div>
+            <div id="trackPreviewContainer" class="d-none mb-2">
+                <img id="trackPreviewImage" class="img-fluid rounded mb-2" style="max-height:220px;" alt="Your track photo">
+                <div><button type="button" class="btn btn-outline-danger btn-sm" id="removeTrackBtn">Remove photo</button></div>
+            </div>
+            <div class="form-text">All optional. Your sighting saves either way.</div>
         </div>
     </div>
     <div class="col-md-6" id="trackInfoBox" style="display: none;">
         <div class="card">
-            <div class="card-header bg-primary text-white">
-                Track Identification Guide
-            </div>
+            <div class="card-header bg-success text-white">How to photograph tracks</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">Put a pen, ruler or your GPS next to the track for scale.</li>
+                <li class="list-group-item">Photograph from directly above, with the sun low and to the side (early morning or late afternoon) so the edges throw shadows.</li>
+                <li class="list-group-item">Take one photo of a single clear track and one of the trail (several tracks) to show the stride.</li>
+            </ul>
             <div class="card-body">
-                <h5 class="card-title" id="trackGuideTitle">How to Photograph Animal Tracks</h5>
-                <ul class="list-group list-group-flush mb-3">
-                    <li class="list-group-item">Place an object for scale (coin, pen, etc.) next to the track</li>
-                    <li class="list-group-item">Photograph from directly above the track</li>
-                    <li class="list-group-item">Ensure good lighting - early morning or late afternoon light works best</li>
-                    <li class="list-group-item">If possible, photograph multiple tracks to show the pattern/stride</li>
-                </ul>
-                <div id="commonTracksContainer" class="d-none">
-                    <h6>Common Tracks in This Area:</h6>
-                    <div class="d-flex flex-wrap gap-2" id="commonTracksPreview">
-                        <!-- Common track thumbnails will be inserted here dynamically -->
-                    </div>
-                </div>
+                <details id="trackGuide"><summary><b>📖 Tracks and signs guide</b> (<span id="trackGuideCount"></span> animals)</summary>
+                    <input type="search" class="form-control form-control-sm my-2" id="trackGuideFind" placeholder="Find an animal…">
+                    <div id="trackGuideList" style="max-height:420px; overflow-y:auto;"></div>
+                    <div class="form-text">Sizes are approximate adult front-foot sizes. Always confirm with your field guide and your mentor.</div>
+                </details>
             </div>
         </div>
     </div>
 </div>
-
-<!-- Track Modal -->
-<div class="modal fade" id="trackModal" tabindex="-1" aria-labelledby="trackModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="trackModalLabel">Track Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <img id="trackModalImage" class="img-fluid rounded mb-3" alt="Animal track">
-                    </div>
-                    <div class="col-md-6">
-                        <h4 id="trackModalTitle"></h4>
-                        <p class="fst-italic" id="trackModalScientific"></p>
-                        <h5>Track Characteristics:</h5>
-                        <p id="trackModalDescription"></p>
-                        <div class="alert alert-primary">
-                            <h6>Key Identifying Features:</h6>
-                            <p id="trackModalCharacteristics"></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="selectThisTrackBtn">Select This Animal</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div> 
 <h3 class="section-title"><i class="fas fa-camera me-2"></i>7. Photos <small class="text-muted fs-6">(optional)</small></h3>
 <div class="row mb-4">
     <div class="col-md-6">
@@ -769,387 +719,97 @@
 let currentTrackImage = null;
 let selectedTrackAnimal = '';
 
+// Track guide. Sizes are approximate (adult, front foot); always confirm with your field guide.
+// No pictures here on purpose: real track photos come from students' own sightings (Field records > Tracks).
 const animalTracksData = {
     "Mammals": {
         "Felidae": [
-            { 
-                name: "African Lion", 
-                scientific: "Panthera leo", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/3/32/Lion_Track_Savuti.jpg", 
-                description: "Large, round tracks without claw marks. 12-15 cm in diameter. Four toe pads visible with a three-lobed heel pad that has two indentations at its lower edge.",
-                characteristics: "No claw marks, very large size, round shape, three-lobed heel pad."
-            },
-            { 
-                name: "Leopard", 
-                scientific: "Panthera pardus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/4/42/Leopard_pugmark.jpg", 
-                description: "Medium-sized round tracks without claw marks, typically 7-10 cm in diameter. Very similar to lion but smaller. The three-lobed heel pad has two indentations at its lower edge.",
-                characteristics: "No claw marks, medium size, round shape, three-lobed heel pad."
-            },
-            { 
-                name: "Cheetah", 
-                scientific: "Acinonyx jubatus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/3/30/Cheetah_Tracks.jpg", 
-                description: "Medium-sized (6-8 cm) tracks with faint claw marks sometimes visible (unlike other cats). More oval-shaped than leopard tracks with a smaller heel pad. Often found in straight lines showing the cheetah's running pattern.",
-                characteristics: "Faint claw marks may be visible, oval shape, smaller heel pad, linear arrangement."
-            },
-            { 
-                name: "Caracal", 
-                scientific: "Caracal caracal", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Caracal_Track.jpg/800px-Caracal_Track.jpg", 
-                description: "Small cat tracks about 4-5 cm in diameter. No claw marks. Asymmetrical toe arrangement with two toes in front, similar to domestic cats but larger.",
-                characteristics: "No claw marks, small size, asymmetrical toe arrangement."
-            },
-            { 
-                name: "Serval", 
-                scientific: "Leptailurus serval", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/3/33/Serval_tracks.jpg", 
-                description: "Medium-small cat tracks (4-5 cm) similar to caracal but more elongated. No claw marks visible. Often found in wetland areas and grasslands.",
-                characteristics: "No claw marks, elongated shape, smaller than leopard, larger than genet."
-            },
-            { 
-                name: "African Wild Cat", 
-                scientific: "Felis lybica", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/b/bc/Wild_cat_tracks.jpg", 
-                description: "Small cat tracks (3-4 cm) that look like domestic cat tracks. No claw marks. Four toes and a three-lobed heel pad. Typically more elongated than domestic cat tracks.",
-                characteristics: "No claw marks, very small size for a wild cat, three-lobed heel pad."
-            }
+            {"name": "Lion", "scientific": "Panthera leo", "description": "Large, round tracks without claw marks. 12-15 cm in diameter. Four toe pads visible with a three-lobed heel pad that has two indentations at its lower edge.", "characteristics": "No claw marks, very large size, round shape, three-lobed heel pad.", "signs": "Dung: large, dark, sausage-shaped and full of hair and bone chips; turns white when old."},
+            {"name": "Leopard", "scientific": "Panthera pardus", "description": "Medium-sized round tracks without claw marks, typically 7-10 cm in diameter. Very similar to lion but smaller. The three-lobed heel pad has two indentations at its lower edge.", "characteristics": "No claw marks, medium size, round shape, three-lobed heel pad.", "signs": "Dung: like lion's but smaller, full of hair; often left on paths. Look for scratch marks on trees and hoisted kills."},
+            {"name": "Cheetah", "scientific": "Acinonyx jubatus", "description": "Medium-sized (6-8 cm) tracks with faint claw marks sometimes visible (unlike other cats). More oval-shaped than leopard tracks with a smaller heel pad. Often found in straight lines showing the cheetah's running pattern.", "characteristics": "Faint claw marks may be visible, oval shape, smaller heel pad, linear arrangement.", "signs": "Dung: smaller cat scat with hair; cheetahs mark on termite mounds and 'play trees'."},
+            {"name": "Caracal", "scientific": "Caracal caracal", "description": "Small cat tracks about 4-5 cm across. Four toes, no claw marks, one toe leading slightly ahead of the others, like a large domestic cat.", "characteristics": "No claw marks, small, round, three-lobed heel pad."},
+            {"name": "Serval", "scientific": "Leptailurus serval", "description": "Medium-small cat tracks (4-5 cm) similar to caracal but more elongated. No claw marks visible. Often found in wetland areas and grasslands.", "characteristics": "No claw marks, elongated shape, smaller than leopard, larger than genet."},
+            {"name": "African Wildcat", "scientific": "Felis lybica", "description": "Small cat tracks (3-4 cm) that look like domestic cat tracks. No claw marks. Four toes and a three-lobed heel pad. Typically more elongated than domestic cat tracks.", "characteristics": "No claw marks, very small size for a wild cat, three-lobed heel pad."}
         ],
         "Canidae": [
-            { 
-                name: "African Wild Dog", 
-                scientific: "Lycaon pictus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/4/49/Wild_Dog_Tracks.jpg", 
-                description: "Medium-sized (5-6 cm) tracks with claw marks. More spread out (splayed) than other canids. Wild dogs have only four toes (while domestic dogs have a dewclaw that sometimes registers).",
-                characteristics: "Claw marks present, four toes, splayed appearance, arranged in straight lines when running."
-            },
-            { 
-                name: "Black-backed Jackal", 
-                scientific: "Canis mesomelas", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/c/c2/Jackal_Tracks_in_Sand.jpg", 
-                description: "Small canid tracks (3-4 cm) with visible claw marks. More oval-shaped than round, with the two middle toes extending further forward than the outer toes.",
-                characteristics: "Claw marks present, small size, oval shape, two middle toes extend forward."
-            },
-            { 
-                name: "Side-striped Jackal", 
-                scientific: "Canis adustus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/6/62/Side-striped_Jackal_tracks.jpg", 
-                description: "Small canid tracks similar to black-backed jackal but slightly larger (4-5 cm). Claw marks visible. Often found in woodlands and thickets.",
-                characteristics: "Claw marks present, slightly larger than black-backed jackal, more symmetric than fox."
-            },
-            { 
-                name: "Bat-eared Fox", 
-                scientific: "Otocyon megalotis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Bat-eared_Fox_tracks.jpg", 
-                description: "Very small canid tracks (2-3 cm) with visible claw marks. The small size helps distinguish from jackal tracks. Often found in open grasslands and arid regions.",
-                characteristics: "Claw marks present, very small size, delicate appearance, middle toes close together."
-            },
-            { 
-                name: "Cape Fox", 
-                scientific: "Vulpes chama", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/b/b4/Cape_Fox_tracks.jpg", 
-                description: "Small canid tracks (3-4 cm) with visible claw marks. More narrow and elongated than jackal tracks, often with more visible negative space between the pads.",
-                characteristics: "Claw marks present, small size, narrow and elongated shape, visible space between pads."
-            }
+            {"name": "African Wild Dog", "scientific": "Lycaon pictus", "description": "Medium-sized canid tracks (about 6-7 cm long) with claw marks. Only four toes on the front feet as well (no dewclaw), with the two outer toes close to the heel pad. Often many tracks together, as packs travel in single file.", "characteristics": "Claw marks, four toes front and back, pack trails.", "signs": "Dung: soft, dark, left along roads and paths the pack uses."},
+            {"name": "Black-backed Jackal", "scientific": "Lupulella mesomelas", "description": "Small canid tracks (3-4 cm) with visible claw marks. More oval-shaped than round, with the two middle toes extending further forward than the outer toes.", "characteristics": "Claw marks present, small size, oval shape, two middle toes extend forward.", "signs": "Dung: small, twisted scats with hair and insect parts, often on raised spots."},
+            {"name": "Side-striped Jackal", "scientific": "Lupulella adusta", "description": "Small canid tracks similar to black-backed jackal but slightly larger (4-5 cm). Claw marks visible. Often found in woodlands and thickets.", "characteristics": "Claw marks present, slightly larger than black-backed jackal, more symmetric than fox."},
+            {"name": "Bat-eared Fox", "scientific": "Otocyon megalotis", "description": "Very small canid tracks (2-3 cm) with visible claw marks. The small size helps distinguish from jackal tracks. Often found in open grasslands and arid regions.", "characteristics": "Claw marks present, very small size, delicate appearance, middle toes close together."}
         ],
         "Hyaenidae": [
-            { 
-                name: "Spotted Hyena", 
-                scientific: "Crocuta crocuta", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/6/60/Hyena_prints.JPG", 
-                description: "Large tracks (9-12 cm) with blunt claw marks. Hyena tracks are distinctive with four toes and a broad heel pad. The front feet are larger than the hind feet.",
-                characteristics: "Blunt claw marks, four toes, broad heel pad, asymmetrical appearance."
-            },
-            { 
-                name: "Brown Hyena", 
-                scientific: "Parahyaena brunnea", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/1/13/Brown_Hyena_tracks.jpg", 
-                description: "Large tracks (8-10 cm) similar to spotted hyena but slightly smaller and narrower. Blunt claw marks visible. Often found in arid and semi-arid regions.",
-                characteristics: "Blunt claw marks, four toes, narrower than spotted hyena, large heel pad."
-            },
-            { 
-                name: "Aardwolf", 
-                scientific: "Proteles cristata", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Aardwolf_Track.jpg", 
-                description: "Medium-sized tracks (5-7 cm) that resemble small hyena tracks. Blunt claw marks visible. More narrow than other hyena tracks. The aardwolf, unlike other hyenas, mostly eats termites.",
-                characteristics: "Blunt claw marks, four toes, much smaller than other hyenas, narrow appearance."
-            }
+            {"name": "Spotted Hyena", "scientific": "Crocuta crocuta", "description": "Large tracks (9-12 cm) with blunt claw marks. Hyena tracks are distinctive with four toes and a broad heel pad. The front feet are larger than the hind feet.", "characteristics": "Blunt claw marks, four toes, broad heel pad, asymmetrical appearance.", "signs": "Dung: turns chalky white when dry (bone calcium). Hyenas use latrines near their dens."},
+            {"name": "Brown Hyena", "scientific": "Parahyaena brunnea", "description": "Large tracks (8-10 cm) similar to spotted hyena but slightly smaller and narrower. Blunt claw marks visible. Often found in arid and semi-arid regions.", "characteristics": "Blunt claw marks, four toes, narrower than spotted hyena, large heel pad.", "signs": "Dung: white when dry, in latrines. Brown hyenas 'paste' a smelly paste on grass stalks to mark territory."},
+            {"name": "Aardwolf", "scientific": "Proteles cristatus", "description": "Medium-sized tracks (5-7 cm) that resemble small hyena tracks. Blunt claw marks visible. More narrow than other hyena tracks. The aardwolf, unlike other hyenas, mostly eats termites.", "characteristics": "Blunt claw marks, four toes, much smaller than other hyenas, narrow appearance."}
         ],
         "Bovidae": [
-            { 
-                name: "Impala", 
-                scientific: "Aepyceros melampus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Impala_Track.jpg", 
-                description: "Small heart-shaped tracks about 5 cm long. Pointed at the front and divided into two distinct halves (hooves) with a gap between them. The front hooves are larger than the hind hooves.",
-                characteristics: "Heart-shaped, two distinct halves (cloven), small size, pointed at front."
-            },
-            { 
-                name: "Greater Kudu", 
-                scientific: "Tragelaphus strepsiceros", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/0/03/Kudu_Track_Limpopo.jpg", 
-                description: "Medium to large tracks (7-9 cm long) with a heart shape. Each track is distinctly divided into two halves with pointed tips. Tracks are more elongated and larger than most other antelope.",
-                characteristics: "Heart-shaped, cloven hooves, elongated, larger than impala tracks."
-            },
-            { 
-                name: "Cape Buffalo", 
-                scientific: "Syncerus caffer", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Cape_Buffalo_Tracks.jpg", 
-                description: "Very large, rounded, cloven hoofprints (12-15 cm). Wider and more rounded at the front than other bovids. Often with dewclaw marks visible behind the main track in soft ground.",
-                characteristics: "Very large size, cloven, rounded at the front, dewclaw marks often visible."
-            },
-            { 
-                name: "Eland", 
-                scientific: "Taurotragus oryx", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/c/cd/Eland_tracks.jpg", 
-                description: "Large, heart-shaped tracks (10-12 cm) with blunt tips. The largest antelope tracks you'll find in Africa. Dewclaw marks may be visible in soft ground behind the main track.",
-                characteristics: "Very large, heart-shaped, blunt-tipped, dewclaw marks may be visible."
-            },
-            { 
-                name: "Blue Wildebeest", 
-                scientific: "Connochaetes taurinus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/9/91/Wildebeest_track.jpg", 
-                description: "Medium-sized tracks (7-9 cm) with a rounded heart shape. More rounded at the front than impala tracks. Dewclaw marks occasionally visible in soft ground.",
-                characteristics: "Medium size, rounded heart shape, less pointed than impala or kudu."
-            },
-            { 
-                name: "Springbok", 
-                scientific: "Antidorcas marsupialis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/8/8a/Springbok_tracks.jpg", 
-                description: "Small heart-shaped tracks (4-5 cm) with sharp points. Very similar to impala but smaller and often found in more arid habitats. The tracks often show a bounding pattern.",
-                characteristics: "Small, sharp-pointed, heart-shaped, often in bounding pattern."
-            },
-            { 
-                name: "Nyala", 
-                scientific: "Tragelaphus angasii", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/9/93/Nyala_track.jpg", 
-                description: "Medium-sized tracks (6-7 cm) with a heart shape. Similar to kudu but smaller. Typically found in dense bush and riverine habitats.",
-                characteristics: "Medium size, heart-shaped, narrower than kudu, wider than bushbuck."
-            },
-            { 
-                name: "Bushbuck", 
-                scientific: "Tragelaphus scriptus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Bushbuck_track.jpg", 
-                description: "Small heart-shaped tracks (4-5 cm) with pointed tips. Similar to impala but more slender and typically found in forested areas and thickets.",
-                characteristics: "Small, narrow, heart-shaped, very pointed, found in forested areas."
-            }
+            {"name": "Impala", "scientific": "Aepyceros melampus", "description": "Small heart-shaped tracks about 5 cm long. Pointed at the front and divided into two distinct halves (hooves) with a gap between them. The front hooves are larger than the hind hooves.", "characteristics": "Heart-shaped, two distinct halves (cloven), small size, pointed at front.", "signs": "Dung: small pellets; territorial rams use the same dung heaps (middens) again and again."},
+            {"name": "Greater Kudu", "scientific": "Tragelaphus strepsiceros", "description": "Medium to large tracks (7-9 cm long) with a heart shape. Each track is distinctly divided into two halves with pointed tips. Tracks are more elongated and larger than most other antelope.", "characteristics": "Heart-shaped, cloven hooves, elongated, larger than impala tracks.", "signs": "Dung: pellets, often clumped together; look for browsed shrubs at head height."},
+            {"name": "African Buffalo", "scientific": "Syncerus caffer", "description": "Very large, rounded, cloven hoofprints (12-15 cm). Wider and more rounded at the front than other bovids. Often with dewclaw marks visible behind the main track in soft ground.", "characteristics": "Very large size, cloven, rounded at the front, dewclaw marks often visible.", "signs": "Dung: flat cow-pat dung, often many together where the herd grazed."},
+            {"name": "Common Eland", "scientific": "Taurotragus oryx", "description": "Large, heart-shaped tracks (10-12 cm) with blunt tips. The largest antelope tracks you'll find in Africa. Dewclaw marks may be visible in soft ground behind the main track.", "characteristics": "Very large, heart-shaped, blunt-tipped, dewclaw marks may be visible."},
+            {"name": "Blue Wildebeest", "scientific": "Connochaetes taurinus", "description": "Medium-sized tracks (7-9 cm) with a rounded heart shape. More rounded at the front than impala tracks. Dewclaw marks occasionally visible in soft ground.", "characteristics": "Medium size, rounded heart shape, less pointed than impala or kudu.", "signs": "Dung: pellets; territorial bulls use dung patches and paw the ground."},
+            {"name": "Springbok", "scientific": "Antidorcas marsupialis", "description": "Small heart-shaped tracks (4-5 cm) with sharp points. Very similar to impala but smaller and often found in more arid habitats. The tracks often show a bounding pattern.", "characteristics": "Small, sharp-pointed, heart-shaped, often in bounding pattern."},
+            {"name": "Nyala", "scientific": "Tragelaphus angasii", "description": "Medium-sized tracks (6-7 cm) with a heart shape. Similar to kudu but smaller. Typically found in dense bush and riverine habitats.", "characteristics": "Medium size, heart-shaped, narrower than kudu, wider than bushbuck."},
+            {"name": "Bushbuck", "scientific": "Tragelaphus sylvaticus", "description": "Small heart-shaped tracks (4-5 cm) with pointed tips. Similar to impala but more slender and typically found in forested areas and thickets.", "characteristics": "Small, narrow, heart-shaped, very pointed, found in forested areas."}
         ],
         "Elephantidae": [
-            { 
-                name: "African Bush Elephant", 
-                scientific: "Loxodonta africana", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Elephant_Footprint.jpg", 
-                description: "Enormous, circular tracks (40-50 cm diameter) with wrinkled texture reflecting the sole pad. Often showing five nail marks at the front edge of the track. Unmistakable due to their size.",
-                characteristics: "Enormous circular track, fine wrinkles in impression, five toenail marks sometimes visible."
-            }
+            {"name": "African Savanna Elephant", "scientific": "Loxodonta africana", "description": "Enormous round (front) to oval (hind) tracks, roughly 40-50 cm long in adult bulls, smaller in cows and calves. The sole shows a network of cracks and wrinkles; toenail marks seldom show.", "characteristics": "Huge size, cracked sole pattern, front feet round, hind feet oval.", "signs": "Dung: large balls (boluses) full of coarse plant fibre and twigs. Also look for broken branches, bark stripped off trees and pushed-over trees."}
         ],
         "Rhinocerotidae": [
-            { 
-                name: "White Rhinoceros", 
-                scientific: "Ceratotherium simum", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/4/49/White_Rhino_Track.jpg", 
-                description: "Large three-toed tracks (20-25 cm wide). The middle toe is larger than the outer toes. Each toe has a distinct rounded hoof mark. White rhino tracks are typically wider than black rhino tracks.",
-                characteristics: "Three-toed, very large, wider than long, middle toe larger than outer toes."
-            },
-            { 
-                name: "Black Rhinoceros", 
-                scientific: "Diceros bicornis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/e/ef/Black_Rhino_Footprint.jpg", 
-                description: "Large three-toed tracks (18-22 cm wide). Similar to white rhino but typically narrower. The black rhino has a narrower, more pointed foot shape than the white rhino.",
-                characteristics: "Three-toed, narrower than white rhino, more pointed toe shape."
-            }
+            {"name": "White Rhinoceros", "scientific": "Ceratotherium simum", "description": "Large three-toed tracks (about 20-25 cm wide). The middle toe is the biggest. The back edge of the sole pad has a clear notch (indentation) in the middle.", "characteristics": "Three toes, wide, notch at the back of the pad.", "signs": "Dung: in middens (dung heaps). White rhino dung is made of fine, chewed grass."},
+            {"name": "Black Rhinoceros", "scientific": "Diceros bicornis", "description": "Three-toed tracks (about 18-22 cm wide), smaller than white rhino. The back edge of the sole pad is rounded, without the notch of the white rhino.", "characteristics": "Three toes, smaller, rounded back edge (no notch).", "signs": "Dung: in middens, kicked about. Contains twigs bitten off at a sharp angle (about 45°), a sign of a browser."}
         ],
         "Equidae": [
-            { 
-                name: "Burchell's Zebra", 
-                scientific: "Equus quagga burchellii", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Zebra_hoofprint.jpg", 
-                description: "Single, rounded hoof prints (8-10 cm) with a U-shape. Very similar to horse tracks but often more rounded and wider. In soft ground, entire hoof outline is visible.",
-                characteristics: "Single rounded hoof, U-shaped, symmetrical, no cleft."
-            },
-            { 
-                name: "Cape Mountain Zebra", 
-                scientific: "Equus zebra zebra", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/4/41/Mountain_Zebra_track.jpg", 
-                description: "Single, rounded hoof prints (7-9 cm) similar to Burchell's zebra but smaller and often narrower. Typically found in rocky, mountainous terrain.",
-                characteristics: "Single rounded hoof, smaller than plains zebra, narrower shape."
-            }
+            {"name": "Plains Zebra", "scientific": "Equus quagga", "description": "Single, rounded hoof prints (8-10 cm) with a U-shape. Very similar to horse tracks but often more rounded and wider. In soft ground, entire hoof outline is visible.", "characteristics": "Single rounded hoof, U-shaped, symmetrical, no cleft.", "signs": "Dung: horse-like piles of large kidney-shaped balls."}
         ],
         "Suidae": [
-            { 
-                name: "Common Warthog", 
-                scientific: "Phacochoerus africanus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/3/3f/Warthog_Tracks.jpg", 
-                description: "Small (5-6 cm) tracks showing two primary hoofprints with smaller dewclaw marks often visible behind. The two main toes are more pointed and separated than many other hoofed animals.",
-                characteristics: "Two pointed primary hooves with dewclaw marks behind, small size."
-            },
-            { 
-                name: "Bushpig", 
-                scientific: "Potamochoerus larvatus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/7/7e/Bushpig_track.jpg", 
-                description: "Small to medium tracks (5-7 cm) similar to warthog but wider and less pointed. Dewclaw marks are often more pronounced. Typically found in forested and thicket habitats.",
-                characteristics: "Two main hooves with prominent dewclaw marks, wider than warthog tracks."
-            }
+            {"name": "Common Warthog", "scientific": "Phacochoerus africanus", "description": "Small (5-6 cm) tracks showing two primary hoofprints with smaller dewclaw marks often visible behind. The two main toes are more pointed and separated than many other hoofed animals.", "characteristics": "Two pointed primary hooves with dewclaw marks behind, small size.", "signs": "Signs: dug-up ground where they root for grass bulbs, and mud wallows."},
+            {"name": "Bushpig", "scientific": "Potamochoerus larvatus", "description": "Small to medium tracks (5-7 cm) similar to warthog but wider and less pointed. Dewclaw marks are often more pronounced. Typically found in forested and thicket habitats.", "characteristics": "Two main hooves with prominent dewclaw marks, wider than warthog tracks.", "signs": "Signs: large areas of ground turned over by rooting, often at night near crops."}
         ],
         "Procaviidae": [
-            { 
-                name: "Rock Hyrax", 
-                scientific: "Procavia capensis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/9/94/Rock_Hyrax_Tracks.jpg", 
-                description: "Very small tracks (2-3 cm) with a distinctive padded appearance. The front feet have four toes while the hind feet have three toes. The sole pads have a moist, suction-cup-like surface that helps them grip rocks.",
-                characteristics: "Very small, padded appearance, four toes on front feet, three on hind feet."
-            }
+            {"name": "Rock Hyrax", "scientific": "Procavia capensis", "description": "Very small tracks (2-3 cm) with a distinctive padded appearance. The front feet have four toes while the hind feet have three toes. The sole pads have a moist, suction-cup-like surface that helps them grip rocks.", "characteristics": "Very small, padded appearance, four toes on front feet, three on hind feet.", "signs": "Dung: pellet heaps (middens) on rocks with dark and white urine stains."}
         ],
         "Cercopithecidae": [
-            { 
-                name: "Chacma Baboon", 
-                scientific: "Papio ursinus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/5/51/Baboon_Tracks.jpg", 
-                description: "Hand-like tracks (7-10 cm) with five fingers/toes. Front handprints show a shorter thumb to the side. Rear footprints have a distinctive big toe that sticks out to the side like a human thumb.",
-                characteristics: "Hand-like with five digits, big toe on rear foot extends outward like a thumb."
-            },
-            { 
-                name: "Vervet Monkey", 
-                scientific: "Chlorocebus pygerythrus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Vervet_monkey_tracks.jpg", 
-                description: "Small hand-like tracks (3-5 cm) with five slender fingers/toes. Similar to baboon but much smaller and more delicate. The big toe on the hind foot extends outward.",
-                characteristics: "Small hand-like tracks, five slender digits, delicate appearance."
-            }
+            {"name": "Chacma Baboon", "scientific": "Papio ursinus", "description": "Hand-like tracks (7-10 cm) with five fingers/toes. Front handprints show a shorter thumb to the side. Rear footprints have a distinctive big toe that sticks out to the side like a human thumb.", "characteristics": "Hand-like with five digits, big toe on rear foot extends outward like a thumb.", "signs": "Dung: looks like human dung, often with seeds; overturned rocks show where they fed."},
+            {"name": "Vervet Monkey", "scientific": "Chlorocebus pygerythrus", "description": "Small hand-like tracks (3-5 cm) with five slender fingers/toes. Similar to baboon but much smaller and more delicate. The big toe on the hind foot extends outward.", "characteristics": "Small hand-like tracks, five slender digits, delicate appearance."}
         ],
         "Hippopotamidae": [
-            { 
-                name: "Hippopotamus", 
-                scientific: "Hippopotamus amphibius", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Hippo_tracks.jpg", 
-                description: "Large four-toed tracks (15-20 cm) with a distinctive splayed appearance. The toes are short, rounded, and widely separated. Often found near water with drag marks between footprints.",
-                characteristics: "Four widely-splayed toes, large size, rounded toe impressions, often with drag marks."
-            }
+            {"name": "Hippopotamus", "scientific": "Hippopotamus amphibius", "description": "Large tracks (about 25 cm across) with four rounded toes that splay out. Hippos use the same paths night after night, wearing them into two parallel ruts with a raised middle.", "characteristics": "Four splayed toes, paths with two parallel ruts near water.", "signs": "Dung: bulls spray dung with the tail onto bushes and rocks along their paths."}
         ],
         "Giraffidae": [
-            { 
-                name: "Giraffe", 
-                scientific: "Giraffa camelopardalis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/d/de/Giraffe_Tracks.jpg", 
-                description: "Very large, heart-shaped tracks (15-20 cm) similar to other bovids but much larger. The front hooves are larger than the hind hooves. Giraffe tracks are broader and more rounded than most antelope.",
-                characteristics: "Very large size, heart-shaped, broad and rounded appearance, cloven."
-            }
+            {"name": "Giraffe", "scientific": "Giraffa camelopardalis", "description": "Very large, squarish cloven hoofprints (front about 18-20 cm long), much bigger than any antelope. Front feet are bigger than the hind feet. The long stride (several metres when walking) helps confirm giraffe.", "characteristics": "Biggest cloven hoof track, squarish, very long stride.", "signs": "Dung: small pellets that scatter widely because they fall from a height."}
         ],
         "Mustelidae": [
-            { 
-                name: "Honey Badger", 
-                scientific: "Mellivora capensis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/b/b2/Honey_Badger_tracks.jpg", 
-                description: "Medium-sized tracks (5-7 cm) with five toes and prominent claw marks. The front feet have longer claws than the hind feet due to their digging habits. Tracks often show a distinctive waddling gait.",
-                characteristics: "Five toes, prominent claw marks, wide stance, pigeon-toed appearance."
-            },
-            { 
-                name: "African Striped Weasel", 
-                scientific: "Poecilogale albinucha", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Weasel_tracks.jpg", 
-                description: "Very small tracks (2-3 cm) with five toes and small claw marks. Typically arranged in a bounding pattern with paired front and hind prints.",
-                characteristics: "Very small, five toes, small claw marks, bounding pattern."
-            }
+            {"name": "Honey Badger", "scientific": "Mellivora capensis", "description": "Medium-sized tracks (5-7 cm) with five toes and prominent claw marks. The front feet have longer claws than the hind feet due to their digging habits. Tracks often show a distinctive waddling gait.", "characteristics": "Five toes, prominent claw marks, wide stance, pigeon-toed appearance.", "signs": "Signs: dug-out holes, broken-open bee hives and rotten logs torn apart."},
+            {"name": "Striped Polecat", "scientific": "Ictonyx striatus", "description": "Small tracks (about 3 cm) with five toes and claw marks. Moves at a quick trot or bounds; often found near holes it digs or uses.", "characteristics": "Five toes, claws, small size."}
         ],
         "Herpestidae": [
-            { 
-                name: "Meerkat", 
-                scientific: "Suricata suricatta", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/9/94/Meerkat_tracks.jpg", 
-                description: "Small tracks (2-3 cm) with four toes and visible claw marks. Front and hind prints are similar in size. Often found in sandy areas in arid regions.",
-                characteristics: "Small, four toes, visible claw marks, straight-line walking pattern."
-            },
-            { 
-                name: "Slender Mongoose", 
-                scientific: "Galerella sanguinea", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/2/27/Mongoose_tracks.jpg", 
-                description: "Small tracks (2-3 cm) with five toes and visible claw marks. The tracks show a distinctive bounding gait with pairs of prints.",
-                characteristics: "Small, five toes, visible claw marks, bounding movement pattern."
-            }
+            {"name": "Meerkat", "scientific": "Suricata suricatta", "description": "Small tracks (2-3 cm) with four toes and visible claw marks. Front and hind prints are similar in size. Often found in sandy areas in arid regions.", "characteristics": "Small, four toes, visible claw marks, straight-line walking pattern."},
+            {"name": "Slender Mongoose", "scientific": "Herpestes sanguineus", "description": "Small tracks (2-3 cm) with five toes and visible claw marks. The tracks show a distinctive bounding gait with pairs of prints.", "characteristics": "Small, five toes, visible claw marks, bounding movement pattern."}
         ],
         "Viverridae": [
-            { 
-                name: "Small-spotted Genet", 
-                scientific: "Genetta genetta", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Genet_tracks.jpg", 
-                description: "Small cat-like tracks (2-3 cm) with five toes and no visible claw marks. Similar to small cats but with five toe pads instead of four. The heel pad has three lobes at the rear edge.",
-                characteristics: "Small, five toes, no claw marks, three-lobed heel pad."
-            },
-            { 
-                name: "African Civet", 
-                scientific: "Civettictis civetta", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/8/84/Civet_track.jpg", 
-                description: "Medium-sized tracks (4-5 cm) with five toes and typically no visible claw marks. The heel pad has a distinctive M-shaped rear edge.",
-                characteristics: "Medium size, five toes, no claw marks, M-shaped rear edge on heel pad."
-            }
+            {"name": "Small-spotted Genet", "scientific": "Genetta genetta", "description": "Small cat-like tracks (about 2-3 cm). Four toes register; claws are mostly pulled in, so claw marks seldom show. Tracks are more oval than a cat's.", "characteristics": "Four toes, small, oval, usually no claw marks."},
+            {"name": "African Civet", "scientific": "Civettictis civetta", "description": "Medium-sized tracks (about 4-5 cm). Four toes register and the claws (which do not pull in) often show. Bigger than a genet, with the toes more spread.", "characteristics": "Four toes, claw marks often visible, larger than genet.", "signs": "Dung: in latrines ('civetries') with seeds, fruit skins and millipede pieces."}
         ],
         "Orycteropodidae": [
-            { 
-                name: "Aardvark", 
-                scientific: "Orycteropus afer", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/6/67/Aardvark_tracks.jpg", 
-                description: "Distinctive tracks with four toes on the front feet and five toes on the hind feet. Large claw marks are clearly visible. Front feet prints (7-8 cm) are broader than hind feet (5-6 cm).",
-                characteristics: "Four toes on front, five on hind, large claw marks, asymmetrical appearance."
-            }
+            {"name": "Aardvark", "scientific": "Orycteropus afer", "description": "Distinctive tracks with four toes on the front feet and five toes on the hind feet. Large claw marks are clearly visible. Front feet prints (7-8 cm) are broader than hind feet (5-6 cm).", "characteristics": "Four toes on front, five on hind, large claw marks, asymmetrical appearance.", "signs": "Signs: large burrows and dug-open termite mounds. Aardvarks bury their dung."}
         ],
-        },
-        "Reptiles": {
         "Crocodylidae": [
-            { 
-                name: "Nile Crocodile", 
-                scientific: "Crocodylus niloticus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/9/97/Crocodile_Track.jpg", 
-                description: "Distinctive tracks with five toes on front feet and four toes on hind feet. Claw marks clearly visible. Often accompanied by a drag mark from the tail. Front footprints are smaller (10-12 cm) than hind footprints (15-20 cm).",
-                characteristics: "Five toes on front feet, four on hind, clear claw marks, often with tail drag mark."
-            }
+            {"name": "Nile Crocodile", "scientific": "Crocodylus niloticus", "description": "Distinctive tracks with five toes on front feet and four toes on hind feet. Claw marks clearly visible. Often accompanied by a drag mark from the tail. Front footprints are smaller (10-12 cm) than hind footprints (15-20 cm).", "characteristics": "Five toes on front feet, four on hind, clear claw marks, often with tail drag mark.", "signs": "Signs: slide marks where it entered the water, and a belly-and-tail drag between the footprints."}
         ],
         "Testudinidae": [
-            { 
-                name: "Leopard Tortoise", 
-                scientific: "Stigmochelys pardalis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/3/38/Leopard_Tortoise_Tracks.jpg", 
-                description: "Distinctive elephant-like tracks but much smaller (6-10 cm). Shows claw marks at the front of rounded footprints. Often with a central drag mark from the plastron (bottom shell).",
-                characteristics: "Rounded with claw marks, central drag line between left and right tracks."
-            },
-            { 
-                name: "Speckled Padloper", 
-                scientific: "Chersobius signatus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/1/1d/Small_tortoise_tracks.jpg", 
-                description: "Very small tortoise tracks (2-3 cm) with tiny claw marks. A thin central drag line is often visible between the left and right tracks.",
-                characteristics: "Very small, rounded, tiny claw marks, thin central drag line."
-            }
+            {"name": "Leopard Tortoise", "scientific": "Stigmochelys pardalis", "description": "Distinctive elephant-like tracks but much smaller (6-10 cm). Shows claw marks at the front of rounded footprints. Often with a central drag mark from the plastron (bottom shell).", "characteristics": "Rounded with claw marks, central drag line between left and right tracks.", "signs": "Signs: dung with plenty of grass; in dry areas look for drag marks and chewed grass."},
+            {"name": "Speke's Hinged Tortoise", "scientific": "Kinixys spekii", "description": "Small tortoise tracks (about 3-4 cm) with blunt claw marks, left and right rows wide apart. The shell may leave a light drag mark in soft sand.", "characteristics": "Small, blunt claws, wide track width."}
         ],
         "Varanidae": [
-            { 
-                name: "Rock Monitor", 
-                scientific: "Varanus albigularis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Monitor_lizard_tracks.jpg", 
-                description: "Medium-sized tracks (5-7 cm) with five long toes and visible claw marks. A tail drag mark is often visible between the prints. Front feet have slightly shorter toes than hind feet.",
-                characteristics: "Five long toes with claw marks, tail drag, asymmetrical toe lengths."
-            },
-            { 
-                name: "Water Monitor", 
-                scientific: "Varanus niloticus", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/6/61/Water_Monitor_tracks.jpg", 
-                description: "Medium-sized tracks (6-8 cm) very similar to rock monitor but often found near water. Five long toes with visible claw marks and usually a clear tail drag mark.",
-                characteristics: "Five long toes, claw marks, clear tail drag, found near water."
-            }
+            {"name": "Rock Monitor", "scientific": "Varanus albigularis", "description": "Medium-sized tracks (5-7 cm) with five long toes and visible claw marks. A tail drag mark is often visible between the prints. Front feet have slightly shorter toes than hind feet.", "characteristics": "Five long toes with claw marks, tail drag, asymmetrical toe lengths."},
+            {"name": "Water Monitor", "scientific": "Varanus niloticus", "description": "Medium-sized tracks (6-8 cm) very similar to rock monitor but often found near water. Five long toes with visible claw marks and usually a clear tail drag mark.", "characteristics": "Five long toes, claw marks, clear tail drag, found near water."}
         ],
         "Pythonidae": [
-            { 
-                name: "African Rock Python", 
-                scientific: "Python sebae", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Python_tracks.jpg", 
-                description: "Distinctive S-shaped trail with no foot marks. The track shows the side-to-side movement of the snake with a central groove where the body presses deeper into the substrate.",
-                characteristics: "S-shaped continuous trail, no foot marks, regular indentations along trail."
-            }
+            {"name": "Southern African Python", "scientific": "Python natalensis", "description": "A broad, straight trail with no footprints. Large pythons often move in a straight line (caterpillar-like), so the trail is straight, not S-shaped like smaller snakes. Look for it near water and burrows.", "characteristics": "No footprints, broad straight body trail."}
         ],
         "Chamaeleonidae": [
-            { 
-                name: "Flap-necked Chameleon", 
-                scientific: "Chamaeleo dilepis", 
-                image: "https://upload.wikimedia.org/wikipedia/commons/d/db/Chameleon_tracks.jpg", 
-                description: "Small tracks (2-3 cm) with a distinctive pattern created by their zygodactyl feet (toes grouped in opposable sets). Tracks show pairs of toe groups pointing outward.",
-                characteristics: "Small, distinctive grouped toe pattern, slow walking pattern."
-            }
+            {"name": "Flap-necked Chameleon", "scientific": "Chamaeleo dilepis", "description": "Small tracks (2-3 cm) with a distinctive pattern created by their zygodactyl feet (toes grouped in opposable sets). Tracks show pairs of toe groups pointing outward.", "characteristics": "Small, distinctive grouped toe pattern, slow walking pattern."}
         ]
     }
 };
@@ -1427,7 +1087,23 @@ const animalTracksData = {
                     }
                     sel.append(og);
                 }
+                // Browsable guide
+                const all = [];
+                for (const g in animalTracksData) for (const f in animalTracksData[g]) animalTracksData[g][f].forEach(a => all.push(Object.assign({ family: f }, a)));
+                $('#trackGuideCount').text(all.length);
+                $('#trackGuideList').html(all.map(a => '<div class="border-bottom py-2" data-tg="' + esc((a.name + ' ' + a.scientific + ' ' + a.family).toLowerCase()) + '">'
+                    + '<b>' + esc(a.name) + '</b> <i class="small">' + esc(a.scientific) + '</i> <span class="small text-muted">' + esc(a.family) + '</span>'
+                    + '<div class="small">' + esc(a.description) + '</div>' + (a.signs ? '<div class="small text-success">' + esc(a.signs) + '</div>' : '')
+                    + '<button type="button" class="btn btn-link btn-sm p-0" data-pick-track="' + esc(a.name) + '">This is my track</button></div>').join(''));
             })();
+            $('#trackGuideFind').on('input', function() {
+                const q = this.value.trim().toLowerCase();
+                $('#trackGuideList [data-tg]').each(function() { $(this).toggle(!q || this.getAttribute('data-tg').includes(q)); });
+            });
+            $('#trackGuideList').on('click', 'button[data-pick-track]', function() {
+                $('#identifiedAnimalSelect').val(this.getAttribute('data-pick-track')).trigger('change');
+                document.getElementById('identifiedAnimalSelect').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
             function findTrackAnimal(name) {
                 for (const g in animalTracksData) for (const f in animalTracksData[g]) {
                     const a = animalTracksData[g][f].find(x => x.name === name);
@@ -1463,12 +1139,20 @@ const animalTracksData = {
                 $('#trackPreviewContainer').addClass('d-none');
                 $('#identifiedAnimalSelect').val('');
                 $('#trackDescription').text('');
-                $('#trackNotes').val('');
+                $('#trackNotes, #trackLength, #trackWidth, #trackStride').val('');
             }
             $('#trackIdentificationCheck').on('change', function() {
                 const on = this.checked;
                 $('#trackIdentificationSection, #trackInfoBox').toggle(on);
                 if (!on) clearTrack();
+                // Suggest the animal of this sighting if the guide has it
+                if (on && !$('#identifiedAnimalSelect').val()) {
+                    const sp = $('#species').val() || '';
+                    for (const g in animalTracksData) for (const f in animalTracksData[g]) {
+                        const a = animalTracksData[g][f].find(x => x.name === sp);
+                        if (a) $('#identifiedAnimalSelect').val(a.name).trigger('change');
+                    }
+                }
             });
             $('#captureTrackBtn').on('click', function() { trackInput.setAttribute('capture', 'environment'); trackInput.click(); });
             $('#uploadTrackBtn').on('click', function() { trackInput.removeAttribute('capture'); trackInput.click(); });
@@ -1484,7 +1168,7 @@ const animalTracksData = {
             $('#identifiedAnimalSelect').on('change', function() {
                 selectedTrackAnimal = $(this).val();
                 const a = findTrackAnimal(selectedTrackAnimal);
-                $('#trackDescription').text(a ? a.characteristics || a.description || '' : '');
+                $('#trackDescription').html(a ? '<div class="alert alert-light border py-2 mb-0">' + esc(a.description) + (a.signs ? '<br><span class="text-success">' + esc(a.signs) + '</span>' : '') + '</div>' : '');
             });
             $('#removeTrackBtn').on('click', clearTrack);
 
@@ -1858,6 +1542,9 @@ const animalTracksData = {
                         seen: true,
                         identifiedAnimal: selectedTrackAnimal || '',
                         notes: $('#trackNotes').val() || '',
+                        lengthCm: parseFloat($('#trackLength').val()) || null,
+                        widthCm: parseFloat($('#trackWidth').val()) || null,
+                        strideCm: parseFloat($('#trackStride').val()) || null,
                         image: currentTrackImage || null
                     } : null,
                     timestamp: new Date().toISOString()
@@ -2498,7 +2185,7 @@ function sightingDoc(s) {
     groupSize: num(c.groupSize), behaviors: Array.isArray(c.behaviors) ? c.behaviors : [],
     evidence: Array.isArray(c.evidence) ? c.evidence : ['Seen'], composition: c.composition || null,
     weather: c.weatherConditions || '', temperature: num(c.temperature), notes: c.notes || '',
-    track: tr ? { animal: tr.identifiedAnimal || '', notes: tr.notes || '' } : null,
+    track: tr ? { animal: tr.identifiedAnimal || '', notes: tr.notes || '', lengthCm: num(tr.lengthCm), widthCm: num(tr.widthCm), strideCm: num(tr.strideCm) } : null,
     trackPhoto: (tr && typeof tr.image === 'string' && tr.image.length < 700000) ? tr.image : null,
     photos: fitPhotos(s, tr), recordedAt: s.timestamp || '', uploadedAt: serverTimestamp()
   };
