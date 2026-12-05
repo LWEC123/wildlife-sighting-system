@@ -12,6 +12,8 @@ A comprehensive digital tool for wildlife sighting data collection, designed spe
 6. **Full data validation** with error messaging for all required fields
 7. **Data preview** in both JSON and hierarchical YAML formats
 8. **Export functionality** to save records as CSV files
+9. **➕ New species**: students add an animal that is not on the list yet (group, family ending in -idae, common name, Latin name, own notes and source). It is saved in their own **📗 My species list** on the phone, can be chosen for sightings straight away (marked `addedByStudent` in the record for the mentor to check), and can be exported as CSV
+10. **Groups**: Mammals, Birds (Aves), Reptiles, Amphibians, Insects & Arthropods
 
 ## How Students Can Use This Tool
 
