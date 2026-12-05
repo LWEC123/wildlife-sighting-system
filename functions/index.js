@@ -212,6 +212,7 @@ const { onRequest } = require('firebase-functions/v2/https');
 const crypto = require('crypto');
 const { buildSummary, loadData, buildMonitorCsv, monitorCids, buildStaffLogCsv } = require('./daily');
 const { runWeekly, loadSightingsForDaily } = require('./weekly-run');
+const { loadQueueData, runMentorMail } = require('./signqueue-run');
 
 // Weekly wildlife sightings summaries (Wildlife Sighting App): every Monday 05:00, before the
 // daily summary email. Only weeks with sightings; never changes a summary a mentor has signed.
@@ -229,6 +230,7 @@ exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Joh
   const now = Date.now();
   const data = await loadData(db, now);
   try { data.field = await loadSightingsForDaily(db, now); } catch (e) { console.error('sightings for daily summary failed', e.message); }
+  try { data.queue = require('./signqueue').buildQueues(await loadQueueData(db), now); } catch (e) { console.error('sign queue for daily summary failed', e.message); }
   const s = buildSummary(data, now);
   const sheets = monitorCids(data.courses).map(cid => buildMonitorCsv(data, cid, now)).map(f => Object.assign({ dir: 'student-monitor/' + f.code + '/' }, f));
   try { sheets.push(Object.assign({ dir: 'staff-access-log/', code: 'staff access log' }, buildStaffLogCsv((await db.collection('staffviews').get()).docs.map(d => d.data()), data.courses, now))); }
@@ -373,6 +375,17 @@ async function sendAndLog(tr, r, kind, mail, extra) {
   const ref = await db.collection('contactlog').add(rec);
   return { id: ref.id, status: rec.status, error: rec.error };
 }
+// "To sign" emails to mentors (signqueue.js): weekdays 08:00. A mentor is emailed when a new
+// logbook entry or weekly summary of their students waits, and reminded every 3 days while
+// something has waited 3+ days. State per mentor in mentormail/<uid> (server only).
+exports.mentorSignReminders = onSchedule({ schedule: '0 8 * * 1-5', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 300, memory: '512MiB', retryCount: 0 }, async () => {
+  const tr = mailer(); if (!tr) { console.warn('no GMAIL_APP_PASSWORD, mentor emails not sent'); return; }
+  const r = await runMentorMail(db, Date.now(),
+    (to, m) => tr.sendMail({ from: COLLEGE_FROM, to, replyTo: NOTIFY_FROM, subject: m.subject, html: m.html, text: m.text }),
+    async uid => (await getAuth().getUser(uid)).email || '');
+  console.log('mentor sign emails', JSON.stringify(r));
+});
+
 exports.studentReminders = onSchedule({ schedule: '0 9 * * *', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 300, memory: '512MiB', retryCount: 0 }, async () => {
   const now = Date.now();
   const data = await reminderData(null);

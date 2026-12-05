@@ -156,7 +156,8 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
       <p class="note" id="wIntro"></p>
       <div id="wStaffBar" hidden class="filters" style="margin-top:8px;">
         <div><label for="wStudent">Student</label><select id="wStudent"><option value="">All students</option></select></div>
-        <div><label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" id="wOpen" style="width:auto;" checked> Only weeks still to sign</label></div>
+        <div><label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" id="wOpen" style="width:auto;" checked> Only weeks still to sign</label>
+          <label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" id="wMine" style="width:auto;" checked> Only my students</label></div>
       </div>
     </div>
     <div id="wList"></div>
@@ -696,6 +697,7 @@ R.onFilter = () => { renderMap(); renderTracks(); };
 if (R.me) R.render();
 </script>
 <script src="functions/weekly.js"></script>
+<script src="functions/signqueue.js"></script>
 <script type="module">
 // Mentor comments on sightings, students changing their own sightings, and weekly summaries
 import { doc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -802,6 +804,10 @@ function renderWeekly() {
     sel.value = cur;
     if (sel.value) list = list.filter(w => w.uid === sel.value);
     if ($('wOpen').checked) list = list.filter(w => !w.mentorSigned);
+    if ($('wMine').checked && window.LWECSignQueue) {
+      const Q = window.LWECSignQueue;
+      list = list.filter(w => Q.matchMentor((studentsInfo[w.uid] || {}).mentor, staffInfo) === R.me.uid);
+    }
   }
   list.sort((a, b) => b.weekStart.localeCompare(a.weekStart) || String(a.student).localeCompare(b.student));
   let h = '';
@@ -851,6 +857,16 @@ $('wList').addEventListener('click', async e => {
 });
 $('wStudent').addEventListener('input', renderWeekly);
 $('wOpen').addEventListener('change', renderWeekly);
+$('wMine').addEventListener('change', renderWeekly);
+let studentsInfo = {}, staffInfo = [];
+async function loadPeople() {
+  try {
+    const [st, mt] = await Promise.all([getDocs(query(collection(R.db, 'users'), where('role', '==', 'student'))), getDocs(query(collection(R.db, 'users'), where('role', '==', 'mentor')))]);
+    studentsInfo = {}; st.forEach(d => { studentsInfo[d.id] = d.data(); });
+    staffInfo = mt.docs.map(d => ({ uid: d.id, name: d.data().name || '' }));
+    if (!staffInfo.find(x => x.uid === R.me.uid)) staffInfo.push({ uid: R.me.uid, name: R.myName });
+  } catch (e) { $('wMine').checked = false; $('wMine').parentElement.hidden = true; }
+}
 
 async function loadNotes() {
   notes = {};
@@ -869,7 +885,7 @@ R.onSignedIn = async () => {
     : 'After every week in which you record sightings, a summary of that week is saved here and in your Portfolio of Evidence. Your mentor reads it, comments and signs it.';
   // wait for the sightings to be loaded by the main part of the page
   for (let i = 0; i < 60 && !R.loaded; i++) await new Promise(r => setTimeout(r, 250));
-  await Promise.all([loadNotes(), loadWeekly()]);
+  await Promise.all([loadNotes(), loadWeekly(), R.isStaff ? loadPeople() : null]);
   R.render();
 };
 const prevExtra = R.renderExtra;

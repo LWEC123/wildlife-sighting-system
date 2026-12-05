@@ -114,6 +114,22 @@ function buildSummary(data, now) {
   h.push('<p style="font-size:15px">Good morning Zeriah. Here is the portal for ' + fmtDay(now) + '.</p>');
   if (reminders.length) h.push('<h3 style="color:#a33;margin-bottom:2px">⏰ Reminder</h3>' + li(reminders));
 
+  // 0. Who must do what: one line per role/person (details further down and in the portal)
+  {
+    const d = [], age = t => t ? Math.floor((now - t) / DAY) : 0;
+    if (waiting.length) { const o = age(waiting[0].sub); d.push('<b>Assessor</b>: ' + waiting.length + ' test' + (waiting.length === 1 ? '' : 's') + ' to mark (oldest ' + o + ' day' + (o === 1 ? '' : 's') + ')' + (o >= 3 ? ' ⚠️' : '')); }
+    if (toReview.length) { const o = Math.max(...toReview.map(v => age(ms(v.at)))); d.push('<b>Assessor</b>: ' + toReview.length + ' evidence file' + (toReview.length === 1 ? '' : 's') + ' to accept or return (oldest ' + o + ' days)' + (o >= 3 ? ' ⚠️' : '')); }
+    const facOf = n => { const e = students.find(x => (x.name || x.email) === n); return (e && e.facilitator) || ''; };
+    const byF = {}; away.forEach(r => { const f = facOf(r.name) || 'no facilitator set'; byF[f] = (byF[f] || 0) + 1; });
+    Object.entries(byF).forEach(([f, n]) => d.push('<b>Facilitator ' + esc(f) + '</b>: ' + n + ' student' + (n === 1 ? '' : 's') + ' to phone ⚠️'));
+    if (data.queue) {
+      Object.values(data.queue.mentors).filter(m => m.items.length).forEach(m => d.push('<b>Field mentor ' + esc(m.name || '') + '</b>: ' + m.items.length + ' to sign (oldest ' + m.items[0].days + ' days)' + (m.items[0].days >= 3 ? ' ⚠️' : '')));
+      if (data.queue.unmatched.length) d.push('<b>You</b>: ' + data.queue.unmatched.length + ' field record' + (data.queue.unmatched.length === 1 ? '' : 's') + ' not linked to a mentor ⚠️');
+    }
+    h.push('<h3 style="margin-bottom:2px">👥 Who must do what</h3>' + (d.length ? li(d) : '<p style="margin-top:0">Nothing is waiting for anyone. ✔</p>')
+      + '<p style="margin-top:0;color:#666;font-size:12px">PoE forms to sign and moderation: portal › <a href="' + PORTAL + '">👥 Who must do what</a>.</p>');
+  }
+
   h.push('<h3 style="margin-bottom:2px">📝 To mark: ' + waiting.length + '</h3>');
   if (waiting.length) {
     h.push(li(waiting.slice(0, 15).map(w => esc(w.name) + ', ' + esc(w.code) + ' ' + esc(w.mod) + ' · handed in ' + agoText(w.sub, now) + ' · ' + esc(w.ai))
@@ -155,7 +171,21 @@ function buildSummary(data, now) {
       if (recent.length) h.push(li(Object.entries(per).map(([n, c]) => esc(n) + ': ' + c)));
       if (isMon && Object.keys(lw).length) h.push('<p style="margin:0 0 2px"><b>Last week</b> (each student\'s weekly summary is now on Field records and in the PoE):</p>'
         + li(Object.entries(lw).map(([n, v]) => esc(n) + ': ' + v.c + ' sighting' + (v.c === 1 ? '' : 's') + ', ' + v.sp.size + ' species')));
-      if (open) h.push('<p style="margin-top:0">' + open + ' weekly summar' + (open === 1 ? 'y waits' : 'ies wait') + ' for a mentor\'s comment and signature: <a href="https://lwec123.github.io/wildlife-sighting-system/LWECFieldRecords.html#weekly">Field records</a> › <b>Weekly</b>.</p>');
+      if (open && !data.queue) h.push('<p style="margin-top:0">' + open + ' weekly summar' + (open === 1 ? 'y waits' : 'ies wait') + ' for a mentor\'s comment and signature: <a href="https://lwec123.github.io/wildlife-sighting-system/LWECFieldRecords.html#weekly">Field records</a> › <b>Weekly</b>.</p>');
+    }
+  }
+
+  // 6. Waiting for a mentor's signature (signqueue.js buildQueues; missing = skipped)
+  const queue = data.queue;
+  if (queue && queue.all.length) {
+    const ent = queue.all.filter(i => i.type === 'entry').length, wk = queue.all.length - ent;
+    const oldest = queue.all[0].days;
+    h.push('<h3 style="margin-bottom:2px">✍️ Waiting for a mentor\'s signature: ' + queue.all.length + '</h3><p style="margin:0 0 2px">' + ent + ' Field Logbook entr' + (ent === 1 ? 'y' : 'ies') + ', ' + wk + ' weekly summar' + (wk === 1 ? 'y' : 'ies') + '; the oldest has waited ' + oldest + ' day' + (oldest === 1 ? '' : 's') + '. Each mentor is emailed about their own students.</p>');
+    const per = Object.values(queue.mentors).filter(m => m.items.length).map(m => esc(m.name || 'Mentor') + ': ' + m.items.length + (m.items[0].days >= 3 ? ' (oldest ' + m.items[0].days + ' days)' : '') + (m.email ? '' : ' · <b>no email address</b>'));
+    if (per.length) h.push(li(per));
+    if (queue.unmatched.length) {
+      const by = {}; queue.unmatched.forEach(i => { const k = i.student + ' (mentor typed: "' + (i.mentorText || 'none') + '")'; by[k] = (by[k] || 0) + 1; });
+      h.push('<p style="margin:0 0 2px"><b>Not linked to a mentor</b> (the student\'s mentor name matches no staff account: correct it on the student\'s profile, or sign these yourself):</p>' + li(Object.entries(by).map(([k, n]) => esc(k) + ': ' + n)));
     }
   }
 
@@ -168,7 +198,7 @@ function buildSummary(data, now) {
     + (away.length ? ' · ' + away.length + ' to phone' : '') + (reminders.length ? ' · reminder' : '');
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:640px">' + h.join('') + '</div>';
   const text = html.replace(/<li>/g, '\n- ').replace(/<\/(p|h3|ul)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
-  return { subject, html, text, counts: { waiting: waiting.length, newEvidence: newEv.length, toReview: toReview.length, active: activeToday.length, quiet: quiet.length, students: rows.length, mailed: mailed.length, away: away.length, sightings: fieldCount } };
+  return { subject, html, text, counts: { waiting: waiting.length, newEvidence: newEv.length, toReview: toReview.length, active: activeToday.length, quiet: quiet.length, students: rows.length, mailed: mailed.length, away: away.length, sightings: fieldCount, toSign: queue ? queue.all.length : 0 } };
 }
 
 // Reads everything the summary needs. Read-only: only .get() calls.
@@ -188,7 +218,7 @@ async function loadData(db, now) {
   const res = {};
   results.forEach(d => { const r = d.data(); res[d.id] = { passed: r.passed || {}, marks: Object.fromEntries(Object.entries(r.marks || {}).map(([m, v]) => [m, { at: v && v.at }])) }; });
   return {
-    enrol: list(enrol).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, paused: e.paused || {}, at: e.at })),
+    enrol: list(enrol).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, paused: e.paused || {}, at: e.at, facilitator: e.facilitator || '' })),
     log: list(contactlog).map(l => ({ uid: l.uid, kind: l.kind, step: l.step, at: l.at, back: l.back, status: l.status, by: l.by })),
     progress: Object.fromEntries(progress.map(d => { const p = d.data(); return [d.id, { lastSeen: p.lastSeen, totalSec: p.totalSec, current: p.current ? { mid: p.current.mid, item: p.current.item, at: p.current.at } : null, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([m, v]) => [m, { submittedAt: v && v.submittedAt, opened: Object.fromEntries(Object.keys((v && v.opened) || {}).map(k => [k, 1])) }])) }]; })),
     results: res, premarks: pre,
