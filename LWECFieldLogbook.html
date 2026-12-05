@@ -1145,7 +1145,10 @@ window.importSighting = id=>{
   document.querySelectorAll('#kindPick button').forEach(x=>x.classList.toggle('active', x.dataset.kind==='enc'));
   $('formDay').hidden=true; $('formWalk').hidden=true; $('formEnc').hidden=false;
   const tax=s.taxonomy||{}, tem=s.temporal||{}, spa=s.spatial||{}, ctx=s.contextual||{};
-  $('enc_cat').value = 'General sighting / other wildlife';
+  const DGC=[[/elephant/i,'Elephant'],[/rhino/i,'Rhino'],[/\blion\b/i,'Lion'],[/leopard/i,'Leopard'],[/buffalo/i,'Buffalo'],[/hippo/i,'Hippo']].find(x=>x[0].test(tax.species||''));
+  $('enc_cat').value = DGC ? DGC[1] : 'General sighting / other wildlife';
+  if($('enc_cat').value==='') $('enc_cat').value = 'General sighting / other wildlife';
+  const SENS=/rhino|renoster|pangolin|ietermagog|ceratotherium|diceros|smutsia/i.test((tax.species||'')+' '+(tax.scientificName||''));
   $('enc_date').value = tem.date||todayISO();
   $('enc_time').value = tem.time||'';
   $('enc_species').value = (tax.species||'') + (ctx.groupSize>1?(' — group of '+ctx.groupSize):'');
@@ -1155,13 +1158,16 @@ window.importSighting = id=>{
   if(tax.scientificName) bits.push(tax.scientificName);
   if(spa.habitatZone) bits.push('Habitat: '+spa.habitatZone);
   if(ctx.weatherConditions) bits.push('Weather: '+ctx.weatherConditions+((ctx.temperature!=null&&ctx.temperature!=='')?(', '+ctx.temperature+'°C'):''));
+  if(Array.isArray(ctx.evidence) && ctx.evidence.length && ctx.evidence.join()!=='Seen') bits.push('Recorded by: '+ctx.evidence.join(', '));
+  if(ctx.composition){ const k=ctx.composition; bits.push([k.male!=null?k.male+' male':'',k.female!=null?k.female+' female':'',k.young!=null?k.young+' young':''].filter(Boolean).join(', ')); }
   if(spa.locationNotes) bits.push(spa.locationNotes);
   if(ctx.notes) bits.push(ctx.notes);
+  if(SENS) bits.push('GPS blurred to about 10 km to protect this species');
   bits.push('Imported from Field Notebook'+(s.sightingId?(' '+s.sightingId):''));
   $('enc_notes').value = bits.join('. ');
   const c=spa.coordinates||{};
   if(typeof c.latitude==='number' && isFinite(c.latitude) && typeof c.longitude==='number' && isFinite(c.longitude)){
-    gpsTemp.enc = {lat:+c.latitude.toFixed(5), lng:+c.longitude.toFixed(5)};
+    gpsTemp.enc = SENS ? {lat:Math.round(c.latitude*10)/10, lng:Math.round(c.longitude*10)/10} : {lat:+c.latitude.toFixed(5), lng:+c.longitude.toFixed(5)};
     $('enc_gps').textContent='📍 '+gpsTemp.enc.lat+', '+gpsTemp.enc.lng+' (from the notebook — pinned at the sighting)';
   }
   try{ const d=importedIds(); if(d.indexOf(id)<0){ d.push(id); localStorage.setItem('lwec_importedSightings', JSON.stringify(d)); } }catch(e){}

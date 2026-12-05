@@ -10,10 +10,12 @@ A comprehensive digital tool for wildlife sighting data collection, designed spe
 4. **Spatial referencing** with GPS coordinates (including "Get Current Location" button), habitat zone selection, and distance measurement
 5. **Contextual factors** including group size, observed behaviors (multiple selection), and weather conditions
 6. **Full data validation** with error messaging for all required fields
-7. **Data preview** in both JSON and hierarchical YAML formats
+7. **How it was recorded** (seen, heard, tracks, dung, nest/burrow, feeding signs), males/females/young, and bird behaviours
 8. **Export functionality** to save records as CSV files
 9. **➕ New species**: students add an animal that is not on the list yet (group, family ending in -idae, common name, Latin name, own notes and source). It is saved in their own **📗 My species list** on the phone, can be chosen for sightings straight away (marked `addedByStudent` in the record for the mentor to check), and can be exported as CSV
 10. **Groups**: Mammals, Birds (Aves), Reptiles, Amphibians, Insects & Arthropods
+11. **Tracks and signs guide** (46 Limpopo animals, with dung and other signs), track length/width/stride, and a track photo
+12. **Field records** (`LWECFieldRecords.html`, portal login): sightings, 🏆 life list with LWEC course targets and Big Five, 🗺️ map, 📅 weekly summaries signed by a mentor (also in the PoE PDF), 🐾 real track photos, mentor comments, and students can correct their own sightings. Rhino and pangolin GPS is shown exactly to course staff only, blurred to about 10 km for students, in CSV exports and logbook entries. See `docs/weekly-sightings.md`.
 
 ## How Students Can Use This Tool
 

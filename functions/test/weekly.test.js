@@ -28,7 +28,7 @@ assert.strictEqual(b.groups.Birds, 1); assert.strictEqual(b.tracks, 1); assert.s
 assert.strictEqual(b.weekEnd, '2026-12-06');
 assert.ok(!W.buildWeeks(list, {}, '2026-12-06').find(w => w.weekStart === '2026-11-30'), 'week not finished until Sunday is over');
 assert.ok(W.changed(a, Object.assign({}, a, { count: 4 })) && !W.changed(a, Object.assign({}, a)));
-assert.ok(W.line(a).startsWith('3 sightings on 2 days, 2 species (3 mammals), 2 new on the life list, 1 dangerous-game, 1 sent to the logbook (1 signed)'), W.line(a));
+assert.ok(W.line(a).startsWith('3 sightings on 2 days, 2 species (3 mammals), 2 new on the life list, 1 dangerous-game encounter, 1 sent to the logbook (1 signed)'), W.line(a));
 assert.strictEqual(W.title(b), '30 Nov 2026 – 6 Dec 2026');
 
 // daily email section

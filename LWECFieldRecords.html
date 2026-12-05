@@ -120,7 +120,7 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
     <div class="tiles" id="tiles"></div>
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-        <h3 id="sCount">Sightings</h3>
+        <div><h3 id="sCount" style="margin:0;">Sightings</h3><div class="note" id="sinceNote" hidden></div></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn small" id="sendSelBtn" hidden disabled>📒 Send selected to my Field Logbook</button><button class="btn small secondary" id="csvBtn">⬇️ Export (CSV for Excel)</button></div>
       </div>
       <p class="note" id="sendHint" hidden style="margin-bottom:8px;">Tick the sightings that belong in your official <a href="LWECFieldLogbook.html">Field Logbook</a> (Portfolio of Evidence) and send them. Your mentor then checks and signs them there.</p>
@@ -251,7 +251,11 @@ R.showTab = showTab;
 /* ---------- load ---------- */
 async function load() {
   const me = R.me;
-  const sq = R.isStaff ? collection(db, 'sightings') : query(collection(db, 'sightings'), where('uid', '==', me.uid));
+  // Staff: the last 120 days by default (sightings carry photos, so loading years of them is slow);
+  // "Load all" loads everything.
+  if (R.isStaff && R.since === undefined) R.since = new Date(Date.now() - 120 * 86400000).toISOString().slice(0, 10);
+  const sq = R.isStaff ? (R.since ? query(collection(db, 'sightings'), where('date', '>=', R.since)) : collection(db, 'sightings'))
+    : query(collection(db, 'sightings'), where('uid', '==', me.uid));
   const pq = R.isStaff ? collection(db, 'species') : query(collection(db, 'species'), where('uid', '==', me.uid));
   const [ss, ps] = await Promise.all([getDocs(sq), getDocs(pq).catch(() => ({ docs: [] }))]);
   R.sightings = ss.docs.map(d => Object.assign({ _id: d.id }, d.data()));
@@ -329,11 +333,18 @@ function sightingRow(s) {
 }
 function renderSightings() {
   const list = filtered();
+  $('sinceNote').hidden = !(R.isStaff && R.since);
+  if (R.isStaff && R.since) $('sinceNote').innerHTML = 'Showing sightings from ' + esc(R.since) + ' (last 120 days), also on the Life list, Map and Tracks tabs. <a href="#" id="loadAll">Load all</a>';
   renderTiles(list);
   $('sCount').textContent = list.length + ' sighting' + (list.length === 1 ? '' : 's');
   $('sList').innerHTML = list.length ? list.map(sightingRow).join('')
     : '<div class="empty">' + (R.sightings.length ? 'No sightings match these filters.' : (R.isStaff ? 'No student has sent sightings yet.' : 'No sightings yet. Open the Wildlife Sighting App, sign in at the top, and record a sighting.')) + '</div>';
 }
+$('sinceNote').addEventListener('click', async e => {
+  if (e.target.id !== 'loadAll') return;
+  e.preventDefault(); R.since = null; e.target.textContent = 'Loading…';
+  try { await R.reload(); } catch (er) { toast('Could not load: ' + (er.code || er.message)); }
+});
 $('sList').addEventListener('click', e => {
   if (e.target.closest('button, a, input, label')) return;
   const top = e.target.closest('.top'); if (!top) return;

@@ -70,11 +70,12 @@
   function title(w) { return fmt(w.weekStart) + ' – ' + fmt(w.weekEnd); }
   // One plain-language line, e.g. for the PoE and emails
   function line(w) {
-    const g = GROUPS.filter(x => w.groups && w.groups[x]).map(x => w.groups[x] + ' ' + (x === 'Insects & Arthropods' ? 'insects/arthropods' : x.toLowerCase())).join(', ');
+    const ONE = { 'Mammals': 'mammal', 'Birds': 'bird', 'Reptiles': 'reptile', 'Amphibians': 'amphibian', 'Insects & Arthropods': 'insect/arthropod' };
+    const g = GROUPS.filter(x => w.groups && w.groups[x]).map(x => w.groups[x] + ' ' + ONE[x] + (w.groups[x] === 1 ? '' : 's')).join(', ');
     return w.count + ' sighting' + (w.count === 1 ? '' : 's') + ' on ' + (w.days || []).length + ' day' + ((w.days || []).length === 1 ? '' : 's')
       + ', ' + w.species + ' species' + (g ? ' (' + g + ')' : '')
       + (w.newLife && w.newLife.length ? ', ' + w.newLife.length + ' new on the life list' : '')
-      + (w.dg && w.dg.length ? ', ' + w.dg.length + ' dangerous-game' : '')
+      + (w.dg && w.dg.length ? ', ' + w.dg.length + ' dangerous-game encounter' + (w.dg.length === 1 ? '' : 's') : '')
       + (w.logged ? ', ' + w.logged + ' sent to the logbook (' + w.logSigned + ' signed)' : '');
   }
   return { GROUPS, monday, addDays, todaySA, buildWeeks, changed, title, line, fmt };

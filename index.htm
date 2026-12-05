@@ -852,7 +852,8 @@ const animalTracksData = {
                 const i = +$(this).attr('data-delidx');
                 const list = JSON.parse(localStorage.getItem('wildlifeSightings') || '[]');
                 const sp = (list[i] && list[i].taxonomy && list[i].taxonomy.species) || 'this sighting';
-                if (!confirm('Delete ' + sp + ' from this phone? If it was wrong, delete it and record it again.')) return;
+                if (!confirm('Delete ' + sp + (list[i] && list[i].cloudUid ? ' from this phone AND from your Learning Portal (Field records, weekly summary)?' : ' from this phone?')
+                    + ' If it was wrong, delete it and record it again.' + (list[i] && list[i].cloudUid ? ' A copy already sent to your Field Logbook stays there.' : ''))) return;
                 const gone = list.splice(i, 1)[0];
                 localStorage.setItem('wildlifeSightings', JSON.stringify(list));
                 if (gone && gone.cloudUid && window.LWECCloud) window.LWECCloud.removeSighting(gone);
