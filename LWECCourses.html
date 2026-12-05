@@ -529,12 +529,18 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div id="frSum"><p class="note">Loading…</p></div>
     <div class="row" style="margin-top:10px;">
       <div><label>Course</label><select id="frCourse" onchange="renderFree()"></select></div>
-      <div><label>Show</label><select id="frShow" onchange="renderFree()"><option value="all">All students</option><option value="cert">Certificates issued</option><option value="busy">Still busy</option></select></div>
+      <div><label>Show</label><select id="frShow" onchange="renderFree()"><option value="all">All students</option><option value="cert">Certificates issued</option><option value="busy">Still busy</option><option value="stuck">⚠️ Stuck near the end (80-99%, quiet 14+ days)</option></select></div>
+      <div><label>Country</label><select id="frCountry" onchange="renderFree()"><option value="all">All countries</option></select></div>
       <div><label>Search name or email</label><input id="frFind" oninput="renderFree()" placeholder="Type to search"></div>
     </div>
     <div class="btnrow" style="margin-top:8px;"><button class="btn small" onclick="freeCsv()">⬇️ Download as spreadsheet (CSV)</button><span class="sm" id="frNote"></span></div>
   </div>
-  <div class="card"><div class="tablewrap" id="frTable"></div></div>
+  <div id="frTable"></div>
+  <div class="card">
+    <h2>🌍 Interest by country</h2>
+    <p class="note">How many students each course has from each country. <b>Chosen</b> = the student picked the country on the website. <i>Estimated</i> (in italics) = guessed from a phone number or an email address ending such as <i>.de</i> or <i>.co.za</i>; Gmail and similar addresses cannot be placed, so they show as <b>Unknown</b>. New sign-ups must now choose their country, and students who signed up earlier are asked once when they next sign in.</p>
+    <div class="tablewrap" id="frCountries"></div>
+  </div>
 </section>
 <!-- ================= STAFF: STAFF RESOURCES ================= -->
 <section id="tab-staffres" hidden>
@@ -3023,14 +3029,18 @@ function renderStaffLog(){
 /* =========================================================
    STAFF: FREE COURSES (Tutor LMS on the college website, via the freeCourses Cloud Function)
    ========================================================= */
-const FR={data:null, loading:false, err:''};
+const FR={data:null, loading:false, err:'', open:{}}; window.FR=FR;
 const frDate=t=>t? new Date(t*1000).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}) : '';
+const FR_STUCK_DAYS=14;
+const frStuck=st=>!st.completed && st.progress>=80 && st.progress<100 && (Date.now()/1000-(st.lastActive||st.enrolled||0))>FR_STUCK_DAYS*86400;
+const frCountry=st=>st.country? st.countryName : 'Unknown';
 function frRows(){
   if(!FR.data) return [];
-  const cid=($('frCourse')||{}).value||'all', show=($('frShow')||{}).value||'all', f=(($('frFind')||{}).value||'').trim().toLowerCase();
+  const cid=($('frCourse')||{}).value||'all', show=($('frShow')||{}).value||'all', cty=($('frCountry')||{}).value||'all', f=(($('frFind')||{}).value||'').trim().toLowerCase();
   const rows=[];
   FR.data.courses.forEach(c=>{ if(cid!=='all' && String(c.id)!==cid) return;
-    (c.students||[]).forEach(st=>{ if(show==='cert' && !st.certificate) return; if(show==='busy' && st.completed) return;
+    (c.students||[]).forEach(st=>{ if(show==='cert' && !st.certificate) return; if(show==='busy' && st.completed) return; if(show==='stuck' && !frStuck(st)) return;
+      if(cty!=='all' && frCountry(st)!==cty) return;
       if(f && !((st.name||'')+' '+(st.email||'')).toLowerCase().includes(f)) return; rows.push({c, st}); }); });
   rows.sort((a,b)=>(b.st.enrolled||0)-(a.st.enrolled||0));
   return rows;
@@ -3041,32 +3051,57 @@ window.loadFree = async force=>{
   try{ const r=await httpsCallable(fns,'freeCourses',{timeout:60000})({}); FR.data=r.data; }
   catch(e){ console.warn('freeCourses',e); FR.err=(e.code==='functions/not-found'||e.code==='not-found')? 'The Free courses link to the website is not switched on yet. Tell Claude in the project chat.' : 'Could not read the college website: '+(e.message||e.code)+'. Click Refresh to try again.'; }
   FR.loading=false;
-  const sel=$('frCourse'), keep=sel.value||'all';
-  if(FR.data){ sel.innerHTML='<option value="all">All free courses</option>'+FR.data.courses.map(c=>'<option value="'+c.id+'">'+esc(c.title)+(c.status!=='publish'?' (not published)':'')+'</option>').join(''); sel.value=[...sel.options].some(o=>o.value===keep)? keep : 'all'; }
+  const sel=$('frCourse'), keep=sel.value||'all', csel=$('frCountry'), ckeep=csel.value||'all';
+  if(FR.data){
+    sel.innerHTML='<option value="all">All free courses</option>'+FR.data.courses.map(c=>'<option value="'+c.id+'">'+esc(c.title)+(c.status!=='publish'?' (not published)':'')+'</option>').join(''); sel.value=[...sel.options].some(o=>o.value===keep)? keep : 'all';
+    const names=[...new Set(FR.data.courses.flatMap(c=>(c.students||[]).map(frCountry)))].sort((a,b)=>a==='Unknown'?1:b==='Unknown'?-1:a.localeCompare(b));
+    csel.innerHTML='<option value="all">All countries</option>'+names.map(n=>'<option>'+esc(n)+'</option>').join(''); csel.value=names.includes(ckeep)? ckeep : 'all';
+  }
   renderFree();
 };
+function frStudentRow(st){
+  const stuck=frStuck(st), days=st.lastActive? Math.floor((Date.now()/1000-st.lastActive)/86400) : null;
+  return '<tr'+(stuck?' style="background:#fff4d6;"':'')+'><td><b>'+esc(st.name)+'</b><br><span class="sm">'+esc(st.email)+(st.phone?' · '+esc(st.phone):'')+(st.emailConfirmed===false?' · ⚠️ email not confirmed':'')+'</span></td>'
+    +'<td>'+(st.country? (st.countrySource==='form'? esc(st.countryName) : '<i title="Estimated from the '+(st.countrySource==='phone'?'phone number':'email address')+'">'+esc(st.countryName)+' (estimated)</i>') : '<span class="sm">Unknown</span>')+'</td>'
+    +'<td style="white-space:nowrap;">'+frDate(st.enrolled)+(st.status!=='approved'?'<br><span class="pill">'+esc(st.status)+'</span>':'')+'</td>'
+    +'<td style="min-width:120px;">'+(st.progress==null?'':st.progress+'%<div style="background:var(--sand);border-radius:6px;height:6px;margin-top:3px;"><div style="background:var(--green);height:6px;border-radius:6px;width:'+Math.max(0,Math.min(100,st.progress))+'%;"></div></div>')
+      +(stuck?'<span class="pill bad" title="80-99% done but nothing new for '+days+' days">⚠️ Stuck '+days+' days: send a nudge</span>':(!st.completed&&days!=null?'<span class="sm">last active '+(days===0?'today':days+' day'+(days===1?'':'s')+' ago')+'</span>':''))+'</td>'
+    +'<td style="white-space:nowrap;">'+(st.completed?'✔ '+frDate(st.completed):'<span class="sm">not yet</span>')+'</td>'
+    +'<td>'+(st.certificate?'<a href="'+esc(st.certificate.url)+'" target="_blank" rel="noopener">🎓 Open certificate</a><br><span class="sm">'+esc(st.certificate.id)+'</span>':'<span class="sm">'+(st.completed?'no certificate':'')+'</span>')+'</td></tr>';
+}
 window.renderFree = ()=>{
-  if(FR.err){ $('frSum').innerHTML='<div class="callout">⚠️ '+esc(FR.err)+'</div>'; $('frTable').innerHTML=''; return; }
+  if(FR.err){ $('frSum').innerHTML='<div class="callout">⚠️ '+esc(FR.err)+'</div>'; $('frTable').innerHTML=''; $('frCountries').innerHTML=''; return; }
   if(!FR.data) return;
   const cs=FR.data.courses, tot=k=>cs.reduce((n,c)=>n+(c.students||[]).filter(k).length,0);
-  $('frSum').innerHTML='<div class="tablewrap"><table class="t"><tr><th>Course</th><th>Students</th><th>Still busy</th><th>Finished</th><th>Certificates issued</th></tr>'
-    +cs.map(c=>{ const S=c.students||[]; return '<tr><td><a href="'+esc(c.link)+'" target="_blank" rel="noopener">'+esc(c.title)+'</a>'+(c.status!=='publish'?' <span class="pill">not published</span>':'')+'</td><td>'+S.length+'</td><td>'+S.filter(x=>!x.completed).length+'</td><td>'+S.filter(x=>x.completed).length+'</td><td>'+(c.certificate? S.filter(x=>x.certificate).length : '<span class="sm">no certificate</span>')+'</td></tr>'; }).join('')
-    +'<tr><th>Total</th><th>'+tot(()=>true)+'</th><th>'+tot(x=>!x.completed)+'</th><th>'+tot(x=>x.completed)+'</th><th>'+tot(x=>x.certificate)+'</th></tr></table></div>'
-    +'<p class="sm">Read from the website '+new Date((FR.data.at||0)*1000).toLocaleString('en-ZA')+'. A student counts once per course.</p>';
+  $('frSum').innerHTML='<div class="tablewrap"><table class="t"><tr><th>Course</th><th>Students</th><th>Still busy</th><th>⚠️ Stuck near the end</th><th>Finished</th><th>Certificates issued</th></tr>'
+    +cs.map(c=>{ const S=c.students||[]; return '<tr><td><a href="'+esc(c.link)+'" target="_blank" rel="noopener">'+esc(c.title)+'</a>'+(c.status!=='publish'?' <span class="pill">not published</span>':'')+'</td><td>'+S.length+'</td><td>'+S.filter(x=>!x.completed).length+'</td><td>'+(S.filter(frStuck).length||'')+'</td><td>'+S.filter(x=>x.completed).length+'</td><td>'+(c.certificate? S.filter(x=>x.certificate).length : '<span class="sm">no certificate</span>')+'</td></tr>'; }).join('')
+    +'<tr><th>Total</th><th>'+tot(()=>true)+'</th><th>'+tot(x=>!x.completed)+'</th><th>'+tot(frStuck)+'</th><th>'+tot(x=>x.completed)+'</th><th>'+tot(x=>x.certificate)+'</th></tr></table></div>'
+    +'<p class="sm">Read from the website '+new Date((FR.data.at||0)*1000).toLocaleString('en-ZA')+'. A student counts once per course. <b>Stuck near the end</b> = 80-99% done and nothing new for more than '+FR_STUCK_DAYS+' days: a short reminder email often gets them over the line.</p>';
   const rows=frRows();
-  $('frNote').textContent=rows.length+' row'+(rows.length===1?'':'s')+' shown.';
-  $('frTable').innerHTML= rows.length? '<table class="t"><tr><th>Student</th><th>Course</th><th>Enrolled</th><th>Progress</th><th>Finished</th><th>Certificate</th></tr>'
-    +rows.map(({c,st})=>'<tr><td><b>'+esc(st.name)+'</b><br><span class="sm">'+esc(st.email)+(st.phone?' · '+esc(st.phone):'')+(st.emailConfirmed===false?' · ⚠️ email not confirmed':'')+'</span></td><td>'+esc(c.title)+'</td><td style="white-space:nowrap;">'+frDate(st.enrolled)+(st.status!=='approved'?'<br><span class="pill">'+esc(st.status)+'</span>':'')+'</td>'
-      +'<td style="min-width:110px;">'+(st.progress==null?'':st.progress+'%<div style="background:var(--sand);border-radius:6px;height:6px;margin-top:3px;"><div style="background:var(--green);height:6px;border-radius:6px;width:'+Math.max(0,Math.min(100,st.progress))+'%;"></div></div>')+'</td>'
-      +'<td style="white-space:nowrap;">'+(st.completed?'✔ '+frDate(st.completed):'<span class="sm">not yet</span>')+'</td>'
-      +'<td>'+(st.certificate?'<a href="'+esc(st.certificate.url)+'" target="_blank" rel="noopener">🎓 Open certificate</a><br><span class="sm">'+esc(st.certificate.id)+'</span>':'<span class="sm">'+(st.completed?'no certificate':'')+'</span>')+'</td></tr>').join('')+'</table>'
-    : '<p class="sm">No students match.</p>';
+  $('frNote').textContent=rows.length+' student'+(rows.length===1?'':'s')+' shown.';
+  const open=FR.open||(FR.open={});
+  $('frTable').innerHTML= rows.length? cs.map(c=>{ const R=rows.filter(r=>r.c===c); if(!R.length) return '';
+      const S=R.map(r=>r.st), k=String(c.id), isOpen=open[k]!==undefined? open[k] : cs.filter(x=>rows.some(r=>r.c===x)).length===1;
+      return '<details class="card" data-cid="'+k+'"'+(isOpen?' open':'')+' ontoggle="FR.open[this.dataset.cid]=this.open"><summary style="cursor:pointer;font-weight:700;font-size:1.05rem;">'+esc(c.title)
+        +' <span class="sm" style="font-weight:400;">· '+S.length+' student'+(S.length===1?'':'s')+' · '+S.filter(x=>!x.completed).length+' busy'+(S.filter(frStuck).length?' · <b style="color:#a15c00;">'+S.filter(frStuck).length+' stuck</b>':'')+' · '+S.filter(x=>x.completed).length+' finished · '+S.filter(x=>x.certificate).length+' certificate'+(S.filter(x=>x.certificate).length===1?'':'s')+'</span></summary>'
+        +'<div class="tablewrap" style="margin-top:8px;"><table class="t"><tr><th>Student</th><th>Country</th><th>Enrolled</th><th>Progress</th><th>Finished</th><th>Certificate</th></tr>'+S.map(frStudentRow).join('')+'</table></div></details>';
+    }).join('') : '<div class="card"><p class="sm">No students match.</p></div>';
+  // Interest by country: every student of every course (filters above do not apply).
+  const all=cs.filter(c=>(c.students||[]).length), cnt={};
+  all.forEach(c=>(c.students||[]).forEach(st=>{ const n=frCountry(st); cnt[n]=cnt[n]||{t:0,est:0}; cnt[n][c.id]=(cnt[n][c.id]||0)+1; cnt[n].t++; if(st.country&&st.countrySource!=='form') cnt[n].est++; }));
+  const names=Object.keys(cnt).sort((a,b)=>a==='Unknown'?1:b==='Unknown'?-1:cnt[b].t-cnt[a].t||a.localeCompare(b));
+  const grand=names.reduce((n,x)=>n+cnt[x].t,0), max=Math.max(1,...names.filter(n=>n!=='Unknown').map(n=>cnt[n].t));
+  $('frCountries').innerHTML= names.length? '<table class="t"><tr><th>Country</th>'+all.map(c=>'<th title="'+esc(c.title)+'">'+esc(c.title.split(':')[0])+'</th>').join('')+'<th>Total</th><th style="min-width:140px;">Share</th></tr>'
+    +names.map(n=>'<tr><td>'+(n==='Unknown'?'<span class="sm">Unknown</span>':esc(n)+(cnt[n].est===cnt[n].t?' <i class="sm">(estimated)</i>':cnt[n].est?' <i class="sm">('+cnt[n].est+' estimated)</i>':''))+'</td>'+all.map(c=>'<td>'+(cnt[n][c.id]||'')+'</td>').join('')+'<td><b>'+cnt[n].t+'</b></td>'
+      +'<td>'+(n==='Unknown'?'':'<div style="background:var(--sand);border-radius:6px;height:8px;"><div style="background:var(--green);height:8px;border-radius:6px;width:'+Math.round(cnt[n].t/max*100)+'%;"></div></div>')+'<span class="sm">'+Math.round(cnt[n].t/grand*100)+'%</span></td></tr>').join('')
+    +'<tr><th>Total</th>'+all.map(c=>'<th>'+(c.students||[]).length+'</th>').join('')+'<th>'+grand+'</th><th></th></tr></table>'
+    : '<p class="sm">No students yet.</p>';
 };
 window.freeCsv = ()=>{
   if(!FR.data){ toast('Still loading.'); return; }
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"', d=t=>t? new Date(t*1000).toISOString().slice(0,10) : '';
-  const lines=[['Course','Student','Email','Phone','Email confirmed','Enrolled','Enrolment status','Progress %','Finished','Certificate issued','Certificate ID','Certificate link'].map(q).join(',')]
-    .concat(frRows().map(({c,st})=>[c.title, st.name, st.email, st.phone, st.emailConfirmed===false?'No':'Yes', d(st.enrolled), st.status, st.progress, d(st.completed), st.certificate?'Yes':'No', st.certificate?st.certificate.id:'', st.certificate?st.certificate.url:''].map(q).join(',')));
+  const lines=[['Course','Student','Email','Phone','Country','Country source','Email confirmed','Enrolled','Enrolment status','Progress %','Last active','Stuck near the end','Finished','Certificate issued','Certificate ID','Certificate link'].map(q).join(',')]
+    .concat(frRows().map(({c,st})=>[c.title, st.name, st.email, st.phone, frCountry(st), st.country?(st.countrySource==='form'?'Chosen by student':'Estimated from '+(st.countrySource==='phone'?'phone':'email')):'', st.emailConfirmed===false?'No':'Yes', d(st.enrolled), st.status, st.progress, d(st.lastActive), frStuck(st)?'Yes':'', d(st.completed), st.certificate?'Yes':'No', st.certificate?st.certificate.id:'', st.certificate?st.certificate.url:''].map(q).join(',')));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'})); a.download='LWEC free courses students and certificates '+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 window.staffLogCsv = ()=>{
