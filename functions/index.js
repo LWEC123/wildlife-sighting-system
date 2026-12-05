@@ -211,6 +211,14 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { onRequest } = require('firebase-functions/v2/https');
 const crypto = require('crypto');
 const { buildSummary, loadData, buildMonitorCsv, monitorCids, buildStaffLogCsv } = require('./daily');
+const { runWeekly, loadSightingsForDaily } = require('./weekly-run');
+
+// Weekly wildlife sightings summaries (Wildlife Sighting App): every Monday 05:00, before the
+// daily summary email. Only weeks with sightings; never changes a summary a mentor has signed.
+exports.weeklySightings = onSchedule({ schedule: '0 5 * * 1', timeZone: 'Africa/Johannesburg', region: 'europe-west1', timeoutSeconds: 300, memory: '512MiB', retryCount: 1 }, async () => {
+  const r = await runWeekly(db, Date.now());
+  console.log('weekly sightings', JSON.stringify(r));
+});
 const { runHealth, healthHtml } = require('./health');
 const { makeWp } = require('./wpclient');
 const REPORTS = 'reports/';
@@ -220,6 +228,7 @@ const REPORT_NAME = /^(student-monitor\/US\d+\/LWEC-student-monitor-US\d+|staff-
 exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 120, memory: '512MiB', retryCount: 1 }, async () => {
   const now = Date.now();
   const data = await loadData(db, now);
+  try { data.field = await loadSightingsForDaily(db, now); } catch (e) { console.error('sightings for daily summary failed', e.message); }
   const s = buildSummary(data, now);
   const sheets = monitorCids(data.courses).map(cid => buildMonitorCsv(data, cid, now)).map(f => Object.assign({ dir: 'student-monitor/' + f.code + '/' }, f));
   try { sheets.push(Object.assign({ dir: 'staff-access-log/', code: 'staff access log' }, buildStaffLogCsv((await db.collection('staffviews').get()).docs.map(d => d.data()), data.courses, now))); }

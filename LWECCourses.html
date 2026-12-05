@@ -3213,6 +3213,20 @@ function prSupport(e){
       : '<p class="prnote">No reminders or support contact were needed.</p>');
 }
 
+/* ---------- Field records: weekly wildlife sightings summaries (functions/weekly.js, 5 Dec 2026) ---------- */
+function prWeekly(wk){
+  const G=['Mammals','Birds','Reptiles','Amphibians','Insects & Arthropods'];
+  const day=d=>{ const t=new Date(d+'T00:00:00Z'); return t.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][t.getUTCMonth()]+' '+t.getUTCFullYear(); };
+  wk.sort((a,b)=>String(a.weekStart).localeCompare(String(b.weekStart)));
+  return '<p style="font-size:9.5pt;">One summary for every week in which the learner recorded wildlife sightings in the LWEC Wildlife Sighting App (GPS, date and time recorded by the phone). Each week is read, commented on and signed by a mentor on Field records. Full details of every sighting are on Field records and can be exported for the assessor.</p>'
+    +'<table class="pr"><tr><th>Week</th><th>Sightings</th><th>Species</th><th>Groups</th><th>New on life list</th><th>Dangerous game</th><th>Logbook</th><th>Mentor</th></tr>'
+    +wk.map(w=>'<tr><td>'+esc(day(w.weekStart))+' – '+esc(day(w.weekEnd))+'</td><td>'+(w.count||0)+' on '+((w.days||[]).length)+' day'+((w.days||[]).length===1?'':'s')+'</td><td>'+(w.species||0)+'</td>'
+      +'<td>'+G.filter(g=>w.groups&&w.groups[g]).map(g=>esc(g)+' '+w.groups[g]).join('<br>')+'</td><td>'+esc((w.newLife||[]).join(', '))+'</td>'
+      +'<td>'+esc((w.dg||[]).map(d=>d.species+' ('+d.date+')').join(', '))+'</td><td>'+(w.logged? w.logged+' sent, '+(w.logSigned||0)+' signed':'')+'</td>'
+      +'<td>'+(w.mentorSigned? 'Signed by '+esc(w.mentorSigned.name)+', '+fmtD(w.mentorSigned.at) : 'Not signed yet')+(w.mentorNote?'<br><i>'+esc(w.mentorNote)+'</i>':'')+'</td></tr>').join('')+'</table>'
+    +'<p style="font-size:9pt;">Total: '+wk.reduce((a,w)=>a+(w.count||0),0)+' sightings in '+wk.length+' week'+(wk.length===1?'':'s')+'.</p>';
+}
+
 /* ---------- staff: upload earlier work into a student's evidence file ---------- */
 function renderStaffUpload(e){
   const b=$('stuUpload');
@@ -5730,6 +5744,8 @@ window.printPoE = async uid=>{
         +prForm('review', rr, ' ').replace('<h3> </h3>','')+prForm('revAck', ((L.revAck||{})[id]), 'Learner')).join('') : '<p class="prnote">No progress reviews recorded yet.</p>');
   }
   h+=prPage('2. Learner support and communication', sub, prSupport(e));
+  { let wk=[]; try{ wk=(await getDocs(query(collection(db,'weekly'),where('uid','==',uid)))).docs.map(d=>d.data()); }catch(err){}
+    if(wk.length) h+=prPage('2. Field records: weekly wildlife sightings', sub, prWeekly(wk)); }
   // 3 and 4. Formative and summative tests
   const last=x.mids[x.mids.length-1];
   const modPage=m=>{

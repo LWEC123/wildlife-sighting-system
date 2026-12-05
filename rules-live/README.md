@@ -21,6 +21,8 @@ does nothing the second time.
   uploaded unit standards and their release to students; create only, never changed or deleted).
 - `deploy-fieldrec-rules.sh` + `fieldrec-firestore.part`: Wildlife Sighting App field records (sightings
   and student-added species with lecturer approval), shown on LWECFieldRecords.html.
+- `deploy-fieldrec2-rules.sh` + `fieldrec2-firestore.part`: Field records part 2 (sightnotes: mentor
+  comments on sightings; weekly: weekly sightings summaries signed by a mentor). Run after `deploy-fieldrec-rules.sh`.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 

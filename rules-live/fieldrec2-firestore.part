@@ -1,0 +1,26 @@
+    // ---------- Field records: mentor comments and weekly summaries (5 Dec 2026) ----------
+    // sightnotes/<auto id>: a mentor's comment on one student sighting (sid = sightings doc id,
+    // uid = the student). The student and staff read them; only the mentor who wrote one (or a
+    // full mentor) can delete it; nobody can change one.
+    match /sightnotes/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isMentor());
+      allow create: if isMentor() && request.resource.data.by == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() < 2000;
+      allow delete: if isFullMentor() || (signedIn() && resource.data.by == request.auth.uid);
+    }
+    // weekly/<uid>_<monday>: weekly wildlife sightings summary (functions/weekly.js), made by the
+    // Cloud Function weeklySightings or by the student's own Field records page. The student may
+    // refresh the numbers until a mentor signs; mentors only add their comment and signature.
+    match /weekly/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isMentor());
+      allow create: if signedIn() && id.split('_')[0] == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.get('mentorSigned', null) == null
+        && request.resource.data.get('mentorNote', '') == '';
+      allow update: if (signedIn() && resource.data.uid == request.auth.uid
+            && resource.data.get('mentorSigned', null) == null
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'mentorSigned', 'mentorNote']))
+        || (isMentor() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mentorSigned', 'mentorNote'])
+            && (request.resource.data.mentorSigned == null || request.resource.data.mentorSigned.by == request.auth.uid));
+    }
