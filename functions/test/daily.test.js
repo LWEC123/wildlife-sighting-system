@@ -34,7 +34,7 @@ const data = {
 };
 const s = buildSummary(data, now);
 console.log(s.subject + '\n\n' + s.text + '\n');
-assert.deepStrictEqual(s.counts, { waiting: 2, newEvidence: 2, toReview: 2, active: 1, quiet: 1, students: 3, mailed: 0, away: 0, sightings: 0 });
+assert.deepStrictEqual(s.counts, { waiting: 2, newEvidence: 2, toReview: 2, active: 1, quiet: 1, students: 3, mailed: 0, away: 0, sightings: 0, toSign: 0 });
 assert.match(s.text, /Anet Scheepers, US335815 M01 · handed in 2 days ago · AI pre-mark ready \(82%\)/);
 assert.match(s.text, /M02 · handed in today · mark yourself/);          // pre-mark was for an older hand-in
 assert.match(s.text, /Shaun Vrey · 3 days ago · US335815 1\/12/);

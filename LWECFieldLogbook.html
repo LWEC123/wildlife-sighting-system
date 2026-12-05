@@ -223,7 +223,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
   <button data-tab="map"><svg class="fi" aria-hidden="true"><use href="#i-map"/></svg> Map</button>
   <button data-tab="student"><svg class="fi" aria-hidden="true"><use href="#i-hat"/></svg> My Details</button>
   <button data-tab="export"><svg class="fi" aria-hidden="true"><use href="#i-poe"/></svg> Export / PoE</button>
-  <button data-tab="students" id="navStudents" hidden><svg class="fi" aria-hidden="true"><use href="#i-students"/></svg> Students</button>
+  <button data-tab="students" id="navStudents" hidden><svg class="fi" aria-hidden="true"><use href="#i-students"/></svg> Students <span class="pill" id="toSignBadge" hidden style="background:#f7e8c4; color:#7a5a12;"></span></button>
 </nav>
 <main id="appMain" hidden>
 
@@ -447,6 +447,12 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
 
 <!-- MENTOR: STUDENTS -->
 <section id="tab-students" hidden>
+  <div class="card" id="toSignCard">
+    <h2>✍️ To sign</h2>
+    <p class="note">Logbook entries and weekly sightings summaries waiting for a mentor, oldest first. You also get an email when something new waits, and a reminder every 3 days while something has waited 3 days or more.</p>
+    <label style="display:flex; gap:8px; align-items:center; font-weight:400; margin-top:6px;"><input type="checkbox" id="toSignMine" style="width:auto;" checked> Only my students (the students who chose me as their mentor)</label>
+    <div id="toSignList" style="margin-top:8px;"></div>
+  </div>
   <div id="weeklyBoard"></div>
   <div class="card">
     <h2><svg class="fi" aria-hidden="true"><use href="#i-students"/></svg> Students</h2>
@@ -481,6 +487,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
+<script src="functions/signqueue.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -665,6 +672,9 @@ async function checkMentor(uid){
       allStaff.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
       renderStaffList();
     }, err=>console.warn('staff listener', err)));
+    unsubs.push(onSnapshot(query(collection(db,'weekly'), where('mentorSigned','==',null)), snap=>{
+      openWeeks = snap.docs.map(d=>Object.assign({id:d.id}, d.data())); renderToSign();
+    }, err=>console.warn('weekly listener', err)));
     unsubs.push(onSnapshot(collection(db,'entries'), snap=>{
       allEntries = snap.docs.map(d=>Object.assign({id:d.id}, d.data()));
       renderStudentList(); if(curStudent) openStudent(curStudent, true); refreshMap();
@@ -981,8 +991,30 @@ function refreshMap(){
 }
 
 /* ================= mentor: students ================= */
+/* ===== "To sign" queue (functions/signqueue.js): only this mentor's students by default ===== */
+let openWeeks = [];
+function renderToSign(){
+  if(!isMentor || !window.LWECSignQueue) return;
+  const Q = window.LWECSignQueue;
+  const staff = allStaff.map(x=>({uid:x.uid, name:x.name||''}));
+  if(me && !staff.find(x=>x.uid===me.uid)) staff.push({uid:me.uid, name:state.profile.name||''});
+  const q = Q.buildQueues({ students: allStudents, mentors: staff, entries: allEntries, weekly: openWeeks }, Date.now());
+  const mine = (q.mentors[me.uid]||{items:[]}).items;
+  const b = $('toSignBadge'); b.textContent = mine.length; b.hidden = !mine.length;
+  const only = $('toSignMine').checked;
+  const list = only ? mine : q.all;
+  const who = uid => { const m = q.mentors[uid]; return m ? m.name : null; };
+  $('toSignList').innerHTML = list.length ? list.map(i=>'<div class="stuRow"><div><b>'+esc(i.student)+'</b> · '+esc(i.what)
+      +'<div class="sub">'+esc(i.date||'')+' · waiting '+(i.days===0?'since today':i.days+' day'+(i.days===1?'':'s'))+(i.days>=Q.REMIND_DAYS?' ⚠️':'')
+      +(only?'':' · mentor: '+esc(who(i.mentorUid)||('not linked ("'+(i.mentorText||'none')+'")')))+'</div></div>'
+      +(i.type==='entry' ? '<button class="btn small" onclick="openStudent(\''+esc(i.studentUid)+'\')">Open</button>'
+        : '<a class="btn small" href="LWECFieldRecords.html#weekly">Open</a>')+'</div>').join('')
+    : '<p class="note">'+(only?'Nothing waiting for you. ✔'+(q.all.length?' ('+q.all.length+' waiting for other mentors: untick the box to see them.)':''):'Nothing waiting. ✔')+'</p>';
+}
+document.getElementById('toSignMine').addEventListener('change', ()=>renderToSign());
 function renderStudentList(){
   if(!isMentor) return;
+  renderToSign();
   const wb=$('weeklyBoard'); if(wb) wb.innerHTML=weeklyBoardHTML();
   const box=$('studentList'); if(!box) return;
   if(!allStudents.length){ box.innerHTML='<p class="note">No students have registered yet. Send them the app link — they create their own accounts.</p>'; return; }
@@ -998,6 +1030,7 @@ function renderStudentList(){
 
 function renderStaffList(){
   if(!isMentor) return;
+  renderToSign();
   const box=$('staffList'); if(!box) return;
   if(!allStaff.length){ box.innerHTML='<p class="note">No staff have signed in since being appointed.</p>'; return; }
   box.innerHTML = allStaff.map(s=>{

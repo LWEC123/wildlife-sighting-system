@@ -258,6 +258,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <button data-tab="monitor" id="navMonitor" hidden>📊 Student monitor</button>
   <button data-tab="marking" id="navMarking" hidden>✍️ Marking <span class="badge" id="markBadge" hidden></span></button>
   <button data-tab="tosign" id="navToSign" hidden>🖊️ To sign <span class="badge" id="signBadge" hidden></span></button>
+  <button data-tab="duties" id="navDuties" hidden>👥 Who must do what <span class="badge" id="dutyBadge" hidden></span></button>
   <button data-tab="codes" id="navCodes" hidden>🔑 Access codes</button>
   <button data-tab="setup" id="navSetup" hidden>🛠️ Course setup</button>
   <button data-tab="review" id="navReview" hidden>🆕 New material <span class="badge" id="rvBadge" hidden></span></button>
@@ -522,6 +523,22 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div id="tsList"><p class="note">Loading…</p></div>
   </div>
 </section>
+<section id="tab-duties" hidden>
+  <div class="card">
+    <h2>👥 Who must do what</h2>
+    <p class="note">Everything that waits for a staff member, by role and by person, oldest first, so you can see where the process is stuck. ⚠️ = waiting longer than it should. It updates by itself. The same overview is in your daily email.</p>
+    <details style="margin-top:8px;"><summary style="cursor:pointer;"><b>What each role does</b></summary>
+      <div class="sm" style="margin-top:6px; line-height:1.5;">
+        <p><b>🧑‍🏫 Facilitator</b> (set per student on the Student monitor): keeps their students moving. Checks who has gone quiet (7+ days), phones those still away after the portal's two reminder emails, and notes the call in the Learner support log.</p>
+        <p><b>✍️ Assessor</b> (CATHSSETA-registered): marks handed-in tests (✍️ Marking), accepts or returns uploaded evidence, signs the PoE forms on 🖊️ To sign (assessment plan, induction, module feedback, observations, final report). Should be done within 3 working days, because a test waiting to be marked stops the student from opening the next module.</p>
+        <p><b>🔎 Moderator</b> (CATHSSETA-registered, not the assessor of that student): moderates and signs each unit standard once the assessor's final report is signed.</p>
+        <p><b>🦁 Field mentor</b> (the name the student typed as "mentor"): checks and signs Field Logbook entries and the weekly wildlife-sightings summaries. Emailed when something new waits, reminded every 3 days.</p>
+        <p><b>🎓 School Director</b>: watches this page, fixes "not linked" rows (set the student's facilitator or mentor name), and steps in where ⚠️ shows.</p>
+      </div>
+    </details>
+  </div>
+  <div id="dutyList"></div>
+</section>
 <!-- ================= STAFF: FREE COURSES (college website, Tutor LMS) ================= -->
 <section id="tab-free" hidden>
   <div class="card">
@@ -592,6 +609,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="functions/signqueue.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -945,7 +963,7 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','evidence','monitor','marking','tosign','codes','setup','review','staffres','free'];
+const TABS=['course','evidence','monitor','marking','tosign','codes','setup','review','staffres','free','duties'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -959,6 +977,7 @@ function showTab(t){
   if(t==='staffres') openStaffRes();
   if(t==='review') openReview();
   if(t==='tosign') renderToSign();
+  if(t==='duties') renderDuties();
   if(t==='free') loadFree(false);
 }
 
@@ -4139,8 +4158,76 @@ function tsItems(e, cid, roles){
   });
   return {now, later};
 }
-function tsAll(){
-  const roles=tsRoles(), out=[];
+/* ---------- Who must do what (Zeriah, 5 Dec 2026): every waiting item by role and person ---------- */
+const DUTY={field:null, loading:false, at:0};
+const dDays=t=>{ const x=ms(t); return x? Math.max(0,Math.floor((Date.now()-x)/86400000)) : 0; };
+async function dutyLoadField(){
+  if(DUTY.loading || (DUTY.field && Date.now()-DUTY.at<120000) || !window.LWECSignQueue) return;
+  DUTY.loading=true;
+  try{
+    const [st, mt, en, wk]=await Promise.all([getDocs(query(collection(db,'users'),where('role','==','student'))), getDocs(query(collection(db,'users'),where('role','==','mentor'))),
+      getDocs(query(collection(db,'entries'),where('signed','==',null))), getDocs(query(collection(db,'weekly'),where('mentorSigned','==',null))).catch(()=>({docs:[]}))]);
+    DUTY.field=window.LWECSignQueue.buildQueues({ students: st.docs.map(d=>Object.assign({uid:d.id},d.data())), mentors: mt.docs.map(d=>({uid:d.id, name:d.data().name||''})),
+      entries: en.docs.map(d=>Object.assign({id:d.id},d.data())), weekly: wk.docs.map(d=>Object.assign({id:d.id},d.data())) }, Date.now());
+    DUTY.at=Date.now();
+  }catch(e){ console.warn('duties field',e); DUTY.field=DUTY.field||{mentors:{},unmatched:[],all:[]}; }
+  DUTY.loading=false; renderDuties();
+}
+function dutyRows(){
+  const rows=[];   // {role, who, what, n, oldest, warn, items:[text]}
+  const add=(role, who, what, items, warnDays)=>{ if(!items.length) return; const oldest=Math.max(...items.map(i=>i.d)); rows.push({role, who, what, n:items.length, oldest, warn: oldest>=warnDays, items}); };
+  const assessors=STAFF.filter(x=>x.areg||/assessor/.test(x.pending||'')).map(x=>x.name).join(', ')||'Assessor';
+  const moderators=STAFF.filter(x=>x.mreg||/moderator/.test(x.pending||'')).map(x=>x.name).join(', ')||'Moderator';
+  // Assessor: tests to mark, evidence to review, PoE forms to sign
+  add('✍️ Assessor', assessors, 'Tests to mark', (MARK_ITEMS||[]).map(({e,c,m,pm})=>({d:dDays(pm.submittedAt), t:(e.name||e.email)+' · '+cdef(c).code+' '+modTitle(m,c)})), 3);
+  const ev=[]; S.enrol.filter(e=>e.active!==false).forEach(e=>{ S.evidence.filter(v=>v.uid===e.uid && !(v.review&&v.review.status) && v.kind!=='sheet').forEach(v=>ev.push({d:dDays(v.at), t:(e.name||e.email)+' · '+(v.name||'file')})); });
+  add('✍️ Assessor', assessors, 'Evidence to accept or return', ev, 3);
+  if(TS.ready===3){
+    const f=[]; tsAll({ass:true, mod:false}).forEach(({e,rows:r})=>r.forEach(x=>f.push({d:0, t:(e.name||e.email)+' · '+x.title+(x.urgent?' (blocks the student)':''), urgent:x.urgent})));
+    add('✍️ Assessor', assessors, 'PoE forms to sign (🖊️ To sign)', f, 999);
+    if(f.some(x=>x.urgent)) rows[rows.length-1].warn=true;
+    const m=[]; tsAll({ass:false, mod:true}).forEach(({e,rows:r})=>r.forEach(x=>m.push({d:0, t:(e.name||e.email)+' · '+x.title})));
+    add('🔎 Moderator', moderators, 'Unit standards to moderate', m, 999);
+  }
+  // Facilitators: quiet students, by facilitator
+  const byF={};
+  S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
+    const x=stuSummary(e, PK), d=x.lastSeen? dDays(x.lastSeen) : 999;
+    if(d<7) return;
+    const f=e.facilitator||''; (byF[f]=byF[f]||[]).push({d: d===999? 0 : d, t:(e.name||e.email)+' · '+(x.lastSeen? 'quiet '+d+' days' : 'never started')});
+  });
+  Object.entries(byF).forEach(([f,items])=>add('🧑‍🏫 Facilitator', f||'⚠️ No facilitator set', 'Students quiet 7+ days: check in, phone after two reminders', items, 14));
+  // Field mentors
+  const q=DUTY.field;
+  if(q){
+    Object.values(q.mentors).forEach(m=>{
+      const it=m.items.map(i=>({d:i.days, t:i.student+' · '+i.what}));
+      add('🦁 Field mentor', m.name||'Mentor', 'Logbook entries and weekly summaries to sign', it, window.LWECSignQueue.REMIND_DAYS);
+    });
+    if(q.unmatched.length) add('🦁 Field mentor', '⚠️ Not linked to a mentor', 'Student\'s mentor name matches no staff account: fix the name or sign yourself', q.unmatched.map(i=>({d:i.days, t:i.student+' · '+i.what+' (typed: "'+(i.mentorText||'none')+'")'})), 0);
+  }
+  return rows;
+}
+function renderDuties(){
+  if(!$('navDuties') || $('navDuties').hidden) return;
+  const rows=dutyRows(), warn=rows.filter(r=>r.warn).length;
+  $('dutyBadge').hidden=!warn; $('dutyBadge').textContent=warn; $('dutyBadge').title=warn+' role'+(warn===1?'':'s')+' with work waiting too long';
+  if($('tab-duties').hidden) return;
+  dutyLoadField();
+  const order=['✍️ Assessor','🔎 Moderator','🧑‍🏫 Facilitator','🦁 Field mentor'];
+  let h='';
+  order.forEach(role=>{
+    const rs=rows.filter(r=>r.role===role);
+    h+='<div class="card"><h3>'+role+'</h3>'+(rs.length? rs.map(r=>'<details class="modset" style="margin:6px 0;"><summary style="cursor:pointer;"><b>'+esc(r.who)+'</b>: '+esc(r.what)+' <span class="pill '+(r.warn?'wait':'gold')+'">'+r.n+'</span>'
+        +(r.oldest? ' <span class="sm">oldest '+r.oldest+' day'+(r.oldest===1?'':'s')+'</span>' : '')+(r.warn?' ⚠️':'')+'</summary>'
+        +'<div class="sm" style="margin:6px 0 0 14px;">'+r.items.slice().sort((a,b)=>b.d-a.d).slice(0,60).map(i=>esc(i.t)+(i.d?' · '+i.d+' d':'')).join('<br>')+(r.items.length>60?'<br>…':'')+'</div></details>').join('')
+      : '<p class="note">✔ Nothing waiting.'+(role==='🦁 Field mentor' && !DUTY.field?' (loading…)':'')+'</p>')+'</div>';
+  });
+  $('dutyList').innerHTML=h;
+}
+setInterval(()=>{ if($('tab-duties') && !$('tab-duties').hidden) renderDuties(); }, 60000);
+function tsAll(rolesIn){
+  const roles=rolesIn||tsRoles(), out=[];
   S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
     let progDone=false;
     const rows=[], later=[];
@@ -4155,6 +4242,7 @@ function tsAll(){
   return out;
 }
 function renderToSign(){
+  if(isMentor && $('navDuties')){ $('navDuties').hidden=!isCourseAdmin(); setTimeout(renderDuties,0); }
   if(!isMentor || !$('navToSign') || $('navToSign').hidden) return;
   if(TS.ready!==3){ return; }
   const list=tsAll(), n=list.reduce((a,x)=>a+x.rows.length,0);
