@@ -451,26 +451,25 @@
                             </div>
                             <div class="col-md-8">
                                 <div class="card-body">
-                                    <h5 class="card-title">Track Analysis</h5>
-                                    <div id="trackAnalysisSpinner" class="d-flex align-items-center">
-                                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                                        <span>Analyzing track pattern...</span>
+                                    <h5 class="card-title">Your track</h5>
+                                    <div class="mb-2">
+                                        <label class="form-label" for="identifiedAnimalSelect">Which animal made it? (if you know)</label>
+                                        <select class="form-select" id="identifiedAnimalSelect">
+                                            <option value="">Not sure yet</option>
+                                        </select>
                                     </div>
-                                    <div id="trackAnalysisResults" class="d-none">
-                                        <div class="mb-2">
-                                            <label class="form-label">Select Identified Animal</label>
-                                            <select class="form-select" id="identifiedAnimalSelect">
-                                                <option value="">Select animal from suggestions</option>
-                                            </select>
-                                        </div>
-                                        <p class="card-text" id="trackDescription"></p>
+                                    <p class="card-text small" id="trackDescription"></p>
+                                    <div class="mb-2">
+                                        <label class="form-label" for="trackNotes">Track notes</label>
+                                        <textarea class="form-control" id="trackNotes" rows="2" placeholder="Size, stride, claw marks, direction..."></textarea>
                                     </div>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" id="removeTrackBtn">Remove photo</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="form-text">Upload a photo of animal tracks to help identify the species</div>
+                <div class="form-text">Optional. Add a photo of the track if you have one. Your sighting saves either way.</div>
             </div>
         </div>
     </div>
@@ -837,6 +836,9 @@
 // Animal Tracks Database for South African Wildlife
 
 // Expanded Animal Tracks Database (Birds Removed) for South African Wildlife
+
+let currentTrackImage = null;
+let selectedTrackAnimal = '';
 
 const animalTracksData = {
     "Mammals": {
@@ -1420,6 +1422,80 @@ const animalTracksData = {
             mergeMySpecies();
             renderMySpecies();
 
+            // ---- Track identification (optional; must never stop a sighting from saving) ----
+            const trackInput = document.getElementById('trackUploadInput');
+            (function fillTrackAnimals() {
+                const sel = $('#identifiedAnimalSelect');
+                for (const g in animalTracksData) {
+                    const og = $('<optgroup>').attr('label', g);
+                    for (const f in animalTracksData[g]) {
+                        animalTracksData[g][f].forEach(function(a) {
+                            og.append($('<option>').val(a.name).text(a.name + ' (' + a.scientific + ')'));
+                        });
+                    }
+                    sel.append(og);
+                }
+            })();
+            function findTrackAnimal(name) {
+                for (const g in animalTracksData) for (const f in animalTracksData[g]) {
+                    const a = animalTracksData[g][f].find(x => x.name === name);
+                    if (a) return a;
+                }
+                return null;
+            }
+            // Shrink the photo so it fits in the phone's storage with the sighting
+            function shrinkImage(file, maxSide, quality) {
+                return new Promise(function(resolve, reject) {
+                    const reader = new FileReader();
+                    reader.onerror = reject;
+                    reader.onload = function() {
+                        const img = new Image();
+                        img.onerror = reject;
+                        img.onload = function() {
+                            const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+                            const c = document.createElement('canvas');
+                            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                            resolve(c.toDataURL('image/jpeg', quality));
+                        };
+                        img.src = reader.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+            function clearTrack() {
+                currentTrackImage = null;
+                selectedTrackAnimal = '';
+                trackInput.value = '';
+                $('#trackPreviewImage').attr('src', '');
+                $('#trackPreviewContainer').addClass('d-none');
+                $('#identifiedAnimalSelect').val('');
+                $('#trackDescription').text('');
+                $('#trackNotes').val('');
+            }
+            $('#trackIdentificationCheck').on('change', function() {
+                const on = this.checked;
+                $('#trackIdentificationSection, #trackInfoBox').toggle(on);
+                if (!on) clearTrack();
+            });
+            $('#captureTrackBtn').on('click', function() { trackInput.setAttribute('capture', 'environment'); trackInput.click(); });
+            $('#uploadTrackBtn').on('click', function() { trackInput.removeAttribute('capture'); trackInput.click(); });
+            $(trackInput).on('change', function() {
+                const file = this.files && this.files[0];
+                if (!file) return;
+                shrinkImage(file, 900, 0.7).then(function(dataUrl) {
+                    currentTrackImage = dataUrl;
+                    $('#trackPreviewImage').attr('src', dataUrl);
+                    $('#trackPreviewContainer').removeClass('d-none');
+                }).catch(function() { alert('That photo could not be opened. Try another one.'); });
+            });
+            $('#identifiedAnimalSelect').on('change', function() {
+                selectedTrackAnimal = $(this).val();
+                const a = findTrackAnimal(selectedTrackAnimal);
+                $('#trackDescription').text(a ? a.characteristics || a.description || '' : '');
+            });
+            $('#removeTrackBtn').on('click', clearTrack);
+
             // Handle group selection
             $('#taxonomicGroup').change(function() {
                 const selectedGroup = $(this).val();
@@ -1663,7 +1739,19 @@ const animalTracksData = {
                 // Save to localStorage
                 const savedSightings = JSON.parse(localStorage.getItem('wildlifeSightings') || '[]');
                 savedSightings.push(formData);
-                localStorage.setItem('wildlifeSightings', JSON.stringify(savedSightings));
+                try {
+                    localStorage.setItem('wildlifeSightings', JSON.stringify(savedSightings));
+                } catch (e) {
+                    // Phone storage full: keep the sighting, drop the track photo
+                    if (formData.tracks && formData.tracks.image) {
+                        formData.tracks.image = null;
+                        formData.tracks.photoNotSaved = true;
+                        localStorage.setItem('wildlifeSightings', JSON.stringify(savedSightings));
+                        alert('Your sighting is saved, but the track photo did not fit in this phone\'s storage. Export your sightings and delete old ones to make space.');
+                    } else {
+                        throw e;
+                    }
+                }
                 
                 // Show success message with ID and bring it into view
                 $('#sightingIdValue').text(sightingId);
@@ -1736,10 +1824,11 @@ const animalTracksData = {
                         name: $('#observerName').val(),
                         email: $('#observerEmail').val()
                     },
-                    tracks: $('#trackIdentificationCheck').is(':checked') && currentTrackImage ? {
-                        image: reduceImageQuality(currentTrackImage, 0.7),
-                        identifiedAnimal: selectedTrackAnimal,
-                        notes: $('#trackDescription').text()
+                    tracks: $('#trackIdentificationCheck').is(':checked') ? {
+                        seen: true,
+                        identifiedAnimal: selectedTrackAnimal || '',
+                        notes: $('#trackNotes').val() || '',
+                        image: currentTrackImage || null
                     } : null,
                     timestamp: new Date().toISOString()
                 };
@@ -1897,6 +1986,11 @@ const animalTracksData = {
                 
                 // Hide species info
                 hideSpeciesInfo();
+
+                // Reset the optional track section
+                $('#trackIdentificationCheck').prop('checked', false);
+                $('#trackIdentificationSection, #trackInfoBox').hide();
+                clearTrack();
                 
                 // Clear validation errors
                 $('.error-message').text('');
