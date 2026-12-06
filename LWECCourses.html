@@ -26,6 +26,24 @@ header .t span{font-size:.75rem; color:var(--gold);}
 #whoName{max-width:42vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .who .whoLink{border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:999px; padding:4px 12px; font-size:.72rem; text-decoration:none; white-space:nowrap;}
 .who button{background:none; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:999px; padding:4px 12px; font-size:.72rem; cursor:pointer;}
+/* Wildlife App: one-of-a-kind field button (paw-print trail on bush green, gold rim) */
+.fieldBtn{position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; margin-top:14px; padding:16px 18px; border-radius:18px; text-decoration:none; color:#fff;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23e9c87b' fill-opacity='.13'%3E%3Cellipse cx='20' cy='26' rx='7' ry='6'/%3E%3Ccircle cx='12' cy='16' r='3'/%3E%3Ccircle cx='18' cy='12' r='3'/%3E%3Ccircle cx='24' cy='12' r='3'/%3E%3Ccircle cx='29' cy='17' r='3'/%3E%3Cellipse cx='46' cy='52' rx='6' ry='5'/%3E%3Ccircle cx='39' cy='44' r='2.5'/%3E%3Ccircle cx='44' cy='40' r='2.5'/%3E%3Ccircle cx='50' cy='40' r='2.5'/%3E%3Ccircle cx='54' cy='45' r='2.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 64px, radial-gradient(circle at 15% 20%, #3f7a52 0%, #1e3a2a 55%, #14281d 100%);
+  border:2px solid #e9c87b; box-shadow:0 6px 18px rgba(20,40,29,.35), inset 0 0 0 1px rgba(255,255,255,.08); transition:transform .15s, box-shadow .15s;}
+.fieldBtn:hover,.fieldBtn:focus-visible{transform:translateY(-2px); box-shadow:0 10px 24px rgba(20,40,29,.45), inset 0 0 0 1px rgba(255,255,255,.12); outline:none;}
+.fieldBtn:active{transform:translateY(0) scale(.99);}
+.fieldBtn::after{content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg, transparent, rgba(233,200,123,.28), transparent); transform:skewX(-20deg); animation:fbShine 4.5s ease-in-out infinite;}
+@keyframes fbShine{0%,70%{left:-60%;} 100%{left:130%;}}
+.fbLogo{flex:0 0 auto; width:62px; height:62px; border-radius:50%; background:rgba(0,0,0,.25); border:2px solid #e9c87b; display:flex; align-items:center; justify-content:center;}
+.fbLogo img{width:48px; height:48px; object-fit:contain;}
+.fbTxt{flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.2;}
+.fbTxt small{color:#e9c87b; text-transform:uppercase; letter-spacing:1.5px; font-size:.68rem; font-weight:700;}
+.fbTxt b{font-size:1.3rem; margin:2px 0;}
+.fbTxt span{font-size:.78rem; color:#d6e6d9;}
+.fbGo{flex:0 0 auto; width:46px; height:46px; border-radius:50%; background:#e9c87b; color:#1e3a2a; display:flex; align-items:center; justify-content:center; font-size:1.4rem; animation:fbStep 2.4s ease-in-out infinite;}
+@keyframes fbStep{0%,100%{transform:translateX(0);} 50%{transform:translateX(4px);}}
+@media (prefers-reduced-motion:reduce){.fieldBtn::after,.fbGo{animation:none;}}
+.who .whoLink.app{background:#e9c87b; color:#1e3a2a; border-color:#e9c87b; font-weight:700;}
 @media (max-width:560px){ header img{height:36px;} header .t span{display:none;} header .t b{white-space:nowrap;} header .who{flex-basis:100%; justify-content:flex-end; flex-wrap:wrap;} #whoName{max-width:40vw;} }
 nav{display:flex; overflow-x:auto; background:var(--green); position:sticky; top:0; z-index:40;}
 nav button{flex:0 0 auto; background:none; border:none; color:#dfe9e0; padding:12px 16px; font-size:.9rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap;}
@@ -249,7 +267,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <header>
   <img src="icons/lwec-logo.png" alt="LWEC">
   <div class="t"><b>LWEC Learning Portal</b><span>Limpopo Wildlife Eco College · online courses</span></div>
-  <div class="who" id="whoBox" hidden><span id="whoName"></span><a class="whoLink" id="appLink" href="index.htm" title="Record wildlife sightings in the field (works without signal)">🦓 Wildlife App</a><a class="whoLink" href="LWECFieldRecords.html" title="Your wildlife sightings from the Wildlife Sighting App">🔭 Field records</a><button onclick="doLogout()">Sign out</button></div>
+  <div class="who" id="whoBox" hidden><span id="whoName"></span><a class="whoLink app" id="appLink" href="index.htm" title="Record wildlife sightings in the field (works without signal)">🦓 Wildlife App</a><a class="whoLink" href="LWECFieldRecords.html" title="Your wildlife sightings from the Wildlife Sighting App">🔭 Field records</a><button onclick="doLogout()">Sign out</button></div>
 </header>
 
 <nav id="nav" hidden>
@@ -336,12 +354,12 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="note">These are the unit standards open to you online. Choose one to continue. New unit standards appear here as the college adds them.</p>
     </div>
     <div id="courseCards"></div>
-    <div class="card" id="appCard">
-      <h3 style="margin-top:0;">🦓 Wildlife Sighting App</h3>
-      <p class="note">Record every animal you see in the field: species, GPS, photos and tracks. It works without signal, and you sign in with this same portal login. Your sightings, life list and weekly summaries then appear on Field records for your mentor to sign.</p>
-      <div class="btnrow"><a class="btn" href="index.htm">🦓 Open the Wildlife App</a><a class="btn ghost" href="LWECFieldRecords.html">🔭 My field records</a></div>
-      <p class="note" style="margin-top:8px;">Tip: on your phone, open the app and choose <b>Add to Home screen</b> in the browser menu, so it opens like any other app.</p>
-    </div>
+    <a class="fieldBtn" id="appCard" href="index.htm" aria-label="Open the Wildlife Sighting App">
+      <span class="fbLogo"><img src="icons/lweclogo.png" alt=""></span>
+      <span class="fbTxt"><small>Out in the bush?</small><b>Record a sighting</b><span>LWEC Wildlife Sighting App · works without signal</span></span>
+      <span class="fbGo" aria-hidden="true">🐾</span>
+    </a>
+    <p class="note" style="margin:8px 4px 0;">Sign in to the app with this same portal login. Your sightings, life list and weekly summaries appear on <a href="LWECFieldRecords.html">🔭 Field records</a> for your mentor to sign. Tip: in the app, choose <b>Add to Home screen</b> in your phone's browser menu so it opens like any other app.</p>
   </div>
   <div id="courseView" hidden>
     <div class="card">
