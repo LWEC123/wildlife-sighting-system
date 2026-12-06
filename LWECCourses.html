@@ -26,7 +26,7 @@ header .t span{font-size:.75rem; color:var(--gold);}
 #whoName{max-width:42vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .who .whoLink{border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:999px; padding:4px 12px; font-size:.72rem; text-decoration:none; white-space:nowrap;}
 .who button{background:none; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:999px; padding:4px 12px; font-size:.72rem; cursor:pointer;}
-@media (max-width:560px){ header img{height:36px;} header .t span{display:none;} header .t b{white-space:nowrap;} header .who{flex-basis:100%; justify-content:flex-end;} #whoName{max-width:40vw;} }
+@media (max-width:560px){ header img{height:36px;} header .t span{display:none;} header .t b{white-space:nowrap;} header .who{flex-basis:100%; justify-content:flex-end; flex-wrap:wrap;} #whoName{max-width:40vw;} }
 nav{display:flex; overflow-x:auto; background:var(--green); position:sticky; top:0; z-index:40;}
 nav button{flex:0 0 auto; background:none; border:none; color:#dfe9e0; padding:12px 16px; font-size:.9rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap;}
 nav button.active{color:#fff; border-bottom-color:var(--gold); background:rgba(255,255,255,.06);}
@@ -249,7 +249,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <header>
   <img src="icons/lwec-logo.png" alt="LWEC">
   <div class="t"><b>LWEC Learning Portal</b><span>Limpopo Wildlife Eco College · online courses</span></div>
-  <div class="who" id="whoBox" hidden><span id="whoName"></span><a class="whoLink" href="LWECFieldRecords.html" title="Your wildlife sightings from the Wildlife Sighting App">🔭 Field records</a><button onclick="doLogout()">Sign out</button></div>
+  <div class="who" id="whoBox" hidden><span id="whoName"></span><a class="whoLink" id="appLink" href="index.htm" title="Record wildlife sightings in the field (works without signal)">🦓 Wildlife App</a><a class="whoLink" href="LWECFieldRecords.html" title="Your wildlife sightings from the Wildlife Sighting App">🔭 Field records</a><button onclick="doLogout()">Sign out</button></div>
 </header>
 
 <nav id="nav" hidden>
@@ -336,6 +336,12 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="note">These are the unit standards open to you online. Choose one to continue. New unit standards appear here as the college adds them.</p>
     </div>
     <div id="courseCards"></div>
+    <div class="card" id="appCard">
+      <h3 style="margin-top:0;">🦓 Wildlife Sighting App</h3>
+      <p class="note">Record every animal you see in the field: species, GPS, photos and tracks. It works without signal, and you sign in with this same portal login. Your sightings, life list and weekly summaries then appear on Field records for your mentor to sign.</p>
+      <div class="btnrow"><a class="btn" href="index.htm">🦓 Open the Wildlife App</a><a class="btn ghost" href="LWECFieldRecords.html">🔭 My field records</a></div>
+      <p class="note" style="margin-top:8px;">Tip: on your phone, open the app and choose <b>Add to Home screen</b> in the browser menu, so it opens like any other app.</p>
+    </div>
   </div>
   <div id="courseView" hidden>
     <div class="card">
