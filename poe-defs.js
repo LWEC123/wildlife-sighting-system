@@ -1,6 +1,7 @@
 /* LWEC Learning Portal: Portfolio of Evidence definitions (generated from the PoE pack source).
    Public file: it holds NO memos or model answers. Oral questions are loaded by staff into the staff-only database. */
 import { UNITS_MORE } from './prac-units.js';
+import { UNITS_NVC } from './nvc-units.js';
 export const POE_SECTIONS = [[1, "Learner administration"], [2, "Programme and assessment plan"], [3, "Formative assessment"], [4, "Summative assessment"], [5, "Integrated final practical and workplace evidence"], [6, "Moderation"], [7, "Results and feedback"], [8, "Appeals and RPL"]];
 export const POE_UNITS = {
  "US335815": {
@@ -1092,9 +1093,11 @@ export function stdUnit(d){
     {id:'U-WB', sec:5, kind:'upload', title:'Workplace & Practical Workbook: completed tasks with evidence', codes:['ALL'],
      brief:['Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.', 'Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings).']});
   if(d.noClient){ const k=items.findIndex(x=>x.id==='X-CLIENT'); if(k>=0) items.splice(k,1); }
-  return {cid:d.cid, code:d.code, title:d.title, credits:d.credits, nqf:d.nqf, choice:d.choice||'Site', outcomes:d.outcomes, items, obs:d.obs, logRule:d.logRule, std:true, auto:!!d.auto};
+  // Optional per-unit wording (e.g. the QCTO NVC curriculum): retitle = {itemId: {title, brief}}.
+  if(d.retitle) items.forEach(x=>{ const r=d.retitle[x.id]; if(r){ if(r.title) x.title=r.title; if(r.brief) x.brief=r.brief; } });
+  return {cid:d.cid, code:d.code, title:d.title, credits:d.credits, nqf:d.nqf, choice:d.choice||'Site', outcomes:d.outcomes, items, obs:d.obs, logRule:d.logRule, std:true, auto:!!d.auto, noChoice:!!d.noChoice};
 }
-Object.values(UNITS_MORE).forEach(d=>{ if(!POE_UNITS[d.code]) POE_UNITS[d.code]=stdUnit(d); });
+Object.values(Object.assign({}, UNITS_MORE, UNITS_NVC)).forEach(d=>{ if(!POE_UNITS[d.code]) POE_UNITS[d.code]=stdUnit(d); });
 
 /* ---------- Online PoE forms shared by every unit standard ----------
    Field types: text, area, date, num, sel (o: options), yn (Yes/No), rate (1 to 5), check (tick box).
