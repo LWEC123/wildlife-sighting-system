@@ -3643,27 +3643,67 @@ export const UNITS_MORE = {
   ],
   "obs": [
    [
-    "Preparation and equipment",
-    "SO1 AC1–AC5, CCFO1",
-    "Terrain is selected to meet the group's skills and the expected outcomes (environment, hazards, weather); resources are prepared (major equipment, tools, spares, repair and first-aid kits, PPE, transport of equipment); administration and logistics are checked (permits, medical documents, indemnity forms, public liability insurance, passports, security, accommodation, cancellations); safety precautions are explained in terms of procedures and resources (legislation, weather and light, risk, communication, navigation); equipment serviceability inspections are conducted (routine deficiency checks on equipment, safety gear, first-aid and maintenance kits)"
+    "Group profile and terrain",
+    "SO1-AC1, CCFO2, EEK8",
+    "Terrain matches the group's fitness, skills and expected outcomes; environment, hazards and weather checked and explained"
    ],
    [
-    "Briefing and leading",
-    "SO2 AC1–AC5, CCFO2",
-    "Participants and support staff are briefed on rules, conditions and safety (route, emergencies, communication, hazards, buddy or sentinel system); clients are informed on preventing common injuries, wounds, conditions and complaints; final equipment inspections and adjustments are concluded (PPE selection, use and distribution); skills are demonstrated to familiarise participants with techniques for the terrain (equipment use, manoeuvring, self-rescue and buddy rescue); participants are led through the planned activity (support, coaching, monitoring safety, following maps and routes)"
+    "Resources prepared",
+    "SO1-AC2, EEK6",
+    "Major equipment, tools, spares, repair and first-aid kits, PPE for the group size and transport arranged"
    ],
    [
-    "Concluding and review",
-    "SO3 AC1–AC5, CCFO3",
-    "Post-activity maintenance checks are conducted (dismantling, wear, damage, loss, replacement); equipment records are completed; the experience is reviewed for challenges and future improvements; a report is drafted with suggestions for future planning; administration checks and documentation are concluded"
+    "Administration checked",
+    "SO1-AC3, CCFO1",
+    "Permits, medical forms, indemnities, insurance, IDs or passports, security, accommodation and cancellation plan checked"
    ],
    [
-    "Knowledge and professional conduct",
-    "EEK1–EEK11, CCFO4",
-    "Shows the knowledge underpinning the work: people skills, technical skills, judgement, briefing requirements, coaching skills, specialised equipment for the selected activity, safety requirements for the selected activity, planning and preparation, equipment maintenance, safety awareness in different environments, report writing; see the world as related systems: cultural and environmental sensitivity and legal requirements; professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+    "Safety precautions explained",
+    "SO1-AC4, EEK7, EEK10",
+    "Explains legal requirements, weather and light, risk controls, communication and navigation for this activity"
+   ],
+   [
+    "Serviceability inspection",
+    "SO1-AC5, EEK9",
+    "Routine deficiency checks on equipment, safety gear, first-aid and maintenance kits recorded"
+   ],
+   [
+    "Briefing",
+    "SO2-AC1, EEK4, CCFO3",
+    "Clients and support staff briefed on rules, route, emergencies, communication, hazards and buddy or sentinel system"
+   ],
+   [
+    "Prevention information",
+    "SO2-AC2",
+    "Explains how to prevent common injuries and conditions for this activity and environment"
+   ],
+   [
+    "Final checks and PPE",
+    "SO2-AC3, EEK6",
+    "Final inspection and adjustments; PPE selected, fitted and distributed correctly"
+   ],
+   [
+    "Skills demonstration and coaching",
+    "SO2-AC4, EEK2, EEK5",
+    "Demonstrates techniques, self-rescue and buddy rescue; participants practise and are coached"
+   ],
+   [
+    "Leading the activity",
+    "SO2-AC5, EEK1, EEK3, CCFO4",
+    "Leads with support and coaching, monitors safety, follows map and route, applies judgement and Leave No Trace"
+   ],
+   [
+    "Maintenance and records",
+    "SO3-AC1, SO3-AC2, EEK9",
+    "Post-activity checks for wear, damage and loss; equipment record completed"
+   ],
+   [
+    "Review, report and admin",
+    "SO3-AC3, SO3-AC4, SO3-AC5, EEK11",
+    "Debrief and review held; written report with recommendations; admin and documents concluded"
    ]
   ],
-  "logRule": "All workplace tasks in the Workplace & Practical Workbook completed, logged in the LWEC Field Logbook (or the workbook) and each signed by the mentor."
+  "logRule": "All Workplace Workbook tasks W1.1 to W3.5 completed on a real day hike (and the second-activity case study), logged in the LWEC Field Logbook or the workbook, and each signed by the mentor."
  },
  "US335794": {
   "cid": "us335794",
@@ -11027,33 +11067,35 @@ export const PRAC_MORE = {
   ]
  },
  "US335816": {
-  "minutes": "The full activity from preparation to review (usually 2 to 4 hours), plus oral questions",
-  "clients": "At least 4 participants (real guests, or a group approved by your assessor)",
+  "minutes": "A guided day hike of about 3 to 5 hours, from the trailhead check to the debrief, plus about 20 minutes of oral questions",
+  "clients": "At least 4 participants (a real group, or a group approved by your assessor) and at least one support staff member (sweep or back-up guide)",
   "day": [
-   "Arrive early: check the terrain, weather, permits and every item of equipment, and record the check.",
-   "Show your assessor your plan, risk assessment, participant information and equipment records.",
-   "Brief participants and support staff on rules, route, signals, buddy system and emergencies; check they understood.",
-   "Demonstrate the techniques (including self-rescue and buddy rescue) and do final equipment fitting.",
-   "Lead and coach the group through the activity; adjust to their ability and the conditions.",
-   "After: equipment checks and records, review with the group, and your short report.",
+   "Arrive early: check the route, weather and river levels, permits and every item of equipment, and record the check.",
+   "Show your assessor your group profile, resource list, admin checklist, risk assessment and emergency action plan.",
+   "Brief the support staff, then brief the participants; check that everyone understood.",
+   "Give the health talk; do the final kit inspection and issue and fit PPE.",
+   "Demonstrate the terrain techniques and practise a self-rescue or buddy-rescue technique (e.g. a pairs river crossing) with the group.",
+   "Lead the hike: head counts, pace, water and rest, coaching, map and route; make and explain a go / no-go or turn-around decision.",
+   "After the hike: equipment checks and records, near-miss log, debrief with the group and support staff, client feedback, and your short report.",
    "Oral questions and verbal feedback; both sign on the assessor's phone."
   ],
   "bring": [
-   "Your plan or itinerary, route map and risk assessment (uploaded, and on your phone)",
-   "Proof of your own competence in the activity",
-   "Participant medical information and signed indemnities (kept confidential)",
-   "All group and personal equipment and PPE, checked",
-   "Repair kit and spares",
-   "A stocked first-aid kit",
-   "A charged phone or radio with emergency numbers saved (10177 ambulance, 112 from a cellphone, the site office)",
+   "Your Activity Competence and Readiness Check and a valid first-aid certificate",
+   "Your group profile, route map, resource list, admin checklist, risk assessment and emergency action plan (uploaded, and on your phone)",
+   "Participant medical declarations and signed indemnities (kept confidential)",
+   "Group and personal equipment and PPE, checked, with spare PPE",
+   "Repair kit and spares; a stocked first-aid kit",
+   "Whistle, map, compass or GPS, and a charged phone or radio with emergency numbers saved (112 from a cellphone, 10177 ambulance, 10111 police, the site office)",
    "Water, hat, sunscreen, closed shoes and clothes for the weather",
-   "The tourist feedback link or QR code from the portal",
+   "Your Equipment Record / Log and Near-Miss Log, and the client feedback link or QR code from the portal",
    "Your LWEC learner ID or name badge"
   ],
   "safety": [
-   "Keep the challenge within every participant's ability.",
-   "No participant starts without the right PPE, correctly fitted.",
-   "Use the buddy or sentinel system and regular head counts.",
+   "Keep the challenge within every participant's ability; set a turn-around time and keep to it.",
+   "No participant starts without the right footwear, water and PPE, correctly fitted.",
+   "Use the buddy or sentinel system and regular head counts; the sweep stays at the back.",
+   "Lightning: if thunder follows lightning within 30 seconds, get off ridges and summits and stay down until 30 minutes after the last thunder.",
+   "Never cross a river above knee depth or in flood; cross in pairs or groups only where it is safe.",
    "Stop or change the activity when weather, terrain or participants make it unsafe.",
    "Report every incident and near miss."
   ],
@@ -11061,80 +11103,163 @@ export const PRAC_MORE = {
    {
     "codes": [
      "SO1-AC1",
+     "CCFO2",
+     "EEK8"
+    ],
+    "ticks": [
+     "!Shows the group profile (ages, fitness, experience, expectations) and explains why this route suits this group",
+     "Names the environmental factors and hazards on the route and how each is managed",
+     "Uses the weather forecast (lightning, heat, wind, rain) and has an easier alternative route"
+    ],
+    "prep": "Practise until you can do this without help: terrain matches the group's fitness, skills and expected outcomes; environment, hazards and weather checked and explained. Complete the Group Profile and Terrain Selection for your real group, and walk the route yourself before the day.",
+    "crit": true
+   },
+   {
+    "codes": [
      "SO1-AC2",
+     "EEK6"
+    ],
+    "ticks": [
+     "!Major equipment, tools, spares, repair and support kits ready for the group size",
+     "!First-aid kit checked against its contents list",
+     "PPE for every participant; food, water and transport planned"
+    ],
+    "prep": "Practise until you can do this without help: major equipment, tools, spares, repair and first-aid kits, PPE for the group size and transport arranged. Lay out and check every item on your Resource List; check the first-aid kit against its list.",
+    "crit": true
+   },
+   {
+    "codes": [
      "SO1-AC3",
-     "SO1-AC4",
-     "SO1-AC5",
      "CCFO1"
     ],
     "ticks": [
-     "Terrain is selected to meet the group's skills and the expected outcomes (environment, hazards, weather)",
-     "Resources are prepared (major equipment, tools, spares, repair and first-aid kits, PPE, transport of equipment)",
-     "Administration and logistics are checked (permits, medical documents, indemnity forms, public liability insurance, passports, security, accommodation, cancellations)",
-     "Safety precautions are explained in terms of procedures and resources (legislation, weather and light, risk, communication, navigation)",
-     "Equipment serviceability inspections are conducted (routine deficiency checks on equipment, safety gear, first-aid and maintenance kits)"
+     "Permits and bookings confirmed",
+     "Medical declarations and signed indemnities present and kept confidential (POPIA)",
+     "Public liability insurance, IDs, security, accommodation and cancellation / bad-weather plan checked"
     ],
-    "prep": "Practise until you can do this without help: terrain is selected to meet the group's skills and the expected outcomes (environment, hazards, weather), resources are prepared (major equipment, tools, spares, repair and first-aid kits, PPE, transport of equipment), administration and logistics are checked (permits, medical documents, indemnity forms, public liability insurance, passports, security, accommodation, cancellations), safety precautions are explained in terms of procedures and resources (legislation, weather and light, risk, communication, navigation), equipment serviceability inspections are conducted (routine deficiency checks on equipment, safety gear, first-aid and maintenance kits). Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing.",
+    "prep": "Practise until you can do this without help: permits, medical forms, indemnities, insurance, IDs or passports, security, accommodation and cancellation plan checked. Collect the forms early: permits, medical declarations, indemnities (explain the risks first), insurance proof.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO1-AC4",
+     "EEK7",
+     "EEK10"
+    ],
+    "ticks": [
+     "!Explains the risk assessment (likelihood × severity, controls) and the emergency action plan (112, 10177, 10111, base, nearest hospital, evacuation points)",
+     "Explains the legal and industry requirements (Tourism Act code of conduct, CPA risk notice, OHS Act, SATSA codes)",
+     "Explains light, communication and navigation (turn-around time, map, GPS, radio or phone signal)"
+    ],
+    "prep": "Practise until you can do this without help: explains legal requirements, weather and light, risk controls, communication and navigation for this activity. Practise explaining your risk assessment and emergency action plan in two minutes, without reading.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO1-AC5",
+     "EEK9"
+    ],
+    "ticks": [
+     "!Routine deficiency checks done and recorded on equipment, safety gear, first-aid and maintenance kits",
+     "Unserviceable items tagged out and replaced"
+    ],
+    "prep": "Practise until you can do this without help: routine deficiency checks on equipment, safety gear, first-aid and maintenance kits recorded. Do the serviceability inspection the day before and again at the trailhead; tag out anything faulty.",
     "crit": true
    },
    {
     "codes": [
      "SO2-AC1",
-     "SO2-AC2",
-     "SO2-AC3",
-     "SO2-AC4",
-     "SO2-AC5",
-     "CCFO2"
+     "EEK4",
+     "CCFO3"
     ],
     "ticks": [
-     "!Participants and support staff are briefed on rules, conditions and safety (route, emergencies, communication, hazards, buddy or sentinel system)",
-     "Clients are informed on preventing common injuries, wounds, conditions and complaints",
-     "Final equipment inspections and adjustments are concluded (PPE selection, use and distribution)",
-     "!Skills are demonstrated to familiarise participants with techniques for the terrain (equipment use, manoeuvring, self-rescue and buddy rescue)",
-     "!Participants are led through the planned activity (support, coaching, monitoring safety, following maps and routes)"
+     "!Briefs the participants: rules, route and timings, hazards and obstacles, signals, buddy or sentinel system, emergencies",
+     "!Briefs the support staff (sweep or back-up guide) separately on roles, radio checks and the emergency plan",
+     "Checks understanding with questions"
     ],
-    "prep": "Practise until you can do this without help: participants and support staff are briefed on rules, conditions and safety (route, emergencies, communication, hazards, buddy or sentinel system), clients are informed on preventing common injuries, wounds, conditions and complaints, final equipment inspections and adjustments are concluded (PPE selection, use and distribution), skills are demonstrated to familiarise participants with techniques for the terrain (equipment use, manoeuvring, self-rescue and buddy rescue), participants are led through the planned activity (support, coaching, monitoring safety, following maps and routes). Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing.",
+    "prep": "Practise until you can do this without help: clients and support staff briefed on rules, route, emergencies, communication, hazards and buddy or sentinel system. Practise your participant briefing and your support-staff briefing aloud with your mentor until they are smooth.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC2"
+    ],
+    "ticks": [
+     "Explains how to prevent blisters, sprains, sunburn, heat exhaustion, dehydration, hypothermia, bites and stings",
+     "Encourages participants to report problems early"
+    ],
+    "prep": "Practise until you can do this without help: explains how to prevent common injuries and conditions for this activity and environment. Prepare a short, friendly health talk and a prevention card for the season and route.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC3",
+     "EEK6"
+    ],
+    "ticks": [
+     "!Final inspection of every participant's footwear, clothing, water and pack",
+     "!PPE issued and fitted correctly (e.g. hat, gloves, poles, helmet or buoyancy aid where the route needs it)"
+    ],
+    "prep": "Practise until you can do this without help: final inspection and adjustments; PPE selected, fitted and distributed correctly. Have spare PPE ready (hats, poles, gloves) and know how each item must fit.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC4",
+     "EEK2",
+     "EEK5"
+    ],
+    "ticks": [
+     "!Demonstrates terrain techniques (pace, foot placement, poles, steep descent, scrambling) using Explain, Demonstrate, Imitate, Practise",
+     "!Demonstrates and practises a self-rescue or buddy-rescue technique (e.g. pairs river crossing, helping a partner who slipped)",
+     "Coaches and corrects participants kindly"
+    ],
+    "prep": "Practise until you can do this without help: demonstrates techniques, self-rescue and buddy rescue; participants practise and are coached. Practise your demonstration and your self/buddy-rescue technique with your mentor until it is automatic.",
+    "crit": true
+   },
+   {
+    "codes": [
+     "SO2-AC5",
+     "EEK1",
+     "EEK3",
+     "CCFO4"
+    ],
+    "ticks": [
+     "!Leads the group along the planned route with map; keeps the group together with head counts",
+     "!Makes and explains at least one go / no-go or turn-around decision based on facts",
+     "Manages pace, water and rest; supports and coaches slower participants",
+     "Applies Leave No Trace and respects the site and local people"
+    ],
+    "prep": "Practise until you can do this without help: leads with support and coaching, monitors safety, follows map and route, applies judgement and Leave No Trace. Lead at least two practice hikes on the route with your mentor; set a turn-around time and practise a go / no-go call.",
     "crit": true
    },
    {
     "codes": [
      "SO3-AC1",
      "SO3-AC2",
-     "SO3-AC3",
-     "SO3-AC4",
-     "SO3-AC5",
-     "CCFO3"
+     "EEK9"
     ],
     "ticks": [
-     "Post-activity maintenance checks are conducted (dismantling, wear, damage, loss, replacement)",
-     "Equipment records are completed",
-     "The experience is reviewed for challenges and future improvements",
-     "A report is drafted with suggestions for future planning",
-     "Administration checks and documentation are concluded"
+     "!Post-hike routine checks (clean, dry, check, repair or replace) and non-routine checks after any fall, soaking or damage",
+     "!Equipment record / log completed for every item used, and any near miss logged"
     ],
-    "prep": "Practise until you can do this without help: post-activity maintenance checks are conducted (dismantling, wear, damage, loss, replacement), equipment records are completed, the experience is reviewed for challenges and future improvements, a report is drafted with suggestions for future planning, administration checks and documentation are concluded. Practise your briefing and your rescue techniques with your mentor until they are automatic. Keep an equipment log for every outing."
+    "prep": "Practise until you can do this without help: post-activity checks for wear, damage and loss; equipment record completed. Have your Equipment Record / Log and Near-Miss Log ready on your phone.",
+    "crit": true
    },
    {
     "codes": [
-     "EEK1",
-     "EEK2",
-     "EEK3",
-     "EEK4",
-     "EEK5",
-     "EEK6",
-     "EEK7",
-     "EEK8",
-     "EEK9",
-     "EEK10",
-     "EEK11",
-     "CCFO4"
+     "SO3-AC3",
+     "SO3-AC4",
+     "SO3-AC5",
+     "EEK11"
     ],
     "ticks": [
-     "Shows the knowledge underpinning the work: people skills, technical skills, judgement, briefing requirements, coaching skills, specialised equipment for the selected activity, safety requirements for the selected activity, planning and preparation, equipment maintenance, safety awareness in different environments, report writing",
-     "See the world as related systems: cultural and environmental sensitivity and legal requirements",
-     "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
+     "!Leads a debrief with the group and the support staff and collects client feedback",
+     "Writes the post-activity report with recommendations for future planning",
+     "Administration closed: forms filed securely, permits and bookings closed, incident reports done"
     ],
-    "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own work. Keep your workbook and evidence neat and complete."
+    "prep": "Practise until you can do this without help: debrief and review held; written report with recommendations; admin and documents concluded. Prepare your debrief questions and a report template; bring the client feedback link or QR code.",
+    "crit": true
    }
   ]
  },
