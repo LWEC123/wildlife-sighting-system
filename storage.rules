@@ -23,7 +23,8 @@ service firebase.storage {
         || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803'])
         || (p == 'CSG2' && cid in ['us8478c', 'us8438'])
         || (p == 'CSG4' && cid in ['us335802', 'us246740', 'us335801', 'us255914', 'us335803', 'us119869', 'us119877', 'us119870'])
-        || (p == 'NVC' && cid in ['us900026']);
+        || (p == 'NVC' && cid in ['us900026'])
+        || (p == 'DGSG4' && cid in ['us335797', 'us335799', 'us246740', 'us335801', 'us255914']);
     }
     function enrolledIn(cid) {
       let e = firestore.get(/databases/(default)/documents/enrol/$('us335815_' + request.auth.uid));

@@ -61,6 +61,12 @@ export const WP_TASKS = {
     ['W4 (SO4)', 8, 'Supervise the guiding activity.', 'Monitoring plan; mentor observation checklist'],
     ['W5 (SO5)', 8, 'Conclude the guiding activity: debrief, incidents and equipment.', 'Debrief record; incident report (if any); equipment return checklist']
   ],
+  US335797: [
+    ['W1 (SO1)', 40, 'Prepare a walk in an area with potentially dangerous animals: pre-walk assessment of terrain and conditions, equipment checklist, area outline of dangerous animals, two route plans, back-up agreement and guest information brochure.', 'Pre-walk checklist; equipment checklist; area outline signed by a senior guide; route maps; brochure'],
+    ['W2 (SO2)', 30, 'Observe and record the behaviour of potentially dangerous and other animals, alarm calls and spatial zones with your mentor.', 'Behaviour observation records; alarm call log; zones drawing'],
+    ['W3 (SO3)', 50, 'Brief and lead practice walks with role-play guests: group cohesion, interpretation, approach, view and leave; confrontation role-plays; compile the emergency plan.', 'Briefing script; walk records signed by mentor; confrontation role-play records; emergency plan'],
+    ['W4 (SO4)', 30, 'Mark vital areas on anatomical diagrams and practise the firearm action drill on a charging target under a qualified range officer.', 'Signed diagrams; range log of at least three sessions signed by the range officer']
+  ],
   US255914: [
     ['W1 (SO1)', 10, 'Apply the workplace safety and emergency policy to prevent incidents (emergency plan, equipment inspection, legislation).', 'Site emergency plan; equipment inspection record; legislation summary'],
     ['W2 (SO2)', 10, 'Manage an emergency incident affecting an individual, group or crowd (emergency drill).', 'Emergency drill observation; incident report completed for the drill'],
