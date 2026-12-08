@@ -1,8 +1,10 @@
 #!/bin/bash
-# Adds the Dangerous Game Site Guide NQF 4 skills programme (DGSG4, CATHSSETA TG/DANGAMSITEGD/4/0044, 8 Dec 2026)
-# to the Firestore and Storage rules that are LIVE right now, and publishes them. DGSG4 students open only
-# us335797 (shared with SAQA 71549) and the dangerous game versions us335799d, us246740d, us335801d and
-# us255914d, which SAQA 71549 students never see.
+# Adds the Dangerous Game Site Guide skills programmes (8 Dec 2026) to the Firestore and Storage rules that are
+# LIVE right now, and publishes them:
+#   DGSG4 (CATHSSETA TG/DANGAMSITEGD/4/0044): us335797 (shared with SAQA 71549) and the dangerous game versions
+#         us335799d, us246740d, us335801d, us255914d;
+#   DGSG2 (CATHSSETA TG/DANGAMSITEGD/2/0043): us335797 and the dangerous game versions us8478d, us8440d, us8460d.
+# SAQA 71549 students never see the dangerous game versions.
 # Everything else that is live is kept exactly as it is. Safe to run twice.
 # Needs the New Venture Creation rules (deploy-nvc-rules.sh) to be live first.
 set -e
@@ -22,19 +24,26 @@ get "firebase.storage/$P.firebasestorage.app" > .rules-out/live-storage.rules
 python3 - <<'PY'
 import sys
 OLD = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026']))"""
-NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026', 'us335799d', 'us246740d', 'us335801d', 'us255914d']))"""
+MID = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026', 'us335799d', 'us246740d', 'us335801d', 'us255914d']))"""
+NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026', 'us335799d', 'us246740d', 'us335801d', 'us255914d', 'us8478d', 'us8440d', 'us8460d']))"""
 OLD2 = """        || (p == 'NVC' && cid in ['us900026']);"""
+L4 = """        || (p == 'DGSG4' && cid in ['us335797', 'us335799d', 'us246740d', 'us335801d', 'us255914d']);"""
+L2 = """        || (p == 'DGSG4' && cid in ['us335797', 'us335799d', 'us246740d', 'us335801d', 'us255914d'])
+        || (p == 'DGSG2' && cid in ['us335797', 'us8478d', 'us8440d', 'us8460d']);"""
 NEW2 = """        || (p == 'NVC' && cid in ['us900026'])
-        || (p == 'DGSG4' && cid in ['us335797', 'us335799d', 'us246740d', 'us335801d', 'us255914d']);"""
+""" + L2
 changed = False
 out = {}
 for what in ('firestore', 'storage'):
     src = open('.rules-out/live-%s.rules' % what).read()
-    if "p == 'DGSG4'" in src:
-        print('%s: Dangerous Game Site Guide NQF 4 programme already live, keeping it as it is.' % what.capitalize())
+    if "p == 'DGSG2'" in src:
+        print('%s: Dangerous Game Site Guide programmes already live, keeping them as they are.' % what.capitalize())
+    elif "p == 'DGSG4'" in src and src.count(MID) == 1 and src.count(L4) == 1:
+        src = src.replace(MID, NEW).replace(L4, L2); changed = True
+        print('%s: NQF 4 already live; adding the Dangerous Game Site Guide NQF 2 programme.' % what.capitalize())
     elif src.count(OLD) == 1 and src.count(OLD2) == 1:
         src = src.replace(OLD, NEW).replace(OLD2, NEW2); changed = True
-        print('%s: adding the Dangerous Game Site Guide NQF 4 programme.' % what.capitalize())
+        print('%s: adding the Dangerous Game Site Guide NQF 4 and NQF 2 programmes.' % what.capitalize())
     else:
         sys.exit('STOPPED: the live %s rules do not look as expected (are the New Venture Creation rules live?). Nothing was changed.' % what)
     out[what] = src
@@ -42,15 +51,15 @@ open('.rules-out/firestore.rules', 'w').write(out['firestore'])
 open('.rules-out/storage.rules', 'w').write(out['storage'])
 open('.rules-out/changed', 'w').write('1' if changed else '')
 PY
-if [ ! -s .rules-out/changed ]; then echo "Rules: nothing to publish. DGSG4 RULES DONE"; else
+if [ ! -s .rules-out/changed ]; then echo "Rules: nothing to publish. DGSG RULES DONE"; else
 echo "--- What changes in Firestore:"; diff .rules-out/live-firestore.rules .rules-out/firestore.rules | grep '^[<>]' || true
 echo "--- What changes in Storage:";   diff .rules-out/live-storage.rules .rules-out/storage.rules | grep '^[<>]' || true
 firebase deploy --config firebase.rules.json --project $P --only firestore:rules,storage
-echo "DGSG4 RULES DONE"
+echo "DGSG RULES DONE"
 fi
 
-# Create the five portal courses of the Dangerous Game Site Guide NQF 4 programme (us335797 and the dangerous game
-# versions us335799d, us246740d, us335801d, us255914d) with their module titles, hidden from students.
+# Create the eight portal courses of the Dangerous Game Site Guide programmes (us335797 and the dangerous game
+# versions us335799d, us246740d, us335801d, us255914d, us8478d, us8440d, us8460d) with their module titles, hidden from students.
 # A course that already exists is skipped (nothing that is there is changed).
 python3 - "$P" "$T" <<'PY'
 import sys, json, urllib.request, urllib.error
@@ -131,6 +140,54 @@ COURSES = [
    "Keeping people safe: groups, reactions, investigation and reporting",
    "Final assessment and the emergency drill"
   ]
+ },
+ {
+  "cid": "us8478d",
+  "code": "US8478D",
+  "title": "US 8478 (dangerous game version): Create a guided experience for customers",
+  "order": 45,
+  "titles": [
+   "Who are our guests? Needs, limits and expectations on a dangerous game safari",
+   "Using equipment safely: radio, spotlight, jack and vehicle",
+   "Heritage resources of a dangerous game area and planning the experience",
+   "Informed and entertaining commentary in Big Five country",
+   "Professional ethics and the code of conduct",
+   "Health, safety and legal requirements on the experience",
+   "Reflecting on the guided experience",
+   "Final assessment: create a guided experience"
+  ]
+ },
+ {
+  "cid": "us8440d",
+  "code": "US8440D",
+  "title": "US 8440 (dangerous game version): Conduct a guided nature experience in a limited geographical area",
+  "order": 46,
+  "titles": [
+   "Plants and animals of a Big Five traversing area",
+   "Animal behaviour and ecology with dangerous game examples",
+   "Signs and sounds, especially warning signals",
+   "People in the landscape: cultural history",
+   "The night sky",
+   "Finding your way in the bush",
+   "Final assessment: a guided nature experience in your area"
+  ]
+ },
+ {
+  "cid": "us8460d",
+  "code": "US8460D",
+  "title": "US 8460 (dangerous game version): Track animals and identify spoor using easily recognisable spoor",
+  "order": 47,
+  "titles": [
+   "Tracking safely in dangerous game country",
+   "Reading a track: feet, prints and gaits",
+   "Small carnivores: mongoose, genet, civet and caracal",
+   "Hoofed animals and elephant: impala, steenbok, elephant and others",
+   "Ostrich, leguaan and other signs",
+   "Ageing spoor",
+   "Following a trail systematically",
+   "Behaviour written in the spoor",
+   "Final assessment: tracking in a dangerous game area"
+  ]
  }
 ]
 bad = 0
@@ -150,4 +207,4 @@ for c in COURSES:
         else: bad += 1; print('Could not create "%s" (HTTP %s): add it in Course setup instead.' % (c['title'], e.code))
 if bad: sys.exit('The rules ARE published; %d course(s) must be added in Course setup.' % bad)
 PY
-echo "DGSG4 COURSES DONE"
+echo "DGSG COURSES DONE"

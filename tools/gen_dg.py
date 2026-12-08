@@ -147,7 +147,35 @@ DGV = {
         'Call support with complete information (location, casualties, condition, access, animal hazards); give first aid within your scope.',
         'Keep everyone safe and accounted for against the guest register; hand over.',
         'Write the incident report the same day.',
-        'Oral questions and verbal feedback; both sign on the assessor\'s phone.'])}
+        'Oral questions and verbal feedback; both sign on the assessor\'s phone.']),
+ # NQF 2 (Dangerous Game Site Guide TG/DANGAMSITEGD/2/0043)
+ 'US8478': dict(title='Create a guided experience for customers (dangerous game version)', choice='Big Five reserve route and guest group',
+   minutes='A guided experience of 1.5 to 3 hours in a Big Five reserve (open vehicle, or on foot with qualified armed guides), plus 15 to 30 minutes of oral questions',
+   day=['Arrive at least 30 minutes early: check the vehicle or route, weather, recent dangerous animal sightings and your equipment.',
+        'Show your assessor your plan, route map with safe stops, risk assessment, emergency plan and first-aid kit.',
+        'Welcome the guests and give the vehicle (or walking) safety briefing.',
+        'Guide the full route: heritage resources, plants, animals, signs and sounds, and what dangerous animal behaviour means for safety.',
+        'Conclude: summarise, conservation message (no rhino locations), invite questions, share the feedback link. Count your guests.',
+        'Oral questions and verbal feedback; both sign on the assessor\'s phone.',
+        'Within 24 hours: write your self-evaluation in the portal.']),
+ 'US8440': dict(title='Conduct a guided nature experience in a limited geographical area (dangerous game version)', choice='Traversing area of a Big Five reserve',
+   minutes='A guided nature experience of 1.5 to 3 hours in the traversing area of a Big Five reserve, ending after dark at a safe stop for the night sky, plus 15 to 30 minutes of oral questions',
+   day=['Arrive at least 30 minutes early: check the vehicle, spotlight, radio, weather and recent dangerous animal sightings.',
+        'Show your assessor your plan, area map, risk assessment and first-aid kit.',
+        'Welcome the guests and give the vehicle safety briefing.',
+        'Guide the area: plants, animals, alarm calls and other warning signs, human history, and orientation.',
+        'After sunset at a safe open stop chosen with your mentor: stars, planets and constellations; keep guests next to the vehicle.',
+        'Conclude, count your guests, then oral questions and verbal feedback; both sign on the assessor\'s phone.',
+        'Within 24 hours: write your self-evaluation in the portal.']),
+ 'US8460': dict(title='Track animals and identify spoor using easily recognisable spoor (dangerous game version)', choice='Tracking area in a Big Five reserve',
+   minutes='A tracking session of at least 30 minutes on one trail with a qualified armed guide, plus spoor identification, ageing and oral questions (about 2 to 3 hours in all)',
+   clients='Your assessor and a qualified armed guide (and guests only if your workplace allows)',
+   day=['Arrive early; agree the area, the armed back-up, the hand signals and the safety plan with your mentor and assessor.',
+        'Give the safety briefing; check the wind.',
+        'Identify easy and moderately difficult spoor and explain what each shows.',
+        'Pick up and follow a giraffe, kudu, rhino or elephant trail (or a person) for at least 30 minutes, behind the armed guide\'s instructions; recover lost spoor. Never cats.',
+        'Age the spoor you find and explain your reasons.',
+        'Oral questions and verbal feedback; both sign on the assessor\'s phone. Update your spoor notebook (no rhino locations).'])}
 DG_COMMON = dict(
   clients='At least 4 guests (real, or a role-play group approved by your assessor) at a dangerous game lodge, camp or reserve',
   bring=['Your plans and records for this unit standard (uploaded, and on your phone)', 'A stocked first-aid kit you know how to use',
@@ -160,7 +188,7 @@ DG_ROW = {'codes': ['CCFO1'], 'crit': True, 'ticks': ['!Keeps guests safe from d
           'prep': 'Know the dangerous animals of your site, the company SOPs and the reserve rules, and practise the safety briefing until you give it without notes.'}
 DG_OBS = ['Dangerous game safety', 'CCFO1', 'Keeps guests safe from dangerous animals throughout; explains the safety measures']
 print("""
-/* Dangerous game versions of 335799, 246740, 335801 and 255914 (courses us335799d, us246740d, us335801d, us255914d):
+/* Dangerous game versions of 335799, 246740, 335801, 255914 (NQF 4) and 8478, 8440, 8460 (NQF 2) (courses us335799d ... us8460d):
    same SAQA outcomes and criteria as UNITS_MORE, dangerous game practical day, clients, kit and safety, plus a critical
    dangerous game safety row. Derived when the page loads so the criteria never drift from UNITS_MORE. */
 import { UNITS_MORE, PRAC_MORE } from './prac-units.js';
@@ -172,5 +200,5 @@ Object.keys(DGV).forEach(code=>{
   const u=UNITS_MORE[code], p=PRAC_MORE[code], v=DGV[code], dc=code+'D';
   if(!u || !p) return;
   UNITS_DG[dc]=Object.assign({}, u, {cid:'us'+dc.slice(2).toLowerCase(), code:dc, title:v.title, choice:v.choice, obs:[...u.obs, DG_OBS]});
-  PRAC_DG[dc]=Object.assign({}, p, {minutes:v.minutes, day:v.day, clients:DG_COMMON.clients, bring:DG_COMMON.bring, safety:DG_COMMON.safety, rows:[...p.rows, DG_ROW]});
+  PRAC_DG[dc]=Object.assign({}, p, {minutes:v.minutes, day:v.day, clients:v.clients||DG_COMMON.clients, bring:DG_COMMON.bring, safety:DG_COMMON.safety, rows:[...p.rows, DG_ROW]});
 });""")

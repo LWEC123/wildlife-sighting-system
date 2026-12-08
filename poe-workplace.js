@@ -23,7 +23,7 @@ export const WP_PLACE = {
 };
 
 // Unit standards that are NOT part of SAQA 71549 (NQF 2 skills programmes).
-const NOT_71549 = ['US8478', 'US8440', 'US8460', 'US8438'];
+const NOT_71549 = ['US8478', 'US8440', 'US8460', 'US8438', 'US8478D', 'US8440D', 'US8460D'];
 
 export const WP_TASKS = {
   /* ---- SAQA 71549 / Nature Site Guide NQF 4 ---- */
@@ -149,6 +149,29 @@ export const WP_TASKS = {
     ['W1 (SO1)', 66, 'Identify clearly defined spoor of small to large animals in the field.', 'Spoor photo log in the Field Logbook; mentor or assessor field observation'],
     ['W2 (SO2)', 66, 'Systematically follow the track of a large ungulate (or a person) under easy conditions until it is found (at least 30 minutes).', 'GPS track or route sketch; mentor or assessor observation; tracking log'],
     ['W3 (SO3)', 66, 'Estimate the age of spoor as less than a day, one to two days, or older.', 'Spoor ageing record; mentor sign-off']
+  ],
+  // Dangerous game versions (Dangerous Game Site Guide NQF 2, 8 Dec 2026): tasks set at a dangerous game lodge or reserve.
+  US8478D: [
+    ['W1 (SO1)', 14, 'Before a guided experience at a dangerous game lodge, establish who the guests are, their needs, limitations (age, fitness, medical) and expectations, and check the vehicle, radio and first-aid kit.', 'Guest profile form; adaptation note; signed vehicle and equipment checklist; mentor observation'],
+    ['W2 (SO2)', 14, 'Identify and assess heritage resources of the reserve (Big Five, rhino conservation, cultural sites) and plan a guided experience with a safe route and stops.', 'Site list with photos; experience plan and route map with safe stop points (no rhino locations)'],
+    ['W3 (SO3)', 14, 'Present the guided experience with informed, correct and entertaining commentary, including what dangerous animal behaviour means for guest safety.', 'Video clip (max 5 min) or mentor observation; source list; guest feedback'],
+    ['W4 (SO4)', 14, 'Apply professional ethics throughout: animal welfare at sightings, no off-road or baiting, no sharing of rhino locations.', 'Mentor observation checklist; reflection on one ethical situation'],
+    ['W5 (SO5)', 14, 'Ensure guest health and safety in a Big Five area: vehicle and walking safety briefing, risk assessment and emergency plan.', 'Route risk assessment; emergency contact list; mentor observation of safety briefing'],
+    ['W6 (SO6)', 14, 'Ensure the legal requirements are met (service sold versus delivered, reserve rules, indemnities).', 'Booking versus delivery comparison; reserve rules checklist'],
+    ['W7 (SO7)', 14, 'Reflect on the guided experience afterwards.', 'Guest feedback forms; self-evaluation; mentor testimony of oral report']
+  ],
+  US8440D: [
+    ['W1 (SO1)', 17, 'In the traversing area of a Big Five reserve, point out and identify prominent plants and animals, including the dangerous ones, and add interesting information.', 'Field Logbook species list; photos; mentor observation in the field'],
+    ['W2 (SO2)', 17, 'Explain basic animal behaviour (including warning behaviour of elephant, buffalo, rhino, lion) and ecological principles to guests.', 'Commentary recording or observation; behaviour records'],
+    ['W3 (SO3)', 17, 'Identify and interpret obvious signs and sounds, especially alarm calls and warning signals of dangerous animals.', 'Spoor and droppings photos with notes; alarm call log; mentor observation'],
+    ['W4 (SO4)', 17, 'Point out evidence of human habitation in the area and relate its cultural history.', 'Photos with notes; short written summary with sources'],
+    ['W5 (SO5)', 17, 'Night activity at a safe open stop or in camp: point out prominent stars, planets and constellations.', 'Star chart marked by the learner; mentor observation of night activity'],
+    ['W6 (SO6)', 17, 'Orientate in the traversing area using natural and man-made features.', 'Area map and route sketch with orientation notes; mentor observation']
+  ],
+  US8460D: [
+    ['W1 (SO1)', 66, 'Identify clearly defined spoor of small to large animals (mongoose, genet, civet, caracal, impala, elephant, steenbok, leguaan, ostrich) in a Big Five area, always with a qualified armed mentor.', 'Spoor notebook with sketches, photos and measurements; mentor or assessor field observation'],
+    ['W2 (SO2)', 66, 'With a qualified armed guide, systematically follow the track of giraffe, kudu, rhino or elephant (or a person) for at least 30 minutes until it is found. Never cats.', 'Tracking log with time and route sketch (no rhino locations); mentor or assessor observation'],
+    ['W3 (SO3)', 66, 'Estimate the age of spoor as less than a day, one to two days, or older, using weather, soil and other tracks.', 'Spoor ageing experiment and records; mentor sign-off']
   ],
   US8438: [
     ['W1 (SO1, note 1)', 20, 'Establish the needs, interests and expectations of a target group for a local cultural experience.', 'Target group profile; mentor observation'],
