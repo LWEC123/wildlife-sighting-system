@@ -1,7 +1,8 @@
 #!/bin/bash
 # Adds the Dangerous Game Site Guide NQF 4 skills programme (DGSG4, CATHSSETA TG/DANGAMSITEGD/4/0044, 8 Dec 2026)
 # to the Firestore and Storage rules that are LIVE right now, and publishes them. DGSG4 students open only
-# us335797, us335799, us246740, us335801 and us255914 (all SAQA 71549 unit standards).
+# us335797 (shared with SAQA 71549) and the dangerous game versions us335799d, us246740d, us335801d and
+# us255914d, which SAQA 71549 students never see.
 # Everything else that is live is kept exactly as it is. Safe to run twice.
 # Needs the New Venture Creation rules (deploy-nvc-rules.sh) to be live first.
 set -e
@@ -20,17 +21,19 @@ get cloud.firestore > .rules-out/live-firestore.rules
 get "firebase.storage/$P.firebasestorage.app" > .rules-out/live-storage.rules
 python3 - <<'PY'
 import sys
-OLD = """        || (p == 'NVC' && cid in ['us900026']);"""
-NEW = """        || (p == 'NVC' && cid in ['us900026'])
-        || (p == 'DGSG4' && cid in ['us335797', 'us335799', 'us246740', 'us335801', 'us255914']);"""
+OLD = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026']))"""
+NEW = """      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026', 'us335799d', 'us246740d', 'us335801d', 'us255914d']))"""
+OLD2 = """        || (p == 'NVC' && cid in ['us900026']);"""
+NEW2 = """        || (p == 'NVC' && cid in ['us900026'])
+        || (p == 'DGSG4' && cid in ['us335797', 'us335799d', 'us246740d', 'us335801d', 'us255914d']);"""
 changed = False
 out = {}
 for what in ('firestore', 'storage'):
     src = open('.rules-out/live-%s.rules' % what).read()
     if "p == 'DGSG4'" in src:
         print('%s: Dangerous Game Site Guide NQF 4 programme already live, keeping it as it is.' % what.capitalize())
-    elif src.count(OLD) == 1:
-        src = src.replace(OLD, NEW); changed = True
+    elif src.count(OLD) == 1 and src.count(OLD2) == 1:
+        src = src.replace(OLD, NEW).replace(OLD2, NEW2); changed = True
         print('%s: adding the Dangerous Game Site Guide NQF 4 programme.' % what.capitalize())
     else:
         sys.exit('STOPPED: the live %s rules do not look as expected (are the New Venture Creation rules live?). Nothing was changed.' % what)

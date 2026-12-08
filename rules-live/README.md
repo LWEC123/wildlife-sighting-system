@@ -14,7 +14,7 @@ does nothing the second time.
 - `deploy-nvc-rules.sh`: adds the New Venture Creation skills programme (NVC, QCTO curriculum
   900026-000-01-00, portal course us900026). Run after `deploy-culture-rules.sh`.
 - `deploy-dgsg-rules.sh`: adds the Dangerous Game Site Guide NQF 4 skills programme (DGSG4, CATHSSETA
-  TG/DANGAMSITEGD/4/0044: 335797, 335799, 246740, 335801, 255914; all shared with 71549) and creates the
+  TG/DANGAMSITEGD/4/0044: 335797 shared with 71549, plus DG versions us335799d, us246740d, us335801d, us255914d) and creates the
   hidden portal course us335797 with its 12 module titles. Run after `deploy-nvc-rules.sh`.
 - `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
   emails and logged calls). See docs/student-reminders.md.

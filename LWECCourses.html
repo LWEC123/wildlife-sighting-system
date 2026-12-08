@@ -711,12 +711,14 @@ const PROGS = {
     courses:['us900026']},
   // Dangerous Game Site Guide NQF 4 skills programme (8 Dec 2026): CATHSSETA's registered composition
   // (Guiding sheet of the CATHSSETA skills programme list) is 335797, 335799, 246740, 335801 and 255914,
-  // 39 credits, all SAQA 71549 unit standards, so every course doc is shared with 71549 and NSG4.
+  // 39 credits. US 335797 is shared with 71549. The other four have their own dangerous game versions
+  // (course ids us335799d, us246740d, us335801d, us255914d: Zeriah, 8 Dec 2026, the Nature Site Guide
+  // material may not be reused), so they never mix with the 71549/NSG4 courses of the same number.
   DGSG4:{name:'Skills programme: Dangerous Game Site Guide, NQF 4 (CATHSSETA TG/DANGAMSITEGD/4/0044)', short:'Dangerous Game Site Guide NQF 4 (TG/DANGAMSITEGD/4/0044)', nqf:4,
     poe:'Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)', saqa:'CATHSSETA skills programme TG/DANGAMSITEGD/4/0044', label:'Dangerous Game Site Guide L4',
-    courses:['us335797','us335799','us246740','us335801','us255914']}
+    courses:['us335797','us335799d','us246740d','us335801d','us255914d']}
 };
-const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026'];
+const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026','us335799d','us246740d','us335801d','us255914d'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
@@ -780,7 +782,13 @@ const US_LIST = [
   // Culture Site Guide NQF 2 skills programme (not part of SAQA 71549): a culture version of US 8478
   // (its own course, id us8478c, so it never mixes with the Nature Site Guide US 8478) + US 8438.
   {id:'US8478C', label:'US 8478 (culture version): Create a guided experience for customers'},
-  {id:'US8438', label:'US 8438: Create a guided cultural experience in a limited geographical area'}
+  {id:'US8438', label:'US 8438: Create a guided cultural experience in a limited geographical area'},
+  // Dangerous Game Site Guide NQF 4 (not shown to 71549 students): dangerous game versions of four 71549
+  // unit standards, with their own course docs and material (Zeriah, 8 Dec 2026).
+  {id:'US335799D', label:'US 335799 (dangerous game version): Conduct a guided nature experience', short:'US 335799 DG'},
+  {id:'US246740D', label:'US 246740 (dangerous game version): Care for customers', short:'US 246740 DG'},
+  {id:'US335801D', label:'US 335801 (dangerous game version): Conduct a tourist guiding activity', short:'US 335801 DG'},
+  {id:'US255914D', label:'US 255914 (dangerous game version): Minimise and manage safety and emergency incidents', short:'US 255914 DG'}
 ];
 const EV_MAX = 500*1024*1024;
 const IDLE_MS = 10*60*1000, BEAT_S = 60, ONLINE_MS = 2*60*1000;
@@ -2401,7 +2409,7 @@ function fillStaffCourses(){
 }
 // One colour per unit standard (all pass white-text contrast of 6:1 or better). Unknown ones get a stable colour from the spare list.
 const US_COLOURS={ us335815:'#1f6b3f', us335802:'#8a3b12', us335799:'#1b5e8a', us335801:'#6a2c91', us335803:'#9c2d55', us335814:'#0f6466',
-  us246740:'#6e5200', us255914:'#a8271b', us335797:'#5b3a1a', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417' };
+  us246740:'#6e5200', us255914:'#a8271b', us335797:'#5b3a1a', us335799d:'#3d2a14', us246740d:'#4f3d0c', us335801d:'#4a2463', us255914d:'#7a1e14', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417' };
 const US_SPARE=['#5b3a7a','#7a2e2e','#245e5e','#3d4f8a','#80460f'];
 function usColour(cid){ cid=String(cid||'').toLowerCase(); if(US_COLOURS[cid]) return US_COLOURS[cid]; let h=0; for(const ch of cid) h=(h*31+ch.charCodeAt(0))>>>0; return US_SPARE[h%US_SPARE.length]; }
 function usNum(cid){ const u=US_LIST.find(x=>x.short && 'us'+x.id.replace(/^\D+/,'').toLowerCase()===cid); return u? u.short : 'US '+String(cid||'').replace(/^us/i,''); }
