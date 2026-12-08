@@ -16,6 +16,7 @@ const urlsToCache = [
   './contact.html',
   './accreditation.html',
   './site.css',
+  './lwec-bar.js',
   './manifest.json',
   './icons/lwec-logo.png',
   './icons/icon-192x192.png',
