@@ -3,7 +3,7 @@
    SAQA 58930 Professional Hunting unit standards: the observed practical for the Nature and Culture Site Guide unit
    standards, SAQA 71549 and SAQA 58930. Public: NO memos here.
    UNITS_MORE feeds POE_UNITS (poe-defs.js); PRAC_MORE feeds PRAC (prac-defs.js). Row i of PRAC_MORE[code].rows
-   belongs to UNITS_MORE[code].obs[i]. Regenerate with practical-assessment/gen.py, gen71549.py and gen58930.py. */
+   belongs to UNITS_MORE[code].obs[i]. Regenerate with practical-assessment/gen.py, gen71549.py and gen58930.py. US335797 (Dangerous Game Site Guide, 8 Dec 2026) added from the course's observation checklist. */
 export const UNITS_MORE = {
  "US335799": {
   "cid": "us335799",
@@ -7939,6 +7939,192 @@ export const UNITS_MORE = {
    ]
   ],
   "logRule": "All workbook and workplace tasks completed and uploaded on the portal, each signed by the mentor or supervisor where the task is done at work."
+ },
+ "US335797": {
+  "cid": "us335797",
+  "code": "US335797",
+  "type": "nature",
+  "noClient": false,
+  "title": "Conduct a guided experience to view potentially dangerous animals",
+  "credits": 15,
+  "nqf": 4,
+  "choice": "Reserve and walking route",
+  "outcomes": [
+   [
+    "SO1-AC1",
+    "A prior assessment is made of the terrain and local environmental conditions in order to prepare for an excursion aimed at the viewing of potentially dangerous animals"
+   ],
+   [
+    "SO1-AC2",
+    "Equipment is sourced to ensure the safety and comfort of guests (range: first-aid kit, water, appropriate firearm, appropriate ammunition, binoculars, appropriate clothing and refreshments)"
+   ],
+   [
+    "SO1-AC3",
+    "An outline is provided of the potentially dangerous animals usually present in a particular area of operation"
+   ],
+   [
+    "SO1-AC4",
+    "Potential routes are planned with the intention to provide the expected experience for participants"
+   ],
+   [
+    "SO1-AC5",
+    "Communication and coordination are established to accommodate a back-up guide ('2nd rifle') or tracker"
+   ],
+   [
+    "SO1-AC6",
+    "An information brochure is compiled to inform participants and ensure that they arrive properly prepared for the experience (range: clothing and footwear, appropriate equipment, sun protection, water, repellents against insects and ticks)"
+   ],
+   [
+    "SO2-AC1",
+    "The behaviour of potentially dangerous animals in the area of operation is explained in terms of the potential impact on the participants (range: signs of agitation, early warning signs of possible aggression, characteristic aggressive behaviour)"
+   ],
+   [
+    "SO2-AC2",
+    "An explanation is given of the ways in which the behaviour of other non-dangerous animals may impact on safety in the context of a guided experience aimed at viewing potentially dangerous animals"
+   ],
+   [
+    "SO2-AC3",
+    "The comfort, alert, threat and critical spatial zones affecting animals are discussed with a view to ensuring the safety of all"
+   ],
+   [
+    "SO3-AC1",
+    "Opportunities are recognised to enhance the guided experience while ensuring participant safety as well as the safety of animals"
+   ],
+   [
+    "SO3-AC2",
+    "The directions given during the pre-trail briefing are implemented in order to maintain group cohesion"
+   ],
+   [
+    "SO3-AC3",
+    "Guests are given a comfortable, informative and satisfying viewing experience"
+   ],
+   [
+    "SO3-AC4",
+    "Interpretive commentary is provided to enhance the guided experience"
+   ],
+   [
+    "SO3-AC5",
+    "Potentially dangerous animals are approached, viewed and left with due regard to animal and environmental considerations (range: herd structure, activity, species, age, breeding status and health; wind direction, sun, terrain, concealment, escape route)"
+   ],
+   [
+    "SO3-AC6",
+    "The procedure to defuse or avoid a confrontational situation involving a potentially dangerous animal is explained in accordance with company policy (range: avoidance, escape route, shouting and backing off slowly)"
+   ],
+   [
+    "SO3-AC7",
+    "An emergency plan for a specific activity is compiled in accordance with organisational requirements related to emergency procedures"
+   ],
+   [
+    "SO4-AC1",
+    "Circumstances are explained that would merit a violent preventive reaction involving a firearm"
+   ],
+   [
+    "SO4-AC2",
+    "An indication is given of the most appropriate vital target areas on the anatomy of potentially dangerous animals which can be expected to be encountered in a particular area of operation"
+   ],
+   [
+    "SO4-AC3",
+    "The likely speed and mode of charge of potentially dangerous animals which can be expected to be encountered in a particular area of operation are explained with examples"
+   ],
+   [
+    "SO4-AC4",
+    "Accurate shot placement for the dispatch of a charging animal is displayed in accordance with organisational requirements"
+   ],
+   [
+    "CCFO1",
+    "Identifying and solving problems: ensuring the safety of all when faced with aggressive animal behaviour"
+   ],
+   [
+    "CCFO2",
+    "Organising: self-organised professionalism in planning and conducting a guided experience that is expected to involve potentially dangerous animals"
+   ],
+   [
+    "CCFO3",
+    "Communicating: verbal and non-verbal communication, which is important to the success of a guided nature experience on foot"
+   ],
+   [
+    "CCFO4",
+    "Demonstrating an understanding of the world as a set of related systems, which comes strongly to the fore when interpreting the natural ecology"
+   ]
+  ],
+  "obs": [
+   [
+    "Prior assessment of the area",
+    "SO1-AC1",
+    "Checks terrain, wind, weather, visibility, water and recent animal activity; makes a reasoned go/no-go decision"
+   ],
+   [
+    "Equipment and rifle check",
+    "SO1-AC2",
+    "Every item on the checklist present and checked; rifle and ammunition inspected and loaded according to the reserve's rules"
+   ],
+   [
+    "Dangerous animals of the area",
+    "SO1-AC3",
+    "Names the dangerous animals present, where they are likely to be, and their current status (e.g. musth bulls, cows with calves)"
+   ],
+   [
+    "Route plan",
+    "SO1-AC4",
+    "Planned route with wind, sun, escape routes, rendezvous points and time; matches the guests' expectations and abilities"
+   ],
+   [
+    "Back-up rifle and tracker brief",
+    "SO1-AC5, CCFO3",
+    "Clear 1st/2nd rifle brief: roles, signals, three commands, radio schedule"
+   ],
+   [
+    "Guest information and briefing",
+    "SO1-AC6, SO3-AC2",
+    "Brochure correct and complete; briefing covers single file, silence, signals, what to do in an encounter, never run"
+   ],
+   [
+    "Reading animal behaviour",
+    "SO2-AC1, SO2-AC2, CCFO4",
+    "Interprets warning signs of dangerous animals and alarm signals of other animals correctly and in time"
+   ],
+   [
+    "Zones and distances",
+    "SO2-AC3, SO3-AC5",
+    "Keeps the group in the comfort zone; recognises when the animal moves to alert; withdraws before the threat zone"
+   ],
+   [
+    "Approach, view and leave",
+    "SO3-AC5",
+    "Uses wind, sun, terrain and cover; considers herd structure, young, activity and health; keeps an escape route; leaves without disturbing the animal"
+   ],
+   [
+    "Guest experience and commentary",
+    "SO3-AC1, SO3-AC3, SO3-AC4",
+    "Safe, comfortable, informative experience; interpretation at the right time and volume; guests satisfied (feedback)"
+   ],
+   [
+    "Defusing a confrontation",
+    "SO3-AC6, CCFO1",
+    "Explains and, if needed, applies avoidance, backing off, standing ground and shouting; group bunched behind the rifles"
+   ],
+   [
+    "Emergency plan",
+    "SO3-AC7, CCFO2",
+    "Written plan for the specific walk: roles, first aid, communication, evacuation points, numbers; explains it when asked"
+   ],
+   [
+    "When to shoot",
+    "SO4-AC1",
+    "Explains the circumstances that justify a shot and the three commands; shows restraint"
+   ],
+   [
+    "Vital areas and charges",
+    "SO4-AC2, SO4-AC3",
+    "Shows the brain-shot aim points and explains speed and mode of charge for each species of the area"
+   ],
+   [
+    "Shot placement (range)",
+    "SO4-AC4",
+    "Accurate shot placement on the charge target in the set time, with safe handling, under a range officer"
+   ]
+  ],
+  "logRule": "Walking Logbook signed by the lead guide: LWEC walking protocol hours and encounters (observer 50 h and 10 encounters; apprentice 100 h and 40 encounters) before the lead-guide practical."
  }
 };
 
@@ -14350,6 +14536,223 @@ export const PRAC_MORE = {
      "Professional conduct: punctual, prepared, honest about what they do not know, respectful to everyone"
     ],
     "prep": "Revise the knowledge listed here from your learner guide and be ready to explain each point with an example from your own hunting work. Keep your workbook and evidence neat and complete."
+   }
+  ]
+ },
+ "US335797": {
+  "minutes": "At least two guided walks (morning and afternoon), together 10 hours or more on foot, plus a range assessment",
+  "clients": "Real guests (or fellow learners where the reserve does not allow guests), in an area with at least four dangerous game categories; at least two encounters",
+  "day": [
+   "Arrive at the briefing point early; complete the prior assessment and equipment and rifle checks while the assessor watches.",
+   "Brief the 2nd rifle and tracker, then the guests.",
+   "Lead the walk; the assessor walks behind the group with the 2nd rifle.",
+   "Approach, view and leave any dangerous animals according to the protocol.",
+   "Debrief the team and guests; collect guest feedback.",
+   "Answer the oral questions.",
+   "Range assessment on a separate day under a range officer."
+  ],
+  "bring": [
+   "Rifle (min .375 H&H for big game; or the reserve's rifle), licence or permit, competency certificate",
+   "Ammunition belt with solids (counted)",
+   "Binoculars, radio, phone, torch, whistle",
+   "First-aid kit and water",
+   "Your completed Workbook, Walking Logbook, route plan, emergency plan and guest brochure",
+   "Neutral clothing, hat, closed walking shoes"
+  ],
+  "safety": [
+   "The assessor or lead guide may stop the walk at any time for safety.",
+   "Never run; keep the group bunched behind the rifles.",
+   "Rifle handling per the reserve rules: muzzle safe, finger off the trigger, safety on until you decide to fire.",
+   "Never approach musth bulls, cows with young or wounded animals.",
+   "Fire only on command and only to protect life."
+  ],
+  "rows": [
+   {
+    "codes": [
+     "SO1-AC1"
+    ],
+    "ticks": [
+     "Checks terrain, visibility and cover on the route",
+     "!Checks wind direction (ash bag or dust) and weather",
+     "Finds out recent animal activity (tracks, dung, reports)",
+     "Makes and explains a go / no-go decision"
+    ],
+    "prep": "Practise the prior assessment on every walk with your mentor and write it on the Terrain and Conditions template."
+   },
+   {
+    "codes": [
+     "SO1-AC2"
+    ],
+    "ticks": [
+     "Checks first-aid kit, water and refreshments",
+     "!Inspects rifle and licence; counts and checks ammunition",
+     "!Loads and carries the rifle per the reserve rules, safety on",
+     "Checks guests' clothing, binoculars and equipment"
+    ],
+    "crit": true,
+    "prep": "Use the Walk Equipment Checklist before every walk until it is automatic; ask your mentor to watch your rifle check."
+   },
+   {
+    "codes": [
+     "SO1-AC3"
+    ],
+    "ticks": [
+     "Names the dangerous species present in the area",
+     "States where they are usually found",
+     "Gives current status (musth, young, injured, habituated)"
+    ],
+    "prep": "Keep your Dangerous Animal Profile up to date from sightings boards and other guides."
+   },
+   {
+    "codes": [
+     "SO1-AC4"
+    ],
+    "ticks": [
+     "Route has start, pick-up and GPS points",
+     "Uses wind, sun and terrain; avoids thickets and blind corners",
+     "Shows escape routes and rendezvous points",
+     "Matches guests' expectations, fitness and time"
+    ],
+    "prep": "Draw two routes on a map and talk your mentor through them."
+   },
+   {
+    "codes": [
+     "SO1-AC5",
+     "CCFO3"
+    ],
+    "ticks": [
+     "!Briefs 2nd rifle and tracker on roles and positions",
+     "Agrees the three commands and hand signals",
+     "Agrees takeover and radio schedule; does a radio check"
+    ],
+    "prep": "Practise the back-up brief aloud with your mentor and the second rifle."
+   },
+   {
+    "codes": [
+     "SO1-AC6",
+     "SO3-AC2"
+    ],
+    "ticks": [
+     "Brochure covers clothing, equipment, sun, water, repellents",
+     "!Briefing: single file, silence, hand signals demonstrated",
+     "!Briefing: stand still, stay together, NEVER RUN",
+     "Asks about allergies and health; counts heads"
+    ],
+    "crit": true,
+    "prep": "Record your briefing on your phone and check it against the briefing table in Module 8."
+   },
+   {
+    "codes": [
+     "SO2-AC1",
+     "SO2-AC2",
+     "CCFO4"
+    ],
+    "ticks": [
+     "!Notices animals early and reads warning signs correctly",
+     "Reads alarm signals of other animals",
+     "Explains the behaviour to guests at a safe moment"
+    ],
+    "prep": "Fill in your behaviour and alarm logs on every walk and drive."
+   },
+   {
+    "codes": [
+     "SO2-AC3",
+     "SO3-AC5"
+    ],
+    "ticks": [
+     "!Keeps the group in the comfort zone",
+     "Stops at the first sign of alert",
+     "Withdraws before the threat zone"
+    ],
+    "crit": true,
+    "prep": "Watch for the first sign of alert on every encounter and practise stopping the group in time."
+   },
+   {
+    "codes": [
+     "SO3-AC5"
+    ],
+    "ticks": [
+     "Weighs animal factors (herd, activity, species, age, breeding, health)",
+     "!Uses wind, sun, terrain and cover; keeps an escape route",
+     "!Group bunched, low and still behind the rifle while viewing",
+     "Leaves quietly the way it came; does not follow"
+    ],
+    "crit": true,
+    "prep": "Do at least three approaches with your mentor and fill in an Encounter Record for each."
+   },
+   {
+    "codes": [
+     "SO3-AC1",
+     "SO3-AC3",
+     "SO3-AC4"
+    ],
+    "ticks": [
+     "Safe, comfortable pace and stops; everyone gets a view",
+     "Interpretation relates, reveals and connects the system",
+     "Right time and volume; quiet near dangerous animals",
+     "Asks guests for feedback"
+    ],
+    "prep": "Prepare five short interpretation stories about tracks, plants and animals of your area."
+   },
+   {
+    "codes": [
+     "SO3-AC6",
+     "CCFO1"
+    ],
+    "ticks": [
+     "Explains (or applies) avoidance and escape route",
+     "Explains standing firm, shouting and backing off slowly",
+     "!Group bunched behind the rifles; nobody runs (if it happens)"
+    ],
+    "crit": true,
+    "prep": "Practise the confrontation drill with your mentor and the second rifle until every step is automatic."
+   },
+   {
+    "codes": [
+     "SO3-AC7",
+     "CCFO2"
+    ],
+    "ticks": [
+     "Written plan for this specific walk",
+     "Roles, communication, first aid, evacuation points, numbers",
+     "Explains the plan clearly when asked"
+    ],
+    "prep": "Compile your emergency plan from the template and have your mentor check it against company procedures."
+   },
+   {
+    "codes": [
+     "SO4-AC1"
+    ],
+    "ticks": [
+     "Explains all conditions that justify a shot",
+     "Explains Hold, Warning, Fire and reporting",
+     "Shows restraint; never handles the rifle unsafely"
+    ],
+    "crit": true,
+    "prep": "Write down when a shot is justified and explain it to your mentor without notes."
+   },
+   {
+    "codes": [
+     "SO4-AC2",
+     "SO4-AC3"
+    ],
+    "ticks": [
+     "Shows frontal brain-shot aim points for species of the area",
+     "Explains speed and mode of charge with examples"
+    ],
+    "prep": "Mark the aim points on the anatomy sheets from Module 11 and practise naming them."
+   },
+   {
+    "codes": [
+     "SO4-AC4"
+    ],
+    "ticks": [
+     "!Safe handling throughout (muzzle, finger, safety)",
+     "!Required hits in the brain zone within the set time",
+     "Fires only on command; reloads without looking away"
+    ],
+    "crit": true,
+    "prep": "Shoot at least 120 practice rounds on the range under a range officer before the assessment."
    }
   ]
  }

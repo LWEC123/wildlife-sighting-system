@@ -465,7 +465,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <p class="note">Type each student's name on its own line and press <b>Create codes</b>. Give each student their own code (or print the slips). A student creates their account with their code, or enters it after signing in with their Logbook account. Each code works once, for one student.</p>
     <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, or the Culture Site Guide NQF 2 or NQF 4 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
     <label>Programme for these codes</label>
-    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option></select>
+    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option><option value="DGG2">Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)</option><option value="DGG4">Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)</option></select>
     <label>Student names (one per line)</label>
     <textarea id="newNames" placeholder="Full name&#10;Full name"></textarea>
     <div class="btnrow"><button class="btn" onclick="createCodes()">Create codes</button><button class="btn ghost small" onclick="printSlips()">🖨️ Print slips for unused codes</button></div>
@@ -708,7 +708,15 @@ const PROGS = {
   // M05 PM-02, M06 KM-03, M07 KM-05, M08 PM-03). The FISA is written supervised, not on the portal.
   NVC:{name:'Skills programme: New Venture Creation, NQF 2 (QCTO curriculum 900026-000-01-00)', short:'New Venture Creation NQF 2 (QCTO 900026-000-01-00)', nqf:2,
     poe:'New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)', saqa:'QCTO skills programme curriculum 900026-000-01-00', label:'New Venture Creation',
-    courses:['us900026']}
+    courses:['us900026']},
+  // Dangerous Game Site Guide (8 Dec 2026). The only new unit standard is US 335797 (a 71549 elective, so 71549
+  // students also see it); the others are the Nature Site Guide courses. NQF 2 offers both electives (8440 and 8460).
+  DGG2:{name:'Skills programme: Dangerous Game Site Guide, NQF 2 (CATHSSETA TG/DANGAMSITEGD/2/0043)', short:'Dangerous Game Site Guide NQF 2 (TG/DANGAMSITEGD/2/0043)', nqf:2,
+    poe:'Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)', saqa:'CATHSSETA skills programme TG/DANGAMSITEGD/2/0043', label:'Dangerous Game Site Guide L2',
+    courses:['us335797','us8478','us8440','us8460']},
+  DGG4:{name:'Skills programme: Dangerous Game Site Guide, NQF 4 (CATHSSETA TG/DANGAMSITEGD/4/0044)', short:'Dangerous Game Site Guide NQF 4 (TG/DANGAMSITEGD/4/0044)', nqf:4,
+    poe:'Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)', saqa:'CATHSSETA skills programme TG/DANGAMSITEGD/4/0044', label:'Dangerous Game Site Guide L4',
+    courses:['us335797','us335799','us246740','us335801','us255914']}
 };
 const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
@@ -748,7 +756,7 @@ const US_LIST = [
   {id:'US110009', label:'US 110009: Manage administration records'},
   {id:'US335795', label:'US 335795: Operate within the national and international legal tourism framework'},
   {id:'US335800', label:'US 335800: Apply professional values and ethics in the operational environment'},
-  {id:'US335797', label:'US 335797: Conduct a dangerous animals experience'},
+  {id:'US335797', label:'US 335797: Conduct a guided experience to view potentially dangerous animals'},
   {id:'US262305', label:'US 262305: Plan and implement minimum environmental impact practices'},
   {id:'US119869', label:'US 119869: Iron Age archaeology'},
   {id:'US119870', label:'US 119870: Research an archaeological site'},
