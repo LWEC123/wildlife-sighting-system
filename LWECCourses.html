@@ -3629,6 +3629,8 @@ function renderSetup(){
   const ch=choiceOf(CID);
   $('setChN').value=ch? parseInt(ch.slot.slice(1),10) : ''; $('setChT').value=ch? ch.title||'' : ''; $('setChO').value=ch? ch.options.join('\n') : ''; $('setChAll').checked=!!(ch && ch.all);
   $('choiceBox').open=!!ch;
+  // Courses without a choose-one module (e.g. NVC 900026, Hunting Outfitter) do not show the option at all.
+  $('choiceBox').hidden=!ch && !!(POE_UNITS[course.code]||{}).noChoice;
   $('setMods').innerHTML=setupMids(CID).map((m,i)=>{
     const n=parseInt(m.slice(1,3),10), opt=m.length>3, d=S.modules[m]||{};
     const t= opt? (d.title||optName(m)) : (d.title||(course.titles||[])[n-1]||(CID===PK?DEFAULT_MOD_TITLES[n-1]:'')||'');
