@@ -67,6 +67,30 @@ export const WP_TASKS = {
     ['W3 (SO3)', 50, 'Brief and lead practice walks with role-play guests: group cohesion, interpretation, approach, view and leave; confrontation role-plays; compile the emergency plan.', 'Briefing script; walk records signed by mentor; confrontation role-play records; emergency plan'],
     ['W4 (SO4)', 30, 'Mark vital areas on anatomical diagrams and practise the firearm action drill on a charging target under a qualified range officer.', 'Signed diagrams; range log of at least three sessions signed by the range officer']
   ],
+  // Dangerous game versions (Dangerous Game Site Guide NQF 4, 8 Dec 2026): tasks set at a dangerous game lodge or reserve.
+  US335799D: [
+    ['W1 (SO1)', 30, 'Design a nature experience in a Big Five reserve: guest focus, site, flagship species classification, fauna and flora information file, ecology and natural phenomena, legal and company requirements.', 'Design brief; classification table; site information file with sources'],
+    ['W2 (SO2)', 40, 'Implement nature experiences: implementation plan with Plan B, briefing of support staff and guests (vehicle or walk), preventative measures, identification of flora and fauna and interpretation of behaviour.', 'Implementation plan; Field Logbook records; mentor observation'],
+    ['W3 (SO3)', 15, 'Evaluate experiences through guest and team feedback, write an improvement plan and record your code of conduct self-evaluation.', 'Feedback analysis; improvement plan; self-evaluations']
+  ],
+  US246740D: [
+    ['W1 (SO1)', 8, 'Identify and meet the needs of guests at a dangerous game lodge, including safety needs and requests that must be declined.', 'Needs observation record; mentor observation'],
+    ['W2 (SO2)', 8, 'Handle and resolve or refer guest complaints (role-play or real).', 'Complaint records'],
+    ['W3 (SO3)', 7, 'Clarify bookings and prior requests (ages, activity rules, medical, dietary, gate times) and anticipate needs.', 'Booking checklists'],
+    ['W4 (SO4)', 7, 'Welcome guests with the arrival safety briefing and accommodate cultural sensitivities.', 'Welcome observation; cultural sensitivity notes']
+  ],
+  US335801D: [
+    ['W1 (SO1)', 15, 'Compare dangerous game activities for a client group; explain the operational science and technology; compile the legislative framework.', 'Activity comparison; legislative framework'],
+    ['W2 (SO2)', 20, 'Design a walking activity in a Big Five area: client needs, route evaluation, equipment, risk assessment, impact plan, logistics and legal compliance.', 'Activity design; route map; risk assessment; logistics checklist'],
+    ['W3 (SO3)', 15, 'Deal with guests\' medical and dietary notes and abilities; compile and present the briefings.', 'Briefing script; guest information review'],
+    ['W4 (SO4)', 15, 'Monitor a walking activity, make and communicate adjustments.', 'Monitoring plan; adjustment record'],
+    ['W5 (SO5)', 15, 'Conclude the activity: review, incident reports, feedback and equipment check.', 'Review; incident/near-miss reports; feedback; equipment checklist']
+  ],
+  US255914D: [
+    ['W1 (SO1)', 25, 'Apply the safety and emergency policy of a dangerous game lodge or camp: hierarchy of controls, emergency plan (animal in camp, veld fire, medical), equipment inspection, legislation.', 'Policy review; hazard controls; emergency plan; inspection record'],
+    ['W2 (SO2)', 20, 'Manage a dangerous game emergency incident in a drill (elephant in camp, guest collapse on a walk, vehicle breakdown near lions).', 'Drill observation; radio message; incident report'],
+    ['W3 (SO3)', 15, 'Manage people\'s reactions and identify those affected after an incident.', 'Drill observation; reflection; list of those affected and their needs']
+  ],
   US255914: [
     ['W1 (SO1)', 10, 'Apply the workplace safety and emergency policy to prevent incidents (emergency plan, equipment inspection, legislation).', 'Site emergency plan; equipment inspection record; legislation summary'],
     ['W2 (SO2)', 10, 'Manage an emergency incident affecting an individual, group or crowd (emergency drill).', 'Emergency drill observation; incident report completed for the drill'],

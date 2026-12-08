@@ -15,7 +15,7 @@ does nothing the second time.
   900026-000-01-00, portal course us900026). Run after `deploy-culture-rules.sh`.
 - `deploy-dgsg-rules.sh`: adds the Dangerous Game Site Guide NQF 4 skills programme (DGSG4, CATHSSETA
   TG/DANGAMSITEGD/4/0044: 335797 shared with 71549, plus DG versions us335799d, us246740d, us335801d, us255914d) and creates the
-  hidden portal course us335797 with its 12 module titles. Run after `deploy-nvc-rules.sh`.
+  five hidden portal courses (us335797 and the four DG versions) with their module titles. Run after `deploy-nvc-rules.sh`.
 - `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
   emails and logged calls). See docs/student-reminders.md.
 - `deploy-modfb-rules.sh` + `modfb-firestore.part`: module feedback drafts (modfb, staff read only,

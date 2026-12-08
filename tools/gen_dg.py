@@ -110,3 +110,67 @@ print('/* Generated 8 Dec 2026 by tools/gen_dg.py: the PoE outcomes and observed
       '   belongs to UNITS_DG.US335797.obs[i]. */')
 print('export const UNITS_DG = ' + json.dumps(units, indent=1, ensure_ascii=False) + ';\n')
 print('export const PRAC_DG = ' + json.dumps(prac, indent=1, ensure_ascii=False) + ';')
+
+# Dangerous game versions of the four shared unit standards (Zeriah, 8 Dec 2026: the Nature Site Guide
+# material may not be reused). Outcomes and criteria come from the same SAQA unit standards (UNITS_MORE),
+# but the course id, the practical day, the clients, what to bring and the safety rules are dangerous game
+# specific, and every version has an extra critical row for dangerous game safety.
+DGV = {
+ 'US335799': dict(title='Conduct a guided nature experience (dangerous game version)', choice='Big Five reserve site and route',
+   minutes='A guided nature experience of 1.5 to 3 hours in a Big Five reserve (open vehicle, or on foot with qualified armed guides), plus 15 to 30 minutes of oral questions',
+   day=['Arrive at least 30 minutes early: check the vehicle or walking route, the wind and weather, recent dangerous animal sightings and your equipment.',
+        'Show your assessor your design brief, implementation plan with Plan B, and site information file.',
+        'Brief your support staff (tracker, back-up guide), then give the guests the briefing for the vehicle or the walk.',
+        'Guide the experience: flagship species, flora and fauna, tracks and signs, behaviour (with its safety meaning), ecology and natural phenomena.',
+        'Conclude: summarise, conservation message (rhino, flagship species), invite questions, collect feedback. Count your guests.',
+        'Oral questions and verbal feedback; you and your assessor sign on the assessor\'s phone.',
+        'Within 24 hours: write your self-evaluation and code of conduct record in the portal.']),
+ 'US246740': dict(title='Care for customers (dangerous game version)', choice='Dangerous game lodge and guest group',
+   minutes='Observation of you caring for a guest group at a dangerous game lodge or camp over at least half a day (arrival, an activity and a meal), plus oral questions',
+   day=['Check the bookings and prior requests of the arriving group, including ages, medical, dietary and activity rules.',
+        'Welcome the guests and give the camp arrival safety briefing (escorts after dark, animals in camp).',
+        'Care for the guests during an activity and a meal: needs, requests, questions, service standards.',
+        'Handle a complaint or a request that breaks a safety rule (real or role-play set by your assessor).',
+        'Oral questions and verbal feedback; both sign on the assessor\'s phone.']),
+ 'US335801': dict(title='Conduct a tourist guiding activity (dangerous game version)', choice='Walking activity and route in a Big Five area',
+   minutes='A guided walking activity of 2 to 4 hours in a dangerous game area, observed from planning to conclusion, plus oral questions',
+   day=['Show your assessor the activity comparison, legislative framework, design, route evaluation, risk assessment and logistics checklist.',
+        'Review the guests\' medical and dietary notes and abilities; deal with them.',
+        'Brief support staff and give the information briefing; confirm the guests understood.',
+        'Conduct the walk with your monitoring plan: wind, animals, guests, time, equipment and check-ins; adjust and communicate.',
+        'Conclude: review against the aims, report incidents, collect feedback, check the equipment and rifles.',
+        'Oral questions and verbal feedback; both sign on the assessor\'s phone.']),
+ 'US255914': dict(title='Minimise and manage safety and emergency incidents (dangerous game version)', choice='Dangerous game camp and drill scenario',
+   minutes='An emergency drill with a dangerous game scenario (for example an elephant in camp at dinner, a guest collapse on a walk or a veld fire) of 30 to 60 minutes from the alarm to the handover, plus oral questions',
+   day=['Check the emergency equipment, radios and first-aid kit before the drill and record the check.',
+        'The assessor starts the dangerous game scenario; respond as your site emergency plan requires.',
+        'Call support with complete information (location, casualties, condition, access, animal hazards); give first aid within your scope.',
+        'Keep everyone safe and accounted for against the guest register; hand over.',
+        'Write the incident report the same day.',
+        'Oral questions and verbal feedback; both sign on the assessor\'s phone.'])}
+DG_COMMON = dict(
+  clients='At least 4 guests (real, or a role-play group approved by your assessor) at a dangerous game lodge, camp or reserve',
+  bring=['Your plans and records for this unit standard (uploaded, and on your phone)', 'A stocked first-aid kit you know how to use',
+         'A charged radio or phone with emergency numbers (10177, 112 from a cellphone, reserve control)', 'Water, hat, closed shoes and clothes for the weather',
+         'The guest feedback link or QR code from the portal', 'Your LWEC learner ID'],
+  safety=['Follow the reserve rules and the company SOPs for dangerous game areas at all times.', 'On foot: qualified armed guides only; guests never run and stay behind the lead guide.',
+          'On a vehicle: guests stay seated with arms inside at all sightings; never get out near dangerous animals.', 'Never enter an animal\'s threat zone; leave as soon as an animal is stressed.',
+          'A drill or role-play never creates real danger; stop at once if anyone is really hurt.'])
+DG_ROW = {'codes': ['CCFO1'], 'crit': True, 'ticks': ['!Keeps guests safe from dangerous animals throughout (rules, distances, briefing, control)', 'Explains the dangerous game safety measures to the assessor'],
+          'prep': 'Know the dangerous animals of your site, the company SOPs and the reserve rules, and practise the safety briefing until you give it without notes.'}
+DG_OBS = ['Dangerous game safety', 'CCFO1', 'Keeps guests safe from dangerous animals throughout; explains the safety measures']
+print("""
+/* Dangerous game versions of 335799, 246740, 335801 and 255914 (courses us335799d, us246740d, us335801d, us255914d):
+   same SAQA outcomes and criteria as UNITS_MORE, dangerous game practical day, clients, kit and safety, plus a critical
+   dangerous game safety row. Derived when the page loads so the criteria never drift from UNITS_MORE. */
+import { UNITS_MORE, PRAC_MORE } from './prac-units.js';
+const DGV = """ + json.dumps(DGV, indent=1, ensure_ascii=False) + """;
+const DG_COMMON = """ + json.dumps(DG_COMMON, indent=1, ensure_ascii=False) + """;
+const DG_ROW = """ + json.dumps(DG_ROW, ensure_ascii=False) + """;
+const DG_OBS = """ + json.dumps(DG_OBS, ensure_ascii=False) + """;
+Object.keys(DGV).forEach(code=>{
+  const u=UNITS_MORE[code], p=PRAC_MORE[code], v=DGV[code], dc=code+'D';
+  if(!u || !p) return;
+  UNITS_DG[dc]=Object.assign({}, u, {cid:'us'+dc.slice(2).toLowerCase(), code:dc, title:v.title, choice:v.choice, obs:[...u.obs, DG_OBS]});
+  PRAC_DG[dc]=Object.assign({}, p, {minutes:v.minutes, day:v.day, clients:DG_COMMON.clients, bring:DG_COMMON.bring, safety:DG_COMMON.safety, rows:[...p.rows, DG_ROW]});
+});""")
