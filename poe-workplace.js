@@ -23,7 +23,7 @@ export const WP_PLACE = {
 };
 
 // Unit standards that are NOT part of SAQA 71549 (NQF 2 skills programmes).
-const NOT_71549 = ['US8478', 'US8440', 'US8460', 'US8438'];
+const NOT_71549 = ['US8478', 'US8440', 'US8460', 'US8438', 'US8478D', 'US8440D', 'US8460D'];
 
 export const WP_TASKS = {
   /* ---- SAQA 71549 / Nature Site Guide NQF 4 ---- */
@@ -60,6 +60,36 @@ export const WP_TASKS = {
     ['W3 (SO3)', 8, 'Prepare participants for the guiding activity (information and briefing).', 'Participant information record (kept private); briefing notes; observation of briefing'],
     ['W4 (SO4)', 8, 'Supervise the guiding activity.', 'Monitoring plan; mentor observation checklist'],
     ['W5 (SO5)', 8, 'Conclude the guiding activity: debrief, incidents and equipment.', 'Debrief record; incident report (if any); equipment return checklist']
+  ],
+  US335797: [
+    ['W1 (SO1)', 40, 'Prepare a walk in an area with potentially dangerous animals: pre-walk assessment of terrain and conditions, equipment checklist, area outline of dangerous animals, two route plans, back-up agreement and guest information brochure.', 'Pre-walk checklist; equipment checklist; area outline signed by a senior guide; route maps; brochure'],
+    ['W2 (SO2)', 30, 'Observe and record the behaviour of potentially dangerous and other animals, alarm calls and spatial zones with your mentor.', 'Behaviour observation records; alarm call log; zones drawing'],
+    ['W3 (SO3)', 50, 'Brief and lead practice walks with role-play guests: group cohesion, interpretation, approach, view and leave; confrontation role-plays; compile the emergency plan.', 'Briefing script; walk records signed by mentor; confrontation role-play records; emergency plan'],
+    ['W4 (SO4)', 30, 'Mark vital areas on anatomical diagrams and practise the firearm action drill on a charging target under a qualified range officer.', 'Signed diagrams; range log of at least three sessions signed by the range officer']
+  ],
+  // Dangerous game versions (Dangerous Game Site Guide NQF 4, 8 Dec 2026): tasks set at a dangerous game lodge or reserve.
+  US335799D: [
+    ['W1 (SO1)', 30, 'Design a nature experience in a Big Five reserve: guest focus, site, flagship species classification, fauna and flora information file, ecology and natural phenomena, legal and company requirements.', 'Design brief; classification table; site information file with sources'],
+    ['W2 (SO2)', 40, 'Implement nature experiences: implementation plan with Plan B, briefing of support staff and guests (vehicle or walk), preventative measures, identification of flora and fauna and interpretation of behaviour.', 'Implementation plan; Field Logbook records; mentor observation'],
+    ['W3 (SO3)', 15, 'Evaluate experiences through guest and team feedback, write an improvement plan and record your code of conduct self-evaluation.', 'Feedback analysis; improvement plan; self-evaluations']
+  ],
+  US246740D: [
+    ['W1 (SO1)', 8, 'Identify and meet the needs of guests at a dangerous game lodge, including safety needs and requests that must be declined.', 'Needs observation record; mentor observation'],
+    ['W2 (SO2)', 8, 'Handle and resolve or refer guest complaints (role-play or real).', 'Complaint records'],
+    ['W3 (SO3)', 7, 'Clarify bookings and prior requests (ages, activity rules, medical, dietary, gate times) and anticipate needs.', 'Booking checklists'],
+    ['W4 (SO4)', 7, 'Welcome guests with the arrival safety briefing and accommodate cultural sensitivities.', 'Welcome observation; cultural sensitivity notes']
+  ],
+  US335801D: [
+    ['W1 (SO1)', 15, 'Compare dangerous game activities for a client group; explain the operational science and technology; compile the legislative framework.', 'Activity comparison; legislative framework'],
+    ['W2 (SO2)', 20, 'Design a walking activity in a Big Five area: client needs, route evaluation, equipment, risk assessment, impact plan, logistics and legal compliance.', 'Activity design; route map; risk assessment; logistics checklist'],
+    ['W3 (SO3)', 15, 'Deal with guests\' medical and dietary notes and abilities; compile and present the briefings.', 'Briefing script; guest information review'],
+    ['W4 (SO4)', 15, 'Monitor a walking activity, make and communicate adjustments.', 'Monitoring plan; adjustment record'],
+    ['W5 (SO5)', 15, 'Conclude the activity: review, incident reports, feedback and equipment check.', 'Review; incident/near-miss reports; feedback; equipment checklist']
+  ],
+  US255914D: [
+    ['W1 (SO1)', 25, 'Apply the safety and emergency policy of a dangerous game lodge or camp: hierarchy of controls, emergency plan (animal in camp, veld fire, medical), equipment inspection, legislation.', 'Policy review; hazard controls; emergency plan; inspection record'],
+    ['W2 (SO2)', 20, 'Manage a dangerous game emergency incident in a drill (elephant in camp, guest collapse on a walk, vehicle breakdown near lions).', 'Drill observation; radio message; incident report'],
+    ['W3 (SO3)', 15, 'Manage people\'s reactions and identify those affected after an incident.', 'Drill observation; reflection; list of those affected and their needs']
   ],
   US255914: [
     ['W1 (SO1)', 10, 'Apply the workplace safety and emergency policy to prevent incidents (emergency plan, equipment inspection, legislation).', 'Site emergency plan; equipment inspection record; legislation summary'],
@@ -119,6 +149,29 @@ export const WP_TASKS = {
     ['W1 (SO1)', 66, 'Identify clearly defined spoor of small to large animals in the field.', 'Spoor photo log in the Field Logbook; mentor or assessor field observation'],
     ['W2 (SO2)', 66, 'Systematically follow the track of a large ungulate (or a person) under easy conditions until it is found (at least 30 minutes).', 'GPS track or route sketch; mentor or assessor observation; tracking log'],
     ['W3 (SO3)', 66, 'Estimate the age of spoor as less than a day, one to two days, or older.', 'Spoor ageing record; mentor sign-off']
+  ],
+  // Dangerous game versions (Dangerous Game Site Guide NQF 2, 8 Dec 2026): tasks set at a dangerous game lodge or reserve.
+  US8478D: [
+    ['W1 (SO1)', 14, 'Before a guided experience at a dangerous game lodge, establish who the guests are, their needs, limitations (age, fitness, medical) and expectations, and check the vehicle, radio and first-aid kit.', 'Guest profile form; adaptation note; signed vehicle and equipment checklist; mentor observation'],
+    ['W2 (SO2)', 14, 'Identify and assess heritage resources of the reserve (Big Five, rhino conservation, cultural sites) and plan a guided experience with a safe route and stops.', 'Site list with photos; experience plan and route map with safe stop points (no rhino locations)'],
+    ['W3 (SO3)', 14, 'Present the guided experience with informed, correct and entertaining commentary, including what dangerous animal behaviour means for guest safety.', 'Video clip (max 5 min) or mentor observation; source list; guest feedback'],
+    ['W4 (SO4)', 14, 'Apply professional ethics throughout: animal welfare at sightings, no off-road or baiting, no sharing of rhino locations.', 'Mentor observation checklist; reflection on one ethical situation'],
+    ['W5 (SO5)', 14, 'Ensure guest health and safety in a Big Five area: vehicle and walking safety briefing, risk assessment and emergency plan.', 'Route risk assessment; emergency contact list; mentor observation of safety briefing'],
+    ['W6 (SO6)', 14, 'Ensure the legal requirements are met (service sold versus delivered, reserve rules, indemnities).', 'Booking versus delivery comparison; reserve rules checklist'],
+    ['W7 (SO7)', 14, 'Reflect on the guided experience afterwards.', 'Guest feedback forms; self-evaluation; mentor testimony of oral report']
+  ],
+  US8440D: [
+    ['W1 (SO1)', 17, 'In the traversing area of a Big Five reserve, point out and identify prominent plants and animals, including the dangerous ones, and add interesting information.', 'Field Logbook species list; photos; mentor observation in the field'],
+    ['W2 (SO2)', 17, 'Explain basic animal behaviour (including warning behaviour of elephant, buffalo, rhino, lion) and ecological principles to guests.', 'Commentary recording or observation; behaviour records'],
+    ['W3 (SO3)', 17, 'Identify and interpret obvious signs and sounds, especially alarm calls and warning signals of dangerous animals.', 'Spoor and droppings photos with notes; alarm call log; mentor observation'],
+    ['W4 (SO4)', 17, 'Point out evidence of human habitation in the area and relate its cultural history.', 'Photos with notes; short written summary with sources'],
+    ['W5 (SO5)', 17, 'Night activity at a safe open stop or in camp: point out prominent stars, planets and constellations.', 'Star chart marked by the learner; mentor observation of night activity'],
+    ['W6 (SO6)', 17, 'Orientate in the traversing area using natural and man-made features.', 'Area map and route sketch with orientation notes; mentor observation']
+  ],
+  US8460D: [
+    ['W1 (SO1)', 66, 'Identify clearly defined spoor of small to large animals (mongoose, genet, civet, caracal, impala, elephant, steenbok, leguaan, ostrich) in a Big Five area, always with a qualified armed mentor.', 'Spoor notebook with sketches, photos and measurements; mentor or assessor field observation'],
+    ['W2 (SO2)', 66, 'With a qualified armed guide, systematically follow the track of giraffe, kudu, rhino or elephant (or a person) for at least 30 minutes until it is found. Never cats.', 'Tracking log with time and route sketch (no rhino locations); mentor or assessor observation'],
+    ['W3 (SO3)', 66, 'Estimate the age of spoor as less than a day, one to two days, or older, using weather, soil and other tracks.', 'Spoor ageing experiment and records; mentor sign-off']
   ],
   US8438: [
     ['W1 (SO1, note 1)', 20, 'Establish the needs, interests and expectations of a target group for a local cultural experience.', 'Target group profile; mentor observation'],
