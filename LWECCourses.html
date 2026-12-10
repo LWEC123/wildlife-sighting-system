@@ -966,7 +966,7 @@ window.doLogout = async ()=>{ if(confirm('Sign out of the Learning Portal on thi
 function stopAll(){
   unsubs.forEach(u=>{try{u();}catch(e){}}); unsubs=[];
   Object.values(resUnsubs).forEach(u=>{try{u();}catch(e){}}); resUnsubs={};
-  if(progUnsub){ progUnsub(); progUnsub=null; } if(modUnsub){ modUnsub(); modUnsub=null; }
+  if(progUnsub){ progUnsub(); progUnsub=null; } if(modUnsub){ modUnsub(); modUnsub=null; } if(classUnsub){ classUnsub(); classUnsub=null; }
   poeUnsubs.forEach(u=>{try{u();}catch(e){}}); poeUnsubs=[]; MYSIG=null;
   stopTracking();
 }
@@ -1212,8 +1212,21 @@ window.toggleMod = async mid=>{
     catch(e){ console.warn(e); modCache[key]={_err:true}; }
   }
   setCurrent(mid,'module');
+  watchModDoc(mid);
   renderCourse();
 };
+// While a module is open, listen for the assessor opening its test in class (classOpen), so it appears at once.
+let classUnsub=null;
+function watchModDoc(mid){
+  if(classUnsub){ classUnsub(); classUnsub=null; }
+  if(isMentor || !cdef(CID).open) return;
+  const cid=CID, key=cid+'/'+mid;
+  classUnsub=onSnapshot(doc(db,'courses',cid,'modules',mid), s=>{
+    if(!s.exists() || !modCache[key]) return;
+    const was=!!modCache[key].classOpen, now=!!s.data().classOpen;
+    if(was!==now){ modCache[key]=Object.assign({}, modCache[key], {classOpen:now}); if(CID===cid && openMid===mid){ if(now) toast('Your facilitator opened the test.'); renderCourse(); } }
+  }, e=>console.warn(e));
+}
 async function toggleModLoad(mid){ openMid=null; await toggleMod(mid); }
 function curMod(mid){ return modCache[CID+'/'+mid]; }
 
@@ -1231,6 +1244,35 @@ window.chooseOpt = async (mid,l)=>{
     toast('You chose '+name+'.');
     delete modCache[CID+'/'+mid+l]; await toggleModLoad(mid+l);
   }catch(e){ console.warn(e); toast('Could not save your choice ('+(e.code||e.message)+').'); }
+};
+// One-tap class control for staff (Zeriah, 10 Dec 2026): the assessor presents the module in class, then
+// opens its test for every student without going into Course setup. Same field as the Course setup tick box.
+const CLS={cid:'', mid:'', on:null};
+function classCard(){
+  const ids=courseIds(true).filter(c=>cdef(c).open); if(!ids.length) return '';
+  if(!ids.includes(CLS.cid)){ CLS.cid=ids[0]; CLS.mid=''; CLS.on=null; }
+  const mids=midsOf(CLS.cid); if(!mids.includes(CLS.mid)){ CLS.mid=mids[0]; CLS.on=null; }
+  if(CLS.on===null) setTimeout(classLoad,0);
+  return '<div class="card" id="classCard"><h2>🏫 Teaching in class</h2><p class="note">Present the module in class (slideshow or module video), then open its test here. Students\' phones show the test straight away. Students who were not in class can still open it by watching the module video.</p>'
+    +'<div class="row">'+(ids.length>1? '<div><label>Course</label><select onchange="CLS.cid=this.value;CLS.mid=\'\';CLS.on=null;renderStaffOverview()">'+ids.map(c=>'<option value="'+c+'"'+(c===CLS.cid?' selected':'')+'>'+esc(cdef(c).title||c)+'</option>').join('')+'</select></div>' : '')
+    +'<div><label>Module</label><select onchange="CLS.mid=this.value;CLS.on=null;renderStaffOverview()">'+mids.map(m=>'<option value="'+m+'"'+(m===CLS.mid?' selected':'')+'>'+esc(modTitle(m,CLS.cid))+'</option>').join('')+'</select></div></div>'
+    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">'
+    +(CLS.on===null? '<span class="sm">Checking…</span>'
+      : CLS.on? '<span class="pill ok">Test OPEN for the class</span><button class="btn small ghost" onclick="setClassOpen(false)">Close the test again</button>'
+      : '<span class="pill wait">Test closed until you open it</span><button class="btn" onclick="setClassOpen(true)">▶️ Open the test for the class</button>')
+    +'</div></div>';
+}
+async function classLoad(){
+  const {cid,mid}=CLS;
+  try{ const s=await getDoc(doc(db,'courses',cid,'modules',mid)); if(CLS.cid===cid && CLS.mid===mid){ CLS.on=!!(s.exists() && s.data().classOpen); renderStaffOverview(); } }
+  catch(e){ console.warn(e); }
+}
+window.setClassOpen = async on=>{
+  const {cid,mid}=CLS;
+  try{
+    await setDoc(doc(db,'courses',cid,'modules',mid), {classOpen:!!on}, {merge:true});
+    CLS.on=!!on; toast(on? 'Test opened: students can start it now.' : 'Test closed again.'); renderStaffOverview();
+  }catch(e){ console.warn(e); toast('Could not change it ('+(e.code||e.message)+').'); }
 };
 function modBody(mid, st){
   if(isSlot(mid)) return choiceBody(mid);
@@ -2146,7 +2188,7 @@ function canHandIn(mid){
 }
 function lockMsg(mid,what){
   const m=curMod(mid)||{};
-  if(cdef(CID).open) return '<div class="callout">🏫 Your facilitator presents this module in class and then opens the test for you: when they say so, refresh this page (pull down on a phone). If you missed the class, watch the module video'+(trackable(m.slides)?' and the presentation':'')+' through (at least '+NEED_PCT+'%) and you can '+what+' yourself.</div>';
+  if(cdef(CID).open) return '<div class="callout">🏫 Your facilitator presents this module in class and then opens the test for you here. If it does not appear, refresh this page (pull down on a phone). If you missed the class, watch the module video'+(trackable(m.slides)?' and the presentation':'')+' through (at least '+NEED_PCT+'%) and you can '+what+' yourself.</div>';
   return '<div class="callout">Watch the module video'+(trackable(m.slides)?' and the presentation':'')+' through (at least '+NEED_PCT+'%) before you '+what+'.</div>';
 }
 function mediaRow(mid,k,label){
@@ -4259,6 +4301,7 @@ function renderStaffOverview(){
     +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;">'
     +tiles.map(([ic,n,t,go,warn])=>'<div class="card" style="margin:0;cursor:pointer;border:1px solid '+(warn?'#e0a23a':'var(--sand-deep,#e8e0cd)')+';" onclick="'+go+'"><div style="font-size:1.7rem;font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+n+(warn?' ⚠️':'')+'</div><div class="sm">'+t+'</div></div>').join('')
     +'</div></div>';
+  h+=classCard();
   const ids=courseIds(true).filter(c=>c===PK || cdef(c).published!==false || S.enrol.some(e=>allowedFor(e,c)));
   h+='<div class="card"><h2>📘 Unit standards</h2><p class="note">Students on each unit standard (active), how far they are, who worked this week, and tests waiting. "View as student" shows the modules and material the way learners see them.</p>'
     +'<div style="overflow-x:auto;"><table class="pr" id="ovTable" style="width:100%;font-size:.88rem;"><tr><th style="text-align:left;">Unit standard</th><th>Students</th><th>Progress</th><th>Active this week</th><th>Complete</th><th>Tests waiting</th><th></th></tr>'
