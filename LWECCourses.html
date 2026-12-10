@@ -4298,11 +4298,10 @@ function renderStaffOverview(){
   if(!$('navToSign').hidden) tiles.push(['🖊️', sign, 'PoE form'+(sign===1?'':'s')+' to sign', "showTab('tosign')", false]);
   tiles.push(['🦁', mine.length, 'field record'+(mine.length===1?'':'s')+' of your students to sign'+(mine.length? ' · oldest '+mine[0].days+' d':''), "window.open('LWECFieldLogbook.html','_blank')", mine.length&&mine[0].days>=3]);
   if(!$('navDuties').hidden){ const w=dutyRows().filter(r=>r.warn); tiles.push(['👥', w.length, 'role'+(w.length===1?'':'s')+' with work waiting too long', "showTab('duties')", w.length>0]); }
-  let h='<div class="card"><h2>🏠 Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+(name?' '+esc(name):'')+'</h2><p class="note">What needs you today, and how each unit standard is going. Click a box to go there.</p>'
+  let h=classCard()+'<div class="card"><h2>🏠 Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+(name?' '+esc(name):'')+'</h2><p class="note">What needs you today, and how each unit standard is going. Click a box to go there.</p>'
     +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;">'
     +tiles.map(([ic,n,t,go,warn])=>'<div class="card" style="margin:0;cursor:pointer;border:1px solid '+(warn?'#e0a23a':'var(--sand-deep,#e8e0cd)')+';" onclick="'+go+'"><div style="font-size:1.7rem;font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+n+(warn?' ⚠️':'')+'</div><div class="sm">'+t+'</div></div>').join('')
     +'</div></div>';
-  h+=classCard();
   const ids=courseIds(true).filter(c=>c===PK || cdef(c).published!==false || S.enrol.some(e=>allowedFor(e,c)));
   h+='<div class="card"><h2>📘 Unit standards</h2><p class="note">Students on each unit standard (active), how far they are, who worked this week, and tests waiting. "View as student" shows the modules and material the way learners see them.</p>'
     +'<div style="overflow-x:auto;"><table class="pr" id="ovTable" style="width:100%;font-size:.88rem;"><tr><th style="text-align:left;">Unit standard</th><th>Students</th><th>Progress</th><th>Active this week</th><th>Complete</th><th>Tests waiting</th><th></th></tr>'
