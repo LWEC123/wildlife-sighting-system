@@ -64,3 +64,7 @@ Wildlife Sighting App field records:
 Dangerous Game Site Guide NQF 4 and NQF 2:
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-dgsg-rules.sh
+
+Professional Hunter (12-Day course, programme PH):
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-ph-rules.sh

@@ -464,9 +464,9 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card">
     <h2>🔑 Give students access</h2>
     <p class="note">Type each student's name on its own line and press <b>Create codes</b>. Give each student their own code (or print the slips). A student creates their account with their code, or enters it after signing in with their Logbook account. Each code works once, for one student.</p>
-    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, or the Culture Site Guide NQF 2 or NQF 4 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
+    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, the Culture Site Guide NQF 2 or NQF 4 skills programme, or the 12-Day Professional Hunter course. Professional Hunter students can go into only the Professional Hunter course, and may open its modules in any order (class order). A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
     <label>Programme for these codes</label>
-    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option><option value="DGSG2">Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)</option><option value="DGSG4">Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)</option></select>
+    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option><option value="DGSG2">Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)</option><option value="DGSG4">Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)</option><option value="PH">Professional Hunter: 12-Day Professional Hunter Nature Conservation Course</option></select>
     <label>Student names (one per line)</label>
     <textarea id="newNames" placeholder="Full name&#10;Full name"></textarea>
     <div class="btnrow"><button class="btn" onclick="createCodes()">Create codes</button><button class="btn ghost small" onclick="printSlips()">🖨️ Print slips for unused codes</button></div>
@@ -723,9 +723,14 @@ const PROGS = {
   // versions (us8478d, us8440d, us8460d), separate from the Nature Site Guide NQF 2 courses of the same number.
   DGSG2:{name:'Skills programme: Dangerous Game Site Guide, NQF 2 (CATHSSETA TG/DANGAMSITEGD/2/0043)', short:'Dangerous Game Site Guide NQF 2 (TG/DANGAMSITEGD/2/0043)', nqf:2,
     poe:'Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)', saqa:'CATHSSETA skills programme TG/DANGAMSITEGD/2/0043', label:'Dangerous Game Site Guide L2',
-    courses:['us335797','us8478d','us8440d','us8460d']}
+    courses:['us335797','us8478d','us8440d','us8460d']},
+  // 12-Day Professional Hunter Nature Conservation Course (10 Dec 2026): LWEC's own 30-module course, NOT SAQA 58930.
+  // One portal course 'us12day'. Zeriah: PH students may enter only this course; other students never enter it.
+  PH:{name:'Professional Hunter: 12-Day Professional Hunter Nature Conservation Course', short:'Professional Hunter (12-Day course)', nqf:0,
+    poe:'12-Day Professional Hunter Nature Conservation Course', saqa:'LWEC 12-Day Professional Hunter course (not a SAQA qualification)', label:'Professional Hunter',
+    courses:['us12day']}
 };
-const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026','us335799d','us246740d','us335801d','us255914d','us8478d','us8440d','us8460d'];
+const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026','us335799d','us246740d','us335801d','us255914d','us8478d','us8440d','us8460d','us12day'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
@@ -799,7 +804,9 @@ const US_LIST = [
   // Dangerous Game Site Guide NQF 2 (not shown to 71549 students): dangerous game versions of 8478, 8440 and 8460.
   {id:'US8478D', label:'US 8478 (dangerous game version): Create a guided experience for customers', short:'US 8478 DG'},
   {id:'US8440D', label:'US 8440 (dangerous game version): Conduct a guided nature experience in a limited geographical area', short:'US 8440 DG'},
-  {id:'US8460D', label:'US 8460 (dangerous game version): Track animals and identify spoor using easily recognisable spoor', short:'US 8460 DG'}
+  {id:'US8460D', label:'US 8460 (dangerous game version): Track animals and identify spoor using easily recognisable spoor', short:'US 8460 DG'},
+  // Not a unit standard: LWEC's 12-Day Professional Hunter course (programme PH), 30 modules. Course id us12day.
+  {id:'PH12DAY', label:'12-Day Professional Hunter Nature Conservation Course (30 modules)', short:'Professional Hunter'}
 ];
 const EV_MAX = 500*1024*1024;
 const IDLE_MS = 10*60*1000, BEAT_S = 60, ONLINE_MS = 2*60*1000;
@@ -905,7 +912,9 @@ function allOpts(cid){ const ch=choiceOf(cid); return !!(ch && ch.all); }
 // An option's result also counts for its module number (e.g. 5) when it is the student's only option,
 // or the last of the "do all options" chain.
 function optSetsBase(cid, m){ return m.length>3 && (!allOpts(cid) || m===setupMids(cid).slice(-1)[0]); }
-function prevMid(cid, mid){ if(allOpts(cid)){ const L=setupMids(cid), i=L.indexOf(mid); return i>0? L[i-1] : ''; } const base=midsOf(cid), i=base.indexOf(baseOf(mid)); return i>0? base[i-1] : ''; }
+// Open courses (cdef(cid).open, e.g. the 12-Day Professional Hunter course taught in class): every module is open; none waits for the one before.
+function openOrder(cid){ return !!(cid && cdef(cid).open); }
+function prevMid(cid, mid){ if(openOrder(cid)) return ''; if(allOpts(cid)){ const L=setupMids(cid), i=L.indexOf(mid); return i>0? L[i-1] : ''; } const base=midsOf(cid), i=base.indexOf(baseOf(mid)); return i>0? base[i-1] : ''; }
 function setupMids(cid){ const ch=choiceOf(cid); const out=[]; midsOf(cid).forEach(m=>{ if(ch && m===ch.slot) ch.options.forEach((o,i)=>out.push(m+LETTERS[i])); else out.push(m); }); return out; }
 function baseOf(mid){ return mid.slice(0,3); }
 function isSlot(mid, cid){ const ch=choiceOf(cid||CID); return !!ch && mid===ch.slot; }
@@ -920,7 +929,7 @@ function modTitle(mid, cid){
   const t=(c.titles||[])[n-1] || (cid===PK? DEFAULT_MOD_TITLES[n-1] : '');
   return 'Module '+n+(t? ': '+t : '');
 }
-function prevOf(mid, mids){ mids=mids||MIDS; const i=mids.indexOf(mid); return i>0? mids[i-1] : ''; }
+function prevOf(mid, mids){ if(!mids && openOrder(CID)) return ''; mids=mids||MIDS; const i=mids.indexOf(mid); return i>0? mids[i-1] : ''; }
 function coursePaused(cid){ return !!(enrol && (enrol.paused||{})[cid]); }
 
 /* ================= auth ================= */
@@ -2420,7 +2429,7 @@ function fillStaffCourses(){
 }
 // One colour per unit standard (all pass white-text contrast of 6:1 or better). Unknown ones get a stable colour from the spare list.
 const US_COLOURS={ us335815:'#1f6b3f', us335802:'#8a3b12', us335799:'#1b5e8a', us335801:'#6a2c91', us335803:'#9c2d55', us335814:'#0f6466',
-  us246740:'#6e5200', us255914:'#a8271b', us335797:'#5b3a1a', us335799d:'#3d2a14', us246740d:'#4f3d0c', us335801d:'#4a2463', us255914d:'#7a1e14', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417', us8478d:'#243a7a', us8440d:'#7a3800', us8460d:'#3a4f12' };
+  us246740:'#6e5200', us255914:'#a8271b', us335797:'#5b3a1a', us335799d:'#3d2a14', us246740d:'#4f3d0c', us335801d:'#4a2463', us255914d:'#7a1e14', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417', us8478d:'#243a7a', us8440d:'#7a3800', us8460d:'#3a4f12', us12day:'#6b3e14' };
 const US_SPARE=['#5b3a7a','#7a2e2e','#245e5e','#3d4f8a','#80460f'];
 function usColour(cid){ cid=String(cid||'').toLowerCase(); if(US_COLOURS[cid]) return US_COLOURS[cid]; let h=0; for(const ch of cid) h=(h*31+ch.charCodeAt(0))>>>0; return US_SPARE[h%US_SPARE.length]; }
 function usNum(cid){ const u=US_LIST.find(x=>x.short && 'us'+x.id.replace(/^\D+/,'').toLowerCase()===cid); return u? u.short : 'US '+String(cid||'').replace(/^us/i,''); }
@@ -3812,7 +3821,7 @@ async function bulkRun(files, auto, relOf){
 window.saveSetup = async (quiet)=>{
   const b=writeBatch(db), titles=(course.titles||[]).slice(0,NMODS), otitles={}; let bad='';
   const allNew=!!$('setChAll').checked, chainL=setupMids(CID);
-  const base=midsOf(CID), prevBase=m=>{ if(allNew){ const i=chainL.indexOf(m); return i>0? chainL[i-1] : ''; } const i=base.indexOf(baseOf(m)); return i>0? base[i-1] : ''; };
+  const base=midsOf(CID), prevBase=m=>{ if(openOrder(CID)) return ''; if(allNew){ const i=chainL.indexOf(m); return i>0? chainL[i-1] : ''; } const i=base.indexOf(baseOf(m)); return i>0? base[i-1] : ''; };
   setupMids(CID).forEach(m=>{
     if(!$('st-'+m+'-title')) return;
     const n=parseInt(m.slice(1,3),10), d={n, prev:prevBase(m), title:val('st-'+m+'-title')};
