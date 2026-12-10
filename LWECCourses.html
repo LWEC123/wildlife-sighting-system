@@ -621,7 +621,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <label>Your full name</label><input id="sg_name" autocomplete="name">
   <p class="sm" id="sg_role" style="margin-top:4px;"></p>
   <div id="sg_saved" hidden><label>Choose your signature</label><p class="sm" style="margin:0 0 4px;">Click a signature to sign with it straight away.</p><div id="sg_list" class="sglist"></div></div>
-  <div class="btnrow" style="margin-top:6px;"><button type="button" class="btn small ghost" id="sg_drawBtn" onclick="sgRedraw()">✏️ Draw a new signature</button><button type="button" class="btn small ghost" onclick="document.getElementById('sg_file').click()">📷 Upload a picture of my signature</button><input type="file" id="sg_file" accept="image/png,image/jpeg" hidden onchange="sgUpload(this)"></div>
+  <div class="btnrow" style="margin-top:6px;"><button type="button" class="btn small ghost" id="sg_drawBtn" onclick="sgRedraw()">✏️ Draw a new signature</button><button type="button" class="btn small ghost" onclick="document.getElementById('sg_file').click()">📷 Upload a picture of my signature</button><input type="file" id="sg_file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg" hidden onchange="sgUpload(this)"></div>
   <p class="sm" id="sg_upHelp" style="margin-top:2px;">Upload: sign on white paper with a dark pen, take a photo (PNG or JPG) and choose it. The white background is removed for you and the signature is saved to your profile.</p>
   <div id="sg_drawBox" hidden><label>Sign with your finger or mouse</label><canvas id="sg_pad"></canvas><p class="sm"><a href="#" onclick="sgClear();return false;">Clear</a> · <label style="display:inline;font-weight:normal;"><input type="checkbox" id="sg_keep" checked style="width:auto;"> Save this signature to my profile for next time</label></p></div>
   <p class="sm" style="margin-top:8px;">Your name, signature, account and the date and time are recorded with this form. This is your electronic signature.</p>
@@ -4063,13 +4063,16 @@ function sgClean(img){
   const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k);
   const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
   const im=x.getImageData(0,0,c.width,c.height), p=im.data;
-  // the paper colour = a bright value from the image, so grey photos of white paper still clear
-  const lum=[]; for(let i=0;i<p.length;i+=16) lum.push(.299*p[i]+.587*p[i+1]+.114*p[i+2]); lum.sort((a,b)=>a-b);
-  const paper=lum[Math.floor(lum.length*.9)]||255, hi=paper-25, lo=Math.max(30, paper-110);
+  // a PNG that already has a see-through background is kept as it is (only cropped);
+  // otherwise the paper colour = a bright value from the solid pixels, so grey photos of white paper still clear
+  let clear=0, n0=0; for(let i=3;i<p.length;i+=16){ n0++; if(p[i]<250) clear++; }
+  const keep= clear>n0*.05;
+  const lum=[]; for(let i=0;i<p.length;i+=16) if(p[i+3]>200) lum.push(.299*p[i]+.587*p[i+1]+.114*p[i+2]); lum.sort((a,b)=>a-b);
+  const paper=lum.length? lum[Math.floor(lum.length*.9)] : 255, hi=paper-25, lo=Math.max(30, paper-110);
   let x0=c.width, y0=c.height, x1=-1, y1=-1;
   for(let i=0;i<p.length;i+=4){
     const L=.299*p[i]+.587*p[i+1]+.114*p[i+2], a0=p[i+3]/255;
-    let a= L>=hi? 0 : L<=lo? 1 : (hi-L)/(hi-lo); a*=a0;
+    let a= keep? a0 : (L>=hi? 0 : L<=lo? 1 : (hi-L)/(hi-lo))*a0;
     p[i+3]=Math.round(a*255);
     if(a>.35){ const n=i/4, px=n%c.width, py=(n/c.width)|0; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; }
   }
@@ -4086,12 +4089,12 @@ function sgClean(img){
 }
 window.sgUpload = inp=>{
   const f=inp.files&&inp.files[0]; if(!f) return;
-  if(!/^image\/(png|jpe?g)$/.test(f.type)){ toast('Choose a PNG or JPG picture.'); inp.value=''; return; }
+  if(!/^image\/(png|jpe?g|webp|gif|bmp)$/.test(f.type) && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)){ toast('Choose a picture file (PNG or JPG). A PDF or Word file will not work: take a screenshot or photo of the signature instead.'); inp.value=''; return; }
   if(f.size>15*1024*1024){ toast('That picture is too big (over 15 MB).'); inp.value=''; return; }
   const url=URL.createObjectURL(f), img=new Image();
   img.onload=async ()=>{
     URL.revokeObjectURL(url); const png=sgClean(img); inp.value='';
-    if(!png){ toast('No signature found in that picture. Use dark ink on white paper and try again.'); return; }
+    if(!png){ toast('No signature found in that picture. Use a picture of dark ink on a white or see-through background.'); return; }
     sgAdd(png,'upload',$('sg_name').value.trim()); const ok=await sgSave(MYSIG);
     sgRender(); $('sg_drawBox').hidden=true; $('sg_drawBtn').hidden=false;
     toast(ok? 'Signature uploaded and saved to your profile. Click it to sign.' : 'Signature added. Click it to sign.');
