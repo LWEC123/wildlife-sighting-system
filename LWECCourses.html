@@ -3771,15 +3771,16 @@ window.multiPick = inp=>{
   const files=[...inp.files]; inp.value=''; const g={};
   files.forEach(f=>{
     const parts=(f.webkitRelativePath||f.name).split('/');
-    const i=parts.slice(0,-1).findIndex(p=>/US\s*_?\d{4,6}/i.test(p)); if(i<0) return;
-    const num=parts[i].match(/US\s*_?(\d{4,6})/i)[1], cid='us'+num;
+    // "DG version 335799 ..." folders hold the dangerous game version of a unit standard (course us335799d).
+    const i=parts.slice(0,-1).findIndex(p=>/US\s*_?\d{4,6}|^DG version\s+\d{4,6}/i.test(p)); if(i<0) return;
+    const dg=parts[i].match(/^DG version\s+(\d{4,6})/i), num=dg? dg[1] : parts[i].match(/US\s*_?(\d{4,6})/i)[1], cid='us'+num+(dg?'d':'');
     (g[cid]=g[cid]||{cid, folder:parts[i], depth:i, files:[]}).files.push(f);
   });
   MULTI=Object.values(g).filter(x=>courses[x.cid]||x.cid===PK).sort((a,b)=>cdef(a.cid).order-cdef(b.cid).order||a.cid.localeCompare(b.cid));
   const unknown=Object.values(g).filter(x=>!(courses[x.cid]||x.cid===PK)).map(x=>x.folder);
   if(!MULTI.length){ $('multiBox').innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ No unit standard folders found in that folder ('+files.length+' files looked at).</span>'; return; }
   $('multiBox').innerHTML='<b>Found '+MULTI.length+' unit standard folder(s). Untick any you do not want to upload:</b>'
-    +MULTI.map((x,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:3px 0;"><input type="checkbox" id="mu_'+i+'" checked style="width:auto;"> '+usPill(x.cid)+' '+esc(x.folder)+' ('+x.files.length+' files) <span id="mus_'+i+'"></span></label>').join('')
+    +MULTI.map((x,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:3px 0;"><input type="checkbox" id="mu_'+i+'"'+(cdef(x.cid).published===false?' checked':'')+' style="width:auto;"> '+usPill(x.cid)+' '+esc(x.folder)+' ('+x.files.length+' files)'+(cdef(x.cid).published===false?'':' <b>already released: tick only to replace its material</b>')+' <span id="mus_'+i+'"></span></label>').join('')
     +(unknown.length?'<div>Not on the portal, so skipped: '+unknown.map(esc).join(', ')+'</div>':'')
     +'<div class="btnrow"><button class="btn" type="button" id="multiGo" onclick="multiGo()">⬆️ Upload the ticked unit standards</button></div>';
 };
