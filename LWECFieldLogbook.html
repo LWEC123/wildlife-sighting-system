@@ -477,6 +477,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
     <label>Mentor name</label><input id="sig_name">
     <label style="margin-top:10px;">Signature</label>
     <canvas id="sigpad"></canvas>
+    <p class="note" id="sig_savedNote" hidden style="margin-top:4px;">Your saved signature (from the Learning Portal) is filled in. Tap <b>Clear</b> to draw a new one.</p>
     <div class="btnrow">
       <button class="btn small ghost" onclick="clearSig()">Clear</button>
       <button class="btn small" onclick="saveSig()">Sign &amp; lock entry</button>
@@ -849,16 +850,52 @@ pad.addEventListener('mousedown',startD); pad.addEventListener('mousemove',moveD
 pad.addEventListener('touchstart',startD,{passive:false}); pad.addEventListener('touchmove',moveD,{passive:false}); pad.addEventListener('touchend',endD);
 
 function savedSignName(){ try{ return localStorage.getItem('lwec_signname')||''; }catch(e){ return ''; } }
+/* The mentor's saved signature lives in sig/<uid> (saved in the Learning Portal sign pop-up:
+   {name, png = the default one, list:[...]}). Only a signed-in mentor's own signature is used:
+   when a student's phone is handed to a mentor, the pad stays empty for the mentor to draw. */
+let mySig=null;                  // {uid, name, png} once found for the signed-in mentor
+async function loadMySig(){
+  if(mySig && mySig.uid===me.uid) return mySig;   // a missing one is checked again next time
+  try{
+    const s=await getDoc(doc(db,'sig',me.uid));
+    const d=s.exists()? s.data() : null;
+    const png=d && (d.png || (Array.isArray(d.list) && d.list[0] && d.list[0].png)) || '';
+    mySig = png ? {uid:me.uid, name:d.name||'', png} : null;
+  }catch(e){ console.warn('sig load',e); mySig=null; }
+  return mySig;
+}
+function drawSavedSig(png){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const r=pad.getBoundingClientRect(), W=r.width, H=r.height, m=8;
+      const k=Math.min((W-2*m)/img.width, (H-2*m)/img.height);
+      const w=img.width*k, h=img.height*k;
+      pctx.drawImage(img, (W-w)/2, (H-h)/2, w, h);
+      hasInk=true; res(true);
+    };
+    img.onerror=()=>res(false);
+    img.src=png;
+  });
+}
 window.openSign = id=>{
   signTarget=id;
   const en=state.entries.find(x=>x.id===id) || allEntries.find(x=>x.id===id);
   $('sig_name').value = isMentor
     ? (savedSignName() || state.profile.name || '')
     : (savedSignName() || (en&&en.mentor) || state.profile.mentor || '');
+  $('sig_savedNote').hidden=true;
   $('signModal').classList.add('open');
-  setTimeout(()=>{ sizePad(); clearSig(); },60);
+  setTimeout(async ()=>{
+    sizePad(); clearSig();
+    if(!isMentor || !me) return;
+    const sg=await loadMySig();
+    if(!sg || signTarget!==id || hasInk) return;      // dialog closed, or the mentor already started drawing
+    if(!$('sig_name').value.trim() && sg.name) $('sig_name').value=sg.name;
+    if(await drawSavedSig(sg.png)) $('sig_savedNote').hidden=false;
+  },60);
 };
-window.clearSig = ()=>{ pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,pad.width,pad.height); pctx.scale(2,2); hasInk=false; };
+window.clearSig = ()=>{ pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,pad.width,pad.height); pctx.scale(2,2); hasInk=false; $('sig_savedNote').hidden=true; };
 window.closeSign = ()=>{ $('signModal').classList.remove('open'); signTarget=null; };
 window.saveSig = ()=>{
   const name=$('sig_name').value.trim();
