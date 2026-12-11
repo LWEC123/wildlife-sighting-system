@@ -448,6 +448,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <div><label>Assessor name (as on your registration)</label><input id="asName" onchange="saveAssessor()"></div>
       <div><label>Assessor registration number</label><input id="asReg" onchange="saveAssessor()"></div>
     </div>
+    <p class="sm">12-Day Professional Hunter course: this is LWEC's own course, so any college staff member may mark it and the registration number may stay blank.</p>
   </div>
   <div id="aiAll"></div>
   <div id="markList"></div>
@@ -733,6 +734,8 @@ const PROGS = {
     poe:'12-Day Professional Hunter Nature Conservation Course', saqa:'LWEC 12-Day Professional Hunter course (not a SAQA qualification)', label:'Professional Hunter',
     courses:['us12day']}
 };
+// Courses that are LWEC's own (not accredited by a SETA or the QCTO): any college staff member may mark them.
+const INTERNAL_COURSES=['us12day'];
 const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026','us335799d','us246740d','us335801d','us255914d','us8478d','us8440d','us8460d','us12day'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
@@ -3571,8 +3574,12 @@ window.mark = async (c,uid,m,outcome,opts)=>{
   const good=(($('fg-'+id)||{}).value||'').trim(), fix=(($('ff-'+id)||{}).value||'').trim();
   const as={name:val('asName')||assessor().name, reg:val('asReg')||assessor().reg};
   if(!as.name){ toast('Type your assessor name at the top of this page first.'); $('asName').focus(); return; }
-  if(!as.reg){ toast('Type your assessor registration number at the top of this page first.'); $('asReg').focus(); return; }
-  const rb=regBlock(as.name,'ass'); if(rb){ toast(rb); return; }
+  // LWEC's own courses (not SETA/QCTO accredited, e.g. the 12-Day Professional Hunter course) need no
+  // CATHSSETA assessor registration: college staff such as Johann Roos and D.P.J. Steyn may mark them (Dec 2026).
+  const internal=INTERNAL_COURSES.includes(c);
+  if(!as.reg && !internal){ toast('Type your assessor registration number at the top of this page first.'); $('asReg').focus(); return; }
+  const rb= internal? '' : regBlock(as.name,'ass'); if(rb){ toast(rb); return; }
+  if(internal && !as.reg) as.reg='LWEC internal course (no SETA registration needed)';
   const stu=S.enrol.find(x=>x.uid===uid);
   if(isOwnWork(stu)){ toast('This is your own work. Another assessor must mark it.'); return; }
   if(outcome==='NYC' && !fix){ toast('Write what needs correction, so the student knows what to fix.'); return; }
