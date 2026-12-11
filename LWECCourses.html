@@ -362,6 +362,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <span class="fbGo" aria-hidden="true">🐾</span>
     </a>
     <p class="note" style="margin:8px 4px 0;">Sign in to the app with this same portal login. Your sightings, life list and weekly summaries appear on <a href="LWECFieldRecords.html">🔭 Field records</a> for your mentor to sign. Tip: in the app, choose <b>Add to Home screen</b> in your phone's browser menu so it opens like any other app.</p>
+    <div class="btnrow" style="margin:8px 4px 0;"><a class="btn small ghost" href="help/field-apps-students.jpg" target="_blank" rel="noopener">❓ How do the field apps work? (picture guide)</a> <a class="btn small ghost" href="help/field-apps-students.pdf" target="_blank" rel="noopener">🖨️ Print it (PDF)</a></div>
   </div>
   <div id="courseView" hidden>
     <div class="card">
@@ -4322,6 +4323,7 @@ function renderStaffOverview(){
   tiles.push(['🦁', mine.length, 'field record'+(mine.length===1?'':'s')+' of your students to sign'+(mine.length? ' · oldest '+mine[0].days+' d':''), "window.open('LWECFieldLogbook.html','_blank')", mine.length&&mine[0].days>=3]);
   if(!$('navDuties').hidden){ const w=dutyRows().filter(r=>r.warn); tiles.push(['👥', w.length, 'role'+(w.length===1?'':'s')+' with work waiting too long', "showTab('duties')", w.length>0]); }
   let h='<div class="card"><h2>🏠 Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+(name?' '+esc(name):'')+'</h2><p class="note">What needs you today, and how each unit standard is going. Click a box to go there.</p>'
+    +'<div class="btnrow" style="margin:6px 0 0;"><a class="btn small ghost" href="help/field-apps-mentors.jpg" target="_blank" rel="noopener">❓ Mentor guide: check and sign student work</a> <a class="btn small ghost" href="help/field-apps-students.jpg" target="_blank" rel="noopener">🎒 What students see</a></div>'
     +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;">'
     +tiles.map(([ic,n,t,go,warn])=>'<div class="card" style="margin:0;cursor:pointer;border:1px solid '+(warn?'#e0a23a':'var(--sand-deep,#e8e0cd)')+';" onclick="'+go+'"><div style="font-size:1.7rem;font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+n+(warn?' ⚠️':'')+'</div><div class="sm">'+t+'</div></div>').join('')
     +'</div></div>';
