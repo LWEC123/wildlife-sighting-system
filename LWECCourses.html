@@ -2504,7 +2504,7 @@ function paintCourse(){
   if($('stPill')) $('stPill').textContent= all? (STAFF_PROG? 'All · '+progLabel() : 'All students') : usNum(CID);
   if($('bulkBtnUs')) $('bulkBtnUs').textContent=' to '+usNum(CID);
 }
-let BULK_BUSY=false, MOD_READY='';
+let BULK_BUSY=false, MOD_READY='', SETUP_CID='';
 // While a whole-folder upload runs, the unit standard can't be changed and closing the page asks first.
 function bulkLock(on){
   BULK_BUSY=on; $('stCourse').disabled=on; $('stProg').disabled=on; $('bulkDir').disabled=on; $('bulkBtn').classList.toggle('busy',on);
@@ -3724,7 +3724,7 @@ window.addCourse = async ()=>{
 };
 function renderSetup(){
   if(!CID) return;
-  setupDirty=false; nuFill();
+  SETUP_CID=CID; setupDirty=false; nuFill();
   setupPracNote(CID);
   $('setTitle').value=course.title||''; $('setN').value=NMODS; $('setPub').checked=course.published!==false;
   const ch=choiceOf(CID);
@@ -3811,8 +3811,13 @@ window.multiGo = async ()=>{
   try{
     for(const o of pick){
       const st=$('mus_'+o.i); st.textContent=' ⏳ preparing…';
-      if(CID!==o.x.cid){ MOD_READY=''; pickStaffCourse(o.x.cid); }
-      await waitFor(()=>CID===o.x.cid && MOD_READY===o.x.cid && $('st-'+setupMids(CID)[0]+'-title'), 15000);
+      // The Course setup form must be showing this unit standard, or the files and the "Students can see" tick
+      // of the unit standard shown before would be saved onto it (11 Dec 2026: us335797 was unpublished this way).
+      if($('tab-setup').hidden) showTab('setup');
+      if(CID!==o.x.cid){ MOD_READY=''; SETUP_CID=''; pickStaffCourse(o.x.cid); }
+      if(MOD_READY===o.x.cid && SETUP_CID!==o.x.cid) renderSetup();
+      const ready=await waitFor(()=>CID===o.x.cid && MOD_READY===o.x.cid && SETUP_CID===o.x.cid && $('st-'+setupMids(CID)[0]+'-title'), 15000);
+      if(!ready){ st.innerHTML=' <b style="color:var(--danger);">⚠️ Course setup did not open for '+esc(usNum(o.x.cid))+'. Nothing uploaded; try again.</b>'; break; }
       st.textContent=' ⏳ uploading…';
       const ok=await bulkRun(o.x.files, true, f=>(f.webkitRelativePath||f.name).split('/').slice(o.x.depth).join('/'));
       st.innerHTML= ok? ' ✔ '+esc($('bulkNote').textContent.replace(usNum(o.x.cid),'').trim()) : ' <b style="color:var(--danger);">⚠️ '+esc($('bulkNote').textContent)+'</b>';
@@ -3888,6 +3893,7 @@ async function bulkRun(files, auto, relOf){
   } finally { bulkLock(false); }
 }
 window.saveSetup = async (quiet)=>{
+  if(SETUP_CID!==CID){ toast('Course setup is showing another unit standard. Open Course setup again, then save.'); if(quiet===true) $('bulkNote').innerHTML=usPill(CID)+'<span style="color:var(--danger);font-weight:700;">⚠️ Files uploaded but the course was not saved: Course setup was showing another unit standard. Open Course setup for '+esc(usNum(CID))+' and click Save course.</span>'; return; }
   const b=writeBatch(db), titles=(course.titles||[]).slice(0,NMODS), otitles={}; let bad='';
   const allNew=!!$('setChAll').checked, chainL=setupMids(CID);
   const base=midsOf(CID), prevBase=m=>{ if(openOrder(CID)) return ''; if(allNew){ const i=chainL.indexOf(m); return i>0? chainL[i-1] : ''; } const i=base.indexOf(baseOf(m)); return i>0? base[i-1] : ''; };
