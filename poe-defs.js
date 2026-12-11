@@ -1,6 +1,8 @@
 /* LWEC Learning Portal: Portfolio of Evidence definitions (generated from the PoE pack source).
    Public file: it holds NO memos or model answers. Oral questions are loaded by staff into the staff-only database. */
 import { UNITS_MORE } from './prac-units.js';
+import { UNITS_NVC } from './nvc-units.js';
+import { UNITS_DG } from './dg-units.js';
 export const POE_SECTIONS = [[1, "Learner administration"], [2, "Programme and assessment plan"], [3, "Formative assessment"], [4, "Summative assessment"], [5, "Integrated final practical and workplace evidence"], [6, "Moderation"], [7, "Results and feedback"], [8, "Appeals and RPL"]];
 export const POE_UNITS = {
  "US335815": {
@@ -1066,7 +1068,8 @@ const STD_TYPE_TITLE = { research:'Research portfolio and design (for your prese
   instruct:'Hunt plan, briefing card and hand signals', hethics:'Hunt plan and code of conduct', trophy:'Trophy handling plan and trophy documents',
   measure:'Trophy judging and measuring plan', weapons:'Weapon, calibre and range plan', wildlife:'Field plan and data sheets', huntlaw:'Hunt legal checklist (permits, schedules, CITES, firearms)',
   ohs:'Hazard identification and risk assessment for the camp', arrival:'Client arrival and departure plan', hlang:'Workbook language tasks', stats:'Data project',
-  business:'Workplace business tasks', team:'Team task plan and roles', special:'Workbook tasks' };
+  business:'Workplace business tasks', team:'Team task plan and roles', special:'Workbook tasks',
+  dgwalk:'Walk plan: pre-walk assessment, route, area outline, emergency plan and brochure' };
 const STD_TYPE_PLAN = {
   hunt: HUNT_PLAN, dg: HUNT_PLAN, dgplan: HUNT_PLAN, instruct: HUNT_PLAN, hethics: HUNT_PLAN,
   trophy: ['Your trophy handling plan: the mount the client wants, skinning or caping method, treatment, marking and storage.', 'The trophy register, export or dip-and-pack documents and taxidermy instructions you will complete.', 'Equipment list (knives, salt, tags, gloves).'],
@@ -1078,6 +1081,7 @@ const STD_TYPE_PLAN = {
   arrival: ['Your arrival and departure plan: client list, flights, transport, the firearm import formalities and the information you will give.'],
   hlang: DESK_PLAN, stats: DESK_PLAN, business: DESK_PLAN, team: ['Your team task plan: the task, the team members, their roles and responsibilities, and how you will review it.'], special: DESK_PLAN,
   research: ['Your research plan or design, with the map, inventory or itinerary you will present.', 'List your sources and the decisions you made, and what you will show your assessor.'],
+  dgwalk: ['For the guided walk your assessor will observe: your pre-walk assessment of the terrain and conditions, and your equipment checklist.', 'Your route plan (map, distance, time, hazards, escape routes and pick-up points), your outline of the potentially dangerous animals of the area, and the guest information brochure.', 'Your emergency plan for this walk: contacts, roles, GPS of pick-up points, procedures and evacuation route.'],
   emergency: ['Your site emergency plan and the drill scenario agreed with your assessor.', 'Include the alarm, roles, numbers, evacuation route, assembly point, equipment check and who plays the casualty and guests.']
 };
 export function stdUnit(d){
@@ -1092,9 +1096,11 @@ export function stdUnit(d){
     {id:'U-WB', sec:5, kind:'upload', title:'Workplace & Practical Workbook: completed tasks with evidence', codes:['ALL'],
      brief:['Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.', 'Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings).']});
   if(d.noClient){ const k=items.findIndex(x=>x.id==='X-CLIENT'); if(k>=0) items.splice(k,1); }
-  return {cid:d.cid, code:d.code, title:d.title, credits:d.credits, nqf:d.nqf, choice:d.choice||'Site', outcomes:d.outcomes, items, obs:d.obs, logRule:d.logRule, std:true, auto:!!d.auto};
+  // Optional per-unit wording (e.g. the QCTO NVC curriculum): retitle = {itemId: {title, brief}}.
+  if(d.retitle) items.forEach(x=>{ const r=d.retitle[x.id]; if(r){ if(r.title) x.title=r.title; if(r.brief) x.brief=r.brief; } });
+  return {cid:d.cid, code:d.code, title:d.title, credits:d.credits, nqf:d.nqf, choice:d.choice||'Site', outcomes:d.outcomes, items, obs:d.obs, logRule:d.logRule, std:true, auto:!!d.auto, noChoice:!!d.noChoice};
 }
-Object.values(UNITS_MORE).forEach(d=>{ if(!POE_UNITS[d.code]) POE_UNITS[d.code]=stdUnit(d); });
+Object.values(Object.assign({}, UNITS_MORE, UNITS_NVC, UNITS_DG)).forEach(d=>{ if(!POE_UNITS[d.code]) POE_UNITS[d.code]=stdUnit(d); });
 
 /* ---------- Online PoE forms shared by every unit standard ----------
    Field types: text, area, date, num, sel (o: options), yn (Yes/No), rate (1 to 5), check (tick box).

@@ -9,6 +9,8 @@
    day: oral questioning cannot replace it), prep (how the learner prepares for this criterion). */
 
 import { PRAC_MORE } from './prac-units.js';
+import { PRAC_NVC } from './nvc-units.js';
+import { PRAC_DG } from './dg-units.js';
 
 export const TICK_STATES = [
   ['y', '✓', 'Seen or heard on the day'],
@@ -246,7 +248,7 @@ const CULTURE = {
 
 // US 335815 and US 335802 are written by hand; the Nature and Culture Site Guide unit standards are
 // generated from their course packages (prac-units.js).
-export const PRAC = Object.assign({ US335815: BIOME, US335802: CULTURE }, PRAC_MORE);
+export const PRAC = Object.assign({ US335815: BIOME, US335802: CULTURE }, PRAC_MORE, PRAC_NVC, PRAC_DG);
 
 /* Automatic practical for a unit standard that has no tailored criteria yet (future courses):
    built from the PoE unit's observation rows (title, linked codes, indicators separated by ";").

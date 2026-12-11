@@ -13,6 +13,10 @@ does nothing the second time.
   (CSG4: 335802, 246740, 335801, 255914, 335803, 119869, 119870, 119877; all shared with 71549). Run after `deploy-programme-rules.sh`.
 - `deploy-nvc-rules.sh`: adds the New Venture Creation skills programme (NVC, QCTO curriculum
   900026-000-01-00, portal course us900026). Run after `deploy-culture-rules.sh`.
+- `deploy-dgsg-rules.sh`: adds the Dangerous Game Site Guide skills programmes: NQF 4 (DGSG4, CATHSSETA
+  TG/DANGAMSITEGD/4/0044: 335797 shared with 71549, plus DG versions us335799d, us246740d, us335801d, us255914d) and
+  NQF 2 (DGSG2, TG/DANGAMSITEGD/2/0043: 335797 plus DG versions us8478d, us8440d, us8460d), and creates the eight hidden
+  portal courses with their module titles. Run after `deploy-nvc-rules.sh`. Safe to run again (adds NQF 2 if only NQF 4 is live).
 - `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
   emails and logged calls). See docs/student-reminders.md.
 - `deploy-modfb-rules.sh` + `modfb-firestore.part`: module feedback drafts (modfb, staff read only,
@@ -56,3 +60,11 @@ New material review and sign-off:
 Wildlife Sighting App field records:
 
     cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-fieldrec-rules.sh
+
+Dangerous Game Site Guide NQF 4 and NQF 2:
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-dgsg-rules.sh
+
+Professional Hunter (12-Day course, programme PH):
+
+    cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-ph-rules.sh

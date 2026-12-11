@@ -260,6 +260,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 #staffBar .progrow{flex:1 1 100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
 #staffBar .progrow b, #staffBar > b{min-width:7.2em;}
 </style>
+<script src="lwec-bar.js" defer></script>
 </head>
 <body>
 <div id="boot"><div class="spin"></div><div>Opening the LWEC Learning Portal…</div></div>
@@ -272,6 +273,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 
 <nav id="nav" hidden>
   <button data-tab="course" id="navCourse" class="active">📘 My courses</button>
+  <button data-tab="class" id="navClass" hidden>🏫 Teaching in class</button>
   <button data-tab="evidence" id="navEvidence" hidden>📁 My evidence file</button>
   <button data-tab="monitor" id="navMonitor" hidden>📊 Student monitor</button>
   <button data-tab="marking" id="navMarking" hidden>✍️ Marking <span class="badge" id="markBadge" hidden></span></button>
@@ -380,6 +382,8 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 </section>
 
 <!-- ================= STUDENT: EVIDENCE FILE ================= -->
+<section id="tab-class" hidden><div id="classBox"></div></section>
+
 <section id="tab-evidence" hidden>
   <div class="card">
     <h2>📁 My evidence file</h2>
@@ -445,6 +449,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <div><label>Assessor name (as on your registration)</label><input id="asName" onchange="saveAssessor()"></div>
       <div><label>Assessor registration number</label><input id="asReg" onchange="saveAssessor()"></div>
     </div>
+    <p class="sm">12-Day Professional Hunter course: this is LWEC's own course, so any college staff member may mark it and the registration number may stay blank.</p>
   </div>
   <div id="aiAll"></div>
   <div id="markList"></div>
@@ -464,9 +469,9 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card">
     <h2>🔑 Give students access</h2>
     <p class="note">Type each student's name on its own line and press <b>Create codes</b>. Give each student their own code (or print the slips). A student creates their account with their code, or enters it after signing in with their Logbook account. Each code works once, for one student.</p>
-    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, or the Culture Site Guide NQF 2 or NQF 4 skills programme. A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
+    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, the Culture Site Guide NQF 2 or NQF 4 skills programme, or the 12-Day Professional Hunter course. Professional Hunter students can go into only the Professional Hunter course, and may open its modules in any order (class order). A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
     <label>Programme for these codes</label>
-    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option></select>
+    <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option><option value="DGSG2">Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)</option><option value="DGSG4">Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)</option><option value="PH">Professional Hunter: 12-Day Professional Hunter Nature Conservation Course</option></select>
     <label>Student names (one per line)</label>
     <textarea id="newNames" placeholder="Full name&#10;Full name"></textarea>
     <div class="btnrow"><button class="btn" onclick="createCodes()">Create codes</button><button class="btn ghost small" onclick="printSlips()">🖨️ Print slips for unused codes</button></div>
@@ -709,9 +714,30 @@ const PROGS = {
   // M05 PM-02, M06 KM-03, M07 KM-05, M08 PM-03). The FISA is written supervised, not on the portal.
   NVC:{name:'Skills programme: New Venture Creation, NQF 2 (QCTO curriculum 900026-000-01-00)', short:'New Venture Creation NQF 2 (QCTO 900026-000-01-00)', nqf:2,
     poe:'New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)', saqa:'QCTO skills programme curriculum 900026-000-01-00', label:'New Venture Creation',
-    courses:['us900026']}
+    courses:['us900026']},
+  // Dangerous Game Site Guide NQF 4 skills programme (8 Dec 2026): CATHSSETA's registered composition
+  // (Guiding sheet of the CATHSSETA skills programme list) is 335797, 335799, 246740, 335801 and 255914,
+  // 39 credits. US 335797 is shared with 71549. The other four have their own dangerous game versions
+  // (course ids us335799d, us246740d, us335801d, us255914d: Zeriah, 8 Dec 2026, the Nature Site Guide
+  // material may not be reused), so they never mix with the 71549/NSG4 courses of the same number.
+  DGSG4:{name:'Skills programme: Dangerous Game Site Guide, NQF 4 (CATHSSETA TG/DANGAMSITEGD/4/0044)', short:'Dangerous Game Site Guide NQF 4 (TG/DANGAMSITEGD/4/0044)', nqf:4,
+    poe:'Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)', saqa:'CATHSSETA skills programme TG/DANGAMSITEGD/4/0044', label:'Dangerous Game Site Guide L4',
+    courses:['us335797','us335799d','us246740d','us335801d','us255914d']},
+  // Dangerous Game Site Guide NQF 2 skills programme (8 Dec 2026): CATHSSETA TG/DANGAMSITEGD/2/0043 is 335797 and 8478
+  // (compulsory) plus 8440 or 8460 (elective), at least 37 credits. 8478, 8440 and 8460 have their own dangerous game
+  // versions (us8478d, us8440d, us8460d), separate from the Nature Site Guide NQF 2 courses of the same number.
+  DGSG2:{name:'Skills programme: Dangerous Game Site Guide, NQF 2 (CATHSSETA TG/DANGAMSITEGD/2/0043)', short:'Dangerous Game Site Guide NQF 2 (TG/DANGAMSITEGD/2/0043)', nqf:2,
+    poe:'Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)', saqa:'CATHSSETA skills programme TG/DANGAMSITEGD/2/0043', label:'Dangerous Game Site Guide L2',
+    courses:['us335797','us8478d','us8440d','us8460d']},
+  // 12-Day Professional Hunter Nature Conservation Course (10 Dec 2026): LWEC's own 30-module course, NOT SAQA 58930.
+  // One portal course 'us12day'. Zeriah: PH students may enter only this course; other students never enter it.
+  PH:{name:'Professional Hunter: 12-Day Professional Hunter Nature Conservation Course', short:'Professional Hunter (12-Day course)', nqf:0,
+    poe:'12-Day Professional Hunter Nature Conservation Course', saqa:'LWEC 12-Day Professional Hunter course (not a SAQA qualification)', label:'Professional Hunter',
+    courses:['us12day']}
 };
-const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026'];
+// Courses that are LWEC's own (not accredited by a SETA or the QCTO): any college staff member may mark them.
+const INTERNAL_COURSES=['us12day'];
+const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026','us335799d','us246740d','us335801d','us255914d','us8478d','us8440d','us8460d','us12day'];
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
@@ -775,7 +801,19 @@ const US_LIST = [
   // Culture Site Guide NQF 2 skills programme (not part of SAQA 71549): a culture version of US 8478
   // (its own course, id us8478c, so it never mixes with the Nature Site Guide US 8478) + US 8438.
   {id:'US8478C', label:'US 8478 (culture version): Create a guided experience for customers'},
-  {id:'US8438', label:'US 8438: Create a guided cultural experience in a limited geographical area'}
+  {id:'US8438', label:'US 8438: Create a guided cultural experience in a limited geographical area'},
+  // Dangerous Game Site Guide NQF 4 (not shown to 71549 students): dangerous game versions of four 71549
+  // unit standards, with their own course docs and material (Zeriah, 8 Dec 2026).
+  {id:'US335799D', label:'US 335799 (dangerous game version): Conduct a guided nature experience', short:'US 335799 DG'},
+  {id:'US246740D', label:'US 246740 (dangerous game version): Care for customers', short:'US 246740 DG'},
+  {id:'US335801D', label:'US 335801 (dangerous game version): Conduct a tourist guiding activity', short:'US 335801 DG'},
+  {id:'US255914D', label:'US 255914 (dangerous game version): Minimise and manage safety and emergency incidents', short:'US 255914 DG'},
+  // Dangerous Game Site Guide NQF 2 (not shown to 71549 students): dangerous game versions of 8478, 8440 and 8460.
+  {id:'US8478D', label:'US 8478 (dangerous game version): Create a guided experience for customers', short:'US 8478 DG'},
+  {id:'US8440D', label:'US 8440 (dangerous game version): Conduct a guided nature experience in a limited geographical area', short:'US 8440 DG'},
+  {id:'US8460D', label:'US 8460 (dangerous game version): Track animals and identify spoor using easily recognisable spoor', short:'US 8460 DG'},
+  // Not a unit standard: LWEC's 12-Day Professional Hunter course (programme PH), 30 modules. Course id us12day.
+  {id:'PH12DAY', label:'12-Day Professional Hunter Nature Conservation Course (30 modules)', short:'Professional Hunter'}
 ];
 const EV_MAX = 500*1024*1024;
 const IDLE_MS = 10*60*1000, BEAT_S = 60, ONLINE_MS = 2*60*1000;
@@ -881,7 +919,9 @@ function allOpts(cid){ const ch=choiceOf(cid); return !!(ch && ch.all); }
 // An option's result also counts for its module number (e.g. 5) when it is the student's only option,
 // or the last of the "do all options" chain.
 function optSetsBase(cid, m){ return m.length>3 && (!allOpts(cid) || m===setupMids(cid).slice(-1)[0]); }
-function prevMid(cid, mid){ if(allOpts(cid)){ const L=setupMids(cid), i=L.indexOf(mid); return i>0? L[i-1] : ''; } const base=midsOf(cid), i=base.indexOf(baseOf(mid)); return i>0? base[i-1] : ''; }
+// Open courses (cdef(cid).open, e.g. the 12-Day Professional Hunter course taught in class): every module is open; none waits for the one before.
+function openOrder(cid){ return !!(cid && cdef(cid).open); }
+function prevMid(cid, mid){ if(openOrder(cid)) return ''; if(allOpts(cid)){ const L=setupMids(cid), i=L.indexOf(mid); return i>0? L[i-1] : ''; } const base=midsOf(cid), i=base.indexOf(baseOf(mid)); return i>0? base[i-1] : ''; }
 function setupMids(cid){ const ch=choiceOf(cid); const out=[]; midsOf(cid).forEach(m=>{ if(ch && m===ch.slot) ch.options.forEach((o,i)=>out.push(m+LETTERS[i])); else out.push(m); }); return out; }
 function baseOf(mid){ return mid.slice(0,3); }
 function isSlot(mid, cid){ const ch=choiceOf(cid||CID); return !!ch && mid===ch.slot; }
@@ -896,7 +936,7 @@ function modTitle(mid, cid){
   const t=(c.titles||[])[n-1] || (cid===PK? DEFAULT_MOD_TITLES[n-1] : '');
   return 'Module '+n+(t? ': '+t : '');
 }
-function prevOf(mid, mids){ mids=mids||MIDS; const i=mids.indexOf(mid); return i>0? mids[i-1] : ''; }
+function prevOf(mid, mids){ if(!mids && openOrder(CID)) return ''; mids=mids||MIDS; const i=mids.indexOf(mid); return i>0? mids[i-1] : ''; }
 function coursePaused(cid){ return !!(enrol && (enrol.paused||{})[cid]); }
 
 /* ================= auth ================= */
@@ -933,7 +973,7 @@ window.doLogout = async ()=>{ if(confirm('Sign out of the Learning Portal on thi
 function stopAll(){
   unsubs.forEach(u=>{try{u();}catch(e){}}); unsubs=[];
   Object.values(resUnsubs).forEach(u=>{try{u();}catch(e){}}); resUnsubs={};
-  if(progUnsub){ progUnsub(); progUnsub=null; } if(modUnsub){ modUnsub(); modUnsub=null; }
+  if(progUnsub){ progUnsub(); progUnsub=null; } if(modUnsub){ modUnsub(); modUnsub=null; } if(classUnsub){ classUnsub(); classUnsub=null; }
   poeUnsubs.forEach(u=>{try{u();}catch(e){}}); poeUnsubs=[]; MYSIG=null;
   stopTracking();
 }
@@ -989,7 +1029,7 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','evidence','monitor','marking','tosign','codes','setup','review','staffres','free','duties'];
+const TABS=['course','class','evidence','monitor','marking','tosign','codes','setup','review','staffres','free','duties'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -1006,6 +1046,7 @@ function showTab(t){
   if(t==='duties') renderDuties();
   if(t==='course' && isMentor) renderStaffOverview();
   if(t==='free') loadFree(false);
+  if(t==='class') renderClass();
 }
 
 /* =========================================================
@@ -1179,8 +1220,21 @@ window.toggleMod = async mid=>{
     catch(e){ console.warn(e); modCache[key]={_err:true}; }
   }
   setCurrent(mid,'module');
+  watchModDoc(mid);
   renderCourse();
 };
+// While a module is open, listen for the assessor opening its test in class (classOpen), so it appears at once.
+let classUnsub=null;
+function watchModDoc(mid){
+  if(classUnsub){ classUnsub(); classUnsub=null; }
+  if(isMentor || !cdef(CID).open) return;
+  const cid=CID, key=cid+'/'+mid;
+  classUnsub=onSnapshot(doc(db,'courses',cid,'modules',mid), s=>{
+    if(!s.exists() || !modCache[key]) return;
+    const was=!!modCache[key].classOpen, now=!!s.data().classOpen;
+    if(was!==now){ modCache[key]=Object.assign({}, modCache[key], {classOpen:now}); if(CID===cid && openMid===mid){ if(now) toast('Your facilitator opened the test.'); renderCourse(); } }
+  }, e=>console.warn(e));
+}
 async function toggleModLoad(mid){ openMid=null; await toggleMod(mid); }
 function curMod(mid){ return modCache[CID+'/'+mid]; }
 
@@ -1198,6 +1252,40 @@ window.chooseOpt = async (mid,l)=>{
     toast('You chose '+name+'.');
     delete modCache[CID+'/'+mid+l]; await toggleModLoad(mid+l);
   }catch(e){ console.warn(e); toast('Could not save your choice ('+(e.code||e.message)+').'); }
+};
+// One-tap class control for staff (Zeriah, 10 Dec 2026): the assessor presents the module in class, then
+// opens its test for every student without going into Course setup. Same field as the Course setup tick box.
+const CLS=window.CLS={cid:'', mid:'', on:null};
+function classCard(){
+  const ids=courseIds(true).filter(c=>cdef(c).open); if(!ids.length) return '';
+  if(!ids.includes(CLS.cid)){ CLS.cid=ids[0]; CLS.mid=''; CLS.on=null; }
+  const mids=midsOf(CLS.cid); if(!mids.includes(CLS.mid)){ CLS.mid=mids[0]; CLS.on=null; }
+  if(CLS.on===null) setTimeout(classLoad,0);
+  return '<div class="card" id="classCard"><h2>🏫 Teaching in class</h2><p class="note">Present the module in class (slideshow or module video), then open its test here. Students\' phones show the test straight away. Students who were not in class can still open it by watching the module video.</p>'
+    +'<div class="row">'+(ids.length>1? '<div><label>Course</label><select onchange="CLS.cid=this.value;CLS.mid=\'\';CLS.on=null;classRefresh()">'+ids.map(c=>'<option value="'+c+'"'+(c===CLS.cid?' selected':'')+'>'+esc(cdef(c).title||c)+'</option>').join('')+'</select></div>' : '')
+    +'<div><label>Module</label><select onchange="CLS.mid=this.value;CLS.on=null;classRefresh()">'+mids.map(m=>'<option value="'+m+'"'+(m===CLS.mid?' selected':'')+'>'+esc(modTitle(m,CLS.cid))+'</option>').join('')+'</select></div></div>'
+    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">'
+    +(CLS.on===null? '<span class="sm">Checking…</span>'
+      : CLS.on? '<span class="pill ok">Test OPEN for the class</span><button class="btn small ghost" onclick="setClassOpen(false)">Close the test again</button>'
+      : '<span class="pill wait">Test closed until you open it</span><button class="btn" onclick="setClassOpen(true)">▶️ Open the test for the class</button>')
+    +'</div></div>';
+}
+function renderClass(){
+  const h=classCard();
+  $('classBox').innerHTML= h || '<div class="card"><h2>🏫 Teaching in class</h2><p class="note">No course is taught in class yet.</p></div>';
+}
+window.classRefresh = ()=>{ if(!$('tab-class').hidden) renderClass(); };
+async function classLoad(){
+  const {cid,mid}=CLS;
+  try{ const s=await getDoc(doc(db,'courses',cid,'modules',mid)); if(CLS.cid===cid && CLS.mid===mid){ CLS.on=!!(s.exists() && s.data().classOpen); classRefresh(); } }
+  catch(e){ console.warn(e); }
+}
+window.setClassOpen = async on=>{
+  const {cid,mid}=CLS;
+  try{
+    await setDoc(doc(db,'courses',cid,'modules',mid), {classOpen:!!on}, {merge:true});
+    CLS.on=!!on; toast(on? 'Test opened: students can start it now.' : 'Test closed again.'); classRefresh();
+  }catch(e){ console.warn(e); toast('Could not change it ('+(e.code||e.message)+').'); }
 };
 function modBody(mid, st){
   if(isSlot(mid)) return choiceBody(mid);
@@ -1228,7 +1316,7 @@ function modBody(mid, st){
     else if(st==='waiting') h+='<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon.'+(fin?'':' The next module opens once it is marked competent.')+'</p>';
     else {
       if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk)+feedbackBox(mk);
-      h+= canHandIn(mid)? '<div id="ot-'+mid+'"></div>' : '<div class="callout">Watch the module video'+(trackable(m.slides)?' and the presentation':'')+' through (at least '+NEED_PCT+'%) before you start the test.</div>';
+      h+= canHandIn(mid)? '<div id="ot-'+mid+'"></div>' : lockMsg(mid,'start the test');
     }
     if(srcOf(m.sheet) || mySheets(mid).length) h+=sheetBox(mid, st);
     return h;
@@ -1247,7 +1335,7 @@ function modBody(mid, st){
     else h+=sheetBox(mid, st)
       +'<label>Or type your answers here (optional)</label><textarea id="ans-'+mid+'" placeholder="Type your answers here, numbered as on the answer sheet.">'+esc(p.answers||'')+'</textarea>';
     h+=(canHandIn(mid)? '<div class="btnrow"><button class="btn" onclick="submitTest(\''+mid+'\')">Hand in for marking</button></div>'
-        : '<div class="callout">Watch the module video'+(trackable(m.slides)?' and the presentation':'')+' through (at least '+NEED_PCT+'%) before you hand in.</div><div class="btnrow"><button class="btn" disabled>Hand in for marking</button></div>');
+        : lockMsg(mid,'hand in')+'<div class="btnrow"><button class="btn" disabled>Hand in for marking</button></div>');
   }
   return h;
 }
@@ -2106,7 +2194,15 @@ function watchOf(mid,k){ return ((((progress.mods||{})[mid]||{}).watch||{})[k])|
 function anyPlaying(){ return Object.values(players).some(p=>p.playing); }
 function canHandIn(mid){
   const m=curMod(mid)||{};
+  // "Taught in class" (Zeriah, 10 Dec 2026): the assessor presented the module in class and opened the test,
+  // so the student need not watch the module video on their phone first.
+  if(m.classOpen) return true;
   return MEDIA.every(k=>!trackable(m[k]) || (watchOf(mid,k).pct||0)>=NEED_PCT);
+}
+function lockMsg(mid,what){
+  const m=curMod(mid)||{};
+  if(cdef(CID).open) return '<div class="callout">🏫 Your facilitator presents this module in class and then opens the test for you here. If it does not appear, refresh this page (pull down on a phone). If you missed the class, watch the module video'+(trackable(m.slides)?' and the presentation':'')+' through (at least '+NEED_PCT+'%) and you can '+what+' yourself.</div>';
+  return '<div class="callout">Watch the module video'+(trackable(m.slides)?' and the presentation':'')+' through (at least '+NEED_PCT+'%) before you '+what+'.</div>';
 }
 function mediaRow(mid,k,label){
   const w=watchOf(mid,k);
@@ -2331,6 +2427,7 @@ function startStaff(){
   $('navStaffRes').hidden = false;
   $('navReview').hidden = mentorLevel!=='full';
   $('navFree').hidden = mentorLevel!=='full';
+  $('navClass').hidden = mentorLevel!=='full';
   startToSign(); startReview();
   useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
   showTab('monitor');
@@ -2396,7 +2493,7 @@ function fillStaffCourses(){
 }
 // One colour per unit standard (all pass white-text contrast of 6:1 or better). Unknown ones get a stable colour from the spare list.
 const US_COLOURS={ us335815:'#1f6b3f', us335802:'#8a3b12', us335799:'#1b5e8a', us335801:'#6a2c91', us335803:'#9c2d55', us335814:'#0f6466',
-  us246740:'#6e5200', us255914:'#a8271b', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417' };
+  us246740:'#6e5200', us255914:'#a8271b', us335797:'#5b3a1a', us335799d:'#3d2a14', us246740d:'#4f3d0c', us335801d:'#4a2463', us255914d:'#7a1e14', us8478:'#2f4a9e', us8440:'#9a4700', us8460:'#4a6417', us8478d:'#243a7a', us8440d:'#7a3800', us8460d:'#3a4f12', us12day:'#6b3e14' };
 const US_SPARE=['#5b3a7a','#7a2e2e','#245e5e','#3d4f8a','#80460f'];
 function usColour(cid){ cid=String(cid||'').toLowerCase(); if(US_COLOURS[cid]) return US_COLOURS[cid]; let h=0; for(const ch of cid) h=(h*31+ch.charCodeAt(0))>>>0; return US_SPARE[h%US_SPARE.length]; }
 function usNum(cid){ const u=US_LIST.find(x=>x.short && 'us'+x.id.replace(/^\D+/,'').toLowerCase()===cid); return u? u.short : 'US '+String(cid||'').replace(/^us/i,''); }
@@ -2408,7 +2505,7 @@ function paintCourse(){
   if($('stPill')) $('stPill').textContent= all? (STAFF_PROG? 'All · '+progLabel() : 'All students') : usNum(CID);
   if($('bulkBtnUs')) $('bulkBtnUs').textContent=' to '+usNum(CID);
 }
-let BULK_BUSY=false, MOD_READY='';
+let BULK_BUSY=false, MOD_READY='', SETUP_CID='';
 // While a whole-folder upload runs, the unit standard can't be changed and closing the page asks first.
 function bulkLock(on){
   BULK_BUSY=on; $('stCourse').disabled=on; $('stProg').disabled=on; $('bulkDir').disabled=on; $('bulkBtn').classList.toggle('busy',on);
@@ -3478,8 +3575,12 @@ window.mark = async (c,uid,m,outcome,opts)=>{
   const good=(($('fg-'+id)||{}).value||'').trim(), fix=(($('ff-'+id)||{}).value||'').trim();
   const as={name:val('asName')||assessor().name, reg:val('asReg')||assessor().reg};
   if(!as.name){ toast('Type your assessor name at the top of this page first.'); $('asName').focus(); return; }
-  if(!as.reg){ toast('Type your assessor registration number at the top of this page first.'); $('asReg').focus(); return; }
-  const rb=regBlock(as.name,'ass'); if(rb){ toast(rb); return; }
+  // LWEC's own courses (not SETA/QCTO accredited, e.g. the 12-Day Professional Hunter course) need no
+  // CATHSSETA assessor registration: college staff such as Johann Roos and D.P.J. Steyn may mark them (Dec 2026).
+  const internal=INTERNAL_COURSES.includes(c);
+  if(!as.reg && !internal){ toast('Type your assessor registration number at the top of this page first.'); $('asReg').focus(); return; }
+  const rb= internal? '' : regBlock(as.name,'ass'); if(rb){ toast(rb); return; }
+  if(internal && !as.reg) as.reg='LWEC internal course (no SETA registration needed)';
   const stu=S.enrol.find(x=>x.uid===uid);
   if(isOwnWork(stu)){ toast('This is your own work. Another assessor must mark it.'); return; }
   if(outcome==='NYC' && !fix){ toast('Write what needs correction, so the student knows what to fix.'); return; }
@@ -3624,12 +3725,14 @@ window.addCourse = async ()=>{
 };
 function renderSetup(){
   if(!CID) return;
-  setupDirty=false; nuFill();
+  SETUP_CID=CID; setupDirty=false; nuFill();
   setupPracNote(CID);
   $('setTitle').value=course.title||''; $('setN').value=NMODS; $('setPub').checked=course.published!==false;
   const ch=choiceOf(CID);
   $('setChN').value=ch? parseInt(ch.slot.slice(1),10) : ''; $('setChT').value=ch? ch.title||'' : ''; $('setChO').value=ch? ch.options.join('\n') : ''; $('setChAll').checked=!!(ch && ch.all);
   $('choiceBox').open=!!ch;
+  // Courses without a choose-one module (e.g. NVC 900026, Hunting Outfitter) do not show the option at all.
+  $('choiceBox').hidden=!ch && !!(POE_UNITS[course.code]||{}).noChoice;
   $('setMods').innerHTML=setupMids(CID).map((m,i)=>{
     const n=parseInt(m.slice(1,3),10), opt=m.length>3, d=S.modules[m]||{};
     const t= opt? (d.title||optName(m)) : (d.title||(course.titles||[])[n-1]||(CID===PK?DEFAULT_MOD_TITLES[n-1]:'')||'');
@@ -3640,6 +3743,7 @@ function renderSetup(){
         +'<button class="btn small ghost" type="button" onclick="previewField(\''+m+'\',\''+it.k+'\')" title="Check this file">👁</button>'
         +'<label class="btn small ghost" style="margin:0;white-space:nowrap;cursor:pointer;">⬆️ Upload<input type="file" hidden onchange="uploadCourseFile(this,\''+m+'\',\''+it.k+'\')"></label></div>'
         +'<div class="sm" id="up-'+m+'-'+it.k+'">'+fieldHint(it.k, d[it.k])+'</div>').join('')
+      +'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px;"><input type="checkbox" id="st-'+m+'-classOpen" style="width:auto;"'+(d.classOpen?' checked':'')+'> 🏫 <b>Taught in class:</b> the test is open now, students need not watch the video first</label>'
       +'<label>📝 Online test ('+(baseOf(m)===midsOf(CID).slice(-1)[0]?'final assessment':'module quiz')+')</label><div class="sm" id="ots-'+m+'">'+(otOf(d)? 'Versions '+otOf(d).vers.join(', ')+(otOf(d).time?' · '+otOf(d).time+' min':' · no time limit') : 'None yet')+'</div>'
       +'<div class="btnrow" style="margin-top:4px;"><label class="btn small ghost" style="margin:0;cursor:pointer;">Import test file(s) (.txt)<input type="file" accept=".txt" multiple hidden onchange="importTests(this,\''+m+'\')"></label><button class="btn small ghost" type="button" onclick="previewTest(\''+m+'\')">👁 Preview with answers</button></div>'
       +'</details>';
@@ -3685,15 +3789,16 @@ window.multiPick = inp=>{
   const files=[...inp.files]; inp.value=''; const g={};
   files.forEach(f=>{
     const parts=(f.webkitRelativePath||f.name).split('/');
-    const i=parts.slice(0,-1).findIndex(p=>/US\s*_?\d{4,6}/i.test(p)); if(i<0) return;
-    const num=parts[i].match(/US\s*_?(\d{4,6})/i)[1], cid='us'+num;
+    // "DG version 335799 ..." folders hold the dangerous game version of a unit standard (course us335799d).
+    const i=parts.slice(0,-1).findIndex(p=>/US\s*_?\d{4,6}|^DG version\s+\d{4,6}/i.test(p)); if(i<0) return;
+    const dg=parts[i].match(/^DG version\s+(\d{4,6})/i), num=dg? dg[1] : parts[i].match(/US\s*_?(\d{4,6})/i)[1], cid='us'+num+(dg?'d':'');
     (g[cid]=g[cid]||{cid, folder:parts[i], depth:i, files:[]}).files.push(f);
   });
   MULTI=Object.values(g).filter(x=>courses[x.cid]||x.cid===PK).sort((a,b)=>cdef(a.cid).order-cdef(b.cid).order||a.cid.localeCompare(b.cid));
   const unknown=Object.values(g).filter(x=>!(courses[x.cid]||x.cid===PK)).map(x=>x.folder);
   if(!MULTI.length){ $('multiBox').innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ No unit standard folders found in that folder ('+files.length+' files looked at).</span>'; return; }
   $('multiBox').innerHTML='<b>Found '+MULTI.length+' unit standard folder(s). Untick any you do not want to upload:</b>'
-    +MULTI.map((x,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:3px 0;"><input type="checkbox" id="mu_'+i+'" checked style="width:auto;"> '+usPill(x.cid)+' '+esc(x.folder)+' ('+x.files.length+' files) <span id="mus_'+i+'"></span></label>').join('')
+    +MULTI.map((x,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:3px 0;"><input type="checkbox" id="mu_'+i+'"'+(cdef(x.cid).published===false?' checked':'')+' style="width:auto;"> '+usPill(x.cid)+' '+esc(x.folder)+' ('+x.files.length+' files)'+(cdef(x.cid).published===false?'':' <b>already released: tick only to replace its material</b>')+' <span id="mus_'+i+'"></span></label>').join('')
     +(unknown.length?'<div>Not on the portal, so skipped: '+unknown.map(esc).join(', ')+'</div>':'')
     +'<div class="btnrow"><button class="btn" type="button" id="multiGo" onclick="multiGo()">⬆️ Upload the ticked unit standards</button></div>';
 };
@@ -3707,8 +3812,13 @@ window.multiGo = async ()=>{
   try{
     for(const o of pick){
       const st=$('mus_'+o.i); st.textContent=' ⏳ preparing…';
-      if(CID!==o.x.cid){ MOD_READY=''; pickStaffCourse(o.x.cid); }
-      await waitFor(()=>CID===o.x.cid && MOD_READY===o.x.cid && $('st-'+setupMids(CID)[0]+'-title'), 15000);
+      // The Course setup form must be showing this unit standard, or the files and the "Students can see" tick
+      // of the unit standard shown before would be saved onto it (11 Dec 2026: us335797 was unpublished this way).
+      if($('tab-setup').hidden) showTab('setup');
+      if(CID!==o.x.cid){ MOD_READY=''; SETUP_CID=''; pickStaffCourse(o.x.cid); }
+      if(MOD_READY===o.x.cid && SETUP_CID!==o.x.cid) renderSetup();
+      const ready=await waitFor(()=>CID===o.x.cid && MOD_READY===o.x.cid && SETUP_CID===o.x.cid && $('st-'+setupMids(CID)[0]+'-title'), 15000);
+      if(!ready){ st.innerHTML=' <b style="color:var(--danger);">⚠️ Course setup did not open for '+esc(usNum(o.x.cid))+'. Nothing uploaded; try again.</b>'; break; }
       st.textContent=' ⏳ uploading…';
       const ok=await bulkRun(o.x.files, true, f=>(f.webkitRelativePath||f.name).split('/').slice(o.x.depth).join('/'));
       st.innerHTML= ok? ' ✔ '+esc($('bulkNote').textContent.replace(usNum(o.x.cid),'').trim()) : ' <b style="color:var(--danger);">⚠️ '+esc($('bulkNote').textContent)+'</b>';
@@ -3784,12 +3894,13 @@ async function bulkRun(files, auto, relOf){
   } finally { bulkLock(false); }
 }
 window.saveSetup = async (quiet)=>{
+  if(SETUP_CID!==CID){ toast('Course setup is showing another unit standard. Open Course setup again, then save.'); if(quiet===true) $('bulkNote').innerHTML=usPill(CID)+'<span style="color:var(--danger);font-weight:700;">⚠️ Files uploaded but the course was not saved: Course setup was showing another unit standard. Open Course setup for '+esc(usNum(CID))+' and click Save course.</span>'; return; }
   const b=writeBatch(db), titles=(course.titles||[]).slice(0,NMODS), otitles={}; let bad='';
   const allNew=!!$('setChAll').checked, chainL=setupMids(CID);
-  const base=midsOf(CID), prevBase=m=>{ if(allNew){ const i=chainL.indexOf(m); return i>0? chainL[i-1] : ''; } const i=base.indexOf(baseOf(m)); return i>0? base[i-1] : ''; };
+  const base=midsOf(CID), prevBase=m=>{ if(openOrder(CID)) return ''; if(allNew){ const i=chainL.indexOf(m); return i>0? chainL[i-1] : ''; } const i=base.indexOf(baseOf(m)); return i>0? base[i-1] : ''; };
   setupMids(CID).forEach(m=>{
     if(!$('st-'+m+'-title')) return;
-    const n=parseInt(m.slice(1,3),10), d={n, prev:prevBase(m), title:val('st-'+m+'-title')};
+    const n=parseInt(m.slice(1,3),10), d={n, prev:prevBase(m), title:val('st-'+m+'-title'), classOpen:!!($('st-'+m+'-classOpen')&&$('st-'+m+'-classOpen').checked)};
     if(m.length>3){ d.opt=allNew? '' : m[3]; otitles[m]=d.title; } else titles[n-1]=d.title;
     ITEMS.forEach(it=>{ const v=val('st-'+m+'-'+it.k); const sv=storeVal(v); if(v && !sv) bad='Module '+m.slice(1).toUpperCase()+' '+itemLabel(it.k); d[it.k]=sv; });
     b.set(doc(db,'courses',CID,'modules',m), d, {merge:true});

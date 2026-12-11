@@ -18,12 +18,15 @@ service firebase.storage {
     // Nature Site Guide unit standards are not part of SAQA 71549. Keep these lists the same
     // as PROGS in LWECCourses.html.
     function progAllows(p, cid) {
-      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026']))
+      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026', 'us335799d', 'us246740d', 'us335801d', 'us255914d', 'us8478d', 'us8440d', 'us8460d', 'us12day']))
         || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
         || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803'])
         || (p == 'CSG2' && cid in ['us8478c', 'us8438'])
         || (p == 'CSG4' && cid in ['us335802', 'us246740', 'us335801', 'us255914', 'us335803', 'us119869', 'us119877', 'us119870'])
-        || (p == 'NVC' && cid in ['us900026']);
+        || (p == 'NVC' && cid in ['us900026'])
+        || (p == 'DGSG4' && cid in ['us335797', 'us335799d', 'us246740d', 'us335801d', 'us255914d'])
+        || (p == 'DGSG2' && cid in ['us335797', 'us8478d', 'us8440d', 'us8460d'])
+        || (p == 'PH' && cid in ['us12day']);
     }
     function enrolledIn(cid) {
       let e = firestore.get(/databases/(default)/documents/enrol/$('us335815_' + request.auth.uid));
