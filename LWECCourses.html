@@ -2798,7 +2798,7 @@ window.openStu = (uid, quiet)=>{
       const vid=watchTxt(m,pm);
       const test=pm.submittedAt? 'handed in '+fmtDT(pm.submittedAt) : '—';
       const res= passed[m]===true? '<span class="pill ok">Competent</span>' : mk&&mk.outcome==='NYC'&&ms(mk.at)>=ms(pm.submittedAt)? '<span class="pill bad">Not yet competent</span>' : pm.submittedAt? '<span class="pill wait">To mark</span>' : '—';
-      const prior= passed[m]===true? '' : ' <button class="btn small ghost" style="margin-top:4px;" onclick="priorCompetent(\''+uid+'\',\''+m+'\')" title="For work done before the online portal: marks this module and every earlier module that is not competent yet">✔ Already competent</button>';
+      const prior= passed[m]===true? '' : ' <button class="btn small ghost" style="margin-top:4px;" onclick="priorCompetent(\''+uid+'\',\''+m+'\')" title="'+(openOrder(CID)?'For work done before the online portal: marks only this module competent':'For work done before the online portal: marks this module and every earlier module that is not competent yet')+'">Mark competent (before portal)…</button>';
       return '<tr><td>'+esc(modTitle(m))+'</td><td class="sm">'+esc(opened)+'</td><td class="sm">'+vid+'</td><td class="sm">'+test+'</td><td>'+res+prior+'</td></tr>';
     }).join('')+'</table></div>'
     +'<h3>Recent sessions</h3>';
@@ -3673,9 +3673,10 @@ window.priorCompetent = async (uid,m)=>{
   if(isOwnWork(e)){ toast('This is your own work. Another assessor must record it.'); return; }
   const rb=regBlock(as.name,'ass'); if(rb){ toast(rb); return; }
   const x=stuSummary(e), passed=(x.r.passed||{}), upto=x.mids.indexOf(m);
-  const todo=x.mids.slice(0,upto+1).filter(k=>passed[k]!==true);
+  // Any-order courses (e.g. 12-Day PH): only this module. Ordered courses: this one and every earlier one.
+  const todo=(openOrder(CID)? [m] : x.mids.slice(0,upto+1)).filter(k=>passed[k]!==true);
   if(!todo.length){ toast('Already competent.'); return; }
-  if(!confirm('Record '+todo.map(k=>'Module '+(parseInt(k.slice(1,3),10)||k)).join(', ')+' as competent for '+(e.name||e.email)+'?\n\nUse this for work they completed before the online portal. It shows in their PoE pack as "Competent before the online portal", recorded by '+as.name+'.')) return;
+  if(!confirm((todo.length>1? 'WARNING: this marks '+todo.length+' MODULES at once.\n\n' : '')+'Record '+todo.map(k=>'Module '+(parseInt(k.slice(1,3),10)||k)).join(', ')+' as competent for '+(e.name||e.email)+'?\n\nOnly use this for work they completed before the online portal, not for tests done on the portal (mark those on the Marking page). It shows in their PoE pack as "Competent before the online portal", recorded by '+as.name+'.')) return;
   const good='Competent before the online portal (work completed earlier, recorded by the assessor).';
   const now=Timestamp.now(), up={};
   todo.forEach(k=>{
