@@ -982,7 +982,7 @@ onAuthStateChanged(auth, async user=>{
   $('boot').style.display='none';
   stopAll(); me=user; closeViewer();
   if(!user){
-    isMentor=false; enrol=null; agreed=null; resultsBy={}; modCache={}; CID=null; myEvidence=[];
+    isMentor=false; enrol=null; agreed=null; resultsBy={}; modCache={}; READY={}; CID=null; myEvidence=[];
     S={enrol:[], prog:{}, res:{}, sessions:[], invites:[], modules:{}, evidence:[], agree:{}, choice:{}, pre:{}, memos:{}, aic:{}}; myChoice={};
     $('authView').hidden=false; $('nav').hidden=true; $('appMain').hidden=true; $('whoBox').hidden=true;
     authMode('login'); return;
@@ -1118,11 +1118,33 @@ window.acceptAgreement = async ()=>{
   }catch(e){ console.warn(e); showErr('ag_err','Could not save ('+(e.code||e.message)+'). Check your connection and try again.'); }
   $('ag_btn').disabled=false;
 };
+/* A module with no material yet (no guide, slides, video, visual test, answer sheet or online test)
+   stays closed to students ("Coming soon"), whatever the module order. Staff still see every module. */
+const MOD_FILES=['guide','slides','video','test','sheet'];
+function modHasContent(m){ return !!m && (MOD_FILES.some(k=>m[k]) || !!(m.otest && (m.otest.vers||[]).length)); }
+let READY={};   // cid -> Promise while module docs load, then true
+function notReady(mid){
+  if(isMentor || isSlot(mid)) return false;
+  const m=modCache[CID+'/'+mid];
+  return !!m && !m._err && !modHasContent(m);
+}
+function loadReady(cid){
+  if(isMentor) return;
+  if(READY[cid] && READY[cid]!==true) return READY[cid];
+  const mids=MIDS.filter(m=>!isSlot(m));
+  READY[cid]=Promise.all(mids.map(async mid=>{
+    const key=cid+'/'+mid; if(modCache[key] && modHasContent(modCache[key])) return;
+    try{ const s=await getDoc(doc(db,'courses',cid,'modules',mid)); modCache[key]=s.exists()?s.data():{}; }
+    catch(e){ /* locked by the rules: the module is closed anyway */ }
+  })).then(()=>{ READY[cid]=true; if(CID===cid) renderCourse(); });
+  return READY[cid];
+}
 function modStatus(mid){
   const prev=prevOf(mid);
   const unlocked = !prev || results.passed[prev]===true;
   if(results.passed[mid]===true) return 'passed';
   if(!unlocked) return 'locked';
+  if(notReady(mid)) return 'soon';
   if(evalBlocks(mid)) return 'eval';
   if(isSlot(mid)) return 'choose';
   const p=(progress.mods||{})[mid]||{}, mk=(results.marks||{})[mid];
@@ -1133,7 +1155,7 @@ function modStatus(mid){
 const STATUS_PILL={
   passed:'<span class="pill ok">✔ Competent</span>', locked:'<span class="pill lock">🔒 Locked</span>',
   waiting:'<span class="pill wait">⏳ Test awaiting marking</span>', nyc:'<span class="pill bad">↻ Not yet competent: try again</span>',
-  open:'<span class="pill gold">Open</span>', eval:'<span class="pill gold">📝 Evaluate the module before first</span>', choose:'<span class="pill gold">👉 Make your choice</span>'
+  open:'<span class="pill gold">Open</span>', soon:'<span class="pill lock">🚧 Coming soon</span>', eval:'<span class="pill gold">📝 Evaluate the module before first</span>', choose:'<span class="pill gold">👉 Make your choice</span>'
 };
 
 function renderCourse(){
@@ -1157,8 +1179,8 @@ function renderCourse(){
   $('cProgBar').style.width=Math.round(done/NMODS*100)+'%';
   keepInputs('mfCall', ()=>{ $('mfCall').innerHTML=mfCallout(); });
   const html=MIDS.map(mid=>{
-    const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval';
-    return '<div class="mod '+(st==='locked'||st==='eval'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
+    const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval' && st!=='soon';
+    return '<div class="mod '+(st==='locked'||st==='eval'||st==='soon'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
       +'<div class="mh" onclick="toggleMod(\''+mid+'\')"><b>'+esc(modTitle(mid))+'</b>'+STATUS_PILL[st]+'</div>'
       +(isOpen? '<div class="mb" id="mb-'+mid+'">'+modBody(mid,st)+'</div>' : '')
       +'</div>';
@@ -1198,6 +1220,7 @@ window.openCourse = cid=>{
   }, e=>console.warn('choice',e)) : ()=>{};
   progUnsub=()=>{ u1(); u2(); };
   stuPoeListen(cid);
+  loadReady(cid);
   renderCourse(); window.scrollTo(0,0);
 };
 window.backToList = ()=>{
@@ -1208,7 +1231,9 @@ window.backToList = ()=>{
 };
 
 window.toggleMod = async mid=>{
+  if(READY[CID] && READY[CID]!==true) await READY[CID];
   if(modStatus(mid)==='locked') { toast('Finish the previous module (and pass its test) to open this one.'); return; }
+  if(modStatus(mid)==='soon') { toast('This module is not ready yet. It opens as soon as the college adds its material.'); if(openMid===mid){ openMid=null; renderCourse(); } return; }
   if(modStatus(mid)==='eval') { toast('First tell us what you thought of '+modTitle(prevOf(mid)).split(':')[0]+' (1 minute). Then this module opens.'); openPoeForm('modEval', prevOf(mid)); return; }
   if(openMid===mid){ openMid=null; pauseAll(); flushVideo(); players={}; renderCourse(); return; }
   pauseAll(); flushVideo(); players={};
