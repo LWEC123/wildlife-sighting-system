@@ -434,6 +434,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div id="attPrev" style="margin-top:8px;"></div>
   </div>
   <div class="card" id="classGrid" hidden></div>
+  <div class="card" id="hardQs" hidden></div>
   <div class="card" id="stuDetail" hidden></div>
   <div class="card" id="stuSupport" hidden></div>
   <div class="card" id="stuPoe" hidden></div>
@@ -1448,12 +1449,16 @@ function feedbackBox(mk){
 }
 /* "What to improve": one line per question where marks were lost, written by the AI pre-mark and
    checked by the assessor. It says what was missing, never the memo answer (Zeriah, 30 Nov 2026). */
+function impExtra(x){
+  return (x.plain? '<div class="sm" style="margin-top:2px;">💡 <b>In plain words, the question asked:</b> '+esc(x.plain)+'</div>' : '')
+    +(x.sec? '<div class="sm">📖 Re-read: '+esc(x.sec)+'</div>' : '');
+}
 function improveBox(imp, comp){
   if(!(imp||[]).length) return '';
   if(comp) return '<p class="note" style="margin-top:6px;"><b>📝 Where marks were lost</b> (you are competent; this is only for your learning):</p><ul class="answer" style="margin:4px 0 0;padding-left:28px;">'
-    +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks)'+(x.s>0?'':': '+esc(x.tip||''))+'</li>').join('')+'</ul>';
+    +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks)'+(x.s>0?'':': '+esc(x.tip||''))+impExtra(x)+'</li>').join('')+'</ul>';
   return '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">📝 What to improve:</b></p><ul class="answer" style="margin:4px 0 0;padding-left:28px;">'
-    +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks): '+esc(x.tip||'')+'</li>').join('')+'</ul>'
+    +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks): '+esc(x.tip||'')+impExtra(x)+'</li>').join('')+'</ul>'
     +'<p class="sm" style="margin-top:4px;">These lines tell you what was missing, not the answers. Go back over that part of the module before you try again. If a line says no answer was found but you did answer that question, tell your assessor.</p>';
 }
 function itemRow(l,r){ return '<div class="item"><span class="lbl">'+l+'</span>'+r+'</div>'; }
@@ -2155,7 +2160,7 @@ async function fillMark(c, uid, m, att){
         const shown= a==null? '<i class="sm">not answered</i>' : q.type==='MC'? esc(a)+') '+esc(q.options[LETTERS.indexOf(a)]||'') : '<span style="white-space:pre-wrap">'+esc(a)+'</span>';
         const key= q.type==='MC'? esc(k.answer||'')+') '+esc(q.options[LETTERS.indexOf(k.answer)]||'') : q.type==='TF'? esc(k.answer||'') : '';
         return '<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;max-width:260px;">'+esc(q.text)+'</td><td>'+shown+(au!=null?(au?' ✔':' ✘'):'')+'</td><td class="sm" style="white-space:pre-wrap;">'+key+(k.memo?(key?'<br>':'')+'Memo: '+esc(k.memo):'')+'</td>'
-          +'<td style="white-space:nowrap;"><input id="sc-'+id+'-'+q.n+'" data-w="'+(q.type==='WRITTEN'?1:0)+'" type="number" min="0" max="'+q.marks+'" step="0.5" value="'+(MV['sc-'+id+'-'+q.n]!=null? MV['sc-'+id+'-'+q.n] : au!=null?au:'')+'" style="width:70px;" oninput="window.MV[this.id]=this.value;sumMark(\''+id+'\')"> / '+q.marks+'</td></tr>'; }).join('')
+          +'<td style="white-space:nowrap;"><input id="sc-'+id+'-'+q.n+'" data-w="'+(q.type==='WRITTEN'?1:0)+'" data-tags="'+esc((q.tags||[]).join(','))+'" type="number" min="0" max="'+q.marks+'" step="0.5" value="'+(MV['sc-'+id+'-'+q.n]!=null? MV['sc-'+id+'-'+q.n] : au!=null?au:'')+'" style="width:70px;" oninput="window.MV[this.id]=this.value;sumMark(\''+id+'\')"> / '+q.marks+'</td></tr>'; }).join('')
       +'</table></div>'+oldSheetsNote(c,uid,m,d.attempt.startedAt)+(d.only? '<p class="sm">Resit of the <b>'+d.only+'</b> part only. Kept from the attempt before: '+(d.only==='written'? 'multiple choice '+d.keep.mc.s+'/'+d.keep.mc.max : 'written '+d.keep.wr.s+'/'+d.keep.wr.max)+'.</p>' : '')
       +'<p class="note" style="margin-top:6px;" data-pass="'+(d.paper.pass||70)+'" data-keep="'+esc(d.only? JSON.stringify(d.only==='written'? {mc:d.keep.mc} : {wr:d.keep.wr}) : '')+'" id="pass-'+id+'"><b>Total: <span id="tot-'+id+'"></span></b> · pass mark '+(d.paper.pass||70)+'% in <b>each</b> part<br><span id="parts-'+id+'"></span></p>'; });
     sumMark(id);
@@ -2189,15 +2194,29 @@ function improveRows(id, qs){
     const ai=aq.find(x=>+x.n===+q.n)||{}, k='tip-'+id+'-'+q.n, written=!an || q.w==='1';
     const answered= an? (an[q.n]!=null && String(an[q.n]).trim()!=='') : !!String(ai.student_answer||'').trim() && !/^\(?not answered/i.test(String(ai.student_answer||'').trim());
     const typed=(TIPS[k]!=null? String(TIPS[k]) : '').trim();
-    return {n:+q.n, s:+q.s, max:+q.max, tip:(typed || (written && ai.tip) || defaultTip(written, answered)).slice(0,300)};
+    const kp='pl-'+id+'-'+q.n, typedP=(TIPS[kp]!=null? String(TIPS[kp]) : null);
+    const plain=(typedP!=null? typedP.trim() : (written && answered && +q.s<=+q.max/2 && ai.plain) || '').slice(0,400);
+    const o={n:+q.n, s:+q.s, max:+q.max, tip:(typed || (written && ai.tip) || defaultTip(written, answered)).slice(0,300)};
+    if(plain) o.plain=plain;
+    const sec=reReadOf(q.tags, c); if(sec) o.sec=sec;
+    return o;
   });
 }
-function cardQs(id){ return [...document.querySelectorAll('[id^="sc-'+id+'-"]')].map(i=>({n:+i.id.slice(('sc-'+id+'-').length), s:i.value===''? null : +i.value, max:+i.max, w:i.dataset.w})); }
+// Where to re-read for a question: "Section 6.2" from a SECTION-6.2 tag, otherwise the outcome's wording.
+function reReadOf(tags, c){
+  tags=tags||[]; const t=tags.find(x=>/^SECTION-\d/i.test(x));
+  if(t) return 'Section '+t.replace(/^SECTION-/i,'')+' of the learner guide';
+  const o=tags[0]; if(!o) return '';
+  const k=(cdef(c||CID).tagkey||{})[o]; return k? cut(o+': '+k, 160) : '';
+}
+function cardQs(id){ return [...document.querySelectorAll('[id^="sc-'+id+'-"]')].map(i=>({n:+i.id.slice(('sc-'+id+'-').length), s:i.value===''? null : +i.value, max:+i.max, w:i.dataset.w, tags:(i.dataset.tags||'').split(',').filter(Boolean)})); }
 function renderImprove(id){
   const box=$('wi-'+id); if(!box) return;
   const rows=improveRows(id, cardQs(id));
   box.innerHTML= rows.length? '<p class="note" style="margin-top:8px;"><b>📝 What to improve</b> <span class="sm">(the student sees these lines once you confirm the mark; edit any line. Say what was missing, never the memo answer.)</span></p>'
-    +'<div class="tablewrap"><table class="t">'+rows.map(x=>'<tr><td style="white-space:nowrap;">Q'+x.n+' · '+x.s+' / '+x.max+'</td><td style="width:100%;"><input id="tip-'+id+'-'+x.n+'" value="'+esc(x.tip)+'" maxlength="300" style="width:100%;" oninput="TIPS[this.id]=this.value"></td></tr>').join('')+'</table></div>' : '';
+    +'<div class="tablewrap"><table class="t">'+rows.map(x=>'<tr><td style="white-space:nowrap;">Q'+x.n+' · '+x.s+' / '+x.max+'</td><td style="width:100%;"><input id="tip-'+id+'-'+x.n+'" value="'+esc(x.tip)+'" maxlength="300" style="width:100%;" oninput="TIPS[this.id]=this.value">'
+      +((x.plain!=null && x.plain!=='') || x.s<=x.max/2? '<input id="pl-'+id+'-'+x.n+'" value="'+esc(x.plain||'')+'" maxlength="400" placeholder="💡 In plain words: what the question asks (optional, never the answer)" style="width:100%;margin-top:3px;" oninput="TIPS[this.id]=this.value">' : '')
+      +(x.sec? '<div class="sm">📖 Re-read: '+esc(x.sec)+'</div>' : '')+'</td></tr>').join('')+'</table></div>' : '';
 }
 
 // Online test: competence is needed in BOTH parts (multiple choice and written), each at the pass mark.
@@ -2234,12 +2253,53 @@ function mediaRow(mid,k,label){
   return '<div class="item" style="display:block;"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span class="lbl">'+label+'</span>'
     +'<span class="sm" id="wp-'+mid+'-'+k+'">Watched: '+Math.round(w.pct||0)+'%</span></div>'
     +'<div id="vb-'+mid+'-'+k+'"></div>'
-    +'<p class="sm" style="margin-top:4px;">You can pause and go back, but you can\'t skip ahead or speed up. The video pauses if you switch to another tab.</p></div>';
+    +'<p class="sm" style="margin-top:4px;">You can pause and go back, but you can\'t skip ahead or speed up. Keep the sound on: a muted video does not count. The video pauses if you switch to another tab, and every few minutes it asks you to tap to show you are still watching.</p></div>';
+}
+/* ---------- attention checks (Zeriah, 12 Dec 2026) ----------
+   Students muted videos and left them running while doing something else. A muted (or nearly silent)
+   video now pauses and does not count, and every 5 to 8 minutes of watching a "Still watching?" prompt
+   appears: with no tap within 60 seconds the video pauses, goes back to where the prompt appeared, and
+   that minute does not count. (A phone's own volume buttons cannot be seen by a web page; the prompt
+   covers that.) */
+const CHECK_MIN_S=300, CHECK_MAX_S=480, CHECK_GRACE_MS=60000, MIN_VOL=0.05;
+let ASK=null;   // {P, pos, timer}
+function nextCheck(){ return CHECK_MIN_S+Math.random()*(CHECK_MAX_S-CHECK_MIN_S); }
+function mutedP(P){ try{ if(P.yt) return P.yt.isMuted() || P.yt.getVolume()<MIN_VOL*100; if(P.v) return P.v.muted || P.v.volume<MIN_VOL; }catch(e){} return false; }
+function pauseP(P){ try{ if(P.yt) P.yt.pauseVideo(); else if(P.v) P.v.pause(); }catch(e){} }
+function seekP(P,t){ try{ if(P.yt) P.yt.seekTo(t,true); else if(P.v) P.v.currentTime=t; }catch(e){} }
+function soundOff(P){ pauseP(P); toast('🔇 Turn the sound on. A video only counts as watched with the sound on.'); }
+function stillBox(html){
+  let b=$('stillBox');
+  if(!html){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('div'); b.id='stillBox'; b.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#2e3b24;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center;'; document.body.appendChild(b); }
+  b.innerHTML=html;
+}
+function askStill(P){
+  ASK={P, pos:P.pos, grace:0};
+  stillBox('<b>Still watching?</b> <button class="btn small" style="margin-left:8px;" onclick="stillYes()">✔ Yes, continue</button><div style="font-size:.75rem;opacity:.85;margin-top:4px;">Tap within 60 seconds or the video pauses.</div>');
+  ASK.timer=setTimeout(()=>{
+    if(!ASK || ASK.P!==P) return;
+    const back=ASK.pos; ASK=null;
+    P.grace=0; P.pos=back; pauseP(P); seekP(P,back); P.toCheck=nextCheck();
+    stillBox('⏸ The video was paused because nobody tapped. The last minute does not count. <button class="btn small" style="margin-left:8px;" onclick="stillBox()">OK</button>');
+  }, CHECK_GRACE_MS);
+}
+window.stillYes=()=>{ if(ASK){ clearTimeout(ASK.timer); const P=ASK.P; P.sec+=P.grace||0; P.grace=0; P.toCheck=nextCheck(); ASK=null; } stillBox(); };
+window.stillBox=stillBox;
+// Called with each slice of real playing time. Returns false when the time must not count.
+function attend(P, dt){
+  if(mutedP(P)){ soundOff(P); return false; }
+  if(ASK && ASK.P===P){ P.grace=(P.grace||0)+dt; return 'grace'; }
+  if(P.toCheck==null) P.toCheck=nextCheck();
+  P.toCheck-=dt;
+  if(P.toCheck<=0) askStill(P);
+  return true;
 }
 function attachVideo(v,P){
-  const {mid,k}=P; let lastT=0, lastWall=0;
+  const {mid,k}=P; let lastT=0, lastWall=0; P.v=v;
+  v.addEventListener('volumechange',()=>{ if(!v.paused && mutedP(P)) soundOff(P); });
   v.addEventListener('loadedmetadata',()=>{ P.dur=v.duration; if(P.pos>2 && P.pos<v.duration-5) v.currentTime=P.pos; lastT=v.currentTime; });
-  v.addEventListener('play',()=>{ P.playing=true; lastT=v.currentTime; lastWall=performance.now(); setCurrent(mid,k); });
+  v.addEventListener('play',()=>{ if(mutedP(P)){ soundOff(P); return; } P.playing=true; lastT=v.currentTime; lastWall=performance.now(); setCurrent(mid,k); });
   v.addEventListener('pause',()=>{ P.playing=false; saveWatch(P,true); });
   v.addEventListener('ended',()=>{ P.playing=false; saveWatch(P,true); });
   v.addEventListener('ratechange',()=>{ if(v.playbackRate>1){ v.playbackRate=1; toast('Videos play at normal speed.'); } });
@@ -2250,7 +2310,7 @@ function attachVideo(v,P){
   v.addEventListener('timeupdate',()=>{
     if(v.paused||v.seeking) return;
     const now=performance.now(), dt=v.currentTime-lastT, real=(now-lastWall)/1000;
-    if(dt>0 && dt<2.5 && dt<=real*1.15+0.3){ P.sec+=dt; if(v.currentTime>P.pos) P.pos=v.currentTime; }
+    if(dt>0 && dt<2.5 && dt<=real*1.15+0.3){ const ok=attend(P,dt); if(ok){ if(ok===true) P.sec+=dt; if(v.currentTime>P.pos) P.pos=v.currentTime; } }
     lastT=v.currentTime; lastWall=now; P.dur=v.duration||P.dur; tick(P);
   });
 }
@@ -2278,7 +2338,7 @@ function mountPlayer(mid){
       loadYT().then(()=>{
         if(players[key]!==P) return;
         let lastT=null;
-        const pl=new YT.Player('yt-'+key, {videoId:ytId(s.url), playerVars:{rel:0, modestbranding:1, disablekb:1, playsinline:1, start:Math.floor(P.pos>2?P.pos:0)},
+        const pl=new YT.Player('yt-'+key, {videoId:ytId(s.url), playerVars:{rel:0, modestbranding:1, disablekb:1, playsinline:1, fs:0, start:Math.floor(P.pos>2?P.pos:0)},
           events:{
             onStateChange:e=>{ if(e.data===YT.PlayerState.PLAYING){ P.playing=true; setCurrent(mid,k); } else { P.playing=false; saveWatch(P,true); } },
             onPlaybackRateChange:()=>{ if(pl.getPlaybackRate()>1){ pl.setPlaybackRate(1); toast('Videos play at normal speed.'); } }
@@ -2289,7 +2349,7 @@ function mountPlayer(mid){
             if(players[key]!==P){ clearInterval(P.timer); return; }
             const t=pl.getCurrentTime(); P.dur=pl.getDuration()||P.dur;
             if(!P.done && t>P.pos+3){ P.skips++; pl.seekTo(P.pos,true); toast("You can't skip ahead. Watch the video through first."); lastT=P.pos; return; }
-            if(P.playing && lastT!=null){ const dt=t-lastT; if(dt>0 && dt<2.5){ P.sec+=dt; if(t>P.pos) P.pos=t; } }
+            if(P.playing && lastT!=null){ const dt=t-lastT; if(dt>0 && dt<2.5){ const ok=attend(P,dt); if(ok){ if(ok===true) P.sec+=dt; if(t>P.pos) P.pos=t; } } }
             lastT=t; tick(P);
           }catch(err){}
         },1000);
@@ -2566,8 +2626,10 @@ window.pickStaffCourse = cid=>{
 function stuSummary(e, cid){
   cid=cid||CID; const chosen=S.choice[cid+'_'+e.uid]||null, mids=stuMids(cid, chosen&&chosen.opt);
   const p=S.prog[cid+'_'+e.uid]||{}, r=S.res[cid+'_'+e.uid]||{}, passed=r.passed||{}, marks=r.marks||{};
-  const sess=S.sessions.filter(s=>s.uid===e.uid);
-  const lastSeen=Math.max(...sess.map(s=>ms(s.last)), ...courseIds(true).map(c=>ms((S.prog[c+'_'+e.uid]||{}).lastSeen)), 0);
+  const allSess=S.sessions.filter(s=>s.uid===e.uid);
+  // Visits with less than a minute of active use (quick reloads, a phone reopening the tab) are not counted as sessions.
+  const sess=allSess.filter(s=>(s.sec||0)>=60);
+  const lastSeen=Math.max(...allSess.map(s=>ms(s.last)), ...courseIds(true).map(c=>ms((S.prog[c+'_'+e.uid]||{}).lastSeen)), 0);
   const weekAgo=Date.now()-7*86400000;
   const weekSec=sess.filter(s=>ms(s.start)>=weekAgo).reduce((a,s)=>a+(s.sec||0),0);
   const allSec=courseIds(true).reduce((a,c)=>a+((S.prog[c+'_'+e.uid]||{}).totalSec||0),0);
@@ -2651,15 +2713,15 @@ function renderMonitor(){
   ].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
   const aiReady=courseIds(true).reduce((a,c)=>a+S.enrol.reduce((b,e)=>{ if(!allowedFor(e,c)) return b; const x=stuSummary(e,c); return b+x.waiting.filter(m=>preFor(c,e.uid,m,(x.p.mods||{})[m]).status==='done').length; },0),0);
   $('markBadge').hidden=!waiting; $('markBadge').textContent=waiting+(aiReady?' · 🤖'+aiReady:''); $('markBadge').title=waiting+' to mark'+(aiReady?', '+aiReady+' pre-marked by AI and ready to check':'');
-  if(!rows.length){ $('classGrid').hidden=true; $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on '+(STAFF_PROG? esc(progLabel())+' is on '+esc(course.code||'this unit standard') : 'a programme that includes '+esc(course.code||'this unit standard'))+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
-  $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days, all unit standards">Sessions (all, 90 days)</th></tr>'
+  if(!rows.length){ $('classGrid').hidden=true; $('hardQs').hidden=true; $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on '+(STAFF_PROG? esc(progLabel())+' is on '+esc(course.code||'this unit standard') : 'a programme that includes '+esc(course.code||'this unit standard'))+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
+  $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days with at least a minute of use, all unit standards">Sessions (all, 90 days)</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td>'+(r.online?'<span class="pill live">● online now</span>':esc(ago(r.lastSeen)))+'</td>'
       +'<td>'+busyText(r)+(r.waiting.length?'<div><span class="pill wait">'+r.waiting.length+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.lastSeen)+'</td>'
       +'<td>'+r.done+'/'+NMODS+' modules<div class="bar" style="height:7px;width:90px;"><i style="width:'+Math.round(r.done/NMODS*100)+'%"></i></div>'+otherProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.weekSec)+'</td><td>'+fmtDur(r.totalSec)+'</td><td>'+r.sess.length+'</td></tr>').join('');
-  renderClassGrid(rows);
+  renderClassGrid(rows); renderHardQs(rows);
   if(curStu) openStu(curStu, true);
 }
 // Hover text for one student's result on one outcome: the questions behind it and the answers given.
@@ -2760,6 +2822,32 @@ window.ocSave=async m=>{
     OC.edit=''; setTimeout(()=>showOutcome(uid,OC.t),400);
   }catch(e){ $('ocSave').disabled=false; toast('Could not save: '+e.code); }
 };
+/* Questions students find hard (Zeriah, 12 Dec 2026): when most students score badly on the same
+   question, the question is often unclear. Uses each student's FIRST marked attempt of a module
+   (before they had feedback), grouped by module, test version and question number. */
+const HARD_MIN=3, HARD_PCT=50;
+function hardQs(rows){
+  const g={};
+  rows.forEach(r=>{ const hist=(r.r&&r.r.hist)||{};
+    Object.keys(hist).forEach(m=>{ const first=(hist[m]||[]).find(h=>h && h.qa && h.qa.length); if(!first) return;
+      first.qa.forEach(q=>{ if(!(+q.max>0) || q.s==null) return;
+        const k=m+'|'+(first.ver||'')+'|'+q.n, x=g[k]=g[k]||{m, ver:first.ver||'', n:+q.n, type:q.type, q:q.q||'', tags:q.tags||[], s:0, max:0, n0:0, low:0};
+        x.s+=+q.s||0; x.max+=+q.max; x.n0++; if((+q.s||0)<= +q.max/2) x.low++; if(!x.q && q.q) x.q=q.q; }); }); });
+  return Object.values(g).filter(x=>x.n0>=HARD_MIN && x.s/x.max*100<HARD_PCT)
+    .sort((a,b)=>a.s/a.max-b.s/b.max || b.n0-a.n0);
+}
+function renderHardQs(rows){
+  const box=$('hardQs'); if(!box) return;
+  const list=hardQs(rows);
+  if(!list.length){ box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML='<details><summary><b>🧩 Questions students find hard ('+esc(course.code)+')</b> <span class="pill bad">'+list.length+'</span></summary>'
+    +'<p class="note" style="margin-top:8px;">Questions where at least '+HARD_MIN+' students have been marked and the class average on their <b>first</b> attempt is below '+HARD_PCT+'%. When most students fail the same question, check the wording first: is it clear what the question asks, does the learner guide cover it, and does the memo match? Then reword the question in the test file and import it again.</p>'
+    +'<div class="tablewrap"><table class="t"><tr><th>Module</th><th>Version</th><th>Q</th><th>Question</th><th>Students</th><th>Average</th><th>Half or less</th></tr>'
+    +list.map(x=>{ const p=Math.round(x.s/x.max*100);
+      return '<tr><td>'+esc(modTitle(x.m).split(':')[0])+'</td><td>'+esc(x.ver||'—')+'</td><td>'+x.n+'</td><td class="sm" title="'+esc(x.q)+'">'+(x.q? esc(cut(x.q,140)) : '<i>answer sheet</i>')+(x.type&&x.type!=='WRITTEN'&&x.type!=='SHEET'?' <span class="pill">'+esc(x.type)+'</span>':'')+'</td><td>'+x.n0+'</td><td>'+light(p)+' '+p+'%</td><td>'+x.low+' of '+x.n0+'</td></tr>'; }).join('')
+    +'</table></div></details>';
+}
 function renderClassGrid(rows){
   const per=rows.map(r=>{ const st=tagStats(r.r); r.st=st; return {r, st}; }), tags=[...new Set(per.flatMap(x=>Object.keys(x.st)))].sort(sortTags), box=$('classGrid');
   if(!tags.length){ box.hidden=true; return; }
@@ -3645,7 +3733,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     const ai={model:pre.model||'', at:pre.at||null, total:r.total, max:r.max_total, rec:r.recommendation, changed, agreed:r.recommendation===outcome, oneClick:!!opts.viaAI};
     rec.ai=ai; mx.ai=ai;
   }
-  if(rec.qa){ const imp=improveRows(id, rec.qa.map(x=>({n:x.n, s:x.s, max:x.max, w:x.type==='WRITTEN'?'1':'0'}))); rec.improve=imp; mx.improve=imp; }
+  if(rec.qa){ const imp=improveRows(id, rec.qa.map(x=>({n:x.n, s:x.s, max:x.max, w:x.type==='WRITTEN'?'1':'0', tags:x.tags||[]}))); rec.improve=imp; mx.improve=imp; }
   try{
     // set() with mergeFields replaces an arrayUnion field instead of adding to it, which would
     // drop earlier attempts from the PoE: create the doc if needed, then update() the fields.
