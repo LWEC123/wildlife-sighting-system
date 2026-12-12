@@ -2566,8 +2566,10 @@ window.pickStaffCourse = cid=>{
 function stuSummary(e, cid){
   cid=cid||CID; const chosen=S.choice[cid+'_'+e.uid]||null, mids=stuMids(cid, chosen&&chosen.opt);
   const p=S.prog[cid+'_'+e.uid]||{}, r=S.res[cid+'_'+e.uid]||{}, passed=r.passed||{}, marks=r.marks||{};
-  const sess=S.sessions.filter(s=>s.uid===e.uid);
-  const lastSeen=Math.max(...sess.map(s=>ms(s.last)), ...courseIds(true).map(c=>ms((S.prog[c+'_'+e.uid]||{}).lastSeen)), 0);
+  const allSess=S.sessions.filter(s=>s.uid===e.uid);
+  // Visits with less than a minute of active use (quick reloads, a phone reopening the tab) are not counted as sessions.
+  const sess=allSess.filter(s=>(s.sec||0)>=60);
+  const lastSeen=Math.max(...allSess.map(s=>ms(s.last)), ...courseIds(true).map(c=>ms((S.prog[c+'_'+e.uid]||{}).lastSeen)), 0);
   const weekAgo=Date.now()-7*86400000;
   const weekSec=sess.filter(s=>ms(s.start)>=weekAgo).reduce((a,s)=>a+(s.sec||0),0);
   const allSec=courseIds(true).reduce((a,c)=>a+((S.prog[c+'_'+e.uid]||{}).totalSec||0),0);
@@ -2652,7 +2654,7 @@ function renderMonitor(){
   const aiReady=courseIds(true).reduce((a,c)=>a+S.enrol.reduce((b,e)=>{ if(!allowedFor(e,c)) return b; const x=stuSummary(e,c); return b+x.waiting.filter(m=>preFor(c,e.uid,m,(x.p.mods||{})[m]).status==='done').length; },0),0);
   $('markBadge').hidden=!waiting; $('markBadge').textContent=waiting+(aiReady?' · 🤖'+aiReady:''); $('markBadge').title=waiting+' to mark'+(aiReady?', '+aiReady+' pre-marked by AI and ready to check':'');
   if(!rows.length){ $('classGrid').hidden=true; $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on '+(STAFF_PROG? esc(progLabel())+' is on '+esc(course.code||'this unit standard') : 'a programme that includes '+esc(course.code||'this unit standard'))+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
-  $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days, all unit standards">Sessions (all, 90 days)</th></tr>'
+  $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days with at least a minute of use, all unit standards">Sessions (all, 90 days)</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td>'+(r.online?'<span class="pill live">● online now</span>':esc(ago(r.lastSeen)))+'</td>'
