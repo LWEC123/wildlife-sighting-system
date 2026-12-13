@@ -2209,6 +2209,8 @@ async function fillMark(c, uid, m, att){
   try{
     const d=await loadMarkData(c,uid,m,att); if(!$('mk-'+id)) return;
     const dur=tsMs(d.attempt.submittedAt)-tsMs(d.attempt.startedAt);
+    // Marking reopened: start from the marks given before for this same attempt, not from empty boxes.
+    const rp=((((S.res[c+'_'+uid]||{}).reopened)||{})[m]||{}).prev, was=(rp && +rp.att===+att && rp.scores)||{};
     const over=d.paper.time && dur>d.paper.time*60000+60000;
     keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML='<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
       +'<div class="tablewrap"><table class="t"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo</th><th>Mark</th></tr>'
@@ -2216,9 +2218,9 @@ async function fillMark(c, uid, m, att){
         const shown= a==null? '<i class="sm">not answered</i>' : q.type==='MC'? esc(a)+') '+esc(q.options[LETTERS.indexOf(a)]||'') : '<span style="white-space:pre-wrap">'+esc(a)+'</span>';
         const key= q.type==='MC'? esc(k.answer||'')+') '+esc(q.options[LETTERS.indexOf(k.answer)]||'') : q.type==='TF'? esc(k.answer||'') : '';
         return '<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;max-width:260px;">'+esc(q.text)+'</td><td>'+shown+(au!=null?(au?' ✔':' ✘'):'')+'</td><td class="sm" style="white-space:pre-wrap;">'+key+(k.memo?(key?'<br>':'')+'Memo: '+esc(k.memo):'')+'</td>'
-          +'<td style="white-space:nowrap;"><input id="sc-'+id+'-'+q.n+'" data-w="'+(q.type==='WRITTEN'?1:0)+'" data-tags="'+esc((q.tags||[]).join(','))+'" type="number" min="0" max="'+q.marks+'" step="0.5" value="'+(MV['sc-'+id+'-'+q.n]!=null? MV['sc-'+id+'-'+q.n] : au!=null?au:'')+'" style="width:70px;" oninput="window.MV[this.id]=this.value;sumMark(\''+id+'\')"> / '+q.marks+'</td></tr>'; }).join('')
+          +'<td style="white-space:nowrap;"><input id="sc-'+id+'-'+q.n+'" data-w="'+(q.type==='WRITTEN'?1:0)+'" data-tags="'+esc((q.tags||[]).join(','))+'" type="number" min="0" max="'+q.marks+'" step="0.5" value="'+(MV['sc-'+id+'-'+q.n]!=null? MV['sc-'+id+'-'+q.n] : was[q.n]? was[q.n].s : au!=null?au:'')+'" style="width:70px;" oninput="window.MV[this.id]=this.value;sumMark(\''+id+'\')"> / '+q.marks+'</td></tr>'; }).join('')
       +'</table></div>'+oldSheetsNote(c,uid,m,d.attempt.startedAt)+(d.only? '<p class="sm">Resit of the <b>'+d.only+'</b> part only. Kept from the attempt before: '+(d.only==='written'? 'multiple choice '+d.keep.mc.s+'/'+d.keep.mc.max : 'written '+d.keep.wr.s+'/'+d.keep.wr.max)+'.</p>' : '')
-      +'<p class="note" style="margin-top:6px;" data-pass="'+(d.paper.pass||70)+'" data-keep="'+esc(d.only? JSON.stringify(d.only==='written'? {mc:d.keep.mc} : {wr:d.keep.wr}) : '')+'" id="pass-'+id+'"><b>Total: <span id="tot-'+id+'"></span></b> · pass mark '+(d.paper.pass||70)+'% in <b>each</b> part<br><span id="parts-'+id+'"></span></p>'; });
+      +'<p class="note" style="margin-top:6px;" data-pass="'+(d.paper.pass||70)+'" data-keep="'+esc(d.only? JSON.stringify(d.only==='written'? {mc:d.keep.mc} : {wr:d.keep.wr}) : '')+'" id="pass-'+id+'"><b>Total: <span id="tot-'+id+'"></span></b> · pass mark '+(d.paper.pass||70)+'% in <b>each</b> part<br><span id="parts-'+id+'"></span><br><span class="sm" id="totn-'+id+'"></span></p>'; });
     sumMark(id);
   }catch(e){ console.warn(e); box.innerHTML='<p class="note">Could not load the online test ('+esc(e.code||e.message)+').</p>'; }
 }
@@ -2232,6 +2234,14 @@ function oldSheetsNote(c,uid,m,started){
 window.sumMark = id=>{
   let t=0, mx=0; document.querySelectorAll('[id^="sc-'+id+'-"]').forEach(i=>{ t+=+i.value||0; mx+=+i.max||0; });
   const el=$('tot-'+id); if(el) el.textContent=t+' / '+mx+(mx?' ('+Math.round(t/mx*100)+'%)':'');
+  // Written questions stay empty until the assessor marks them (or uses the AI marks), so the total above is
+  // only "so far". Say so, and show what it comes to with the AI's written marks (Zeriah, 13 Dec 2026:
+  // "the score is lower on the assessor's computer than on the student's portal").
+  const todo=[...document.querySelectorAll('[id^="sc-'+id+'-"]')].filter(i=>i.value===''), nb=$('totn-'+id);
+  if(nb){ let ai={}; try{ ai=JSON.parse(($('aiq-'+id)||{dataset:{}}).dataset.ai||'{}'); }catch(e){}
+    const n=i=>i.id.slice(('sc-'+id+'-').length), withAi=t+todo.reduce((a,i)=>a+(+ai[n(i)]||0),0), haveAi=todo.some(i=>ai[n(i)]!=null);
+    nb.innerHTML= todo.length? '⚠️ <b>'+todo.length+' question'+(todo.length>1?'s are':' is')+' not marked yet</b> ('+todo.reduce((a,i)=>a+(+i.max||0),0)+' marks), so this is the total so far.'
+      +(haveAi? ' With the AI\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "Use the AI marks for the written questions" to fill them in.' : '') : ''; }
   renderImprove(id);
   const pe=$('parts-'+id); if(pe){ const x=testParts(id); pe.innerHTML=[['Multiple choice',x.mc],['Written',x.wr]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
 };
@@ -3608,7 +3618,7 @@ function aiBox(c,uid,m,pm,id){
     +r.questions.map(q=>'<tr><td>'+q.n+'</td><td class="sm" style="white-space:pre-wrap;max-width:280px;">'+esc(q.student_answer||'')+'</td><td class="sm">'+esc(q.comment||'')+AI_CONF[q.confidence||'low']+'</td>'
       +'<td style="white-space:nowrap;">'+(sheet? '<input id="sc-'+id+'-'+q.n+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.mark+'" style="width:70px;" oninput="sumMark(\''+id+'\')"> / '+q.max : q.mark+' / '+q.max)+'</td></tr>').join('')
     +'</table></div>'
-    +'<p class="note" style="margin-top:6px;">AI total: <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>'+(sheet?' · your total: <b id="tot-'+id+'"></b>':'')+' · version '+esc(r.version||'?')+' '+(AI_REC[r.recommendation]||'')+'</p>'
+    +'<p class="note" style="margin-top:6px;" id="aiq-'+id+'" data-ai="'+esc(JSON.stringify(Object.fromEntries(r.questions.map(q=>[q.n, +q.mark||0]))))+'">'+(sheet?'AI total':'AI total for the <b>written</b> questions only')+': <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>'+(sheet?' · your total: <b id="tot-'+id+'"></b>':'')+' · version '+esc(r.version||'?')+' '+(AI_REC[r.recommendation]||'')+'</p>'
     +(r.notes?'<p class="sm">⚠️ '+esc(r.notes)+'</p>':'')+((p.warnings||[]).length?'<p class="sm">⚠️ '+p.warnings.map(esc).join('<br>⚠️ ')+'</p>':'')
     +(aiCanConfirm(p,pm)? '<div class="btnrow"><button class="btn small" onclick="confirmAI(\''+c+'\',\''+uid+'\',\''+m+'\')">✔ Confirm the AI result'+(sheet? ': '+(r.recommendation==='C'?'Competent':'Not yet competent') : '')+'</button></div>' : '')
     +'<div class="btnrow">'+(sheet?'':'<button class="btn small secondary" onclick="useAIMarks(\''+c+'\',\''+uid+'\',\''+m+'\')">Use the AI marks for the written questions</button>')
