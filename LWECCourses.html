@@ -4591,7 +4591,9 @@ setInterval(()=>{ if($('tab-duties') && !$('tab-duties').hidden) renderDuties();
    WhatsApp in the facilitator's name, from the student's progress (functions/personal.js; a plain
    template when the AI cannot be reached). Staff read and change it, then send the email through
    the portal (sendPersonalReminder: kept in contactlog) or open WhatsApp with the text filled in and
-   tap send there; "Yes, I sent it" keeps the WhatsApp in the log too. Nothing is sent by itself. */
+   tap send there; "Yes, I sent it" keeps the WhatsApp in the log too. Nothing is sent by itself.
+   Each working morning at 06:30 the AI drafts one for every quiet student (morningReminderDrafts),
+   so the panel opens with it at once; "Write again" or Afrikaans asks for a new one. */
 let REM={};   // {uid, late, busy, subject, email, wa, model, lang, phone, ch, waOpened, msg}
 const SIGN_AS={'E.Z. Wessels':'E.Z. (Zeriah) Wessels'};
 function remHoliday(){
@@ -4653,15 +4655,17 @@ window.remOpen = async (uid, late)=>{
   }
   await remDraft(uid);
 };
-async function remDraft(uid){
+async function remDraft(uid, fresh){
   const e=S.enrol.find(x=>x.uid===uid); if(!e || REM.uid!==uid) return;
   const f=remFacts(e); let r;
-  try{ const x=await httpsCallable(fns,'personalReminderDraft',{timeout:120000})(f); r={subject:x.data.subject, email:x.data.email, wa:x.data.whatsapp, model:x.data.model, msg:x.data.aiError? 'The AI could not be reached, so this is the standard wording. Change anything you like.' : ''}; }
+  try{ const x=await httpsCallable(fns,'personalReminderDraft',{timeout:120000})(Object.assign({uid, fresh:!!fresh}, f));
+    r={subject:x.data.subject, email:x.data.email, wa:x.data.whatsapp, model:x.data.model,
+      msg:x.data.aiError? 'The AI could not be reached, so this is the standard wording. Change anything you like.' : x.data.ready? '📝 Drafted by the AI this morning'+(typeof x.data.ready==='number'? ' at '+new Date(x.data.ready).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'}) : '')+'. Check it, change anything you like, then send. (🔄 Write again for a new one.)' : ''}; }
   catch(err){ console.warn('reminder draft', err); r=Object.assign(remTemplate(f), {msg:'The AI writer is not switched on yet, so this is the standard wording. Change anything you like.'}); }
   if(REM.uid!==uid) return;
   Object.assign(REM, r, {busy:''}); renderDuties(true);
 }
-window.remLang = lang=>{ if(!REM.uid) return; REM.lang=lang; REM.busy='Writing it again in '+(lang==='af'?'Afrikaans':'English')+'…'; renderDuties(true); remDraft(REM.uid); };
+window.remLang = lang=>{ if(!REM.uid) return; REM.lang=lang; REM.busy='Writing it again in '+(lang==='af'?'Afrikaans':'English')+'…'; renderDuties(true); remDraft(REM.uid, true); };
 window.remSet = (k, v)=>{ REM[k]=v; };
 window.remAgain = ()=>remLang(REM.lang||'en');
 window.remNotSent = ()=>{ REM.waOpened=false; renderDuties(true); };

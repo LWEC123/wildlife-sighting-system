@@ -122,6 +122,7 @@ function buildSummary(data, now) {
     const facOf = n => { const e = students.find(x => (x.name || x.email) === n); return (e && e.facilitator) || ''; };
     const byF = {}; away.forEach(r => { const f = facOf(r.name) || 'no facilitator set'; byF[f] = (byF[f] || 0) + 1; });
     Object.entries(byF).forEach(([f, n]) => d.push('<b>Facilitator ' + esc(f) + '</b>: ' + n + ' student' + (n === 1 ? '' : 's') + ' to send a personal reminder ⚠️'));
+    if (data.remDrafts) d.push('<b>Facilitators</b>: ' + data.remDrafts + ' personal reminder' + (data.remDrafts === 1 ? '' : 's') + ' to quiet students drafted, ready to check and send');
     if (data.queue) {
       Object.values(data.queue.mentors).filter(m => m.items.length).forEach(m => d.push('<b>Field mentor ' + esc(m.name || '') + '</b>: ' + m.items.length + ' to sign (oldest ' + m.items[0].days + ' days)' + (m.items[0].days >= 3 ? ' ⚠️' : '')));
       if (data.queue.unmatched.length) d.push('<b>You</b>: ' + data.queue.unmatched.length + ' field record' + (data.queue.unmatched.length === 1 ? '' : 's') + ' not linked to a mentor ⚠️');
@@ -150,9 +151,10 @@ function buildSummary(data, now) {
   if (activeToday.length) h.push(li(activeToday.map(r => esc(r.name) + (r.mins ? ' (' + r.mins + ' min)' : '') + ' · ' + esc(r.prog))));
   if (quiet.length) h.push('<p style="margin:0 0 2px"><b>Quiet for ' + QUIET_DAYS + '+ days</b> (the portal emails them a reminder after 7 and 14 days, except on weekends, public holidays and the student holiday):</p>' + li(quiet.map(r => esc(r.name) + ' · last seen ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
 
-  if (mailed.length || away.length) {
+  if (mailed.length || away.length || data.remDrafts) {
     h.push('<h3 style="margin-bottom:2px">📨 Reminder emails to students: ' + mailed.length + ' sent' + (away.length ? ', ' + away.length + ' still away' : '') + '</h3>');
     if (mailed.length) h.push(li(mailed.map(l => esc(nameOf(l.uid)) + ' · ' + (l.kind === 'manual' ? 'sent by ' + esc(l.by || 'staff') : 'automatic reminder ' + (l.step || 1)) + (l.status === 'failed' ? ' · <b style="color:#a33">could not be sent</b>' : ''))));
+    if (data.remDrafts) h.push('<p style="margin:0 0 2px">📝 <b>' + data.remDrafts + ' personal reminder' + (data.remDrafts === 1 ? '' : 's') + ' drafted this morning</b> for quiet students, ready to check and send: portal › Who must do what › ✉️ Send reminder. Nothing is sent until you press send.</p>');
     if (away.length) h.push('<p style="margin:0 0 2px"><b>Still away after two reminder emails: send each a personal reminder</b> (portal › Who must do what › ✉️ Send reminder: email or WhatsApp in your name, kept in the Learner support log; phone only if they still do not answer):</p>'
       + li(away.map(r => esc(r.name) + ' · ' + (r.lastSeen ? 'last seen ' + agoText(r.lastSeen, now) : 'never started') + ' · second reminder ' + agoText(r.second, now))));
   }

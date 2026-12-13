@@ -67,6 +67,11 @@ Staff read and change it, then:
   "Yes, I sent it" so it is kept in the log (kind note, channel whatsapp). The number is saved on
   the student's enrolment (enrol.phone) for next time.
 
+**Morning drafts** (Zeriah's choice, 13 Dec 2026: "Draft each morning, I send"): every working day
+at 06:30 (morningReminderDrafts) the AI drafts a reminder for every student quiet 7+ days (most
+quiet first, at most 25), kept in remdraft/<uid> (server only). The panel opens with that draft at
+once; "Write again" or Afrikaans makes a new one. The 07:00 daily summary says how many are ready.
+
 Nothing is sent by itself. Each line shows how many reminders the student has had since going quiet.
 Until the functions below are deployed the portal uses a standard wording and only WhatsApp works.
 
@@ -74,5 +79,5 @@ Deploy (Google Cloud Shell, project lwec-field-logbook; no rules change):
 
 ```
 cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss
-cd ~/wss/functions && npm ci && cd .. && firebase deploy --only functions:personalReminderDraft,functions:sendPersonalReminder,functions:dailySummary --project lwec-field-logbook
+cd ~/wss/functions && npm ci && cd .. && firebase deploy --only functions:personalReminderDraft,functions:sendPersonalReminder,functions:morningReminderDrafts,functions:dailySummary --project lwec-field-logbook
 ```

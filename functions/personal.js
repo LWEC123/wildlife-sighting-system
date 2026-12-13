@@ -130,4 +130,56 @@ function personalEmail(subject, text) {
   return { subject: cut(subject, 120) || 'A message from your facilitator at Limpopo Wildlife Eco College', text: txt, html };
 }
 
-module.exports = { clean, buildInput, templateDraft, draftPersonal, personalEmail, signFirst, SCHEMA, SYSTEM, MODEL, PORTAL };
+// ---------- morning drafts (Zeriah chose 13 Dec 2026: "Draft each morning, I send") ----------
+// Each working morning (06:30) the portal drafts a reminder for every quiet student, so that it is
+// ready the moment staff click "Send reminder". Drafts are kept in remdraft/<uid> (server only, no
+// client rules) and are never sent by themselves. These two helpers work on daily.js loadData().
+const QUIET_DAYS = 7, MAX_DRAFTS = 25;
+function msOf(t) { if (!t) return 0; if (typeof t.toMillis === 'function') return t.toMillis(); if (t instanceof Date) return t.getTime(); if (t._seconds != null) return t._seconds * 1000; return +t || 0; }
+function lastSeenOf(uid, data) {
+  return Math.max(0, ...(data.sessions || []).filter(x => x.uid === uid).map(x => msOf(x.last)),
+    ...Object.entries(data.progress || {}).filter(([k]) => k.endsWith('_' + uid)).map(([, p]) => msOf(p.lastSeen)));
+}
+// Students quiet 7+ days (or enrolled 7+ days ago and never started), most quiet first.
+function quietStudents(data, now) {
+  return (data.enrol || []).filter(e => e.uid && e.active !== false && !(e.paused && e.paused.on))
+    .map(e => ({ e, last: lastSeenOf(e.uid, data) }))
+    .filter(x => { const since = x.last || msOf(x.e.at); return since && now - since >= QUIET_DAYS * 86400000; })
+    .sort((a, b) => (a.last || 0) - (b.last || 0)).slice(0, MAX_DRAFTS).map(x => x.e);
+}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function dayText(t) { const d = new Date(t + 2 * 3600000); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+const SIGN_AS = { 'E.Z. Wessels': 'E.Z. (Zeriah) Wessels' };
+const ITEM = { guide: 'learner guide', slides: 'presentation', video: 'video', test: 'test', answers: 'answer sheet', 'test-submitted': 'handed in the test', module: 'module overview' };
+// The same facts the portal's "Send reminder" collects (LWECCourses.html remFacts), from loadData().
+function factsFromData(e, data, now, holiday) {
+  const last = lastSeenOf(e.uid, data);
+  let best = null;
+  Object.entries(data.progress || {}).forEach(([k, p]) => {
+    if (!k.endsWith('_' + e.uid) || !p.current || !p.current.mid) return;
+    if (!best || msOf(p.current.at) > msOf(best.p.current.at)) best = { cid: k.slice(0, k.indexOf('_')), p };
+  });
+  const cid = best ? best.cid : 'us335815', c = (data.courses || {})[cid] || {};
+  const code = c.code || cid.toUpperCase(), nmods = Math.max(1, parseInt(c.nmods, 10) || 12);
+  const passed = ((data.results || {})[cid + '_' + e.uid] || {}).passed || {};
+  const done = Object.keys(passed).filter(m => passed[m] === true && /^m\d\d$/.test(m)).length;
+  const num = m => parseInt(String(m).slice(1, 3), 10) || m;
+  const title = m => 'Module ' + num(m) + ((c.titles || [])[num(m) - 1] ? ': ' + c.titles[num(m) - 1] : '');
+  let where = '', doing = '', next;
+  if (best) {
+    const cur = best.p.current, sub = msOf((((best.p.mods || {})[cur.mid]) || {}).submittedAt);
+    where = code + ' ' + title(cur.mid); doing = ITEM[cur.item] || cur.item || '';
+    if (done >= nmods) next = 'This unit standard is finished; carry on with the next one on the portal.';
+    else if (passed[cur.mid] === true) { const n = Array.from({ length: nmods }, (_, i) => 'm' + String(i + 1).padStart(2, '0')).find(m => passed[m] !== true); next = n ? 'Start ' + title(n) + ' (it is open).' : 'Finish the last module.'; }
+    else if (sub) next = 'The Module ' + num(cur.mid) + ' test is handed in and waiting for marking; read ahead in the next module meanwhile.';
+    else next = 'Finish Module ' + num(cur.mid) + ' and hand in the Module ' + num(cur.mid) + ' test.';
+  } else next = 'Sign in, open Module 1 of ' + code + ' and start with the learner guide and the video.';
+  const sent = (data.log || []).filter(l => l.uid === e.uid && l.status !== 'failed' && msOf(l.at) > last).sort((a, b) => msOf(a.at) - msOf(b.at));
+  const lr = sent[sent.length - 1];
+  return clean({ name: e.name || e.email || '', sign: SIGN_AS[e.facilitator] || e.facilitator || 'E.Z. (Zeriah) Wessels', lang: 'en',
+    started: !!(last && best), days: last ? Math.floor((now - last) / 86400000) : null, lastSeen: last ? dayText(last) : '',
+    course: code + ' ' + (c.title || ''), where, doing, next, done, total: nmods, reminders: sent.length,
+    lastReminder: lr ? Math.floor((now - msOf(lr.at)) / 86400000) + ' days ago (' + (lr.channel || 'email') + ')' : '', holiday: holiday || '' });
+}
+
+module.exports = { quietStudents, factsFromData, lastSeenOf, clean, buildInput, templateDraft, draftPersonal, personalEmail, signFirst, SCHEMA, SYSTEM, MODEL, PORTAL };
