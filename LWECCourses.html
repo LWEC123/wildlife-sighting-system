@@ -261,6 +261,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 #staffBar .progrow b, #staffBar > b{min-width:7.2em;}
 </style>
 <script src="lwec-bar.js" defer></script>
+<script src="update-banner.js" defer></script>
 </head>
 <body>
 <div id="boot"><div class="spin"></div><div>Opening the LWEC Learning Portal…</div></div>
@@ -655,7 +656,7 @@ import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-de
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
 import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
-import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
+import { workplaceSchedule, wpHtml, nextOnDay, addOnDays, COLLEGE_BREAKS } from "./poe-workplace.js";
 import { dayKey, monthRange, monthLabel, dayLabel, hhmm, monthsUpTo, monthOf, prevMonth, learnerDays, learnerActs, learnerSecs, totals as attTotals, REG_START } from "./attendance.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
@@ -998,7 +999,7 @@ onAuthStateChanged(auth, async user=>{
     ['claimCard','courseView','courseList','agreeCard'].forEach(i=>$(i).hidden=true);
     $('staffCourseNote').hidden=false;
     $('staffCourseNote').innerHTML= lastErr==='permission-denied'
-      ? '<h2>⚠️ The college server refused access</h2><p class="note">The Firestore security rules in Firebase are blocking the portal (code: permission-denied). The rules need to be published again in Firebase → Firestore → Rules.</p>'
+      ? '<h2>⚠️ The portal can\'t open right now</h2><p class="note">This is a problem on the college\'s side, not yours. Please try again later. If it keeps happening, tell the LWEC office (limpopowt@gmail.com · 072 929 7167).</p><p class="sm" style="margin-top:6px;">For the office: the Firestore security rules refused access (permission-denied). Publish the rules again in Firebase → Firestore → Rules.</p>'
       : '<h2>⚠️ Could not connect</h2><p class="note">The portal could not reach the college server ('+esc(lastErr)+'). Check your internet connection, then <a href="#" onclick="location.reload();return false;">reload the page</a>.</p>';
     return;
   }
@@ -2601,12 +2602,13 @@ function bulkLock(on){
 window.addEventListener('beforeunload', e=>{ if(BULK_BUSY){ e.preventDefault(); e.returnValue=''; } });
 function listenModules(){
   if(modUnsub) modUnsub();
-  const cid=CID; S.modules={};
+  const cid=CID; S.modules={}; MOD_READY='';   // not ready until this unit standard's modules arrive
   modUnsub=onSnapshot(collection(db,'courses',cid,'modules'), s=>{
     if(cid!==CID) return;
     S.modules={}; s.docs.forEach(d=>S.modules[d.id]=d.data()); MOD_READY=cid;
     migrateLinks(cid, s.docs);
     if(!$('tab-setup').hidden && !setupDirty) renderSetup();
+    if(OV_PREVIEW===cid && !$('tab-course').hidden) renderStaffOverview();
   }, e=>console.warn('modules',e));
 }
 // Turn old download links (which work for anyone who has them) into protected file paths.
@@ -4445,7 +4447,7 @@ function renderStaffOverview(){
   tiles.push(['🦁', mine.length, 'field record'+(mine.length===1?'':'s')+' of your students to sign'+(mine.length? ' · oldest '+mine[0].days+' d':''), "window.open('LWECFieldLogbook.html','_blank')", mine.length&&mine[0].days>=3]);
   if(!$('navDuties').hidden){ const w=dutyRows().filter(r=>r.warn); tiles.push(['👥', w.length, 'role'+(w.length===1?'':'s')+' with work waiting too long'+(w.length? ': '+w.map(r=>r.role.replace(/^\S+\s/,'')).join(', ') : ''), "dutyOpenWaiting()", w.length>0]); }
   let h='<div class="card"><h2>🏠 Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+(name?' '+esc(name):'')+'</h2><p class="note">What needs you today, and how each unit standard is going. Click a box to go there.</p>'
-    +'<div class="btnrow" style="margin:6px 0 0;"><a class="btn small ghost" href="help/field-apps-mentors.jpg" target="_blank" rel="noopener">❓ Mentor guide: check and sign student work</a> <a class="btn small ghost" href="help/field-apps-students.jpg" target="_blank" rel="noopener">🎒 What students see</a></div>'
+    +'<div class="btnrow" style="margin:6px 0 0;"><a class="btn small ghost" href="help/field-apps-mentors.jpg" target="_blank" rel="noopener">❓ Mentor guide: check and sign student work</a> <a class="btn small ghost" href="help/field-apps-students.jpg" target="_blank" rel="noopener">🎒 Field apps: picture guide for students</a></div>'
     +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;">'
     +tiles.map(([ic,n,t,go,warn])=>'<div class="card" style="margin:0;cursor:pointer;border:1px solid '+(warn?'#e0a23a':'var(--sand-deep,#e8e0cd)')+';" onclick="'+go+'"><div style="font-size:1.7rem;font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+n+(warn?' ⚠️':'')+'</div><div class="sm">'+t+'</div></div>').join('')
     +'</div></div>';
@@ -4458,8 +4460,9 @@ function renderStaffOverview(){
   box.innerHTML=h;
 }
 window.ovMonitor = cid=>{ useCourse(cid); listenModules(); fillStaffCourses(); showTab('monitor'); };
-window.ovPreview = cid=>{ OV_PREVIEW=cid; useCourse(cid); listenModules(); fillStaffCourses(); renderStaffOverview(); window.scrollTo({top:0}); };
-window.ovClosePreview = ()=>{ OV_PREVIEW=null; renderStaffOverview(); };
+let OV_BACK=null;   // the unit standard the Student monitor showed before "View as student"
+window.ovPreview = cid=>{ if(!OV_PREVIEW) OV_BACK=CID; OV_PREVIEW=cid; useCourse(cid); listenModules(); fillStaffCourses(); renderStaffOverview(); window.scrollTo({top:0}); };
+window.ovClosePreview = ()=>{ OV_PREVIEW=null; if(OV_BACK && OV_BACK!==CID){ useCourse(OV_BACK); listenModules(); fillStaffCourses(); } OV_BACK=null; renderStaffOverview(); };
 window.ovOpen = async (mid,k)=>{
   const sr=srcOf(((S.modules||{})[mid]||{})[k]); if(!sr) return;
   if(sr.kind==='url'){ window.open(sr.url,'_blank','noopener'); return; }
@@ -4485,6 +4488,10 @@ setInterval(()=>{ if(isMentor && $('tab-course') && !$('tab-course').hidden && !
 /* ---------- Who must do what (Zeriah, 5 Dec 2026): every waiting item by role and person ---------- */
 const DUTY={field:null, loading:false, at:0};
 const dDays=t=>{ const x=ms(t); return x? Math.max(0,Math.floor((Date.now()-x)/86400000)) : 0; };
+const brKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const inBreak=d=>{ const k=brKey(d); return COLLEGE_BREAKS.some(b=>k>=b[0] && k<=b[1]); };
+// Whole days since t, leaving out days in a college break (students on holiday are not "quiet").
+function quietDays(t){ const all=dDays(t); let n=0; const d=new Date(); d.setHours(12,0,0,0); for(let i=0;i<all;i++){ if(!inBreak(d)) n++; d.setDate(d.getDate()-1); } return n; }
 async function dutyLoadField(){
   if(DUTY.loading || (DUTY.field && Date.now()-DUTY.at<120000) || !window.LWECSignQueue) return;
   DUTY.loading=true;
@@ -4514,10 +4521,11 @@ function dutyRows(){
     const m=[]; tsAll({ass:false, mod:true}).forEach(({e,rows:r})=>r.forEach(x=>m.push({d:0, t:(e.name||e.email)+' · '+x.title, go:'tosign'})));
     add('🔎 Moderator', moderators, 'Unit standards to moderate', m, 999);
   }
-  // Facilitators: quiet students, by facilitator
+  // Facilitators: quiet students, by facilitator. Days in a college break (the student holiday) are
+  // not counted, the same as the reminder emails (Zeriah, 13 Dec 2026).
   const byF={};
   S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
-    const x=stuSummary(e, PK), d=x.lastSeen? dDays(x.lastSeen) : 999;
+    const x=stuSummary(e, PK), d=x.lastSeen? quietDays(x.lastSeen) : (inBreak(new Date())? 0 : 999);
     if(d<7) return;
     const f=e.facilitator||''; (byF[f]=byF[f]||[]).push({d: d===999? 0 : d, t:(e.name||e.email)+' · '+(x.lastSeen? 'quiet '+d+' days' : 'never started'), uid:e.uid, fac:true, noFac:!f});
   });
@@ -4627,7 +4635,7 @@ function renderToSign(){
     rows.sort((x,y)=>(y.urgent?1:0)-(x.urgent?1:0));
     h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'
       +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div></div>'
-        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\''+(r.sub?',\''+r.sub+'\'':'')+')">'+(r.F==='modFb'?'Read, change and sign':'Fill in and sign')+'</button></div></div>').join('');
+        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\''+(r.sub?',\''+r.sub+'\'':'')+')">'+(r.F==='modFb'?'Read, change and sign':r.F==='lpaA'?'Download, sign on paper, upload the scan':'Fill in and sign')+'</button></div></div>').join('');
   });
   const lat=list.filter(x=>x.later.length);
   if(lat.length) h+='<details class="modset" style="margin-top:14px;"><summary style="cursor:pointer;"><b>Coming later</b> ('+lat.reduce((a,x)=>a+x.later.length,0)+' forms that are not ready to sign yet)</summary>'
@@ -6161,7 +6169,7 @@ function staffItemBtns(it, st){
   const F=it.form, fd=formDef(F)||{};
   if(fd.perMod) return '';
   if(it.kind==='assessor' && F==='review') return '<button class="btn small" onclick="openPoeForm(\'review\',null,\''+SP.uid+'\')">+ New progress review</button>';
-  if(it.kind==='assessor') return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\',null,\''+SP.uid+'\')">'+(st.s==='done'?'View or change':'Fill in and sign')+'</button>';
+  if(it.kind==='assessor') return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\',null,\''+SP.uid+'\')">'+(st.s==='done'?'View or change':F==='lpaA'?'Download, sign on paper, upload the scan':'Fill in and sign')+'</button>';
   if(it.kind==='learner' && F==='appeal') return ((SP.L.f||{}).appeal? '<button class="btn small ghost" onclick="openPoeForm(\'appeal\',null,\''+SP.uid+'\')">Read appeal</button><button class="btn small" onclick="openPoeForm(\'appealDec\',null,\''+SP.uid+'\')">Decide</button>' : '');
   if(it.kind==='learner') return st.s==='todo'||st.s==='wait'? '' : '<button class="btn small ghost" onclick="openPoeForm(\''+F+'\',null,\''+SP.uid+'\')">View</button>';
   if(it.kind==='third') return '<button class="btn small ghost" onclick="staffFb(\''+it.ftype+'\')">'+(SP.fb.some(f=>f.type===it.ftype)?'Share link':'Create link')+'</button>';

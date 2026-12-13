@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wildlife-sighting-v32';
+const CACHE_NAME = 'wildlife-sighting-v33';
 const urlsToCache = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const urlsToCache = [
   './accreditation.html',
   './site.css',
   './lwec-bar.js',
+  './update-banner.js',
   './manifest.json',
   './icons/lwec-logo.png',
   './icons/icon-192x192.png',
