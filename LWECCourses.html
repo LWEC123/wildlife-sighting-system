@@ -1294,7 +1294,7 @@ function stepsDraw(){
   const n=STEPS.reduce((t,x)=>t+x.open.length,0), late=STEPS.some(x=>fbDaysLeft(x.by)!=null && fbDaysLeft(x.by)<0);
   box.innerHTML='<div class="card stepsCard"'+(late?' style="border-color:#e3a39b;"':'')+'><h3 style="margin:0 0 4px;">📋 Your next steps: '+n+' to do</h3>'
     +'<p class="sm" style="margin:0 0 4px;">Your assessor wrote these in your module feedback. Do each one by the date, then open the module and tick it: your assessor sees your ticks.</p>'
-    +STEPS.map(x=>'<div class="mhd"><b>'+esc(modTitle(x.mid, x.cid).split(':')[0])+'</b><span class="sm">'+esc(cdef(x.cid).title||'')+'</span>'+fbDuePill(x.by, false)
+    +STEPS.map(x=>'<div class="mhd"><b>'+esc(modTitle(x.mid, x.cid))+'</b>'+(new Set(STEPS.map(y=>y.cid)).size>1? '<span class="sm">'+esc(cdef(x.cid).title||'')+'</span>' : '')+fbDuePill(x.by, false)
       +'<button class="btn small" style="margin-left:auto;" onclick="stepsGo(\''+x.cid+'\',\''+x.mid+'\')">Open and tick</button></div>'
       +x.open.map(o=>'<div class="stp"><span>○</span><span class="tx">'+esc(fbPlain(o.t))+'</span></div>').join('')).join('')+'</div>';
 }
