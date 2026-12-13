@@ -2130,7 +2130,7 @@ function otWarnCheck(st, mid, left){
 function otShowWarn(head, mid){
   otHideWarn();
   const w=document.createElement('div'); w.id='otWarn';
-  w.innerHTML='<div class="box" role="alertdialog" aria-live="assertive"><div class="big">⏱ '+head+'</div><p><b>Finish your current answer now.</b><br>When the time runs out, the test saves what you have typed and hands itself in.</p><button class="btn" id="otWarnOk">OK, back to my answer</button></div>';
+  w.innerHTML='<div class="box" role="alertdialog" aria-live="assertive"><div class="big">⏱ '+head+'</div><p><b>'+(/^10 /.test(head)? 'Keep answers short and move on to the next question.' : 'Finish your current answer now.')+'</b><br>When the time runs out, the test saves what you have typed and hands itself in.</p><button class="btn" id="otWarnOk">OK, back to my answer</button></div>';
   document.body.appendChild(w);
   $('otWarnOk').onclick=()=>{ otHideWarn(); const t=$('oq-'+mid+'-w'); if(t) t.focus(); };
   try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
