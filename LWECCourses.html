@@ -170,6 +170,12 @@ textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-he
 .mksel{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
 textarea.fbta{min-height:70px; overflow:hidden; resize:vertical; line-height:1.45;}
 ul.fbgood{background:#eef7f0; border-radius:8px; padding:8px 10px 8px 28px; margin:6px 0 0; font-size:.88rem;} ul.fbgood li{margin:3px 0;}
+.scbox{border:1px solid #e3ddcc; border-radius:10px; padding:10px 12px; margin-top:8px; background:#fffdf7;}
+.sct{margin-bottom:6px; font-size:1rem;}
+.scp{display:grid; grid-template-columns:130px 80px 60px 1fr; gap:8px; align-items:center; padding:4px 8px; border-radius:6px; margin:3px 0; font-size:.9rem;}
+.scp.ok{background:#dff1e5;} .scp.bad{background:#fbeae7;} .scp.ok .scv{color:var(--ok); font-weight:700;} .scp.bad .scv{color:var(--danger); font-weight:700;}
+.ovr{border:1px dashed #c9b98a; border-radius:8px; padding:8px 10px; margin:8px 0; background:#fffbef; font-size:.88rem;}
+.callout.warn{background:#fdf3dd; border-color:#e5c37a;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
 .af-part{font-weight:700; margin:14px 0 4px;}
@@ -1392,10 +1398,11 @@ function modBody(mid, st){
     const fin=baseOf(mid)===midsOf(CID).slice(-1)[0];
     h+='<h3>'+(fin? '🎓 Final assessment' : '📝 Module quiz')+'</h3>';
     h+=HELP_BTN;
-    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk)+feedbackBox(mk)+mfBox(mid);
+    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk,mid)+feedbackBox(mk)+mfBox(mid);
     else if(st==='waiting') h+=(stuReview(mid)? REVIEW_NOTE : '')+'<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon.'+(fin?'':' The next module opens once it is marked competent.')+'</p>';
     else {
-      if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk)+feedbackBox(mk);
+      if(st==='nyc' && mk && mk.void) h+='<div class="callout">Your attempt '+esc(mk.att)+' had no answers, so it <b>does not count</b> against you. Start the test again below.</div>';
+      else if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk,mid)+feedbackBox(mk);
       h+= canHandIn(mid)? '<div id="ot-'+mid+'"></div>' : lockMsg(mid,'start the test');
     }
     if(srcOf(m.sheet) || mySheets(mid).length) h+=sheetBox(mid, st);
@@ -2117,11 +2124,24 @@ function otShowWarn(head, mid){
   try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
 }
 function otHideWarn(){ const w=$('otWarn'); if(w) w.remove(); }
-function scoreBox(mk){
+// The student's result in one box: total, each part against the pass mark, and what to do next.
+// A total of 70% can still be "not yet competent" when one part is below 70% (Zeriah, 13 Dec 2026).
+function scoreParts(mk, mid){
+  if(mk.parts) return mk.parts;
+  const hs=(((typeof results!=='undefined' && results) || {}).hist||{})[mid]||[];
+  const h=[...hs].reverse().find(x=>x && !x.reversed && !x.reopen && x.parts && (!mk.att || +x.att===+mk.att));
+  return h? h.parts : null;
+}
+function scoreBox(mk, mid){
   if(!mk || mk.total==null) return '';
-  const pct=mk.max? Math.round(mk.total/mk.max*100) : 0;
-  return '<p class="note" style="margin-top:6px;"><b>Test score: '+mk.total+' / '+mk.max+' ('+pct+'%)</b>'+(mk.ver?' · version '+esc(mk.ver):'')+(mk.att?' · attempt '+esc(mk.att):'')+(mk.scores?' (online test question numbers)':'')+'</p>'
-    +(mk.scores? '<div class="sm">'+Object.keys(mk.scores).sort((a,b)=>a-b).map(n=>'Q'+n+': '+mk.scores[n].s+'/'+mk.scores[n].max).join(' · ')+'</div>' : '');
+  const pc=(s,m)=>m? Math.round(s/m*1000)/10 : 0, P=mid? scoreParts(mk, mid) : null, pass=P? (+P.pass||70) : 0;
+  const part=(lbl,x)=>{ if(!x || !x.max) return ''; const v=x.pct!=null? +x.pct : pc(x.s,x.max), ok=v>=pass;
+    return '<div class="scp '+(ok?'ok':'bad')+'"><span>'+lbl+'</span><b>'+x.s+' / '+x.max+'</b><span>'+v+'%</span><span class="scv">'+(ok?'✔ passed':'✗ below '+pass+'%')+'</span></div>'; };
+  const low=P? [['multiple-choice',P.mc],['written',P.wr]].filter(([l,x])=>x && x.max && (x.pct!=null? +x.pct : pc(x.s,x.max))<pass).map(r=>r[0]) : [];
+  return '<div class="scbox"><div class="sct"><b>Your result: '+mk.total+' / '+mk.max+' ('+pc(mk.total,mk.max)+'%)</b>'+(mk.att?' <span class="sm">· attempt '+esc(mk.att)+'</span>':'')+'</div>'
+    +(P? part('Multiple choice',P.mc)+part('Written',P.wr)
+      +'<p class="sm" style="margin:6px 0 0;">You need <b>'+pass+'% in each part</b>, not only in the total.'+(low.length? ' <b>Redo the '+low.join(' and ')+' part'+(low.length>1?'s':'')+'.</b>'+(low.length===1?' The other part is kept.':'') : '')+'</p>' : '')
+    +(mk.scores? '<details class="sm" style="margin-top:6px;"><summary>Marks per question</summary>'+Object.keys(mk.scores).sort((a,b)=>a-b).map(n=>'Q'+n+': '+mk.scores[n].s+'/'+mk.scores[n].max).join(' · ')+'</details>' : '')+'</div>';
 }
 
 /* ---------- test files: parse the plain-text format ---------- */
@@ -2275,7 +2295,13 @@ async function fillMark(c, uid, m, att){
     const pmA=((S.prog[c+'_'+uid]||{}).mods||{})[m]||{}, pA=preFor(c,uid,m,pmA), AIQ={};
     if(pA.status==='done' && pA.result) (pA.result.questions||[]).forEach(q=>AIQ[q.n]=q);
     const aiCell=n=>{ const q=AIQ[n]; return q? '<div class="aic">🤖 <b>AI: '+q.mark+' / '+q.max+'</b> · '+esc(q.comment||'')+(AI_CONF[q.confidence||'low']||'')+'</div>' : ''; };
-    keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML=attHead+'<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
+    // An attempt with no answers at all (e.g. handed in by the timer long after it was started) is not a real attempt (13 Dec 2026).
+    const nAns=Object.keys(d.answers||{}).length;
+    const emptyNote= nAns? '' : '<div class="callout warn"><b>⚠️ No answers in this attempt.</b> Nothing was typed or picked in attempt '+att+' (started '+fmtDT(d.attempt.startedAt)+', handed in '+fmtDT(d.attempt.submittedAt)+').'
+      +(att>1? ' The student\'s answers are in attempt '+(att-1)+'.' : '')+' If this was not a real attempt, void it: the student gets a fresh attempt with no penalty, and the PoE records why.'
+      +'<div class="row" style="margin-top:6px;"><div><select id="vdr-'+id+'"><option>Opened by the system, the student did not write it</option><option>Started by mistake or twice</option><option>Technical problem during the test</option><option>Other</option></select></div><div><input id="vdn-'+id+'" maxlength="300" placeholder="Short note (optional)"></div></div>'
+      +'<div class="btnrow"><button class="btn small" onclick="voidAttempt(\''+c+'\',\''+uid+'\',\''+m+'\','+att+')">🚫 Void: not a real attempt</button></div></div>';
+    keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML=attHead+emptyNote+'<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
       +'<div class="tablewrap"><table class="t"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo'+(Object.keys(AIQ).length?' / 🤖 AI':'')+'</th><th>Mark</th></tr>'
       +d.paper.questions.map(q=>{ const a=d.answers[q.n], k=d.keys[q.n]||{}, au=autoScore(q,k,a);
         const shown= a==null? '<i class="sm">not answered</i>' : q.type==='MC'? esc(a)+') '+esc(q.options[LETTERS.indexOf(a)]||'') : '<span style="white-space:pre-wrap">'+esc(a)+'</span>';
@@ -3801,6 +3827,16 @@ window.uploadMemos = async ()=>{
 function reassessDefault(){ const d=new Date(); let n=0; while(n<3){ d.setDate(d.getDate()+1); if(d.getDay()!==0 && d.getDay()!==6) n++; }
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function longDay(iso){ return iso? new Date(iso+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : ''; }
+// Overriding the AI (Zeriah, 13 Dec 2026): when the assessor's decision differs from the AI's suggestion,
+// they choose why. The reason is saved with the mark (rec.ai.override) and printed in the PoE.
+const OVR_REASONS=['The AI missed or misread an answer','The answer is correct in the student\'s own words','The answer is on the answer sheet or on paper','System problem (e.g. an empty or duplicate attempt)','Practical or oral evidence shows competence','Other'];
+const AI_WORD={C:'Competent', NYC:'Not yet competent'};
+function ovrBox(c,uid,m,pm,id){
+  const p=preFor(c,uid,m,pm), r=p.status==='done' && p.result; if(!r || !AI_WORD[r.recommendation]) return '';
+  return '<div class="ovr"><label>🤖 The AI suggests <b>'+AI_WORD[r.recommendation]+'</b>. If your decision is different, choose why (saved in the PoE):</label>'
+    +'<div class="row" style="margin-top:4px;"><div><select id="ovr-'+id+'"><option value="">Choose a reason…</option>'+OVR_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
+    +'<div><input id="ovn-'+id+'" maxlength="300" placeholder="Short note (needed for Other)"></div></div></div>';
+}
 let MARK_JUMP='';   // email link #marking-<cid>-<uid>-<mid> scrolls to that test
 // Marking opens as a list of students; clicking a name shows only that student's tests (Zeriah, 13 Dec 2026).
 var MARK_SEL='';
@@ -3863,6 +3899,7 @@ function renderMarking(){
       +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" class="fbta" oninput="wiGrow(this)" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
       +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" class="fbta" oninput="wiGrow(this);fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
       +'<label>Reassessment date (used only if Not yet competent)</label><input type="date" id="rd-'+id+'" value="'+reassessDefault()+'" style="max-width:220px;">'
+      +ovrBox(c,e.uid,m,pm,id)
       +(own? '<div class="callout">This is <b>your own work</b>. Another assessor must mark it.</div>' : '')
       +(e.facilitator? '<p class="sm">Facilitator: <b>'+esc(e.facilitator)+'</b></p>' : '')
       +'<div class="btnrow"><button class="btn secondary small" onclick="mark(\''+c+'\',\''+e.uid+'\',\''+m+'\',\'C\')">✔ Competent: open next module</button><button class="btn danger small" onclick="mark(\''+c+'\',\''+e.uid+'\',\''+m+'\',\'NYC\')">Not yet competent</button></div></div>';
@@ -3937,7 +3974,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     const total=qa.reduce((a,x)=>a+x.s,0), max=qa.reduce((a,x)=>a+x.max,0), scores={}; qa.forEach(x=>scores[x.n]={s:x.s,max:x.max});
     rec.parts={mc:tp.mc, wr:tp.wr, pass:tp.pass};
     Object.assign(rec,{att:pm.testAtt, ver:d.ver, qa, total, max, startedAt:d.attempt.startedAt||null, submittedAt:d.attempt.submittedAt||rec.submittedAt});
-    mx={att:pm.testAtt, ver:d.ver, total:tp.mc.s+tp.wr.s, max:tp.mc.max+tp.wr.max, scores};
+    mx={att:pm.testAtt, ver:d.ver, total:tp.mc.s+tp.wr.s, max:tp.mc.max+tp.wr.max, scores, parts:rec.parts};
     rec.total=mx.total; rec.max=mx.max; if(d.only) rec.only=d.only;
     if(outcome==='NYC' && tp.redo.length===1){ mx.redo=tp.redo; mx.keep= tp.redo[0]==='written'? {mc:tp.mc} : {wr:tp.wr}; }
   }
@@ -3953,6 +3990,12 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     }
     const changed=r.questions.filter(q=>{ const x=(rec.qa||[]).find(y=>y.n===q.n); return x && x.s!==q.mark; }).length;
     const ai={model:pre.model||'', at:pre.at||null, total:r.total, max:r.max_total, rec:r.recommendation, changed, agreed:r.recommendation===outcome, oneClick:!!opts.viaAI};
+    const ovr=(($('ovr-'+id)||{}).value||''), ovn=((($('ovn-'+id)||{}).value)||'').trim();
+    if(!opts.viaAI && AI_WORD[r.recommendation] && outcome!==r.recommendation){
+      if(!ovr){ toast('Your decision ('+AI_WORD[outcome]+') differs from the AI\'s ('+AI_WORD[r.recommendation]+'). Choose why, just above the buttons.'); if($('ovr-'+id)){ $('ovr-'+id).focus(); $('ovr-'+id).scrollIntoView({block:'center'}); } return; }
+      if(ovr==='Other' && !ovn){ toast('Write a short note for "Other".'); $('ovn-'+id).focus(); return; }
+    }
+    if(ovr) ai.override={reason:ovr, note:ovn};
     rec.ai=ai; mx.ai=ai;
   }
   if(rec.qa){ const imp=improveRows(id, rec.qa.map(x=>({n:x.n, s:x.s, max:x.max, w:x.type==='WRITTEN'?'1':'0', tags:x.tags||[]}))); rec.improve=imp; mx.improve=imp; }
@@ -3972,6 +4015,30 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     else if(opts.viaAI && !confirmAllRunning()) toast((outcome==='C'?'AI result confirmed: competent. The next module is open.':'AI result confirmed: not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
     return true;
   }catch(e){ toast('Could not save the mark: '+e.code); return false; }
+};
+
+// Void an empty attempt: it counts as "not yet competent, no penalty"; the next attempt resits the same part as before.
+window.voidAttempt = async (c,uid,m,att)=>{
+  const id=c+'-'+uid+'-'+m, reason=(($('vdr-'+id)||{}).value||''), note=((($('vdn-'+id)||{}).value)||'').trim();
+  const as={name:val('asName')||assessor().name, reg:val('asReg')||assessor().reg};
+  if(!as.name){ toast('Type your assessor name at the top of this page first.'); $('asName').focus(); return; }
+  const stu=S.enrol.find(x=>x.uid===uid);
+  if(isOwnWork(stu)){ toast('This is your own work. Another assessor must do this.'); return; }
+  let d; try{ d=await loadMarkData(c,uid,m,att); }catch(e){ toast('The online test could not be loaded.'); return; }
+  if(Object.keys(d.answers||{}).length){ toast('This attempt has answers, so it cannot be voided. Mark it instead.'); return; }
+  if(!confirm('Void attempt '+att+' for '+((stu&&stu.name)||'this student')+'?\n\nReason: '+reason+(note?' ('+note+')':'')+'\n\nThe student gets a fresh attempt with no penalty. This is recorded in the PoE.')) return;
+  const pm=((S.prog[c+'_'+uid]||{}).mods||{})[m]||{}, prev=prevMarkFor(c,uid,m,att)||{};
+  const fix='Attempt '+att+' had no answers, so it does not count against you. Please start the test again'+(d.only? ' (the '+d.only+' part only; your other mark is kept)' : '')+'.';
+  const vd={reason, note, by:as.name, reg:as.reg||'', byUid:me.uid, at:Timestamp.now()};
+  const rec={outcome:'NYC', void:vd, att, ver:d.ver, only:d.only||'', good:'', fix, by:as.name, reg:as.reg||'', byUid:me.uid, at:Timestamp.now(), submittedAt:d.attempt.submittedAt||pm.submittedAt||null, startedAt:d.attempt.startedAt||null};
+  const mk={outcome:'NYC', void:vd, att, ver:d.ver, good:'', fix, by:as.name, reg:as.reg||'', byUid:me.uid, at:serverTimestamp(), reassessBy:''};
+  if(d.only && prev.keep){ mk.redo=[d.only]; mk.keep=prev.keep; }
+  try{
+    const rref=doc(db,'results',c+'_'+uid), bw=writeBatch(db);
+    bw.set(rref, {uid, cid:c}, {merge:true});
+    bw.update(rref, {['passed.'+m]:false, ['marks.'+m]:mk, ['hist.'+m]:arrayUnion(rec)});
+    await bw.commit(); toast('Attempt '+att+' voided. The student can start a fresh attempt.');
+  }catch(e){ toast('Could not void it: '+e.code); }
 };
 
 /* ---------- Undo / reopen a confirmed mark (Zeriah, 13 Dec 2026) ----------
@@ -6901,7 +6968,9 @@ window.printPoE = async uid=>{
           +'<tr><th>Reason</th><td colspan="3" style="white-space:pre-wrap;">'+esc(ch.reason)+'</td></tr>'
           +'<tr><th>Result before</th><td>'+(ch.from.outcome==='C'?'Competent':ch.from.outcome==='NYC'?'Not yet competent':'—')+(ch.from.max?', '+ch.from.total+' / '+ch.from.max:'')+'</td><th>Result after</th><td>'+(ch.to.outcome==='C'?'Competent':'Not yet competent')+', '+ch.to.total+' / '+ch.to.max+'</td></tr>'
           +'<tr><th>Questions changed</th><td colspan="3">'+(ch.qs||[]).map(c=>'Question '+c.n+': '+c.from+' → '+c.to+(c.comment?' ('+esc(c.comment)+')':'')).join('<br>')+'</td></tr></table>'
-        : '<h3>Attempt '+n+(sameSub?' (marked again)':'')+': '+(a.outcome==='C'?'Competent':'Not yet competent')+'</h3>')
+        : '<h3>Attempt '+n+(sameSub?' (marked again)':'')+': '+(a.void?'Voided (not a real attempt)':a.outcome==='C'?'Competent':'Not yet competent')+'</h3>')
+        +(a.void? '<p style="font-size:10pt;"><b>Voided</b> by '+esc(a.void.by)+' on '+fmtDT(a.void.at)+': '+esc(a.void.reason||'')+(a.void.note?' ('+esc(a.void.note)+')':'')+'. No answers were given in this attempt; it does not count and the learner was given a fresh attempt.</p>' : '')
+        +(a.ai && a.ai.rec? '<p style="font-size:10pt;">AI pre-mark suggested '+esc(AI_WORD[a.ai.rec]||a.ai.rec)+(a.ai.max?' ('+a.ai.total+' / '+a.ai.max+')':'')+'; the assessor '+(a.ai.agreed?'agreed':'decided differently')+(a.ai.override? '. Reason: '+esc(a.ai.override.reason)+(a.ai.override.note?' ('+esc(a.ai.override.note)+')':'') : '')+'.</p>' : '')
         +(a.reversed? '<p style="font-size:10pt;"><b>Reversed</b> by '+esc(a.reversed.by)+' on '+fmtDT(a.reversed.at)+': '+esc(a.reversed.reason||'')+'. This decision no longer counts; it is kept for the record.</p>' : '')
         +'<table class="pr"><tr><th>Handed in</th><td>'+fmtDT(a.submittedAt)+'</td><th>Assessed</th><td>'+fmtDT(a.at)+'</td></tr>'
         +'<tr><th>Assessor</th><td>'+esc(a.by)+'</td><th>Registration no.</th><td>'+esc(a.reg||'')+'</td></tr>'
