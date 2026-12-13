@@ -1813,7 +1813,7 @@ async function showVideo(path, title){
     $('vBody').innerHTML='<div style="max-width:1000px;margin:0 auto;">'+videoHTML(u)+'</div>';
   }catch(e){ if(tok===viewTok) $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">'+mediaErr(e)+'</div>'; }
 }
-function closeViewer(){ viewTok++; viewConf=false; if(viewIO){ viewIO.disconnect(); viewIO=null; } const vb=$('vBody'); if(vb) vb.innerHTML=''; $('viewer').hidden=true; document.body.style.overflow=''; }
+function closeViewer(){ $('viewer').style.zIndex=''; viewTok++; viewConf=false; if(viewIO){ viewIO.disconnect(); viewIO=null; } const vb=$('vBody'); if(vb) vb.innerHTML=''; $('viewer').hidden=true; document.body.style.overflow=''; }
 window.closeViewer=closeViewer;
 window.viewDoc = (mid,k)=>{
   const s=srcOf((curMod(mid)||{})[k]); if(!s||s.kind!=='store') return;
@@ -4781,6 +4781,7 @@ window.fbOpenSec = async (cid, mid, sec)=>{
   const ix=await guideIndex(cid, mid);
   if(!ix){ toast('The learner guide for this module could not be opened here. Open it from the module.'); return; }
   const f=guideFind(ix, sec);
+  $('viewer').style.zIndex='330';   // above the feedback form, so it opens on top of it
   showPdf(ix.path, modTitle(mid, cid).split(':')[0]+' · Learner guide · Section '+sec+(f? ': '+f.title : ''), null, false, f? f.p : 1);
   if(!f) toast('Section '+sec+' was not found in the guide, so it opens at the start.');
 };
