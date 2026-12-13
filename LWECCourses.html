@@ -4513,7 +4513,7 @@ function dutyRows(){
   S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
     const x=stuSummary(e, PK), d=x.lastSeen? dDays(x.lastSeen) : 999;
     if(d<7) return;
-    const f=e.facilitator||''; (byF[f]=byF[f]||[]).push({d: d===999? 0 : d, t:(e.name||e.email)+' · '+(x.lastSeen? 'quiet '+d+' days' : 'never started'), uid:e.uid, fac:true});
+    const f=e.facilitator||''; (byF[f]=byF[f]||[]).push({d: d===999? 0 : d, t:(e.name||e.email)+' · '+(x.lastSeen? 'quiet '+d+' days' : 'never started'), uid:e.uid, fac:true, noFac:!f});
   });
   Object.entries(byF).forEach(([f,items])=>add('🧑‍🏫 Facilitator', f||'⚠️ No facilitator set', 'Students quiet 7+ days: check in, phone after two reminders', items, 14));
   // Field mentors
@@ -4558,8 +4558,8 @@ function dutyItemBtns(i, late){
   if(i.go==='marking') b.push('<button class="btn small secondary" onclick="showTab(\'marking\')">✍️ Mark</button>');
   if(i.go==='tosign') b.push('<button class="btn small secondary" onclick="showTab(\'tosign\')">🖊️ Sign</button>');
   if(i.uid) b.push('<button class="btn small ghost" onclick="dutyOpenStu(\''+i.uid+'\')">📊 Open student</button>');
-  if(i.fac && i.uid && late) b.push('<select id="dfac-'+i.uid+'" style="width:auto;display:inline-block;padding:4px;"><option value="">Give a facilitator…</option>'+STAFF_NAMES.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
-    +' <button class="btn small ghost" onclick="dutySetFac(\''+i.uid+'\')">Save</button>');
+  if(i.fac && i.uid) b.push('<select id="dfac'+(late?'L':'')+'-'+i.uid+'" style="width:auto;display:inline-block;padding:4px;"><option value="">'+(i.noFac?'Give a facilitator…':'Change facilitator…')+'</option>'+STAFF_NAMES.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
+    +' <button class="btn small ghost" onclick="dutySetFac(\''+i.uid+'\','+late+')">Save</button>');
   if(i.log) b.push('<button class="btn small ghost" onclick="window.open(\'LWECFieldLogbook.html\',\'_blank\')">🦁 Open Field Logbook</button>');
   return b.join(' ');
 }
@@ -4568,13 +4568,13 @@ function dutyBlock(r, late){
   return '<details class="modset" style="margin:6px 0;"'+(late?' open':'')+'><summary style="cursor:pointer;">'+(late? esc(r.role)+' · ' : '')+'<b>'+esc(r.who)+'</b>: '+esc(r.what)+' <span class="pill '+(r.warn?'wait':'gold')+'">'+r.n+'</span>'
     +(r.oldest? ' <span class="sm">oldest '+r.oldest+' day'+(r.oldest===1?'':'s')+'</span>' : '')+(r.warn?' ⚠️'+why:'')+'</summary>'
     +'<div class="sm" style="margin:6px 0 0 14px;">'+r.items.slice().sort((a,b)=>b.d-a.d).slice(0,60).map(i=>{ const btn=dutyItemBtns(i, late);
-      return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e8e0cd;"><span>'+esc(i.t)+(i.d?' · '+i.d+' d':'')+'</span>'+(btn? '<span>'+btn+'</span>' : '')+'</div>'; }).join('')
+      return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e8e0cd;"><span'+(i.uid?' style="cursor:pointer;text-decoration:underline dotted;" title="Open this student" onclick="dutyOpenStu(\''+i.uid+'\')"':'')+'>'+esc(i.t)+(i.d?' · '+i.d+' d':'')+'</span>'+(btn? '<span>'+btn+'</span>' : '')+'</div>'; }).join('')
     +(r.items.length>60?'<div>…</div>':'')+'</div></details>';
 }
 window.dutyOpenWaiting = ()=>{ DUTY.focus=true; showTab('duties'); };
 window.dutyOpenStu = uid=>{ showTab('monitor'); openStuAll(uid); };
-window.dutySetFac = async uid=>{
-  const v=($('dfac-'+uid)||{}).value; if(!STAFF_NAMES.includes(v)){ toast('Pick the facilitator first.'); return; }
+window.dutySetFac = async (uid, late)=>{
+  const v=($('dfac'+(late?'L':'')+'-'+uid)||{}).value; if(!STAFF_NAMES.includes(v)){ toast('Pick the facilitator first.'); return; }
   const e=S.enrol.find(x=>x.uid===uid); if(e && samePerson(e.name, v)){ toast('A student cannot be their own facilitator.'); return; }
   try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {facilitator:v}); toast('Facilitator set to '+v+'.'); renderDuties(); }
   catch(err){ toast('Could not save: '+err.code); }
