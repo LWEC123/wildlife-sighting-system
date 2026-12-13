@@ -169,6 +169,15 @@ exports.modFeedbackDraft = onCall(FB_OPTS, async req => {
   return modfb.draftOne(fbDeps(), cid, uid, mid, { force: true });
 });
 
+// The learner's questions on the module feedback: the AI drafts the assessor's written answer (nothing stored).
+exports.ackReplyDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const { cid, uid, mid } = req.data || {};
+  if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 170 * 1000 });
+  try { return await modfb.ackReplyDraft(client, db, cid, uid, mid); } catch (e) { throw new HttpsError('internal', e.message); }
+});
+
 // Observed practical: the AI turns the assessor's ticks into a feedback draft (nothing stored; see prac.js).
 const prac = require('./prac');
 exports.practicalFeedbackDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {

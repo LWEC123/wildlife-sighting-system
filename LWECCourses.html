@@ -1249,7 +1249,7 @@ function renderCourse(){
   const html=MIDS.map(mid=>{
     const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval' && st!=='soon';
     return '<div class="mod '+(st==='locked'||st==='eval'||st==='soon'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
-      +'<div class="mh" onclick="toggleMod(\''+mid+'\')"><b>'+esc(modTitle(mid))+'</b>'+STATUS_PILL[st]+'</div>'
+      +'<div class="mh" onclick="toggleMod(\''+mid+'\')"><b>'+esc(modTitle(mid))+'</b>'+(st==='eval'? gatePill(mid) : STATUS_PILL[st])+'</div>'
       +(st==='locked' && prevOf(mid) && stuReview(prevOf(mid))? '<p class="sm" style="margin:0 14px 10px;">Closed again for now: your assessor is checking the result of '+esc(modTitle(prevOf(mid)).split(':')[0])+' again. It opens as soon as that is done. You don\'t need to do anything.</p>' : '')
       +(st==='waiting' && stuReview(mid)? '<p class="sm" style="margin:0 14px 10px;">🔎 Your assessor is checking this result again.</p>' : '')
       +(isOpen? '<div class="mb" id="mb-'+mid+'">'+modBody(mid,st)+'</div>' : '')
@@ -1338,7 +1338,10 @@ window.toggleMod = async mid=>{
   if(READY[CID] && READY[CID]!==true) await READY[CID];
   if(modStatus(mid)==='locked') { toast('Finish the previous module (and pass its test) to open this one.'); return; }
   if(modStatus(mid)==='soon') { toast('This module is not ready yet. It opens as soon as the college adds its material.'); if(openMid===mid){ openMid=null; renderCourse(); } return; }
-  if(modStatus(mid)==='eval') { toast('First tell us what you thought of '+modTitle(prevOf(mid)).split(':')[0]+' (1 minute). Then this module opens.'); openPoeForm('modEval', prevOf(mid)); return; }
+  if(modStatus(mid)==='eval') { const p=evalBlocks(mid), nm=modTitle(p).split(':')[0];
+    if(!openOrder(CID) && !stuMf(p).ev){ toast('First tell us what you thought of '+nm+' (1 minute). Then this module opens.'); openPoeForm('modEval', p); }
+    else { toast('First read your assessor\'s feedback on '+nm+' and answer it (a few minutes). Then this module opens.'); openPoeForm('modAck', p); }
+    return; }
   if(openMid===mid){ openMid=null; pauseAll(); flushVideo(); players={}; renderCourse(); return; }
   pauseAll(); flushVideo(); players={};
   openMid=mid;
@@ -2030,6 +2033,9 @@ function drawTest(mid){
   if(st.phase==='handed'){ box.innerHTML='<p class="note">Your test is handed in. Your assessor will mark it soon.</p>'; return; }
   if(st.phase==='start'){
     const kp=st.only&&st.keep? (st.only==='written'? st.keep.mc : st.keep.wr) : null;
+    // Resit after "not yet competent": the learner confirms they read the feedback first (Zeriah, 13 Dec 2026). Saved on the attempt as fbRead.
+    const pm=(results.marks||{})[mid], needFb=st.nextAtt>1 && pm && pm.outcome==='NYC' && !pm.void;
+    const fbTick= needFb? '<label class="tick" style="margin-top:8px;"><input type="checkbox" id="otFb-'+mid+'" onchange="otGoChk(\''+mid+'\')"> I have read my assessor\'s feedback on attempt '+esc(pm.att||st.nextAtt-1)+' (above), and I went back over what to improve. Not sure about something? Ask your assessor before you start.</label>' : '';
     box.innerHTML='<div class="sub-entry"><b>📝 Online test'+(st.nextAtt>1?' (attempt '+st.nextAtt+': new questions)':'')+'</b>'
       +(st.only? '<p class="note" style="margin-top:6px;">This time you answer <b>only the '+(st.only==='written'?'written':'multiple-choice')+' questions</b>. You keep your '+(st.only==='written'?'multiple-choice':'written')+' mark from last time'+(kp?' ('+kp.s+'/'+kp.max+')':'')+'.</p>' : '')
       +(ot.time? '<div class="ot-limit"><div class="big">⏱ You have '+ot.time+' minutes</div>'
@@ -2037,10 +2043,10 @@ function drawTest(mid){
           +'<li>A big clock stays at the top of your screen. It turns <b style="color:#d9731a">orange</b> at 10 minutes and <b style="color:#b3261e">red</b> at 5 minutes. You get a warning at 10, 5 and 1 minute, and a line under each question shows how many minutes you have per question.</li>'
           +'<li>What you type is kept as you go. When the time runs out, the test saves your current answer and <b>hands itself in</b>.</li>'
           +'<li>You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</li></ul>'
-          +'<label class="tick"><input type="checkbox" id="otOk-'+mid+'" onchange="document.getElementById(\'otGo-'+mid+'\').disabled=!this.checked"> I understand: I have '+ot.time+' minutes, and I cannot go back to a saved answer.</label></div>'
-        : '<p class="note" style="margin-top:6px;">You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</p>')
+          +'<label class="tick"><input type="checkbox" id="otOk-'+mid+'" onchange="otGoChk(\''+mid+'\')"> I understand: I have '+ot.time+' minutes, and I cannot go back to a saved answer.</label>'+fbTick+'</div>'
+        : '<p class="note" style="margin-top:6px;">You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</p>'+fbTick)
       +'<p class="note" style="margin-top:6px;">Make sure you have time and a good connection before you start.</p>'
-      +'<div class="btnrow"><button class="btn" id="otGo-'+mid+'"'+(ot.time?' disabled':'')+' onclick="startTest(\''+mid+'\')">Start the test</button></div></div>';
+      +'<div class="btnrow"><button class="btn" id="otGo-'+mid+'"'+(ot.time||needFb?' disabled':'')+' onclick="startTest(\''+mid+'\')">Start the test</button></div></div>';
     return;
   }
   // doing
@@ -2058,15 +2064,17 @@ function drawTest(mid){
     +'<div class="btnrow"><button class="btn" id="otBtn-'+mid+'" onclick="saveAnswer(\''+mid+'\')">'+(done+1===qs.length?'Save answer and hand in':'Save answer and go to the next question')+'</button></div>'
     +'<p class="sm" style="margin-top:6px;">Once saved, this answer is locked.</p></div>'; });
 }
+window.otGoChk = mid=>{ const a=$('otOk-'+mid), b=$('otFb-'+mid), g=$('otGo-'+mid); if(g) g.disabled=!((!a||a.checked) && (!b||b.checked)); };
 window.startTest = async mid=>{
   const st=OT[CID+'/'+mid], ot=otOf(curMod(mid)); if(!st||st.phase!=='start') return;
   if(ot.time){ const ok=$('otOk-'+mid); if(!ok||!ok.checked){ toast('Tick "I understand" first.'); return; } }
+  const fbk=$('otFb-'+mid); if(fbk && !fbk.checked){ toast('First read your assessor\'s feedback and tick that you have read it.'); return; }
   else if(!confirm('Start the test now?\nYou cannot go back to change an answer once it is saved.')) return;
   try{
     const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+st.ver));
     if(!ps.exists()){ toast('This test is not ready yet. Ask your assessor.'); return; }
     const ak=attKey(CID,me.uid,mid,st.nextAtt), t0=Date.now();
-    await setDoc(doc(db,'attempts',ak), Object.assign({uid:me.uid, cid:CID, mid, att:st.nextAtt, ver:st.ver, nq:onlyPart(ps.data(),st.only).questions.length, startedAt:serverTimestamp()}, st.only?{only:st.only}:{}));
+    await setDoc(doc(db,'attempts',ak), Object.assign({uid:me.uid, cid:CID, mid, att:st.nextAtt, ver:st.ver, nq:onlyPart(ps.data(),st.only).questions.length, startedAt:serverTimestamp()}, st.only?{only:st.only}:{}, fbk?{fbRead:{after:((results.marks||{})[mid]||{}).att||st.nextAtt-1, at:Date.now()}}:{}));
     try{ const a=await getDoc(doc(db,'attempts',ak)), sv=tsMs((a.data()||{}).startedAt); if(sv) localStorage.setItem('lwec_skew_'+ak, String(Math.round(sv-(t0+Date.now())/2))); }catch(e){}
     setCurrent(mid,'test-started');
     await loadTest(mid,true);
@@ -2337,7 +2345,12 @@ async function loadMarkData(c, uid, m, att){
 }
 // How an online-test attempt ended (Zeriah, 13 Dec 2026: record time-outs and leaving mid-test in the PoE and feedback).
 // A student can only hand in once every question is answered, so unanswered questions mean the timer handed it in.
+// Adds the learner's "I read the feedback" tick from before a resit (attempt fbRead) to the record.
 function testEnded(d){
+  const x=testEnded0(d), fr=d && d.attempt && d.attempt.fbRead; if(!x || !fr) return x;
+  return Object.assign({}, x, {text:x.text+' Before starting this resit, the student ticked that they had read the feedback on attempt '+fr.after+' ('+fmtDT(fr.at)+').'});
+}
+function testEnded0(d){
   const st=tsMs(d.attempt.startedAt), sub=tsMs(d.attempt.submittedAt), nq=d.paper.questions.length;
   const ns=d.paper.questions.map(q=>q.n).filter(n=>d.answers[n]!=null), n=ns.length, lim=+d.paper.time||0;
   const lastAt=Math.max(0, ...ns.map(k=>(d.ansAt||{})[k]||0)), lastMin=lastAt&&st? Math.round((lastAt-st)/60000) : null, durMin=st&&sub? Math.round((sub-st)/60000) : null;
@@ -5277,7 +5290,7 @@ function renderToSign(){
     rows.sort((x,y)=>(y.urgent?1:0)-(x.urgent?1:0));
     h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'
       +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div></div>'
-        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\''+(r.sub?',\''+r.sub+'\'':'')+')">'+(r.F==='modFb'?'Read, change and sign':r.F==='lpaA'?'Download, sign on paper, upload the scan':'Fill in and sign')+'</button></div></div>').join('');
+        +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\''+(r.sub?',\''+r.sub+'\'':'')+')">'+(r.F==='modFb'?'Read, change and sign':r.F==='modAck'?'Read and answer in writing':r.F==='lpaA'?'Download, sign on paper, upload the scan':'Fill in and sign')+'</button></div></div>').join('');
   });
   const lat=list.filter(x=>x.later.length);
   if(lat.length) h+='<details class="modset" style="margin-top:14px;"><summary style="cursor:pointer;"><b>Coming later</b> ('+lat.reduce((a,x)=>a+x.later.length,0)+' forms that are not ready to sign yet)</summary>'
@@ -5315,12 +5328,66 @@ function modStarted(mid){
   const c=progress.current; return !!(c && c.mid===mid);
 }
 // The module before this one is competent but not evaluated yet, and this one has not been started.
+// Compulsory feedback session (Zeriah, 13 Dec 2026: "Shouldn't we add a compulsory feedback session that a
+// student has to complete?"): once the assessor has SIGNED the feedback on a competent module, the learner
+// must answer and sign it (modAck: understood? questions? plus the next steps and their date) before a new
+// module opens. Modules already started stay open, and nothing waits for the assessor: unsigned feedback
+// blocks nothing. Ordered courses also keep the module evaluation gate; open-order courses (12-Day PH)
+// get the feedback gate only, from any competent module.
 function evalBlocks(mid){
-  const prev=prevOf(mid);
-  if(!prev || isMentor || PL_CID!==CID || PL.locked) return '';
-  if(!(results.marks||{})[prev] || results.passed[prev]!==true) return '';
-  return (!stuMf(prev).ev && !modStarted(mid))? prev : '';
+  if(isMentor || PL_CID!==CID || PL.locked || modStarted(mid)) return '';
+  const open=openOrder(CID), prev=prevOf(mid);
+  const cands= open? mfDone(results, MIDS).filter(m=>m!==mid) : prev? [prev] : [];
+  for(const p of cands){
+    if(!(results.marks||{})[p] || results.passed[p]!==true) continue;
+    const x=stuMf(p);
+    if(!open && !x.ev) return p;
+    if(x.fb && !x.ack) return p;
+  }
+  return '';
 }
+/* Written questions and answers on the feedback (Zeriah, 13 Dec 2026: "A call won't work because we need it to
+   be recorded on the PoE"). The learner answers each "Keep developing" point (modAck v.pts: Yes / Partly / No)
+   and writes any question in modAck v.note. The assessor answers in writing on the To sign tab: poeA
+   f.modFb.<mid>.ans = {text, by, uid, at}. Both print in the PoE. */
+const ACK_PT=['Understood','Partly','Not yet'];   // 'Understood' (older answers: 'Yes, I understand')
+const ACK_Q=['Please explain this point again.','Where in the guide is this?','Can you give me an example?','How do I practise this?'];
+window.ackPt = (i, j)=>{ const w=$('ap-'+i); if(!w) return; w.dataset.v=ACK_PT[j]; [...w.querySelectorAll('button')].forEach((b,k)=>b.classList.toggle('ghost', k!==j));
+  const c=$('apc-'+i); if(c) c.hidden= j===0; };
+window.ackQ = (i, q)=>{ const n=$('pf-note'); if(!n) return; const pt=fbBullets(((PF.fb||{}).v||{}).develop)[i]||'', short=fbPlain(pt).split(/\s+/).slice(0,8).join(' ')+(fbPlain(pt).split(/\s+/).length>8?'…':'');
+  const line='Point '+(i+1)+' ("'+short+'"): '+q; if(n.value.includes(line)) return; n.value=(n.value.trim()? n.value.trim()+'\n' : '')+line; n.dispatchEvent(new Event('input',{bubbles:true})); toast('Added to your question box.'); };
+// Speak instead of typing (Chrome on Android and computers; other phones: the 🎤 on the keyboard).
+window.micTo = id=>{ const R=window.SpeechRecognition||window.webkitSpeechRecognition, el=$(id); if(!R||!el){ toast('Use the 🎤 on your phone keyboard to speak.'); return; }
+  const r=new R(); r.lang='en-ZA'; r.interimResults=false; toast('🎤 Speak now…');
+  r.onresult=e=>{ const t=[...e.results].map(x=>x[0].transcript).join(' ').trim(); if(t){ el.value=(el.value.trim()? el.value.trim()+' ' : '')+t.charAt(0).toUpperCase()+t.slice(1)+(/[.?!]$/.test(t)?'':'.'); el.dispatchEvent(new Event('input',{bubbles:true})); } };
+  r.onerror=e=>toast('Could not hear you ('+e.error+'). Try again, or type.'); r.start(); };
+function micBtn(id){ return '<button type="button" class="btn small ghost" onclick="micTo(\''+id+'\')">🎤 Speak instead of typing</button>'; }
+function ackAsks(ack){ const v=(ack&&ack.v)||{}; return !!ack && !!ack.sig && (!/^Yes/.test(v.clear||'') || (v.pts||[]).some(x=>x && !/^(Yes|Understood)/.test(x)) || !!String(v.note||'').trim()); }
+function ackPtsHtml(fb, v, ro){
+  const pts=fbBullets(((fb||{}).v||{}).develop); if(!pts.length) return '';
+  v=v||{}; const a=v.pts||[];
+  return '<div class="modset" style="margin-top:8px;"><b>Each point to keep developing</b><p class="sm" style="margin:2px 0 6px;">Do you understand what to do? Tap one answer for each. If you choose Partly or Not yet, tap a question: it goes into the box below, so you hardly need to type.</p>'
+    +pts.map((t,i)=>'<div style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid #e3e8ee;"><span style="flex:1;">'+esc(fbPlain(t))+'</span>'
+      +(ro? '<b style="white-space:nowrap;">'+esc(a[i]||'—')+'</b>' : '<span class="ackb" id="ap-'+i+'" data-v="'+esc(a[i]||'')+'">'+ACK_PT.map((o,j)=>'<button type="button" class="btn small '+(o===a[i]?'':'ghost')+'" onclick="ackPt('+i+','+j+')">'+(j===0?'👍 Understood':j===1?'🤔 Partly':'❓ Not yet')+'</button>').join('')+'</span>')+'</div>'
+      +(ro? '' : '<div class="ackch" id="apc-'+i+'"'+(a[i]&&!/^(Yes|Understood)/.test(a[i])?'':' hidden')+' style="margin:0 0 6px;"><span class="sm">Tap a question (no typing needed):</span> '+ACK_Q.map(q=>'<button type="button" class="btn small secondary" onclick="ackQ('+i+',\''+q.replace(/'/g,"\\'")+'\')">'+esc(q)+'</button>').join(' ')+'</div>')).join('')+'</div>';
+}
+function ackAnsHtml(fb, staff){ const a=(fb||{}).ans; if(!a || !a.text) return '';
+  return '<div class="callout" style="margin-top:8px;"><b>'+(staff?'Your written answer to the learner':'Your assessor\'s written answer')+'</b><div style="white-space:pre-wrap;margin-top:4px;">'+esc(a.text)+'</div><div class="sm">'+esc(a.by||'')+' · '+esc(fmtDT(a.at))+'</div></div>'; }
+window.ackAiDraft = async (uid, mid)=>{
+  const el=$('ackAns'); if(!el) return; if(el.value.trim() && !confirm('Replace what is in the box with an AI draft?')) return;
+  toast('🤖 The AI is drafting your answer (under a minute)…');
+  try{ const r=await httpsCallable(fns,'ackReplyDraft',{timeout:180000})({cid:CID, uid, mid}); el.value=(r.data||{}).text||''; el.dispatchEvent(new Event('input',{bubbles:true})); toast('Draft ready: read it, change anything, then save.'); }
+  catch(e){ toast(/not-found|internal.*not found/i.test(e.code+' '+e.message)? 'The AI answer is not switched on yet (the college must deploy ackReplyDraft).' : 'The AI could not draft it: '+(e.message||e.code)); }
+};
+window.ackAnswer = async (uid, mid)=>{
+  const t=($('ackAns')||{}).value||''; if(!t.trim()){ toast('Write your answer first.'); return; }
+  const rb=regBlock(assessor().name||profile.name,'ass'); if(rb){ toast(rb); return; }
+  try{ await setDoc(doc(db,'poeA',poeKey(CID,uid)), {uid, cid:CID, f:{modFb:{[mid]:{ans:{text:t.trim(), by:assessor().name||profile.name||'', uid:me.uid, at:Date.now()}}}}}, {merge:true});
+    toast('Answer saved. The learner sees it on the portal, and it goes into the PoE.'); await staffPoeLoad(uid); openPoeForm('modAck', mid, uid); }
+  catch(e){ toast('Could not save: '+(e.code||e.message)); }
+};
+function gatePill(mid){ const p=evalBlocks(mid), x=p? stuMf(p) : {}, nm=p? esc(modTitle(p).split(':')[0]) : '';
+  return !p? STATUS_PILL.eval : (!openOrder(CID) && !x.ev)? '<span class="pill gold">📝 Evaluate '+nm+' first</span>' : '<span class="pill gold">💬 Answer the feedback on '+nm+' first</span>'; }
 function mfResult(mk){ if(!mk) return ''; return (mk.outcome==='C'?'Competent':'Not yet competent')+(mk.max? ' · '+mk.total+' / '+mk.max+' ('+Math.round(mk.total/mk.max*100)+'%)' : '')+(mk.prior?' · work done before the online portal':'')+(mk.at?' · marked '+fmtD(mk.at):''); }
 /* ---------- Module feedback as the learner sees it (Zeriah, 13 Dec 2026: "more reader friendly") ----------
    The assessor still types (or edits the AI draft of) the same boxes. The learner sees:
@@ -5414,7 +5481,7 @@ function fbView(v, mk, ctx){
     +(!ctx.staff && v.by && !allDone? '<p class="sm" style="margin:6px 0 0;">Not sure how to do a step? Ask your assessor before the date: they would rather help than see you stuck.</p>' : '')+'</div>';
   if(secs.length && ctx.cid) h+='<div class="fbre"><b>📖 Re-read in your learner guide</b><div class="btnrow" style="margin-top:4px;">'
     +secs.map(s=>'<button type="button" class="btn small secondary" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+s+'\')">Section '+esc(s)+'<span class="fbst" data-fbsec="'+esc(ctx.cid+'|'+ctx.mid+'|'+s)+'"></span></button>').join('')+'</div></div>';
-  if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(v.how)+'. Not sure about something? Tick "Partly" or "No" when you answer, and your assessor will talk it through with you.</div>';
+  if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(v.how)+'. Not sure about something? Choose "Partly" or "No" when you answer and tap a question: your assessor answers in writing, and both go into your PoE.</div>';
   h+='</div>';
   if(secs.length && ctx.cid) setTimeout(()=>fbFillTitles(ctx.cid, ctx.mid), 0);
   return h;
@@ -5477,7 +5544,8 @@ function mfBox(mid){
   const x=stuMf(mid), lk=!!PL.locked, last=mid===MIDS[MIDS.length-1];
   let h='<div class="sub-entry" style="margin-top:12px;"><b>💬 Feedback and evaluation for this module</b>';
   if(x.fb) h+='<p class="note" style="margin-top:6px;">Written feedback from your assessor:</p>'+fbView(x.fb.v, (results.marks||{})[mid], {cid:CID, mid, uid:me.uid, ticks:fbTicks(PL, mid), ro:lk})+sigHtml(x.fb.sig)
-      +(x.ack? '<p class="sm" style="margin-top:6px;">✔ You answered and signed this feedback. <a href="#" onclick="openPoeForm(\'modAck\',\''+mid+'\');return false;">View</a></p>'
+      +ackAnsHtml(x.fb, false)
+      +(x.ack? '<p class="sm" style="margin-top:6px;">✔ You answered and signed this feedback. <a href="#" onclick="openPoeForm(\'modAck\',\''+mid+'\');return false;">View</a>'+(ackAsks((((PL.f||{}).modAck)||{})[mid]) && !(x.fb.ans&&x.fb.ans.text)? ' · ⏳ Your assessor will answer your question in writing here.' : '')+'</p>'
         : lk? '' : '<div class="btnrow"><button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer and sign the feedback</button></div>');
   else h+='<p class="sm" style="margin-top:6px;">⏳ Your assessor is writing your feedback on this module. It will appear here; then you answer and sign it.</p>';
   h+= x.ev? '<p class="sm" style="margin-top:6px;">✔ You evaluated this module. Thank you!</p>'
@@ -5574,6 +5642,9 @@ function mfRows(e){
         : '🤖 AI draft ready from the marked test. Read it, change anything, then sign. The learner sees it only after you sign.';
       rows.push({cid:c, F:'modFb', sub:m, title:'Module feedback: '+modTitle(m,c), why});
     });
+    const L=((TS.L[poeKey(c,e.uid)]||{}).f||{}).modAck||{};
+    Object.keys(L).forEach(m=>{ if(mfSig(A[m]) && ackAsks(L[m]) && !(A[m].ans&&A[m].ans.text))
+      rows.push({cid:c, F:'modAck', sub:m, title:'Question on the module feedback: '+modTitle(m,c), why:'The learner answered your feedback with a question or "Partly"/"No". Answer in writing: it goes into the PoE.'}); });
   });
   return rows;
 }
@@ -5619,7 +5690,10 @@ function prMf(m, A, L, mk){
       +nx.map((t,i)=>'<br>'+(dn.includes(i)?'☑ ':'☐ ')+esc(fbPlain(t))+(dn.includes(i)&&tk.at&&tk.at[i]?' <i>(done '+esc(fmtD(tk.at[i]))+')</i>':'')).join('')+'</td></tr>'; };
   b+= fb && fb.v && fb.sig? '<table class="pr">'+(mk?'<tr><th style="width:38%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')+fd.fields.filter(f=>(f.k!=='sum'||fb.v.sum)&&(f.k!=='by'||fb.v.by)).map(f=>'<tr><th style="width:38%">'+esc(lbl(f))+'</th><td style="white-space:pre-wrap;">'+esc(val(f))+'</td></tr>').join('')+steps()+'</table>'
       +'<div class="prsig"><i>'+esc(fd.sign)+'</i>'+sigHtml(fb.sig)+'</div>' : '<p class="prnote">Not signed by the assessor yet.</p>';
-  return b+prForm('modAck', ack, 'Learner response to the feedback')+prForm('modEval', ev, 'Learner evaluation of the module');
+  const pts=fbBullets(((fb||{}).v||{}).develop), ap=((ack||{}).v||{}).pts||[];
+  const ptsT= ack && ap.length? '<table class="pr"><tr><th>Point to keep developing</th><th style="width:22%">Learner understands?</th></tr>'+pts.map((t,i)=>'<tr><td>'+esc(fbPlain(t))+'</td><td>'+esc(ap[i]||'—')+'</td></tr>').join('')+'</table>' : '';
+  const ans= fb && fb.ans && fb.ans.text? '<table class="pr"><tr><th style="width:38%">Assessor\'s written answer to the learner</th><td style="white-space:pre-wrap;">'+esc(fb.ans.text)+'<br><i>'+esc(fb.ans.by||'')+' · '+esc(fmtDT(fb.ans.at))+'</i></td></tr></table>' : '';
+  return b+prForm('modAck', ack, 'Learner response to the feedback')+ptsT+ans+prForm('modEval', ev, 'Learner evaluation of the module');
 }
 
 /* ---------- uploads into a PoE task slot ---------- */
@@ -5686,7 +5760,8 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(fd.perMod && F!=='modFb') h+='<p class="note"><b>'+esc(modTitle(sub))+'</b></p>';
   if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub]; const mk=staffUid? ((S.res[CID+'_'+uid]||{}).marks||{})[sub] : (results.marks||{})[sub];
     if(!mfSig(fb)){ $('pfTitle').textContent=fd.title; $('pfBody').innerHTML='<p class="note">Your assessor has not signed the feedback on this module yet.</p>'; $('pfModal').hidden=false; return; }
-    h+='<div class="modset"><b>'+(staffUid?'The assessor\'s feedback':'Your assessor\'s feedback')+'</b>'+fbView(fb.v, mk, {cid:CID, mid:sub, uid, staff:!!staffUid, ticks:fbTicks(Ld, sub), ro:locked})+sigHtml(fb.sig)+'</div>'; }
+    h+='<div class="modset"><b>'+(staffUid?'The assessor\'s feedback':'Your assessor\'s feedback')+'</b>'+fbView(fb.v, mk, {cid:CID, mid:sub, uid, staff:!!staffUid, ticks:fbTicks(Ld, sub), ro:locked})+sigHtml(fb.sig)+'</div>'
+      +ackPtsHtml(fb, rec.v, ro); PF.fb=fb; }
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
@@ -5697,6 +5772,10 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   else if(fd.special==='review'){ h+=reviewSnapHtml(rec.snap||reviewSnap(uid)); h+=fieldsHtml('pf-', fd.fields, rec.v||(sub?{}:{date:new Date().toISOString().slice(0,10)}), ro); }
   if(fd.fields && !fd.special) h+=fieldsHtml('pf-', fd.fields, rec.v || inductDefaults(F, uid), ro);
   if(fd.after) h+=textBlock(fd.after);
+  if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub];
+    if(!ro) h+='<div class="btnrow" style="margin-top:4px;">'+micBtn('pf-note')+'</div>';
+    h+=ackAnsHtml(fb, !!staffUid);
+    if(staffUid && isMentor && rec.sig) h+='<div class="modset" style="margin-top:8px;"><b>✍️ '+(fb&&fb.ans?'Change your written answer':'Answer the learner in writing')+'</b><p class="sm" style="margin:2px 0 6px;">Answer every question and every point marked Partly or No. The learner sees your answer on the portal, and it prints in the PoE with your name and the date.</p><textarea id="ackAns" class="fbta" style="min-height:90px;">'+esc(((fb||{}).ans||{}).text||'')+'</textarea><div class="btnrow"><button type="button" class="btn small secondary" onclick="ackAiDraft(\''+uid+'\',\''+sub+'\')">🤖 Draft the answer with AI</button>'+micBtn('ackAns')+'</div><div class="btnrow"><button class="btn" onclick="ackAnswer(\''+uid+'\',\''+sub+'\')">Save the answer</button></div></div>'; }
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
   $('pfTitle').textContent=fd.title+(fd.perMod? ' · '+modTitle(sub).split(':')[0] : '')+(staffUid? ' · '+(SP.name||'') : '');
@@ -6454,6 +6533,11 @@ window.savePoeForm = async sign=>{
   else if(fd.special==='prep') v=prepSnap(uid);
   else if(fd.special==='log') v=readLog(); else if(fd.special==='rep') v=readRep(); else v=readFields('pf-', fd.fields||[]);
   if(F==='admin' && PF.adm) Object.assign(v, adminExtra(v));
+  if(F==='modAck'){ const n=fbBullets(((PF.fb||{}).v||{}).develop).length; if(n) v.pts=Array.from({length:n},(x,i)=>((($('ap-'+i)||{}).dataset||{}).v||'')); }
+  if(sign && F==='modAck'){
+    if((v.pts||[]).some(x=>!x)){ toast('Tap Understood, Partly or Not yet for each point.'); return; }
+    if((!/^Yes/.test(v.clear||'') || (v.pts||[]).some(x=>!/^(Yes|Understood)/.test(x))) && !String(v.note||'').trim()){ toast('Tap a question under each point you chose Partly or Not yet (or type or speak your question).'); return; }
+  }
   if(sign){
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
     const dm=disCheck(F, v); if(dm){ toast(dm); return; }
