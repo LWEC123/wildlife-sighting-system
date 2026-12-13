@@ -76,6 +76,9 @@ function p(c, o = {}){
   const body = Array.isArray(c) ? c.join('') : run(c, o);
   return '<w:p><w:pPr>' + ppr + '</w:pPr>' + body + '</w:p>';
 }
+// 5.8 "specify": the category without its code and note ("Physical"), then the details.
+export const disName = t => String(t || '').replace(/^\d+\s*/, '').replace(/\s*\(.*$/, '');
+const disSpec = d => [disName(d.disType), d.disTxt].filter(x => String(x || '').trim()).join(': ');
 const fill = v => (v == null || v === '') ? '' : v;   // a blank stays blank for completion in black ink
 function cell(c, o = {}){
   const w = o.w ? '<w:tcW w:w="' + o.w + '" w:type="dxa"/>' : '';
@@ -175,7 +178,7 @@ export function lpaDocXml(d){
     r2('5.5', 'Sex', (d.sex === 'Male' ? TICK : BOX) + ' Male     ' + (d.sex === 'Female' ? TICK : BOX) + ' Female     ' + (d.sex === 'Other' ? TICK : BOX) + ' Other'),
     r2('5.6', 'Race', ['African','Indian','Coloured','White','Other'].map(r => (d.race === r ? TICK : BOX) + ' ' + r).join('   ')),
     r2('5.7', 'Other (specify)', d.race === 'Other' ? fill(d.raceOther) : (d.race ? 'N/A' : '')),
-    r2('5.8', 'Do you have a disability as contemplated by the Employment Equity Act 55 of 1998?\nIf yes, specify and attach proof', yn(d.dis, 'YES', 'NO') + (d.dis === 'YES' ? '\n' + fill(d.disTxt) : d.dis === 'NO' ? '\nN/A' : '\n')),
+    r2('5.8', 'Do you have a disability as contemplated by the Employment Equity Act 55 of 1998?\nIf yes, specify and attach proof', yn(d.dis, 'YES', 'NO') + (d.dis === 'YES' ? '\n' + fill(disSpec(d)) : d.dis === 'NO' ? '\nN/A' : '\n')),
     r2('5.9', 'Last School attended / Year', fill(d.school) + (d.schoolYr ? '     Year: ' + d.schoolYr : '     Year:')),
     r2('5.10', 'Area of last School attended', fill(d.schoolArea)),
     r2('5.11', 'Residential, Home or Birth place Address', lines(d.home)),
