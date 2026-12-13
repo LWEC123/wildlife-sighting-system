@@ -152,6 +152,8 @@ textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-he
 .wil{display:block; margin:6px 0 2px; font-weight:600;}
 .attb{background:#e8f1fb; border:1.5px solid #9ec3e8; border-radius:10px; padding:8px 12px; margin:6px 0 8px; font-size:.9rem; line-height:1.5;}
 .attn{display:inline-block; background:#1f5a92; color:#fff; border-radius:6px; padding:1px 10px; font-weight:800; margin-right:4px;}
+.aic{margin-top:6px; padding:5px 8px; background:#eef3fb; border-left:3px solid #9ec3e8; border-radius:6px; color:var(--ink); white-space:normal;}
+.aisum{background:#eef3fb; border:1.5px solid #9ec3e8; border-radius:10px; padding:8px 12px; margin-top:8px; font-size:.88rem; line-height:1.5;}
 .answer{white-space:pre-wrap; background:var(--sand); border-radius:8px; padding:10px; font-size:.88rem; margin-top:6px;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
@@ -2237,12 +2239,15 @@ async function fillMark(c, uid, m, att){
     const kp=d.only&&d.keep? (d.only==='written'? d.keep.mc : d.keep.wr) : null;
     const attHead='<div class="attb"><span class="attn">Attempt '+att+'</span> '+(att>1? 'New questions (version '+esc(d.ver)+'). ' : '')
       +(d.only? 'Resit of the <b>'+d.only+'</b> part only: just these '+d.paper.questions.length+' questions were asked. The '+(d.only==='written'?'multiple-choice':'written')+' mark is kept from attempt '+(att-1)+(kp?' (<b>'+kp.s+' / '+kp.max+'</b>)':'')+'.' : 'All the answers below are from this attempt.')+'</div>';
+    const pmA=((S.prog[c+'_'+uid]||{}).mods||{})[m]||{}, pA=preFor(c,uid,m,pmA), AIQ={};
+    if(pA.status==='done' && pA.result) (pA.result.questions||[]).forEach(q=>AIQ[q.n]=q);
+    const aiCell=n=>{ const q=AIQ[n]; return q? '<div class="aic">🤖 <b>AI: '+q.mark+' / '+q.max+'</b> · '+esc(q.comment||'')+(AI_CONF[q.confidence||'low']||'')+'</div>' : ''; };
     keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML=attHead+'<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
-      +'<div class="tablewrap"><table class="t"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo</th><th>Mark</th></tr>'
+      +'<div class="tablewrap"><table class="t"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo'+(Object.keys(AIQ).length?' / 🤖 AI':'')+'</th><th>Mark</th></tr>'
       +d.paper.questions.map(q=>{ const a=d.answers[q.n], k=d.keys[q.n]||{}, au=autoScore(q,k,a);
         const shown= a==null? '<i class="sm">not answered</i>' : q.type==='MC'? esc(a)+') '+esc(q.options[LETTERS.indexOf(a)]||'') : '<span style="white-space:pre-wrap">'+esc(a)+'</span>';
         const key= q.type==='MC'? esc(k.answer||'')+') '+esc(q.options[LETTERS.indexOf(k.answer)]||'') : q.type==='TF'? esc(k.answer||'') : '';
-        return '<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;max-width:260px;">'+esc(q.text)+'</td><td>'+shown+(au!=null?(au?' ✔':' ✘'):'')+'</td><td class="sm" style="white-space:pre-wrap;">'+key+(k.memo?(key?'<br>':'')+'Memo: '+esc(k.memo):'')+'</td>'
+        return '<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;max-width:260px;">'+esc(q.text)+'</td><td>'+shown+(au!=null?(au?' ✔':' ✘'):'')+'</td><td class="sm" style="white-space:pre-wrap;">'+key+(k.memo?(key?'<br>':'')+'Memo: '+esc(k.memo):'')+aiCell(q.n)+'</td>'
           +'<td style="white-space:nowrap;"><input id="sc-'+id+'-'+q.n+'" data-w="'+(q.type==='WRITTEN'?1:0)+'" data-tags="'+esc((q.tags||[]).join(','))+'" type="number" min="0" max="'+q.marks+'" step="0.5" value="'+(MV['sc-'+id+'-'+q.n]!=null? MV['sc-'+id+'-'+q.n] : was[q.n]? was[q.n].s : au!=null?au:'')+'" style="width:70px;" oninput="window.MV[this.id]=this.value;sumMark(\''+id+'\')"> / '+q.marks+'</td></tr>'; }).join('')
       +'</table></div>'+oldSheetsNote(c,uid,m,d.attempt.startedAt)+(d.only && d.keep? '<p class="sm">Resit of the <b>'+d.only+'</b> part only. Kept from the attempt before: '+(d.only==='written'? 'multiple choice '+d.keep.mc.s+'/'+d.keep.mc.max : 'written '+d.keep.wr.s+'/'+d.keep.wr.max)+'.</p>' : '')
       +(d.warn? '<div class="callout">⚠️ '+esc(d.warn)+'</div>' : '')
@@ -2266,11 +2271,13 @@ window.sumMark = id=>{
   // Written questions stay empty until the assessor marks them (or uses the AI marks), so the total above is
   // only "so far". Say so, and show what it comes to with the AI's written marks (Zeriah, 13 Dec 2026:
   // "the score is lower on the assessor's computer than on the student's portal").
+  const aw=$('aiw-'+id), aq=$('aiq-'+id); if(aw && aq){ const x=testParts(id), T=x.mc.s+(+aq.dataset.t||0), M=x.mc.max+(+aq.dataset.m||0);
+    aw.innerHTML= x.mc.max? 'With the multiple-choice mark ('+x.mc.s+' / '+x.mc.max+') that is <b>'+T+' / '+M+' ('+(M?Math.round(T/M*100):0)+'%)</b> for the whole test.' : ''; }
   const todo=[...document.querySelectorAll('[id^="sc-'+id+'-"]')].filter(i=>i.value===''), nb=$('totn-'+id);
   if(nb){ let ai={}; try{ ai=JSON.parse(($('aiq-'+id)||{dataset:{}}).dataset.ai||'{}'); }catch(e){}
     const n=i=>i.id.slice(('sc-'+id+'-').length), withAi=t+todo.reduce((a,i)=>a+(+ai[n(i)]||0),0), haveAi=todo.some(i=>ai[n(i)]!=null);
     nb.innerHTML= todo.length? '⚠️ <b>'+todo.length+' question'+(todo.length>1?'s are':' is')+' not marked yet</b> ('+todo.reduce((a,i)=>a+(+i.max||0),0)+' marks), so this is the total so far.'
-      +(haveAi? ' With the AI\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "Use the AI marks for the written questions" to fill them in.' : '') : ''; }
+      +(haveAi? ' With the AI\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "1. Put the AI marks in the boxes" to fill them in.' : '') : ''; }
   renderImprove(id);
   const pe=$('parts-'+id); if(pe){ const x=testParts(id); pe.innerHTML=[['Multiple choice',x.mc],['Written',x.wr]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
 };
@@ -3643,6 +3650,16 @@ function aiBox(c,uid,m,pm,id){
   if(p.status==='nothing-to-read') return head+'<p class="sm">The AI found nothing it could read. '+(p.warnings||[]).map(esc).join(' ')+'</p><div class="btnrow">'+again+'</div>';
   if(p.status==='error') return head+'<p class="sm" style="color:var(--danger)">The AI could not pre-mark this: '+esc(p.error||'')+'</p><div class="btnrow">'+again+'</div>';
   const r=p.result||{questions:[]}, sheet=!pm.testAtt;
+  // Online test: no second table. The AI's mark and comment sit under each answer in the table above, and
+  // this box only sums up (Zeriah, 13 Dec 2026: two tables with two totals were confusing).
+  if(!sheet) return '<div class="aisum" id="aiq-'+id+'" data-ai="'+esc(JSON.stringify(Object.fromEntries(r.questions.map(q=>[q.n, +q.mark||0]))))+'" data-t="'+(+r.total||0)+'" data-m="'+(+r.max_total||0)+'">'
+      +'<b>🤖 AI pre-mark</b> <span class="sm">(a suggestion only: you make the decision)</span><br>'
+      +'The AI marked the <b>written</b> questions: <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>. Its mark and comment are under each answer above. <span id="aiw-'+id+'"></span> '+(AI_REC[r.recommendation]||'')
+      +((r.notes||(p.warnings||[]).length)? '<details class="sm" style="margin-top:4px;"><summary>The AI\'s notes</summary>'+(r.notes?'<p>⚠️ '+esc(r.notes)+'</p>':'')+((p.warnings||[]).length?'<p>⚠️ '+p.warnings.map(esc).join('<br>⚠️ ')+'</p>':'')+'</details>' : '')
+      +'<div class="btnrow"><button class="btn small secondary" onclick="useAIMarks(\''+c+'\',\''+uid+'\',\''+m+'\')">1. Put the AI marks in the boxes</button>'
+      +'<button class="btn small secondary" onclick="useAIFeedback(\''+c+'\',\''+uid+'\',\''+m+'\')">2. Copy the AI feedback into the boxes</button>'
+      +(aiCanConfirm(p,pm)? '<button class="btn small" onclick="confirmAI(\''+c+'\',\''+uid+'\',\''+m+'\')">✔ Or do both and confirm the AI result</button>' : '')+again+'</div>'
+      +'<p class="sm">Agree with the AI? Click <b>Confirm the AI result</b>. Otherwise change any mark or feedback, then click <b>Competent</b> or <b>Not yet competent</b> at the bottom.</p></div>';
   return head+'<div class="tablewrap"><table class="t"><tr><th>#</th><th>What the student wrote</th><th>AI comment</th><th>'+(sheet?'Your mark':'AI mark')+'</th></tr>'
     +r.questions.map(q=>'<tr><td>'+q.n+'</td><td class="sm" style="white-space:pre-wrap;max-width:280px;">'+esc(q.student_answer||'')+'</td><td class="sm">'+esc(q.comment||'')+AI_CONF[q.confidence||'low']+'</td>'
       +'<td style="white-space:nowrap;">'+(sheet? '<input id="sc-'+id+'-'+q.n+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.mark+'" style="width:70px;" oninput="sumMark(\''+id+'\')"> / '+q.max : q.mark+' / '+q.max)+'</td></tr>').join('')
