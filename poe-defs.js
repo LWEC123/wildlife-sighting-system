@@ -1387,17 +1387,18 @@ export const FB_FORMS = {
      done. poeL f.modEval.<mid>.
    All three go into the PoE PDF on the module's page (section 3 or 4). */
 POE_FORMS.modFb = {who:'staff', sec:3, perMod:true, title:'Assessor feedback on the module', special:'modFb',
-  intro:'Written feedback to the learner on this module. The boxes were drafted by the AI from the marked test and your own marking comments: read them, change anything, then sign. Put each point on its own line: the learner sees them as short bullets in coloured panels, and SECTION-6 becomes a button that opens section 6 of the learner guide. The learner sees the feedback only after you sign, then answers it and signs.',
+  intro:'Written feedback to the learner on this module. The boxes were drafted by the AI from the marked test and your own marking comments: read them, change anything, then sign. Put each point on its own line: the learner sees them as short bullets in coloured panels, and SECTION-6 becomes a button that opens section 6 of the learner guide. Set the date by which the learner must do the next steps (before the resit or the final assessment): the learner sees it on their front page with a reminder, ticks each step when done, and you see the ticks here and in the PoE. The learner sees the feedback only after you sign, then answers it and signs.',
   fields:[{k:'sum', l:'One-line summary for the learner (optional)', t:'text'},
           {k:'good', l:'What you did well', t:'area', req:true},
           {k:'develop', l:'Areas to keep developing', t:'area'},
-          {k:'next', l:'Next steps', t:'area'},
-          {k:'how', l:'How the feedback is given', t:'sel', o:['Online on the portal (the learner can answer and ask for a meeting or call)','In person','Phone or video call'], req:true}],
+          {k:'next', l:'Next steps (one per line; start each with what to do: Read…, Redo…, Practise…, Ask…)', t:'area'},
+          {k:'by', l:'Complete the next steps by', t:'date'},
+          {k:'how', l:'How the feedback is given', t:'sel', o:['Online on the portal (the learner answers in writing; questions and answers are kept in the PoE)','In person (also recorded in writing here)'], req:true}],
   sign:'Module feedback given by the assessor.'};
 POE_FORMS.modAck = {who:'learner', sec:3, perMod:true, title:'My response to the assessor\'s feedback', needsMod:'modFb',
-  intro:'Read your assessor\'s feedback on this module, then answer and sign.',
-  fields:[{k:'clear', l:'Do you understand the feedback?', t:'sel', o:['Yes, I understand it','Partly: I would like to talk to my assessor about it','No: I would like to talk to my assessor about it'], req:true},
-          {k:'note', l:'Your comments or questions about the feedback (optional)', t:'area'}],
+  intro:'Read your assessor\'s feedback on this module, then answer and sign. This is compulsory: a new module opens only once you have answered. Note the date for your next steps, and tick each step when it is done.',
+  fields:[{k:'clear', l:'Do you understand the feedback?', t:'sel', o:['Yes, I understand it','Partly: I have a question for my assessor (write it below)','No: I have a question for my assessor (write it below)'], req:true},
+          {k:'note', l:'Your comments or questions for your assessor, in writing (they go into your PoE, with your assessor\'s written answer)', t:'area'}],
   sign:'I received this feedback from my assessor and had the chance to discuss it.'};
 POE_FORMS.modEval = {who:'learner', sec:3, perMod:true, title:'Module evaluation',
   intro:'Tell the college what you thought of this module. It takes about a minute. Be honest: your answers help us improve and do not affect your result.',
