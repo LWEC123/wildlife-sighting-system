@@ -5429,6 +5429,8 @@ function fbDaysLeft(by){ if(!/^\d{4}-\d{2}-\d{2}$/.test(by||'')) return null; co
 function fbDueTxt(by){ const d=new Date(by+'T12:00:00'); return isNaN(d)? '' : d.toLocaleDateString('en-ZA',{weekday:'short', day:'numeric', month:'short', year:'numeric'}); }
 // Feedback signed before the date existed gets one automatically, counted from the day it was signed.
 function fbV(fb, cid, mk){ const v=(fb&&fb.v)||{}; if(v.by || !fb || !fb.sig) return v; return Object.assign({}, v, {by:fbAutoBy(cid, mk, ms(fb.sig.at)||Date.now()).by}); }
+// "How the feedback is given": the old choices offered a call; everything is now in writing (Zeriah, 13 Dec 2026).
+function fbHow(t){ const o=(formDef('modFb').fields.find(f=>f.k==='how')||{}).o||[]; t=String(t||''); return o.includes(t)||!t? t : /^Online/i.test(t)? o[0] : (o[1]||t); }
 function fbDuePill(by, allDone){
   const dl=fbDaysLeft(by); if(dl==null) return '';
   if(allDone) return '<span class="fbdue ok">✔ All done</span>';
@@ -5484,7 +5486,7 @@ function fbView(v, mk, ctx){
     +(!ctx.staff && v.by && !allDone? '<p class="sm" style="margin:6px 0 0;">Not sure how to do a step? Ask your assessor before the date: they would rather help than see you stuck.</p>' : '')+'</div>';
   if(secs.length && ctx.cid) h+='<div class="fbre"><b>📖 Re-read in your learner guide</b><div class="btnrow" style="margin-top:4px;">'
     +secs.map(s=>'<button type="button" class="btn small secondary" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+s+'\')">Section '+esc(s)+'<span class="fbst" data-fbsec="'+esc(ctx.cid+'|'+ctx.mid+'|'+s)+'"></span></button>').join('')+'</div></div>';
-  if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(v.how)+'. Not sure about something? Choose "Partly" or "No" when you answer and tap a question: your assessor answers in writing, and both go into your PoE.</div>';
+  if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(fbHow(v.how))+'. Not sure about something? Choose "Partly" or "No" when you answer and tap a question: your assessor answers in writing, and both go into your PoE.</div>';
   h+='</div>';
   if(secs.length && ctx.cid) setTimeout(()=>fbFillTitles(ctx.cid, ctx.mid), 0);
   return h;
@@ -5585,6 +5587,7 @@ async function mfStaffHtml(uid, mid, rec, ro){
   if(!ro){
     const d=await mfDraft(CID, uid, mid);
     if(!v){ v=Object.assign({how:formDef('modFb').fields.find(f=>f.k==='how').o[0]}, (d&&d.result)||{}); }
+    if(v.how && fbHow(v.how)!==v.how) v=Object.assign({}, v, {how:fbHow(v.how)});
     if(!v.by){ const a=fbAutoBy(CID, mk, rec.sig&&ms(rec.sig.at)||null); v=Object.assign({}, v, {by:a.by}); PF_BYWHY='📅 The "Complete the next steps by" date was filled in automatically: '+a.why+' Change it if you like.'; } else PF_BYWHY='';
     h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ The AI is drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No AI draft yet. Write the feedback yourself, or click "Draft with AI".')
       +(rec.v? '<br><span class="sm">These boxes show what you saved earlier.</span>' : '')
