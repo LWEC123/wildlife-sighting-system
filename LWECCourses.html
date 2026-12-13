@@ -138,6 +138,11 @@ table.t tr.click:hover td{background:#fbf8f0;}
 .fbchk label{display:flex; gap:8px; align-items:flex-start; font-weight:400; margin:0; cursor:pointer;}
 .fbchk input{width:auto; margin-top:4px; flex:none;}
 .fbchk li.done span{text-decoration:line-through; opacity:.6;}
+.fbdue{display:inline-block; margin-left:6px; padding:1px 9px; border-radius:999px; background:#fff; border:1px solid #9ec3e8; color:#1f5a92; font-size:.86em; font-weight:700;}
+.fbdue.late{background:#fdecea; border-color:#e3a39b; color:#a5321f;} .fbdue.ok{background:#e7f5ea; border-color:#9fd0aa; color:#25713a;}
+.fbtk{margin-left:6px; color:#25713a; white-space:nowrap;}
+.stepsCard .stp{display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-top:1px solid #e3e8ee;} .stepsCard .stp:first-of-type{border-top:0;}
+.stepsCard .stp .tx{flex:1;} .stepsCard .mhd{margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
 .fbsec{display:inline; border:0; background:#fff; border-radius:999px; padding:1px 8px; font:inherit; font-size:.8rem; font-weight:700; color:#1f5a92; box-shadow:inset 0 0 0 1.2px #9ec3e8; cursor:pointer; white-space:nowrap;}
 .fbsec:hover{background:#dcebfa;}
 .fbre{margin-top:8px; font-size:.88rem;}
@@ -409,6 +414,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <h2 id="progTitle">🎓 FETC: Tourist Guiding (SAQA 71549)</h2>
       <p class="note">These are the unit standards open to you online. Choose one to continue. New unit standards appear here as the college adds them.</p>
     </div>
+    <div id="stepsCard"></div>
     <div id="courseCards"></div>
     <a class="fieldBtn" id="appCard" href="index.htm" aria-label="Open the Wildlife Sighting App">
       <span class="fbLogo"><img src="icons/lweclogo.png" alt=""></span>
@@ -1254,7 +1260,41 @@ function renderCourse(){
   if(!anyPlaying()) { flushVideo(); players={}; keepInputs('modList', ()=>{ $('modList').innerHTML=html; });
     if(openMid){ mountPlayer(openMid); if($('af-'+openMid) && !AF[CID+'/'+openMid]) loadForm(openMid); if($('ot-'+openMid)){ if(OT[CID+'/'+openMid]) drawTest(openMid); else loadTest(openMid); } } }
 }
+// Learner front page: the open next steps from every signed module feedback, soonest date first.
+let STEPS=[], STEPS_AT=0;
+async function stepsLoad(){
+  if(!me || isMentor || (STEPS_AT && Date.now()-STEPS_AT<60000)) return; STEPS_AT=Date.now();
+  const out=[];
+  await Promise.all(courseIds().map(async cid=>{
+    let A={}, L={};
+    try{ const [a,l]=await Promise.all([getDoc(doc(db,'poeA',poeKey(cid,me.uid))), getDoc(doc(db,'poeL',poeKey(cid,me.uid)))]); A=a.exists()?a.data():{}; L=l.exists()?l.data():{}; }catch(e){ return; }
+    Object.entries(((A.f||{}).modFb)||{}).forEach(([mid,fb])=>{
+      if(!mfSig(fb) || !fb.v) return; const next=fbBullets(fb.v.next); if(!next.length) return;
+      const tk=fbTicks(L, mid), done=tk? tk.done : fbChkGet({uid:me.uid, cid, mid});
+      const open=next.map((t,i)=>({t,i})).filter(x=>!done.includes(x.i));
+      if(open.length) out.push({cid, mid, by:fb.v.by||'', open, n:next.length});
+    });
+  }));
+  out.sort((a,b)=>(a.by||'9999').localeCompare(b.by||'9999') || a.mid.localeCompare(b.mid));
+  STEPS=out; stepsDraw();
+}
+function stepsDraw(){
+  const box=$('stepsCard'); if(!box) return;
+  if(!STEPS.length){ box.innerHTML=''; return; }
+  const n=STEPS.reduce((t,x)=>t+x.open.length,0), late=STEPS.some(x=>fbDaysLeft(x.by)!=null && fbDaysLeft(x.by)<0);
+  box.innerHTML='<div class="card stepsCard"'+(late?' style="border-color:#e3a39b;"':'')+'><h3 style="margin:0 0 4px;">📋 Your next steps: '+n+' to do</h3>'
+    +'<p class="sm" style="margin:0 0 4px;">Your assessor wrote these in your module feedback. Do each one by the date, then open the module and tick it: your assessor sees your ticks.</p>'
+    +STEPS.map(x=>'<div class="mhd"><b>'+esc(modTitle(x.mid, x.cid).split(':')[0])+'</b><span class="sm">'+esc(cdef(x.cid).title||'')+'</span>'+fbDuePill(x.by, false)
+      +'<button class="btn small" style="margin-left:auto;" onclick="stepsGo(\''+x.cid+'\',\''+x.mid+'\')">Open and tick</button></div>'
+      +x.open.map(o=>'<div class="stp"><span>○</span><span class="tx">'+esc(fbPlain(o.t))+'</span></div>').join('')).join('')+'</div>';
+}
+window.stepsGo = (cid, mid)=>{
+  if(CID!==cid) openCourse(cid);
+  setTimeout(async ()=>{ if(openMid!==mid) await toggleMod(mid);
+    setTimeout(()=>{ const el=$('mod-'+mid); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 900); }, 300);
+};
 function renderLanding(){
+  stepsLoad(); stepsDraw();
   const ids=courseIds(), P=PROGS[progOf(enrol)];
   $('progTitle').textContent='🎓 '+P.short; $('evProg').textContent=P.short;
   $('courseCards').innerHTML=ids.map(cid=>{
@@ -1288,7 +1328,7 @@ window.openCourse = cid=>{
   renderCourse(); window.scrollTo(0,0);
 };
 window.backToList = ()=>{
-  pauseAll(); flushVideo(); players={}; openMid=null; CID=null;
+  pauseAll(); flushVideo(); players={}; openMid=null; CID=null; STEPS_AT=0;
   if(progUnsub){ progUnsub(); progUnsub=null; }
   poeUnsubs.forEach(u=>{try{u();}catch(e){}}); poeUnsubs=[];
   renderCourse(); window.scrollTo(0,0);
@@ -5313,12 +5353,46 @@ function fbAutoSum(v, mk){
   return head+(bits.length? '. '+bits.join(' and ')+'.' : '.');
 }
 function fbChkKey(ctx){ return 'lwecFbChk:'+(ctx.uid||'')+':'+ctx.cid+':'+ctx.mid; }
+/* Next steps with a date (Zeriah, 13 Dec 2026: "How will a student know what and when to complete this?").
+   The assessor sets "Complete the next steps by" (modFb v.by). The learner's ticks are saved in poeL
+   f.modSteps.<mid> = {done:[step index], at:{index: ms}}, so the assessor and the PoE see them (they were
+   kept on the learner's device only). Open steps show on the learner's front page and above the module list. */
+function fbTicks(L, mid){ const s=((((L||{}).f||{}).modSteps)||{})[mid]; return s && Array.isArray(s.done)? s : null; }
+function fbDaysLeft(by){ if(!/^\d{4}-\d{2}-\d{2}$/.test(by||'')) return null; const t=new Date(); t.setHours(0,0,0,0); return Math.round((new Date(by+'T00:00:00')-t)/864e5); }
+function fbDueTxt(by){ const d=new Date(by+'T12:00:00'); return isNaN(d)? '' : d.toLocaleDateString('en-ZA',{weekday:'short', day:'numeric', month:'short', year:'numeric'}); }
+function fbDuePill(by, allDone){
+  const dl=fbDaysLeft(by); if(dl==null) return '';
+  if(allDone) return '<span class="fbdue ok">✔ All done</span>';
+  if(dl<0) return '<span class="fbdue late">⚠️ Was due '+esc(fbDueTxt(by))+' ('+(-dl)+' day'+(dl===-1?'':'s')+' late)</span>';
+  return '<span class="fbdue">📅 Do these by '+esc(fbDueTxt(by))+' ('+(dl===0?'today':dl===1?'tomorrow':dl+' days left')+')</span>';
+}
+// Filled in automatically (Zeriah, 13 Dec 2026: "Could the complete-by date be filled in automatically?"); the
+// assessor can change it. 12-Day PH (a short course in progress): 2 days. Not yet competent: 7 days, before the
+// resit. Otherwise 14 days. Long courses count from the end of a college break and never land inside one.
+function fbAutoBy(cid, mk){
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const add=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+  const brk=d=>{ const k=iso(d); return (COLLEGE_BREAKS||[]).find(b=>k>=b[0] && k<=b[1]); };
+  const nyc=!!(mk && mk.outcome && mk.outcome!=='C');
+  if(cid==='us12day') return {by:iso(add(new Date(),2)), why:'2 days: the 12-Day course is short, so the steps are done before the next modules and the final assessment.'};
+  const n=nyc? 7 : 14; let start=new Date(), b=brk(start), note='';
+  if(b){ start=add(new Date(b[1]+'T12:00:00'),1); note=' after the '+b[2].replace(/\s*\(.*$/,'').toLowerCase()+' (students back '+fbDueTxt(iso(start))+')'; }
+  let d=add(start,n); const b2=brk(d); if(b2){ d=add(new Date(b2[1]+'T12:00:00'),n); note=' after the college break'; }
+  return {by:iso(d), why:n+' days'+note+(nyc? ': not yet competent, so the steps come before the resit.' : '.')};
+}
 function fbChkGet(ctx){ try{ return JSON.parse(localStorage.getItem(fbChkKey(ctx))||'[]'); }catch(e){ return []; } }
-window.fbTick = (el, key, i)=>{
+window.fbTick = async (el, key, i, cid, mid)=>{
   let a=[]; try{ a=JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){}
   a=a.filter(x=>x!==i); if(el.checked) a.push(i);
   try{ localStorage.setItem(key, JSON.stringify(a)); }catch(e){}
   const li=el.closest('li'); if(li) li.classList.toggle('done', el.checked);
+  if(!cid || !mid || !me || isMentor) return;
+  // Saved to the learner's PoE so the assessor sees it (the whole step list for this module is replaced).
+  const cur=fbTicks(PL_CID===cid? PL : {}, mid) || {done:a.filter(x=>x!==i), at:{}};
+  const done=cur.done.filter(x=>x!==i), at=Object.assign({}, cur.at||{});
+  if(el.checked){ done.push(i); at[i]=Date.now(); } else delete at[i];
+  try{ await setDoc(doc(db,'poeL',poeKey(cid,me.uid)), {uid:me.uid, cid, f:{modSteps:{[mid]:{done, at}}}}, {mergeFields:['uid','cid','f.modSteps.'+mid]}); }
+  catch(e){ toast('Your tick is kept on this phone only for now ('+(e.code||e.message)+').'); }
 };
 // ctx = {cid, mid, uid, staff}. v = the signed (or typed) feedback values, mk = the module mark.
 function fbView(v, mk, ctx){
@@ -5326,14 +5400,18 @@ function fbView(v, mk, ctx){
   const sum=String(v.sum||'').trim()||fbAutoSum(v, mk);
   const good=fbBullets(v.good), dev=fbBullets(v.develop), next=fbBullets(v.next), secs=fbSecs(v.good, v.develop, v.next);
   const ul=a=>'<ul>'+a.map(x=>'<li>'+fbInline(x, ctx)+'</li>').join('')+'</ul>';
-  const done=ctx.staff? [] : fbChkGet(ctx), key=fbChkKey(ctx);
+  const tk=ctx.ticks||null, done=tk? tk.done : ctx.staff? [] : fbChkGet(ctx), key=fbChkKey(ctx);
+  const allDone=next.length>0 && next.every((x,i)=>done.includes(i));
   let h='<div class="fbv">';
   h+='<div class="fbsum">'+(mk&&mk.outcome!=='C'?'⚠️':'🌟')+' '+fbInline(sum, ctx)+'</div>';
   if(mk) h+='<div class="sm fbres">'+esc(mfResult(mk))+'</div>';
   if(good.length) h+='<div class="fbp good"><div class="fbh">✅ What you did well</div>'+ul(good)+'</div>';
   if(dev.length) h+='<div class="fbp dev"><div class="fbh">🔧 Keep developing</div>'+ul(dev)+'</div>';
-  if(next.length) h+='<div class="fbp next"><div class="fbh">➡️ Next steps <span class="sm">'+(ctx.staff?'(the learner can tick these off)':'(tick each one when you have done it)')+'</span></div><ul class="fbchk">'
-    +next.map((x,i)=>'<li'+(done.includes(i)?' class="done"':'')+'><label><input type="checkbox"'+(done.includes(i)?' checked':'')+(ctx.staff?' disabled':' onchange="fbTick(this,\''+key+'\','+i+')"')+'><span>'+fbInline(x, ctx)+'</span></label></li>').join('')+'</ul></div>';
+  if(next.length) h+='<div class="fbp next"><div class="fbh">➡️ Next steps'+fbDuePill(v.by, allDone)+' <span class="sm">'+(ctx.staff?'(the learner ticks each step when it is done; the ticks show here)':'(tick each one when you have done it: your assessor sees your ticks)')+'</span></div><ul class="fbchk">'
+    +next.map((x,i)=>{ const at=tk&&tk.at&&tk.at[i];
+      return '<li'+(done.includes(i)?' class="done"':'')+'><label><input type="checkbox"'+(done.includes(i)?' checked':'')+(ctx.staff||ctx.ro?' disabled':' onchange="fbTick(this,\''+key+'\','+i+',\''+ctx.cid+'\',\''+ctx.mid+'\')"')+'><span>'+fbInline(x, ctx)+'</span>'
+        +(ctx.staff&&done.includes(i)? '<span class="sm fbtk">✔ done'+(at?' '+esc(fmtD(at)):'')+'</span>' : '')+'</label></li>'; }).join('')+'</ul>'
+    +(!ctx.staff && v.by && !allDone? '<p class="sm" style="margin:6px 0 0;">Not sure how to do a step? Ask your assessor before the date: they would rather help than see you stuck.</p>' : '')+'</div>';
   if(secs.length && ctx.cid) h+='<div class="fbre"><b>📖 Re-read in your learner guide</b><div class="btnrow" style="margin-top:4px;">'
     +secs.map(s=>'<button type="button" class="btn small secondary" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+s+'\')">Section '+esc(s)+'<span class="fbst" data-fbsec="'+esc(ctx.cid+'|'+ctx.mid+'|'+s)+'"></span></button>').join('')+'</div></div>';
   if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(v.how)+'. Not sure about something? Tick "Partly" or "No" when you answer, and your assessor will talk it through with you.</div>';
@@ -5387,17 +5465,18 @@ window.fbOpenSec = async (cid, mid, sec)=>{
 // Staff: live preview of what the learner will see, under the boxes on the To sign form.
 function fbPrevDraw(){
   const box=$('fbPrev'); if(!box || !PF) return;
-  const v={}; ['sum','good','develop','next','how'].forEach(k=>{ const el=$('pf-'+k); if(el) v[k]=el.value; });
+  const v={}; ['sum','good','develop','next','by','how'].forEach(k=>{ const el=$('pf-'+k); if(el) v[k]=el.value; });
   const mk=((S.res[PF.cid+'_'+PF.uid]||{}).marks||{})[PF.sub];
-  box.innerHTML=fbView(v, mk, {cid:PF.cid, mid:PF.sub, uid:PF.uid, staff:true});
+  box.innerHTML=fbView(v, mk, {cid:PF.cid, mid:PF.sub, uid:PF.uid, staff:true, ticks:fbTicks(PF.L, PF.sub)});
 }
-document.addEventListener('input', e=>{ if(/^pf-(sum|good|develop|next)$/.test((e.target||{}).id||'') && $('fbPrev')) { clearTimeout(fbPrevDraw.t); fbPrevDraw.t=setTimeout(fbPrevDraw, 250); } });
+document.addEventListener('input', e=>{ if(/^pf-(sum|good|develop|next|by)$/.test((e.target||{}).id||'') && $('fbPrev')) { clearTimeout(fbPrevDraw.t); fbPrevDraw.t=setTimeout(fbPrevDraw, 250); } });
+document.addEventListener('change', e=>{ if(((e.target||{}).id||'')==='pf-by' && $('fbPrev')) fbPrevDraw(); });
 // Student: the box at the bottom of a competent module.
 function mfBox(mid){
   if(PL_CID!==CID) return '';
   const x=stuMf(mid), lk=!!PL.locked, last=mid===MIDS[MIDS.length-1];
   let h='<div class="sub-entry" style="margin-top:12px;"><b>💬 Feedback and evaluation for this module</b>';
-  if(x.fb) h+='<p class="note" style="margin-top:6px;">Written feedback from your assessor:</p>'+fbView(x.fb.v, (results.marks||{})[mid], {cid:CID, mid, uid:me.uid})+sigHtml(x.fb.sig)
+  if(x.fb) h+='<p class="note" style="margin-top:6px;">Written feedback from your assessor:</p>'+fbView(x.fb.v, (results.marks||{})[mid], {cid:CID, mid, uid:me.uid, ticks:fbTicks(PL, mid), ro:lk})+sigHtml(x.fb.sig)
       +(x.ack? '<p class="sm" style="margin-top:6px;">✔ You answered and signed this feedback. <a href="#" onclick="openPoeForm(\'modAck\',\''+mid+'\');return false;">View</a></p>'
         : lk? '' : '<div class="btnrow"><button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer and sign the feedback</button></div>');
   else h+='<p class="sm" style="margin-top:6px;">⏳ Your assessor is writing your feedback on this module. It will appear here; then you answer and sign it.</p>';
@@ -5412,9 +5491,11 @@ function mfCallout(){
   const todo=[];
   mfDone(results, MIDS).forEach(m=>{ const x=stuMf(m);
     if(!x.ev) todo.push('<button class="btn small" onclick="openPoeForm(\'modEval\',\''+m+'\')">📝 Evaluate '+esc(modTitle(m).split(':')[0])+'</button>');
-    if(x.fb && !x.ack) todo.push('<button class="btn small secondary" onclick="openPoeForm(\'modAck\',\''+m+'\')">💬 Answer the feedback on '+esc(modTitle(m).split(':')[0])+'</button>'); });
+    if(x.fb && !x.ack) todo.push('<button class="btn small secondary" onclick="openPoeForm(\'modAck\',\''+m+'\')">💬 Answer the feedback on '+esc(modTitle(m).split(':')[0])+'</button>');
+    if(x.fb && x.fb.v){ const nx=fbBullets(x.fb.v.next), tk=fbTicks(PL, m), dn=tk? tk.done : fbChkGet({uid:me.uid, cid:CID, mid:m}), op=nx.filter((t,i)=>!dn.includes(i)).length, dl=fbDaysLeft(x.fb.v.by);
+      if(op) todo.push('<button class="btn small secondary" onclick="stepsGo(\''+CID+'\',\''+m+'\')">'+(dl!=null&&dl<0?'⚠️':'➡️')+' '+esc(modTitle(m).split(':')[0])+': '+op+' next step'+(op>1?'s':'')+' to do'+(dl==null?'':dl<0?' (late)':' by '+esc(fbDueTxt(x.fb.v.by)))+'</button>'); } });
   if(!todo.length) return '';
-  return '<div class="callout" style="margin-top:10px;"><b>💬 Module feedback and evaluations: '+todo.length+' to do</b><br><span class="sm">For every module you finish, your assessor gives you written feedback and you tell us what you thought of the module. Both go into your Portfolio of Evidence.</span><div class="btnrow">'+todo.join('')+'</div></div>';
+  return '<div class="callout" style="margin-top:10px;"><b>💬 Module feedback, next steps and evaluations: '+todo.length+' to do</b><br><span class="sm">For every module you finish, your assessor gives you written feedback with next steps (tick each one when done), and you tell us what you thought of the module. All of it goes into your Portfolio of Evidence.</span><div class="btnrow">'+todo.join('')+'</div></div>';
 }
 // Staff: the draft for one module (modfb/, staff only).
 async function mfDraft(cid, uid, mid){
@@ -5425,6 +5506,7 @@ const MF_SRC={ai:'🤖 Drafted by the AI from the marked test and your marking c
   prior:'📋 This module was recorded as competent before the online portal, so there was no test for the AI to read. The draft is a short standard text: add your own feedback, then sign.',
   plain:'📋 Filled in from your own marking comments. Check it, then sign.',
   error:'⚠️ The AI could not draft this one, so your marking comments are filled in. You can try the AI again or write it yourself.'};
+let PF_BYWHY='';
 async function mfStaffHtml(uid, mid, rec, ro){
   const mk=((S.res[CID+'_'+uid]||{}).marks||{})[mid];
   let h='<p class="note"><b>'+esc(modTitle(mid))+'</b>'+(mk?' · '+esc(mfResult(mk)):'')+'</p>';
@@ -5432,11 +5514,13 @@ async function mfStaffHtml(uid, mid, rec, ro){
   if(!ro){
     const d=await mfDraft(CID, uid, mid);
     if(!v){ v=Object.assign({how:formDef('modFb').fields.find(f=>f.k==='how').o[0]}, (d&&d.result)||{}); }
+    if(!v.by && !(rec.sig&&rec.sig.at)){ const a=fbAutoBy(CID, mk); v=Object.assign({}, v, {by:a.by}); PF_BYWHY='📅 The "Complete the next steps by" date was filled in automatically: '+a.why+' Change it if you like.'; } else PF_BYWHY='';
     h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ The AI is drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No AI draft yet. Write the feedback yourself, or click "Draft with AI".')
       +(rec.v? '<br><span class="sm">These boxes show what you saved earlier.</span>' : '')
       +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn ghost small" onclick="mfRedraft(\''+CID+'\',\''+uid+'\',\''+mid+'\')">🤖 '+(d?'Draft with AI again':'Draft with AI')+'</button></div></div>';
   }
   return h+fieldsHtml('pf-', formDef('modFb').fields, v||{}, ro)
+    +(!ro && PF_BYWHY? '<p class="sm" style="margin:4px 0 0;">'+esc(PF_BYWHY)+'</p>' : '')
     +'<details class="modset" open style="margin-top:10px;"><summary><b>👁 What the learner will see</b> <span class="sm">(updates as you type; put each point on its own line, and write SECTION-6 to link section 6 of the guide)</span></summary><div id="fbPrev"></div></details>';
 }
 window.mfRedraft = async (cid, uid, mid)=>{
@@ -5528,7 +5612,12 @@ window.mfCsv = ()=>{
 function prMf(m, A, L, mk){
   const fb=(A.modFb||{})[m], ack=(L.modAck||{})[m], ev=(L.modEval||{})[m], fd=formDef('modFb');
   let b='<h3>Assessor feedback on this module</h3>';
-  b+= fb && fb.v && fb.sig? '<table class="pr">'+(mk?'<tr><th style="width:38%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')+fd.fields.filter(f=>f.k!=='sum'||fb.v.sum).map(f=>'<tr><th style="width:38%">'+esc(f.l.replace(' (optional)',''))+'</th><td style="white-space:pre-wrap;">'+esc(fbPlain(fb.v[f.k]||''))+'</td></tr>').join('')+'</table>'
+  const lbl=f=>f.l.replace(' (optional)','').replace(/\s*\(one per line[^)]*\)/,'');
+  const val=f=>f.k==='by'? (fb.v.by? fbDueTxt(fb.v.by) : '') : fbPlain(fb.v[f.k]||'');
+  const steps=()=>{ const nx=fbBullets((fb.v||{}).next); if(!nx.length) return ''; const tk=fbTicks(L, m), dn=tk? tk.done : [];
+    return '<tr><th>Learner\'s progress on the next steps</th><td>'+dn.filter(i=>i<nx.length).length+' of '+nx.length+' ticked as done'+(tk?'':' (none ticked on the portal)')
+      +nx.map((t,i)=>'<br>'+(dn.includes(i)?'☑ ':'☐ ')+esc(fbPlain(t))+(dn.includes(i)&&tk.at&&tk.at[i]?' <i>(done '+esc(fmtD(tk.at[i]))+')</i>':'')).join('')+'</td></tr>'; };
+  b+= fb && fb.v && fb.sig? '<table class="pr">'+(mk?'<tr><th style="width:38%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')+fd.fields.filter(f=>(f.k!=='sum'||fb.v.sum)&&(f.k!=='by'||fb.v.by)).map(f=>'<tr><th style="width:38%">'+esc(lbl(f))+'</th><td style="white-space:pre-wrap;">'+esc(val(f))+'</td></tr>').join('')+steps()+'</table>'
       +'<div class="prsig"><i>'+esc(fd.sign)+'</i>'+sigHtml(fb.sig)+'</div>' : '<p class="prnote">Not signed by the assessor yet.</p>';
   return b+prForm('modAck', ack, 'Learner response to the feedback')+prForm('modEval', ev, 'Learner evaluation of the module');
 }
@@ -5590,14 +5679,14 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(fd.perMod) rec= ((((store.f||{})[F])||{})[sub])||{};
   const locked= !!(Ld.locked) && fd.who==='learner';
   const ro= !mine || locked || (F==='prep' && !prepOpen(pracCtxOf(uid)));
-  PF={F, sub, uid, cid, fd, ro, saved:rec.v||null};
+  PF={F, sub, uid, cid, fd, ro, saved:rec.v||null, L:Ld};
   let h='<p class="note">'+esc(progSub(fd.intro||'', progFor(uid)))+'</p>'+textBlock((fd.text||[]).map(t=>progSub(t, progFor(uid))));
   if(fd.needs){ const need=((formDef(fd.needs).who==='learner'?Ld:Ad).f||{})[fd.needs]; if(need&&need.v) h+='<details class="modset" open><summary>'+esc(formDef(fd.needs).title)+'</summary>'+readOnlyForm(fd.needs, need)+'</details>'; }
   if(F==='revAck'){ const r=((((Ad.f||{}).review||{}).items||{})[sub])||{}; h+='<div class="modset">'+readOnlyForm('review', r)+'</div>'; }
   if(fd.perMod && F!=='modFb') h+='<p class="note"><b>'+esc(modTitle(sub))+'</b></p>';
   if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub]; const mk=staffUid? ((S.res[CID+'_'+uid]||{}).marks||{})[sub] : (results.marks||{})[sub];
     if(!mfSig(fb)){ $('pfTitle').textContent=fd.title; $('pfBody').innerHTML='<p class="note">Your assessor has not signed the feedback on this module yet.</p>'; $('pfModal').hidden=false; return; }
-    h+='<div class="modset"><b>'+(staffUid?'The assessor\'s feedback':'Your assessor\'s feedback')+'</b>'+fbView(fb.v, mk, {cid:CID, mid:sub, uid, staff:!!staffUid})+sigHtml(fb.sig)+'</div>'; }
+    h+='<div class="modset"><b>'+(staffUid?'The assessor\'s feedback':'Your assessor\'s feedback')+'</b>'+fbView(fb.v, mk, {cid:CID, mid:sub, uid, staff:!!staffUid, ticks:fbTicks(Ld, sub), ro:locked})+sigHtml(fb.sig)+'</div>'; }
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
