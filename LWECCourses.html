@@ -176,6 +176,9 @@ ul.fbgood{background:#eef7f0; border-radius:8px; padding:8px 10px 8px 28px; marg
 .scp.ok{background:#dff1e5;} .scp.bad{background:#fbeae7;} .scp.ok .scv{color:var(--ok); font-weight:700;} .scp.bad .scv{color:var(--danger); font-weight:700;}
 .ovr{border:1px dashed #c9b98a; border-radius:8px; padding:8px 10px; margin:8px 0; background:#fffbef; font-size:.88rem;}
 .callout.warn{background:#fdf3dd; border-color:#e5c37a;}
+.otpace{font-size:.82rem; margin:4px 0 2px; padding:4px 8px; border-radius:6px; background:#eef5ee; color:#24492f;}
+.endn{font-size:.86rem; border-radius:8px; padding:8px 10px; margin:6px 0 8px; background:#eef5ee; border:1px solid #cfe3d3;}
+.endn.timeout,.endn.left{background:#fdf3dd; border-color:#e5c37a;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
 .af-part{font-weight:700; margin:14px 0 4px;}
@@ -1990,8 +1993,8 @@ function drawTest(mid){
     box.innerHTML='<div class="sub-entry"><b>📝 Online test'+(st.nextAtt>1?' (attempt '+st.nextAtt+': new questions)':'')+'</b>'
       +(st.only? '<p class="note" style="margin-top:6px;">This time you answer <b>only the '+(st.only==='written'?'written':'multiple-choice')+' questions</b>. You keep your '+(st.only==='written'?'multiple-choice':'written')+' mark from last time'+(kp?' ('+kp.s+'/'+kp.max+')':'')+'.</p>' : '')
       +(ot.time? '<div class="ot-limit"><div class="big">⏱ You have '+ot.time+' minutes</div>'
-          +'<ul><li>The clock starts when you press <b>Start the test</b> and keeps running even if you close the page.</li>'
-          +'<li>A big clock stays at the top of your screen. It turns <b style="color:#d9731a">orange</b> at 10 minutes and <b style="color:#b3261e">red</b> at 5 minutes. You get a warning at 5 minutes and at 1 minute.</li>'
+          +'<ul><li>The clock starts when you press <b>Start the test</b> and <b>keeps running even if you close the page</b> or lose signal. Finish the test in one sitting.</li>'
+          +'<li>A big clock stays at the top of your screen. It turns <b style="color:#d9731a">orange</b> at 10 minutes and <b style="color:#b3261e">red</b> at 5 minutes. You get a warning at 10, 5 and 1 minute, and a line under each question shows how many minutes you have per question.</li>'
           +'<li>What you type is kept as you go. When the time runs out, the test saves your current answer and <b>hands itself in</b>.</li>'
           +'<li>You see one question at a time. Once you save an answer it is locked: you <b>cannot go back</b> to change it.</li></ul>'
           +'<label class="tick"><input type="checkbox" id="otOk-'+mid+'" onchange="document.getElementById(\'otGo-'+mid+'\').disabled=!this.checked"> I understand: I have '+ot.time+' minutes, and I cannot go back to a saved answer.</label></div>'
@@ -2010,6 +2013,7 @@ function drawTest(mid){
   else if(q.type==='TF') inp=['True','False'].map((o,i)=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0;"><input type="radio" name="oq-'+mid+'" id="oq-'+mid+'-'+i+'" value="'+o+'"'+(dv===o?' checked':'')+' onchange="tdSet(\''+dk+'\',this.value)" style="width:auto;"> '+o+'</label>').join('');
   else inp='<textarea id="oq-'+mid+'-w" maxlength="5000" placeholder="Type your answer here." style="min-height:140px;" oninput="tdSet(\''+dk+'\',this.value)">'+esc(dv||'')+'</textarea>';
   keepInputs('ot-'+mid, ()=>{ box.innerHTML='<div class="sub-entry"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>Question '+(done+1)+' of '+qs.length+'</b><span class="sm">'+q.marks+' mark'+(q.marks==1?'':'s')+(left!=null?' · ⏱ <b id="otT-'+mid+'">'+fmtLeft(left)+'</b> left':'')+'</span></div>'
+      +(left!=null? '<div class="otpace" id="otP-'+mid+'">'+otPace(left, qs.length-done)+'</div>' : '')
     +'<div class="answer" style="background:#fff;padding:8px 0;font-size:.95rem;">'+esc(q.text)+'</div>'+inp
     +'<div class="btnrow"><button class="btn" id="otBtn-'+mid+'" onclick="saveAnswer(\''+mid+'\')">'+(done+1===qs.length?'Save answer and hand in':'Save answer and go to the next question')+'</button></div>'
     +'<p class="sm" style="margin-top:6px;">Once saved, this answer is locked.</p></div>'; });
@@ -2106,23 +2110,35 @@ function otClockDraw(){
   bar.children[1].textContent=fmtLeft(m);
   document.body.style.setProperty('--otH', bar.offsetHeight+'px');
 }
-// Warnings at 5 minutes and at 1 minute, each shown once per attempt (also after a reload).
+// Pace line under the question: how many questions are left and about how long each may take (Zeriah, 13 Dec 2026:
+// students ran out of time with the last questions empty).
+function otPace(left, nLeft){
+  if(left==null || nLeft<=0) return '';
+  const per=left/60000/nLeft, tight=per<1.5;
+  return (tight?'⚠️ ':'🧭 ')+'<b>'+nLeft+' question'+(nLeft>1?'s':'')+' left</b> (this one too): about <b>'+(per>=10? Math.round(per) : Math.max(0.5,Math.round(per*2)/2))+' min each</b>.'+(tight?' Keep answers short and move on.':'');
+}
+// Warnings at 10, 5 and 1 minute, each shown once per attempt (also after a reload).
 function otWarnCheck(st, mid, left){
   if(left<=0 || !me) return;
+  const pc=document.getElementById('otP-'+mid); if(pc && st.paper) pc.innerHTML=otPace(left, st.paper.questions.length-Object.keys(st.answers||{}).length);
+  const qLeft=st.paper? st.paper.questions.length-Object.keys(st.answers||{}).length : 0, ql=qLeft>0? ' · '+qLeft+' question'+(qLeft>1?'s':'')+' to go' : '';
   const ak=attKey(CID, me.uid, mid, st.att);
   const seen=k=>{ if(st['w'+k]) return true; try{ return !!localStorage.getItem('lwec_otw_'+ak+'_'+k); }catch(e){ return false; } };
   const mark=k=>{ st['w'+k]=1; try{ localStorage.setItem('lwec_otw_'+ak+'_'+k,'1'); }catch(e){} };
-  if(left<=60000){ if(!seen(1)){ mark(1); mark(5); otShowWarn('1 minute left', mid); } }
-  else if(left<=300000 && !seen(5)){ mark(5); otShowWarn('5 minutes left', mid); }
+  if(left<=60000){ if(!seen(1)){ mark(1); mark(5); mark(10); otShowWarn('1 minute left'+ql, mid); } }
+  else if(left<=300000){ if(!seen(5)){ mark(5); mark(10); otShowWarn('5 minutes left'+ql, mid); } }
+  else if(left<=600000 && !seen(10)){ mark(10); otShowWarn('10 minutes left'+ql, mid); }
 }
 function otShowWarn(head, mid){
   otHideWarn();
   const w=document.createElement('div'); w.id='otWarn';
-  w.innerHTML='<div class="box" role="alertdialog" aria-live="assertive"><div class="big">⏱ '+head+'</div><p><b>Finish your current answer now.</b><br>When the time runs out, the test saves what you have typed and hands itself in.</p><button class="btn" id="otWarnOk">OK, back to my answer</button></div>';
+  w.innerHTML='<div class="box" role="alertdialog" aria-live="assertive"><div class="big">⏱ '+head+'</div><p><b>'+(/^10 /.test(head)? 'Keep answers short and move on to the next question.' : 'Finish your current answer now.')+'</b><br>When the time runs out, the test saves what you have typed and hands itself in.</p><button class="btn" id="otWarnOk">OK, back to my answer</button></div>';
   document.body.appendChild(w);
   $('otWarnOk').onclick=()=>{ otHideWarn(); const t=$('oq-'+mid+'-w'); if(t) t.focus(); };
   try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
 }
+// Closing the page mid-test: the browser asks first, because the clock keeps running.
+window.addEventListener('beforeunload', e=>{ if(Object.values(OT).some(st=>st && st.phase==='doing' && st.paper && st.paper.time)){ e.preventDefault(); e.returnValue=''; } });
 function otHideWarn(){ const w=$('otWarn'); if(w) w.remove(); }
 // The student's result in one box: total, each part against the pass mark, and what to do next.
 // A total of 70% can still be "not yet competent" when one part is below 70% (Zeriah, 13 Dec 2026).
@@ -2265,8 +2281,8 @@ async function loadMarkData(c, uid, m, att){
   const ak=attKey(c,uid,m,att);
   if(!AN[ak]){
     const [a,as]=await Promise.all([getDoc(doc(db,'attempts',ak)), getDocs(query(collection(db,'answers'), where('cid','==',c), where('uid','==',uid), where('mid','==',m), where('att','==',att)))]);
-    const answers={}; as.docs.forEach(d=>answers[d.data().n]=d.data().a);
-    AN[ak]={attempt:a.data()||{}, answers};
+    const answers={}, ansAt={}; as.docs.forEach(d=>{ answers[d.data().n]=d.data().a; ansAt[d.data().n]=tsMs(d.data().at); });
+    AN[ak]={attempt:a.data()||{}, answers, ansAt};
   }
   const ver=AN[ak].attempt.ver||'A', tk=c+'_'+m+'_'+ver;
   if(!TK[tk]){ const [p,k]=await Promise.all([getDoc(doc(db,'tests',tk)), getDoc(doc(db,'testkeys',tk))]); TK[tk]={paper:p.data()||{questions:[]}, keys:(k.data()||{}).keys||{}}; }
@@ -2279,6 +2295,28 @@ async function loadMarkData(c, uid, m, att){
     : only && !keep? 'This is a resit of the '+only+' part only, but the mark kept from the attempt before could not be found. Check the earlier attempt in the student\'s PoE before you confirm.' : '';
   return {ak, ver, ...AN[ak], ...TK[tk], paper:onlyPart(TK[tk].paper,only), only, keep, warn};
 }
+// How an online-test attempt ended (Zeriah, 13 Dec 2026: record time-outs and leaving mid-test in the PoE and feedback).
+// A student can only hand in once every question is answered, so unanswered questions mean the timer handed it in.
+function testEnded(d){
+  const st=tsMs(d.attempt.startedAt), sub=tsMs(d.attempt.submittedAt), nq=d.paper.questions.length;
+  const ns=d.paper.questions.map(q=>q.n).filter(n=>d.answers[n]!=null), n=ns.length, lim=+d.paper.time||0;
+  const lastAt=Math.max(0, ...ns.map(k=>(d.ansAt||{})[k]||0)), lastMin=lastAt&&st? Math.round((lastAt-st)/60000) : null, durMin=st&&sub? Math.round((sub-st)/60000) : null;
+  if(!sub) return null;
+  if(n>=nq) return {kind:'done', n, nq, durMin, lastMin, text:'Handed in by the student after '+durMin+' min, all '+nq+' questions answered.'};
+  if(!n) return {kind:'empty', n, nq, durMin, lastMin, text:'No answers at all: the timer handed it in.'};
+  const away= lim && durMin!=null && durMin>lim+5;
+  if(away) return {kind:'left', n, nq, durMin, lastMin, text:'Left the test: the last answer was saved '+lastMin+' min after starting, then the student did not come back before the time ran out. '+(nq-n)+' of '+nq+' questions were not answered. The test handed itself in on '+fmtDT(d.attempt.submittedAt)+'.'};
+  return {kind:'timeout', n, nq, durMin, lastMin, text:'Time ran out: '+(nq-n)+' of '+nq+' questions were not answered (last answer saved '+lastMin+' min after starting). The timer handed it in.'};
+}
+function endedTip(x){
+  if(!x) return '';
+  const u=x.nq-x.n, q=u+' question'+(u>1?'s':'');
+  if(x.kind==='timeout') return 'You ran out of time with '+q+' not answered. Pace yourself: check the minutes per question under each question, keep answers short and move on.';
+  if(x.kind==='left') return 'You left the test after '+x.lastMin+' minutes and did not come back before the time ran out, so '+q+' were not answered. Finish the test in one sitting: the clock keeps running when you close the page.';
+  return '';
+}
+window.addEndedTip = id=>{ const el=$('ff-'+id), b=$('etip-'+id); if(!el||!b) return; const t=b.dataset.tip; if(!t || el.value.includes(t)) return;
+  el.value=(el.value.trim()? el.value.trim()+'\n' : '')+t; wiGrow(el); fixPrev(id); toast('Added to "what needs correction". Edit it as you like.'); };
 function autoScore(q,key,a){ if(q.type==='WRITTEN') return null; return a && key && a===key.answer ? q.marks : 0; }
 async function fillMark(c, uid, m, att){
   const id=c+'-'+uid+'-'+m, box=$('mk-'+id); if(!box) return;
@@ -2297,11 +2335,14 @@ async function fillMark(c, uid, m, att){
     const aiCell=n=>{ const q=AIQ[n]; return q? '<div class="aic">🤖 <b>AI: '+q.mark+' / '+q.max+'</b> · '+esc(q.comment||'')+(AI_CONF[q.confidence||'low']||'')+'</div>' : ''; };
     // An attempt with no answers at all (e.g. handed in by the timer long after it was started) is not a real attempt (13 Dec 2026).
     const nAns=Object.keys(d.answers||{}).length;
+    const ended=testEnded(d), etip=endedTip(ended); window.ENDED=window.ENDED||{}; window.ENDED[id]=ended;
+    const endNote= ended && ended.kind!=='empty'? '<div class="endn '+ended.kind+'">'+(ended.kind==='done'?'✅':ended.kind==='left'?'🚪':'⏱')+' <b>How the test ended:</b> '+esc(ended.text)
+      +(etip? '<div class="btnrow" style="margin:6px 0 0;"><button type="button" class="btn small ghost" id="etip-'+id+'" data-tip="'+esc(etip)+'" onclick="addEndedTip(\''+id+'\')">＋ Add a line about this to the feedback</button></div>' : '')+'</div>' : '';
     const emptyNote= nAns? '' : '<div class="callout warn"><b>⚠️ No answers in this attempt.</b> Nothing was typed or picked in attempt '+att+' (started '+fmtDT(d.attempt.startedAt)+', handed in '+fmtDT(d.attempt.submittedAt)+').'
       +(att>1? ' The student\'s answers are in attempt '+(att-1)+'.' : '')+' If this was not a real attempt, void it: the student gets a fresh attempt with no penalty, and the PoE records why.'
       +'<div class="row" style="margin-top:6px;"><div><select id="vdr-'+id+'"><option>Opened by the system, the student did not write it</option><option>Started by mistake or twice</option><option>Technical problem during the test</option><option>Other</option></select></div><div><input id="vdn-'+id+'" maxlength="300" placeholder="Short note (optional)"></div></div>'
       +'<div class="btnrow"><button class="btn small" onclick="voidAttempt(\''+c+'\',\''+uid+'\',\''+m+'\','+att+')">🚫 Void: not a real attempt</button></div></div>';
-    keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML=attHead+emptyNote+'<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
+    keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML=attHead+emptyNote+endNote+'<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
       +'<div class="tablewrap"><table class="t"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo'+(Object.keys(AIQ).length?' / 🤖 AI':'')+'</th><th>Mark</th></tr>'
       +d.paper.questions.map(q=>{ const a=d.answers[q.n], k=d.keys[q.n]||{}, au=autoScore(q,k,a);
         const shown= a==null? '<i class="sm">not answered</i>' : q.type==='MC'? esc(a)+') '+esc(q.options[LETTERS.indexOf(a)]||'') : '<span style="white-space:pre-wrap">'+esc(a)+'</span>';
@@ -3976,6 +4017,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     Object.assign(rec,{att:pm.testAtt, ver:d.ver, qa, total, max, startedAt:d.attempt.startedAt||null, submittedAt:d.attempt.submittedAt||rec.submittedAt});
     mx={att:pm.testAtt, ver:d.ver, total:tp.mc.s+tp.wr.s, max:tp.mc.max+tp.wr.max, scores, parts:rec.parts};
     rec.total=mx.total; rec.max=mx.max; if(d.only) rec.only=d.only;
+    const en=testEnded(d); if(en) rec.ended={kind:en.kind, n:en.n, nq:en.nq, durMin:en.durMin, lastMin:en.lastMin, text:en.text};
     if(outcome==='NYC' && tp.redo.length===1){ mx.redo=tp.redo; mx.keep= tp.redo[0]==='written'? {mc:tp.mc} : {wr:tp.wr}; }
   }
   // AI pre-mark: an answer sheet's marks are the assessor's (edited) marks in the AI table.
@@ -6974,6 +7016,10 @@ window.printPoE = async uid=>{
         +(a.reversed? '<p style="font-size:10pt;"><b>Reversed</b> by '+esc(a.reversed.by)+' on '+fmtDT(a.reversed.at)+': '+esc(a.reversed.reason||'')+'. This decision no longer counts; it is kept for the record.</p>' : '')
         +'<table class="pr"><tr><th>Handed in</th><td>'+fmtDT(a.submittedAt)+'</td><th>Assessed</th><td>'+fmtDT(a.at)+'</td></tr>'
         +'<tr><th>Assessor</th><td>'+esc(a.by)+'</td><th>Registration no.</th><td>'+esc(a.reg||'')+'</td></tr>'
+        +(()=>{ if(a.ended) return '<tr><th>How the test ended</th><td colspan="3">'+esc(a.ended.text)+'</td></tr>';
+            if(!a.qa || !a.qa.length || !a.att) return '';   // older marks: work it out from the saved answers
+            const un=a.qa.filter(x=>x.a==null).length, du=a.startedAt&&a.submittedAt? Math.round((ms(a.submittedAt)-ms(a.startedAt))/60000) : null;
+            return '<tr><th>How the test ended</th><td colspan="3">'+(un? 'Handed in by the timer: '+un+' of '+a.qa.length+' questions were not answered' : 'Handed in by the learner, all '+a.qa.length+' questions answered')+(du!=null? ' (started '+fmtDT(a.startedAt)+', handed in '+fmtDT(a.submittedAt)+')' : '')+'.</td></tr>'; })()
         +(a.link?'<tr><th>Answer sheet link</th><td colspan="3">'+esc(a.link)+'</td></tr>':'')
         +(a.paper?'<tr><th>Paper</th><td colspan="3">Answer sheet handed in on paper: file it behind this page.</td></tr>':'')
         +'<tr><th>Feedback: done well</th><td colspan="3" style="white-space:pre-wrap;">'+esc(a.good||'')+'</td></tr>'
