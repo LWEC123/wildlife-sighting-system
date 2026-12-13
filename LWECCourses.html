@@ -5501,13 +5501,13 @@ function fbView(v, mk, ctx){
     +next.map((x,i)=>{ const at=tk&&tk.at&&tk.at[i], d=done.includes(i), ss=fbSecs(x);
       return '<li class="fbstep'+(d?' done':'')+'"><input type="checkbox" aria-label="Step '+(i+1)+' done"'+(d?' checked':'')+(ctx.staff||ctx.ro?' disabled':' onchange="fbTick(this,\''+key+'\','+i+',\''+ctx.cid+'\',\''+ctx.mid+'\')"')+'>'
         +'<div class="fbbody"><span class="fbnum">Step '+(i+1)+(ctx.staff&&d? ' · ✔ done'+(at?' '+esc(fmtD(at)):'') : '')+'</span><div class="fbtx">'+esc(fbPlain(x))+'</div>'
-        +(ctx.cid? ss.map(sc=>'<button type="button" class="fbopen" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+sc+'\')">📖 Open: <span data-fbt="'+esc(ctx.cid+'|'+ctx.mid+'|'+sc)+'">Section '+esc(sc)+' of your guide</span><small>Section '+esc(sc)+'</small></button>').join('') : '')
+        +(ctx.cid? ss.map(sc=>'<button type="button" class="fbopen" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+sc+'\')">📖 Open: <span data-fbt="'+esc(ctx.cid+'|'+ctx.mid+'|'+sc)+'">Section '+esc(sc)+' of your guide</span><small hidden>Section '+esc(sc)+'</small></button>').join('') : '')
         +'</div></li>'; }).join('')+'</ol>'
     +(!ctx.staff && v.by && !allDone? '<p class="sm" style="margin:6px 0 0;">Not sure how to do a step? Ask your assessor in writing when you answer this feedback.</p>' : '')+'</div>';
   const other=secs.filter(x=>!nextSecs.includes(x));
   if(other.length && ctx.cid) h+='<div class="fbre"><b>📖 Also re-read in your learner guide</b>'
-    +other.map(sc=>'<button type="button" class="fbopen" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+sc+'\')">📖 Open: <span data-fbt="'+esc(ctx.cid+'|'+ctx.mid+'|'+sc)+'">Section '+esc(sc)+' of your guide</span><small>Section '+esc(sc)+'</small></button>').join('')+'</div>';
-  if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(fbHow(v.how))+'. Not sure about something? Choose "Partly" or "No" when you answer and tap a question: your assessor answers in writing, and both go into your PoE.</div>';
+    +other.map(sc=>'<button type="button" class="fbopen" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+sc+'\')">📖 Open: <span data-fbt="'+esc(ctx.cid+'|'+ctx.mid+'|'+sc)+'">Section '+esc(sc)+' of your guide</span><small hidden>Section '+esc(sc)+'</small></button>').join('')+'</div>';
+  if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(fbHow(v.how))+'. Not sure about something? Choose "Partly" or "Not yet" when you answer and tap a question: your assessor answers in writing, and both go into your PoE.</div>';
   h+='</div>';
   if(secs.length && ctx.cid) setTimeout(()=>fbFillTitles(ctx.cid, ctx.mid), 0);
   return h;
@@ -5545,7 +5545,7 @@ function guideFind(ix, sec){
 async function fbFillTitles(cid, mid){
   const ix=await guideIndex(cid, mid); if(!ix) return;
   document.querySelectorAll('[data-fbsec^="'+cid+'|'+mid+'|"]').forEach(el=>{ const f=guideFind(ix, el.dataset.fbsec.split('|')[2]); if(f) el.textContent=': '+cut(f.title, 60); });
-  document.querySelectorAll('[data-fbt^="'+cid+'|'+mid+'|"]').forEach(el=>{ const f=guideFind(ix, el.dataset.fbt.split('|')[2]); if(f) el.textContent=cut(f.title, 70); });
+  document.querySelectorAll('[data-fbt^="'+cid+'|'+mid+'|"]').forEach(el=>{ const f=guideFind(ix, el.dataset.fbt.split('|')[2]); if(f){ el.textContent=cut(f.title, 70); const sm=el.parentNode.querySelector('small'); if(sm) sm.hidden=false; } });
 }
 window.fbOpenSec = async (cid, mid, sec)=>{
   toast('Opening your learner guide…');
