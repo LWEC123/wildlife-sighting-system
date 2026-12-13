@@ -155,6 +155,10 @@ textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-he
 .aic{margin-top:6px; padding:5px 8px; background:#eef3fb; border-left:3px solid #9ec3e8; border-radius:6px; color:var(--ink); white-space:normal;}
 .aisum{background:#eef3fb; border:1.5px solid #9ec3e8; border-radius:10px; padding:8px 12px; margin-top:8px; font-size:.88rem; line-height:1.5;}
 .answer{white-space:pre-wrap; background:var(--sand); border-radius:8px; padding:10px; font-size:.88rem; margin-top:6px;}
+.mkwho{display:flex; width:100%; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; text-align:left; background:#fff; border:1px solid #e3ddcc; border-radius:10px; padding:10px 14px; margin-bottom:8px; cursor:pointer; font:inherit; color:inherit;}
+.mkwho:hover{border-color:var(--gold); background:#fffbef;}
+.mkwho .mkn{font-weight:700;} .mkwho .mkn .sm{display:block; font-weight:400;}
+.mksel{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
 .af-part{font-weight:700; margin:14px 0 4px;}
@@ -1081,6 +1085,7 @@ function showTab(t){
   if(t==='course' && isMentor) renderStaffOverview();
   if(t==='free') loadFree(false);
   if(t==='class') renderClass();
+  if(t==='marking' && isMentor){ MARK_SEL=''; renderMarking(); }
 }
 
 /* =========================================================
@@ -3759,15 +3764,43 @@ function reassessDefault(){ const d=new Date(); let n=0; while(n<3){ d.setDate(d
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function longDay(iso){ return iso? new Date(iso+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : ''; }
 let MARK_JUMP='';   // email link #marking-<cid>-<uid>-<mid> scrolls to that test
+// Marking opens as a list of students; clicking a name shows only that student's tests (Zeriah, 13 Dec 2026).
+var MARK_SEL='';
+window.markOpen = uid=>{ if($('tab-marking').hidden) showTab('marking'); MARK_SEL=uid||''; renderMarking(); window.scrollTo({top:($('markList').getBoundingClientRect().top+window.scrollY-80)}); };
+function markWho(items){
+  const by={};
+  items.forEach(it=>{ const u=it.e.uid; (by[u]=by[u]||{e:it.e, list:[]}).list.push(it); });
+  const now=Date.now(), ai=new Set(aiBulkItems(items).map(it=>it.e.uid+'|'+it.c+'|'+it.m));
+  const rows=Object.values(by).map(g=>{ const old=Math.min(...g.list.map(it=>ms(it.pm.submittedAt)||now));
+    return Object.assign(g,{old, days:Math.floor((now-old)/864e5), nAI:g.list.filter(it=>ai.has(it.e.uid+'|'+it.c+'|'+it.m)).length, units:[...new Set(g.list.map(it=>cdef(it.c).code||it.c))]}); })
+    .sort((a,b)=>a.old-b.old);
+  return '<div class="card"><h3 style="margin-top:0;">Students with tests to mark</h3><p class="sm">Click a name to see only that student\'s tests. Longest waiting first.</p>'
+    +'<input id="mkFind" placeholder="🔍 Find a student" oninput="markFind()" style="max-width:280px;margin-bottom:8px;">'
+    +'<div id="mkWho">'+rows.map(g=>{ const n=g.list.length;
+      return '<button class="mkwho" data-n="'+esc((g.e.name||g.e.email||'').toLowerCase())+'" onclick="markOpen(\''+g.e.uid+'\')">'
+        +'<span class="mkn">'+esc(g.e.name||g.e.email)+'<span class="sm">'+esc(g.units.join(' · '))+(g.e.facilitator?' · facilitator '+esc(g.e.facilitator):'')+'</span></span>'
+        +'<span class="mkb"><span class="pill gold">✍️ '+n+' test'+(n>1?'s':'')+' to mark</span>'
+        +(g.nAI?' <span class="pill">🤖 '+g.nAI+' AI-checked</span>':'')
+        +' <span class="pill '+(g.days>=3?'bad':'wait')+'">waiting '+(g.days<1?'since today':g.days+' day'+(g.days>1?'s':''))+'</span></span></button>'; }).join('')+'</div></div>';
+}
+window.markFind = ()=>{ const q=(($('mkFind')||{}).value||'').trim().toLowerCase();
+  document.querySelectorAll('#mkWho .mkwho').forEach(b=>{ b.hidden= !!q && !b.dataset.n.includes(q); }); };
 function renderMarking(){
   if(!isMentor) return;
   const items=[];
   courseIds(true).forEach(c=>S.enrol.forEach(e=>{ if(!allowedFor(e,c)) return; const x=stuSummary(e,c); x.waiting.forEach(m=>items.push({e, c, m, pm:(x.p.mods||{})[m]})); }));
   items.sort((a,b)=>ms(a.pm.submittedAt)-ms(b.pm.submittedAt));
   MARK_ITEMS=items;
+  if(MARK_JUMP){ const it=items.find(({e,c,m})=>c+'-'+e.uid+'-'+m===MARK_JUMP); if(it) MARK_SEL=it.e.uid; }
+  if(MARK_SEL && !items.some(it=>it.e.uid===MARK_SEL)){ if(MARK_SEL!=='?') toast('All tests for that student are marked.'); MARK_SEL=''; }
+  const find=($('mkFind')||{}).value||'';
+  const shown= MARK_SEL? items.filter(it=>it.e.uid===MARK_SEL) : [];
   const nAI=aiBulkItems(items).length;
   $('aiAll').innerHTML= nAI? '<div class="card"><p class="note">🤖 The AI has pre-marked <b>'+nAI+'</b> test'+(nAI>1?'s':'')+' with no problems found. You can accept all of its results as your decision in one click, or check them one by one below. Tests the AI was unsure about stay for you to check.</p><div class="btnrow"><button class="btn" id="aiAllBtn" onclick="confirmAllAI()">✔ Confirm all '+nAI+' AI results</button></div></div>' : '';
-  keepInputs('markList', ()=>{ $('markList').innerHTML = items.length? items.map(({e,c,m,pm})=>{
+  keepInputs('markList', ()=>{ $('markList').innerHTML = !items.length? '<div class="card"><p class="note">Nothing to mark right now. 🎉</p></div>'
+    : !MARK_SEL? markWho(items)
+    : '<div class="card mksel"><button class="btn small ghost" onclick="markOpen(\'\')">← All students</button> <b>'+esc(shown[0].e.name||shown[0].e.email)+'</b> <span class="pill gold">'+shown.length+' test'+(shown.length>1?'s':'')+' to mark</span></div>'
+    + shown.map(({e,c,m,pm})=>{
     const id=c+'-'+e.uid+'-'+m, link=safeUrl(pm.link), own=isOwnWork(e);
     return '<div class="card sub-entry" id="card-'+id+'"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>'+esc(e.name||e.email)+' · '+esc(cdef(c).code)+' · '+esc(modTitle(m,c))+(pm.testAtt?' · '+(baseOf(m)===midsOf(c).slice(-1)[0]?'final assessment':'quiz'):'')+'</b><span class="sm">handed in '+fmtDT(pm.submittedAt)+'</span></div>'
       +(()=>{ const ro=lastReopen(((S.res[c+'_'+e.uid]||{}).hist||{})[m]); return ro? '<div class="callout">↩️ '+(ro.undo?'Undone':'Marking reopened')+' by <b>'+esc(ro.by)+'</b> on '+fmtDT(ro.at)+(ro.undo?'':': '+esc(ro.reason))+'. The earlier decision ('+outWord(ro.from&&ro.from.outcome)+(ro.from&&ro.from.by?', by '+esc(ro.from.by):'')+') stays in the PoE, marked as reversed. Mark it again below.</div>' : ''; })()
@@ -3785,7 +3818,9 @@ function renderMarking(){
       +(own? '<div class="callout">This is <b>your own work</b>. Another assessor must mark it.</div>' : '')
       +(e.facilitator? '<p class="sm">Facilitator: <b>'+esc(e.facilitator)+'</b></p>' : '')
       +'<div class="btnrow"><button class="btn secondary small" onclick="mark(\''+c+'\',\''+e.uid+'\',\''+m+'\',\'C\')">✔ Competent: open next module</button><button class="btn danger small" onclick="mark(\''+c+'\',\''+e.uid+'\',\''+m+'\',\'NYC\')">Not yet competent</button></div></div>';
-  }).join('') : '<div class="card"><p class="note">Nothing to mark right now. 🎉</p></div>'; });
+  }).join('')
+    + (shown.length? '<div class="btnrow"><button class="btn small ghost" onclick="markOpen(\'\')">← Back to all students</button></div>' : ''); });
+  if($('mkFind') && find){ $('mkFind').value=find; markFind(); }
   document.querySelectorAll('#markList [id^="mk-"]').forEach(b=>fillMark(b.dataset.c, b.dataset.u, b.dataset.m, +b.dataset.a));
   document.querySelectorAll('#markList [id^="ai-"] [id^="tot-"]').forEach(t=>sumMark(t.id.slice(4)));
   if(MARK_JUMP && $('card-'+MARK_JUMP)){ $('card-'+MARK_JUMP).scrollIntoView({behavior:'smooth'}); MARK_JUMP=''; }
@@ -4775,7 +4810,7 @@ function dutyRows(){
   const assessors=STAFF.filter(x=>x.areg||/assessor/.test(x.pending||'')).map(x=>x.name).join(', ')||'Assessor';
   const moderators=STAFF.filter(x=>x.mreg||/moderator/.test(x.pending||'')).map(x=>x.name).join(', ')||'Moderator';
   // Assessor: tests to mark, evidence to review, PoE forms to sign
-  add('✍️ Assessor', assessors, 'Tests to mark', (MARK_ITEMS||[]).map(({e,c,m,pm})=>({d:dDays(pm.submittedAt), t:(e.name||e.email)+' · '+cdef(c).code+' '+modTitle(m,c), go:'marking'})), 3);
+  add('✍️ Assessor', assessors, 'Tests to mark', (MARK_ITEMS||[]).map(({e,c,m,pm})=>({d:dDays(pm.submittedAt), t:(e.name||e.email)+' · '+cdef(c).code+' '+modTitle(m,c), go:'marking', uid:e.uid})), 3);
   const ev=[]; S.enrol.filter(e=>e.active!==false).forEach(e=>{ S.evidence.filter(v=>v.uid===e.uid && !(v.review&&v.review.status) && v.kind!=='sheet').forEach(v=>ev.push({d:dDays(v.at), t:(e.name||e.email)+' · '+(v.name||'file'), uid:e.uid})); });
   add('✍️ Assessor', assessors, 'Evidence to accept or return', ev, 3);
   if(TS.ready===3){
@@ -4836,7 +4871,7 @@ const DUTY_WHY={'Tests to mark':'should be marked within 3 days', 'Evidence to a
   'Logbook entries and weekly summaries to sign':'should be signed within 3 days', [DUTY_QUIET]:'a student quiet 14+ days needs a personal reminder from you (email or WhatsApp) or a call'};
 function dutyItemBtns(i, late){
   const b=[];
-  if(i.go==='marking') b.push('<button class="btn small secondary" onclick="showTab(\'marking\')">✍️ Mark</button>');
+  if(i.go==='marking') b.push('<button class="btn small secondary" onclick="'+(i.uid?'markOpen(\''+i.uid+'\')':'showTab(\'marking\')')+'">✍️ Mark</button>');
   if(i.go==='tosign') b.push('<button class="btn small secondary" onclick="showTab(\'tosign\')">🖊️ Sign</button>');
   if(i.rem && i.uid) b.push('<button class="btn small secondary" onclick="remOpen(\''+i.uid+'\','+late+')">✉️ Send reminder</button>');
   if(i.uid) b.push('<button class="btn small ghost" onclick="dutyOpenStu(\''+i.uid+'\')">📊 Open student</button>');
