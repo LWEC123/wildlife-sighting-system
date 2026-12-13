@@ -1465,7 +1465,7 @@ function fixItems(t){
 function fixView(t){
   const x=fixItems(t); if(!x) return '<div class="answer">'+esc(fbPlain(t))+'</div>';
   return '<div class="fixv">'+(x.intro? '<p class="fixi">'+esc(fbPlain(x.intro))+'</p>' : '')
-    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t))+'</span></div>').join('')+'</div>';
+    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t.charAt(0).toUpperCase()+i.t.slice(1)))+'</span></div>').join('')+'</div>';
 }
 window.fixPrev = id=>{ const b=$('fp-'+id), t=(($('ff-'+id)||{}).value||'').trim(); if(b) b.innerHTML= fixItems(t)? '<p class="sm" style="margin:4px 0 2px;">👁 The learner sees it like this:</p>'+fixView(t) : ''; };
 function feedbackBox(mk){
