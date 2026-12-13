@@ -38,6 +38,6 @@ const modfb = require('../modfb');
   d.callClaude = async () => { throw new Error('down'); };
   db.store.delete('modfb/us335815_u1_m02');
   r = await modfb.draftOne(d, 'us335815', 'u1', 'm02');
-  assert.strictEqual(r.status, 'error'); assert.strictEqual(db.store.get('modfb/us335815_u1_m02').result.develop, 'Question 4: Only one threat given.');
+  assert.strictEqual(r.status, 'error'); assert.strictEqual(db.store.get('modfb/us335815_u1_m02').result.develop, '- Question 4: Only one threat given.');
   console.log('modfb tests passed');
 })().catch(e => { console.error(e); process.exit(1); });
