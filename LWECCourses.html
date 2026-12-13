@@ -454,6 +454,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   </div>
   <div id="aiAll"></div>
   <div id="markList"></div>
+  <div id="recentMarks"></div>
   <details class="card" id="memoCard">
     <summary><b>🤖 Memos for AI pre-marking</b> <span class="sm">(answer sheets)</span></summary>
     <p class="note" style="margin-top:8px;">When a student hands in a test, the AI reads their work and the memo, and suggests marks, comments and Competent or Not yet competent. You get an email, then you check it here and confirm. Nothing counts until you click Competent or Not yet competent.</p>
@@ -1155,6 +1156,9 @@ function modStatus(mid){
   if(mk && mk.outcome==='NYC') return 'nyc';
   return 'open';
 }
+// Marking reopened by the assessor (not a quiet 10-minute undo): tell the student plainly (Zeriah, 13 Dec 2026).
+function stuReview(mid){ const hs=((results&&results.hist)||{})[mid]||[], l=hs[hs.length-1]; return l && l.reopen && !l.reopen.undo && results.passed[mid]!==true? l.reopen : null; }
+const REVIEW_NOTE='<div class="callout">🔎 Your assessor is checking the result of this test again. You don\'t need to do anything: the new result will show here as soon as it is done.</div>';
 const STATUS_PILL={
   passed:'<span class="pill ok">✔ Competent</span>', locked:'<span class="pill lock">🔒 Locked</span>',
   waiting:'<span class="pill wait">⏳ Test awaiting marking</span>', nyc:'<span class="pill bad">↻ Not yet competent: try again</span>',
@@ -1185,6 +1189,8 @@ function renderCourse(){
     const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval' && st!=='soon';
     return '<div class="mod '+(st==='locked'||st==='eval'||st==='soon'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
       +'<div class="mh" onclick="toggleMod(\''+mid+'\')"><b>'+esc(modTitle(mid))+'</b>'+STATUS_PILL[st]+'</div>'
+      +(st==='locked' && prevOf(mid) && stuReview(prevOf(mid))? '<p class="sm" style="margin:0 14px 10px;">Closed again for now: your assessor is checking the result of '+esc(modTitle(prevOf(mid)).split(':')[0])+' again. It opens as soon as that is done. You don\'t need to do anything.</p>' : '')
+      +(st==='waiting' && stuReview(mid)? '<p class="sm" style="margin:0 14px 10px;">🔎 Your assessor is checking this result again.</p>' : '')
       +(isOpen? '<div class="mb" id="mb-'+mid+'">'+modBody(mid,st)+'</div>' : '')
       +'</div>';
   }).join('');
@@ -1341,7 +1347,7 @@ function modBody(mid, st){
     h+='<h3>'+(fin? '🎓 Final assessment' : '📝 Module quiz')+'</h3>';
     h+=HELP_BTN;
     if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk)+feedbackBox(mk)+mfBox(mid);
-    else if(st==='waiting') h+='<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon.'+(fin?'':' The next module opens once it is marked competent.')+'</p>';
+    else if(st==='waiting') h+=(stuReview(mid)? REVIEW_NOTE : '')+'<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon.'+(fin?'':' The next module opens once it is marked competent.')+'</p>';
     else {
       if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk)+feedbackBox(mk);
       h+= canHandIn(mid)? '<div id="ot-'+mid+'"></div>' : lockMsg(mid,'start the test');
@@ -1354,7 +1360,7 @@ function modBody(mid, st){
   if(st==='passed'){
     h+='<p class="note">Your assessor marked this module <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+feedbackBox(mk)+mfBox(mid)+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
   } else if(st==='waiting'){
-    h+='<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon. The next module opens once it is marked competent.</p>'+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
+    h+=(stuReview(mid)? REVIEW_NOTE : '')+'<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon. The next module opens once it is marked competent.</p>'+(p.form?'<h3>✍️ Your answers</h3>'+formTable(p.form):'')+sheetBox(mid, st, !!p.form);
   } else {
     if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Please make the corrections below and hand in again.</div>'+feedbackBox(mk);
     const af=AF[CID+'/'+mid];
@@ -2046,7 +2052,7 @@ window.importTagKey = async inp=>{
 /* ---------- outcomes (SO/AC/EEK) grid from marked online tests ---------- */
 function tagStats(r){   // r = results doc; uses the latest marked attempt of every module
   const st={}; const hist=(r&&r.hist)||{};
-  Object.keys(hist).forEach(m=>{ const hs=hist[m]||[]; const last=[...hs].reverse().find(h=>h.qa); if(!last) return;
+  Object.keys(hist).forEach(m=>{ const hs=hist[m]||[]; const last=[...hs].reverse().find(h=>h.qa && !h.reversed); if(!last) return;
     last.qa.forEach(q=>(q.tags||[]).forEach(t=>{ const x=st[t]=st[t]||{s:0,max:0,mods:new Set(),items:[]}; x.s+=+q.s||0; x.max+=+q.max||0; x.mods.add(m); x.items.push({m, n:q.n, type:q.type, q:q.q, a:q.a, s:+q.s||0, max:+q.max||0}); })); });
   return st;
 }
@@ -2771,7 +2777,7 @@ window.showOutcome=(uid,t,edit)=>{
       : (q.s<q.max?'<b style="color:var(--danger)">'+q.s+' / '+q.max+'</b>':q.s+' / '+q.max)+(q.s0!=null&&q.s0!==q.s?'<div class="sm">was '+q.s0+'</div>':''))+'</td></tr>';
   let h='<p><b>'+esc(tagLabel(t))+'</b><br>'+esc(e.name||e.email||'')+': '+x.s+' / '+x.max+' ('+p+'%) '+light(p)+'</p>';
   mods.forEach(m=>{
-    const hs=(r.hist||{})[m]||[], last=[...hs].reverse().find(y=>y.qa); if(!last) return;
+    const hs=(r.hist||{})[m]||[], last=[...hs].reverse().find(y=>y.qa && !y.reversed); if(!last) return;
     const mk=(r.marks||{})[m]||{}, ed=OC.edit===m;
     h+='<h3 style="margin-top:16px;">'+esc(modTitle(m))+'</h3><p class="sm">Latest marked attempt'+(last.at?', '+esc(fmtD(last.at)):'')+(mk.outcome?' · '+(mk.outcome==='C'?'competent':'not yet competent'):'')+'. Questions on this outcome are highlighted.</p>'
       +(last.change?'<p class="sm">✎ Mark changed by '+esc(last.change.by)+' on '+esc(fmtD(last.change.at))+': '+esc(last.change.reason)+'</p>':'')
@@ -2787,7 +2793,7 @@ window.showOutcome=(uid,t,edit)=>{
   $('ocTitle').textContent=(e.name||'Student')+' · '+t; $('ocBody').innerHTML=h; $('ocModal').hidden=false;
 };
 function ocEdited(last){ return last.qa.map(q=>{ const i=$('ocs-'+q.n), c=$('ocn-'+q.n); const v=i&&i.value!==''? Math.min(+q.max||0,Math.max(0,Math.round(+i.value*2)/2)) : +q.s||0; return Object.assign({},q,{s:v, note:c? c.value.trim() : (q.note||'')}); }); }
-function ocLast(m){ const hs=((S.res[CID+'_'+OC.uid]||{}).hist||{})[m]||[]; return [...hs].reverse().find(y=>y.qa); }
+function ocLast(m){ const hs=((S.res[CID+'_'+OC.uid]||{}).hist||{})[m]||[]; return [...hs].reverse().find(y=>y.qa && !y.reversed); }
 window.ocLive=()=>{ const last=ocLast(OC.edit); if(!last) return; const el=$('ocLive'); if(el) el.innerHTML=ocPartsTxt(ocParts(ocEdited(last),last)); };
 window.ocSave=async m=>{
   const uid=OC.uid, last=ocLast(m), r=S.res[CID+'_'+uid]||{}, mk=(r.marks||{})[m]||{}; if(!last) return;
@@ -2831,7 +2837,7 @@ const HARD_MIN=3, HARD_PCT=50;
 function hardQs(rows){
   const g={};
   rows.forEach(r=>{ const hist=(r.r&&r.r.hist)||{};
-    Object.keys(hist).forEach(m=>{ const first=(hist[m]||[]).find(h=>h && h.qa && h.qa.length); if(!first) return;
+    Object.keys(hist).forEach(m=>{ const first=(hist[m]||[]).find(h=>h && h.qa && h.qa.length && !h.reversed); if(!first) return;
       first.qa.forEach(q=>{ if(!(+q.max>0) || q.s==null) return;
         const k=m+'|'+(first.ver||'')+'|'+q.n, x=g[k]=g[k]||{m, ver:first.ver||'', n:+q.n, type:q.type, q:q.q||'', tags:q.tags||[], s:0, max:0, n0:0, low:0};
         x.s+=+q.s||0; x.max+=+q.max; x.n0++; if((+q.s||0)<= +q.max/2) x.low++; if(!x.q && q.q) x.q=q.q; }); }); });
@@ -2889,7 +2895,8 @@ window.openStu = (uid, quiet)=>{
       const test=pm.submittedAt? 'handed in '+fmtDT(pm.submittedAt) : '—';
       const res= passed[m]===true? '<span class="pill ok">Competent</span>' : mk&&mk.outcome==='NYC'&&ms(mk.at)>=ms(pm.submittedAt)? '<span class="pill bad">Not yet competent</span>' : pm.submittedAt? '<span class="pill wait">To mark</span>' : '—';
       const prior= (passed[m]===true || openOrder(CID))? '' : ' <button class="btn small ghost" style="margin-top:4px;" onclick="priorCompetent(\''+uid+'\',\''+m+'\')" title="'+(openOrder(CID)?'For work done before the online portal: marks only this module competent':'For work done before the online portal: marks this module and every earlier module that is not competent yet')+'">Record paper result…</button>';
-      return '<tr><td>'+esc(modTitle(m))+'</td><td class="sm">'+esc(opened)+'</td><td class="sm">'+vid+'</td><td class="sm">'+test+'</td><td>'+res+prior+'</td></tr>';
+      const reo= mk && mk.outcome && canReopen(mk) && !(pm.submittedAt && ms(pm.submittedAt)>(ms(mk.at)||0)+1000)? ' <button class="btn small ghost" style="margin-top:4px;" onclick="goReopen(\''+CID+'\',\''+uid+'\',\''+m+'\')" title="Take this decision back: undo (10 minutes) or reopen with a reason">↩️ Undo / reopen…</button>' : '';
+      return '<tr><td>'+esc(modTitle(m))+'</td><td class="sm">'+esc(opened)+'</td><td class="sm">'+vid+'</td><td class="sm">'+test+'</td><td>'+res+prior+reo+'</td></tr>';
     }).join('')+'</table></div>'
     +'<h3>Recent sessions</h3>';
   const ss=x.sess.slice().sort((a,b)=>ms(b.start)-ms(a.start)).slice(0,25);
@@ -3589,7 +3596,7 @@ window.confirmAllAI = async ()=>{
   if(!confirm('Confirm the AI result for '+list.length+' test'+(list.length>1?'s':'')+' as your own assessor decision?')) return;
   $('aiAllBtn').disabled=true; let ok=0;
   for(const {e,c,m} of list){ if(await confirmAIOne(c,e.uid,m,true)) ok++; }
-  toast('Confirmed '+ok+' of '+list.length+'. Check the rest yourself.');
+  toast('Confirmed '+ok+' of '+list.length+'. Check the rest yourself. Wrong? Undo under Recently marked (10 minutes).');
   if($('aiAllBtn')) $('aiAllBtn').disabled=false;
 };
 window.runPremark = async (c,uid,m)=>{
@@ -3654,6 +3661,7 @@ function renderMarking(){
   keepInputs('markList', ()=>{ $('markList').innerHTML = items.length? items.map(({e,c,m,pm})=>{
     const id=c+'-'+e.uid+'-'+m, link=safeUrl(pm.link), own=isOwnWork(e);
     return '<div class="card sub-entry" id="card-'+id+'"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>'+esc(e.name||e.email)+' · '+esc(cdef(c).code)+' · '+esc(modTitle(m,c))+(pm.testAtt?' · '+(baseOf(m)===midsOf(c).slice(-1)[0]?'final assessment':'quiz'):'')+'</b><span class="sm">handed in '+fmtDT(pm.submittedAt)+'</span></div>'
+      +(()=>{ const ro=lastReopen(((S.res[c+'_'+e.uid]||{}).hist||{})[m]); return ro? '<div class="callout">↩️ '+(ro.undo?'Undone':'Marking reopened')+' by <b>'+esc(ro.by)+'</b> on '+fmtDT(ro.at)+(ro.undo?'':': '+esc(ro.reason))+'. The earlier decision ('+outWord(ro.from&&ro.from.outcome)+(ro.from&&ro.from.by?', by '+esc(ro.from.by):'')+') stays in the PoE, marked as reversed. Mark it again below.</div>' : ''; })()
       +(pm.testAtt? '<div id="mk-'+id+'" data-c="'+c+'" data-u="'+e.uid+'" data-m="'+m+'" data-a="'+pm.testAtt+'"><p class="note">Loading the online test…</p></div>' : '')
       +(()=>{ const sh=S.evidence.filter(v=>v.uid===e.uid && v.kind==='sheet' && v.mid===m && v.cid===c).sort((a,b)=>ms(a.at)-ms(b.at));
           return sh.length? '<p class="note" style="margin-top:8px;"><b>📤 Completed answer sheet'+(sh.length>1?'s':'')+'</b></p>'+sheetList(sh,true) : ''; })()
@@ -3672,7 +3680,7 @@ function renderMarking(){
   document.querySelectorAll('#markList [id^="mk-"]').forEach(b=>fillMark(b.dataset.c, b.dataset.u, b.dataset.m, +b.dataset.a));
   document.querySelectorAll('#markList [id^="ai-"] [id^="tot-"]').forEach(t=>sumMark(t.id.slice(4)));
   if(MARK_JUMP && $('card-'+MARK_JUMP)){ $('card-'+MARK_JUMP).scrollIntoView({behavior:'smooth'}); MARK_JUMP=''; }
-  renderMemos();
+  renderRecent(); renderMemos();
 }
 // Registered assessors: their name and CATHSSETA registration number fill in by themselves on
 // every device. Others type theirs once on the Marking page; it is kept on their staff profile.
@@ -3748,11 +3756,140 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     const subMs=ms(pm.submittedAt)||Date.now();
     const evs=S.evidence.filter(v=>v.uid===uid && v.mid===m && (!v.cid || v.cid===c) && v.kind==='sheet' && !(v.review&&v.review.status) && ms(v.at)<=subMs+60000);
     await Promise.all(evs.map(v=>updateDoc(doc(db,'evidence',v.id), {review:{status:'accepted', comment:'Assessed with the '+modTitle(m,c)+' test: '+(outcome==='C'?'competent':'not yet competent'), by:as.name, reg:as.reg, at:serverTimestamp(), withTest:true}}).catch(e=>console.warn('evidence review',e))));
-    if(!opts.quiet) toast(outcome==='C'?'Marked competent. The next module is open for the student.':'Marked not yet competent.');
-    else if(opts.viaAI && !confirmAllRunning()) toast(outcome==='C'?'AI result confirmed: competent. The next module is open.':'AI result confirmed: not yet competent.');
+    if(!opts.quiet) toast((outcome==='C'?'Marked competent. The next module is open for the student.':'Marked not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
+    else if(opts.viaAI && !confirmAllRunning()) toast((outcome==='C'?'AI result confirmed: competent. The next module is open.':'AI result confirmed: not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
     return true;
   }catch(e){ toast('Could not save the mark: '+e.code); return false; }
 };
+
+/* ---------- Undo / reopen a confirmed mark (Zeriah, 13 Dec 2026) ----------
+   1. Undo: for 10 minutes after confirming, the assessor who marked can take the decision back.
+      The student is not told (nothing has reached them yet).
+   2. After that: "Reopen marking". The assessor picks a reason (or Other + their own words) and
+      the test goes back to "waiting to be marked".
+   3. Nothing is deleted. The reversed decision stays in hist.<mid> with a "reversed" note, a
+      "reopen" record is added after it (who, when, why), and the mark that was taken back is kept
+      in reopened.<mid>.prev. Moderators and verifiers see all of it in the PoE.
+   4. passed.<mid> goes back to false, so the next module closes again (the Firestore rules lock it)
+      and the student sees a short note that the result is being checked again.
+   5. Only the assessor who marked it, or the college admin, can undo or reopen. */
+const UNDO_MS=10*60000;
+const REOPEN_REASONS=['Confirmed by mistake (wrong student or test)','AI marks need correcting','Wrong competence decision','Feedback needs changing','Moderator asked for re-marking','Student appeal','Other'];
+const RO_OPEN=new Set();   // reopen forms the assessor has open
+let RECENT_T=null;
+function lastReopen(hs){ const l=(hs||[])[(hs||[]).length-1]; return l && l.reopen? l.reopen : null; }
+function markMine(mk){ return !!(mk && me && mk.byUid===me.uid); }
+function canReopen(mk){ return !!(isMentor && !staffIsStudent && mk && (markMine(mk) || isCourseAdmin())); }
+function undoLeft(mk){ return Math.max(0, (ms(mk.at)||Date.now())+UNDO_MS-Date.now()); }
+function outWord(o){ return o==='C'?'Competent':o==='NYC'?'Not yet competent':'—'; }
+// The modules that open because this one was passed (closed again when it is reopened).
+function nextAfter(c,e,m){
+  if(openOrder(c)) return [];
+  const x=stuSummary(e,c), i=x.mids.indexOf(m), n=i>=0? x.mids[i+1] : '';
+  return n && (x.r.passed||{})[n]!==true? [n] : [];
+}
+async function doReopen(c,uid,m,o){
+  const e=S.enrol.find(x=>x.uid===uid)||{uid};
+  const ref=doc(db,'results',c+'_'+uid);
+  let r; try{ const s=await getDoc(ref); r=s.exists()? s.data() : {}; }catch(err){ toast('Could not read the result: '+(err.code||err.message)); return false; }
+  const mk=(r.marks||{})[m];
+  if(!mk){ toast('This test has no confirmed mark to take back.'); return false; }
+  if(!canReopen(mk)){ toast('Only the assessor who marked it ('+(mk.by||'?')+') or the college admin can reopen it.'); return false; }
+  if(o.undo && (!markMine(mk) || !undoLeft(mk))){ toast('The 10 minutes for Undo have passed. Use Reopen marking and choose a reason.'); return false; }
+  const pm=((S.prog[c+'_'+uid]||{}).mods||{})[m]||{};
+  if(pm.submittedAt && ms(pm.submittedAt)>(ms(mk.at)||0)+1000){ toast('The student has handed in again since this mark, so it is already waiting to be marked.'); return false; }
+  const as=assessor(), name=as.name||profile.name||me.email, now=Timestamp.now();
+  const was=(r.passed||{})[m]===true, relock= was? nextAfter(c,e,m) : [];
+  const reopen={by:name, reg:as.reg||'', byUid:me.uid, role:staffRole, at:now, undo:!!o.undo, code:o.code||'', reason:o.reason,
+    from:{outcome:mk.outcome||'', by:mk.by||'', reg:mk.reg||'', at:mk.at||null, total:mk.total!=null?mk.total:null, max:mk.max!=null?mk.max:null, viaAI:!!(mk.ai&&mk.ai.oneClick)},
+    relocked:relock};
+  // Mark the decision (and any later changes to it) as reversed; keep every record.
+  const hs=[...((r.hist||{})[m]||[])];
+  let i=hs.length-1; while(i>=0 && (hs[i].change || hs[i].reopen)) i--;
+  for(let k=Math.max(i,0); k<hs.length; k++){ if(hs[k] && !hs[k].reopen && !hs[k].reversed) hs[k]=Object.assign({}, hs[k], {reversed:{by:name, byUid:me.uid, at:now, reason:o.reason, undo:!!o.undo}}); }
+  hs.push({reopen, at:now, by:name, reg:as.reg||'', byUid:me.uid});
+  const up={['passed.'+m]:false, ['marks.'+m]:deleteField(), ['hist.'+m]:hs, ['reopened.'+m]:Object.assign({}, reopen, {prev:mk})};
+  if(optSetsBase(c,m)) up['passed.'+baseOf(m)]=false;
+  try{ await updateDoc(ref, up); }
+  catch(err){ toast('Could not reopen: '+(err.code||err.message)); return false; }
+  // Files handed in with this test were "accepted with the test": they wait again too (old review kept).
+  const evs=S.evidence.filter(v=>v.uid===uid && v.mid===m && (!v.cid || v.cid===c) && v.review && v.review.withTest && v.review.status);
+  await Promise.all(evs.map(v=>updateDoc(doc(db,'evidence',v.id), {review:{status:'', withTest:true, reopened:{by:name, at:now}, before:v.review}}).catch(err=>console.warn('evidence reopen',err))));
+  RO_OPEN.delete(c+'-'+uid+'-'+m);
+  if(!o.quiet) toast(o.undo? 'Undone. The test is back under Tests waiting to be marked.' : 'Marking reopened. The test is back under Tests waiting to be marked.'+(relock.length?' '+modTitle(relock[0],c).split(':')[0]+' is closed again for the student.':''));
+  return true;
+}
+window.undoMark = async (c,uid,m)=>{
+  const e=S.enrol.find(x=>x.uid===uid)||{}, mk=((S.res[c+'_'+uid]||{}).marks||{})[m]; if(!mk) return;
+  if(!undoLeft(mk)){ toast('The 10 minutes for Undo have passed. Use Reopen marking and choose a reason.'); renderRecent(); return; }
+  if(!confirm('Undo your decision ('+outWord(mk.outcome)+') for '+(e.name||e.email||'this student')+', '+modTitle(m,c).split(':')[0]+'?\n\nThe test goes back to Tests waiting to be marked. The student is not told. The PoE keeps a note that it was undone.')) return;
+  await doReopen(c,uid,m,{undo:true, code:'undo', reason:'Undone by the assessor within 10 minutes of confirming'});
+};
+window.undoAllMine = async ()=>{
+  const list=recentRows().filter(x=>markMine(x.mk) && undoLeft(x.mk));
+  if(!list.length){ toast('Nothing to undo: the 10 minutes have passed.'); renderRecent(); return; }
+  if(!confirm('Undo all '+list.length+' decisions you confirmed in the last 10 minutes?\n\nThey go back to Tests waiting to be marked. The students are not told.')) return;
+  let ok=0; for(const x of list){ if(await doReopen(x.c,x.e.uid,x.m,{undo:true, quiet:true, code:'undo', reason:'Undone by the assessor within 10 minutes of confirming'})) ok++; }
+  toast('Undone: '+ok+' of '+list.length+'. They are back under Tests waiting to be marked.');
+};
+window.reopenForm = (id,show)=>{ if(show) RO_OPEN.add(id); else RO_OPEN.delete(id); renderRecent(); if(show && $('rr-'+id)) $('rr-'+id).scrollIntoView({behavior:'smooth', block:'center'}); };
+window.roReason = id=>{ const v=($('ror-'+id)||{}).value||'', l=$('rol-'+id); if(l) l.textContent= v==='Other'? '(required for Other: type your reason)' : '(optional)'; if(v==='Other' && $('rot-'+id)) $('rot-'+id).focus(); };
+window.reopenMark = async (c,uid,m)=>{
+  const id=c+'-'+uid+'-'+m, sel=($('ror-'+id)||{}).value||'', other=(($('rot-'+id)||{}).value||'').trim();
+  if(!sel){ toast('Choose a reason first.'); return; }
+  if(sel==='Other' && other.length<4){ toast('Type the reason in the box under Other.'); $('rot-'+id).focus(); return; }
+  const extra= sel!=='Other'? other : '';
+  const reason= sel==='Other'? other : sel+(extra? ': '+extra : '');
+  const e=S.enrol.find(x=>x.uid===uid)||{}, mk=((S.res[c+'_'+uid]||{}).marks||{})[m]||{};
+  if(!confirm('Reopen marking for '+(e.name||e.email||'this student')+', '+modTitle(m,c).split(':')[0]+'?\n\nReason: '+reason+'\n\nThe test goes back to Tests waiting to be marked. The decision ('+outWord(mk.outcome)+') stays in the PoE, marked as reversed with your name and reason.')) return;
+  const b=$('rob-'+id); if(b) b.disabled=true;
+  const ok=await doReopen(c,uid,m,{code:REOPEN_REASONS.indexOf(sel)>=0? 'r'+REOPEN_REASONS.indexOf(sel) : '', reason});
+  if(!ok && b) b.disabled=false;
+};
+// From a student's module table: open the reopen form on the Marking tab.
+window.goReopen = (c,uid,m)=>{ RO_OPEN.add(c+'-'+uid+'-'+m); showTab('marking'); setTimeout(()=>reopenForm(c+'-'+uid+'-'+m,true),300); };
+function recentRows(){
+  const since=Date.now()-30*86400000, rows=[];
+  courseIds(true).forEach(c=>S.enrol.forEach(e=>{
+    const r=S.res[c+'_'+e.uid]; if(!r) return;
+    const prog=(S.prog[c+'_'+e.uid]||{}).mods||{};
+    Object.entries(r.marks||{}).forEach(([m,mk])=>{
+      if(!mk || !mk.outcome || !canReopen(mk)) return;
+      const id=c+'-'+e.uid+'-'+m, t=ms(mk.at)||Date.now(), pm=prog[m]||{};
+      if(pm.submittedAt && ms(pm.submittedAt)>t+1000) return;   // handed in again: already waiting
+      if(t<since && !RO_OPEN.has(id)) return;
+      rows.push({e,c,m,mk,t,id});
+    });
+  }));
+  return rows.sort((a,b)=>b.t-a.t);
+}
+function renderRecent(){
+  const box=$('recentMarks'); if(!box || !isMentor) return;
+  clearTimeout(RECENT_T);
+  const rows=recentRows(), mineNow=rows.filter(x=>markMine(x.mk) && undoLeft(x.mk));
+  if(!rows.length){ box.innerHTML=''; return; }
+  const wasOpen= box.querySelector('details')? box.querySelector('details').open : false;
+  const open= wasOpen || mineNow.length>0 || RO_OPEN.size>0;
+  const shown=rows.slice(0, Math.max(40, rows.filter(x=>RO_OPEN.has(x.id)).length+40));
+  keepInputs('recentMarks', ()=>{ box.innerHTML='<div class="card"><details'+(open?' open':'')+'><summary style="cursor:pointer;"><b>↩️ Recently marked: undo or reopen</b> <span class="sm">('+rows.length+' in the last 30 days'+(isCourseAdmin()?', all assessors':', yours')+')</span></summary>'
+    +'<p class="note" style="margin-top:8px;">Confirmed something by mistake? For <b>10 minutes</b> you can click <b>Undo</b>: the student is not told. After that, click <b>Reopen marking</b> and choose a reason. The test goes back to <b>Tests waiting to be marked</b>, and if the next module was already open it closes again until you have re-marked. Nothing is deleted: the first decision stays in the PoE as <i>reversed</i>, with who, when and why. Only the assessor who marked a test, or the college admin, can do this.</p>'
+    +(mineNow.length>1? '<div class="btnrow"><button class="btn small secondary" onclick="undoAllMine()">↩️ Undo all '+mineNow.length+' I confirmed in the last 10 minutes</button></div>' : '')
+    +shown.map(({e,c,m,mk,id})=>{
+      const left=markMine(mk)? undoLeft(mk) : 0, f=RO_OPEN.has(id), nx=(S.res[c+'_'+e.uid]||{}).passed&&(S.res[c+'_'+e.uid].passed[m]===true)? nextAfter(c,e,m) : [];
+      return '<div class="sub-entry" id="rr-'+id+'" style="margin-top:8px;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">'
+        +'<span><b>'+esc(e.name||e.email)+'</b> · '+esc(cdef(c).code||c)+' · '+esc(modTitle(m,c))+' <span class="pill '+(mk.outcome==='C'?'ok':'bad')+'">'+outWord(mk.outcome)+'</span>'
+        +'<br><span class="sm">by '+esc(mk.by||'?')+' · '+fmtDT(mk.at)+(mk.ai&&mk.ai.oneClick?' · 🤖 AI result confirmed':'')+(mk.prior?' · paper result':'')+'</span></span>'
+        +'<span class="btnrow" style="margin-top:0;">'+(left? '<button class="btn small" onclick="undoMark(\''+c+'\',\''+e.uid+'\',\''+m+'\')">↩️ Undo ('+Math.ceil(left/60000)+' min left)</button>' : '')
+        +(f? '' : '<button class="btn small ghost" onclick="reopenForm(\''+id+'\',true)">Reopen marking…</button>')+'</span></div>'
+        +(f? '<div style="margin-top:8px;"><label>Why are you reopening it?</label><select id="ror-'+id+'" onchange="roReason(\''+id+'\')"><option value="">Choose a reason…</option>'+REOPEN_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>'
+            +'<label class="sm" style="display:block;margin-top:6px;">More detail <span id="rol-'+id+'">'+((($('ror-'+id)||{}).value==='Other')?'(required for Other: type your reason)':'(optional)')+'</span></label><textarea id="rot-'+id+'" rows="2" maxlength="500" placeholder="e.g. I clicked Confirm all before checking question 6."></textarea>'
+            +'<p class="sm">The test goes back to <b>Tests waiting to be marked</b>.'+(nx.length? ' <b>'+esc(modTitle(nx[0],c).split(':')[0])+'</b> closes again for the student until you have re-marked, and they see a short note that their result is being checked again.' : ' The student sees a short note that their result is being checked again.')+'</p>'
+            +'<div class="btnrow"><button class="btn small danger" id="rob-'+id+'" onclick="reopenMark(\''+c+'\',\''+e.uid+'\',\''+m+'\')">↩️ Reopen marking</button><button class="btn small ghost" onclick="reopenForm(\''+id+'\',false)">Cancel</button></div></div>' : '')
+        +'</div>';
+    }).join('')+(rows.length>shown.length?'<p class="sm">Showing the newest '+shown.length+'.</p>':'')+'</details></div>'; });
+  // keep the "min left" up to date and drop Undo when the 10 minutes are over
+  if(mineNow.length) RECENT_T=setTimeout(renderRecent, 30000);
+}
 
 // Work a long-term student completed before the online portal: mark this module and every
 // earlier module that is not competent yet, so the student continues from the next one.
@@ -5732,7 +5869,7 @@ function pracFocus(ctx){
   const st=tagStats(res);
   Object.entries(st).forEach(([t,x])=>{ if(x.max && x.s/x.max<0.7) add(t, 'tests '+Math.round(x.s/x.max*100)+'%'); });
   Object.entries(((L.self||{}).v)||{}).forEach(([c,o])=>{ if(o && o.a==='I need more practice') add(c, 'your self-assessment'); });
-  const nyc=Object.entries(res.hist||{}).filter(([m,hs])=>(hs||[]).some(h=>h && !h.change && !h.prior && h.outcome==='NYC')).map(([m])=>m).sort();
+  const nyc=Object.entries(res.hist||{}).filter(([m,hs])=>(hs||[]).some(h=>h && !h.change && !h.prior && !h.reversed && h.outcome==='NYC')).map(([m])=>m).sort();
   const tips=[]; Object.entries(res.marks||{}).sort(([a],[b])=>a.localeCompare(b)).forEach(([m,mk])=>((mk&&mk.improve)||[]).forEach(x=>x&&x.tip&&tips.push({m, n:x.n, tip:x.tip})));
   const fbs=Object.entries(A.modFb||{}).filter(([m,f])=>f&&f.sig&&f.v&&(f.v.develop||f.v.next)).sort(([a],[b])=>a.localeCompare(b)).map(([m,f])=>({m, d:f.v.develop||'', n:f.v.next||''}));
   const rows=P.rows.map((r,i)=>({i, codes:r.codes.filter(c=>weak[c])})).filter(x=>x.codes.length);
@@ -6276,17 +6413,26 @@ window.printPoE = async uid=>{
   const last=x.mids[x.mids.length-1];
   const modPage=m=>{
     const hs=hist[m]||[]; if(!hs.length) return '';
-    let b='', n=0;
+    let b='', n=0, lastSub=null, afterReopen=false;
     hs.forEach((a,i)=>{
+      if(a.reopen){ const ro=a.reopen;
+        b+='<h3>'+(ro.undo?'Decision undone':'Marking reopened')+' (attempt '+n+')</h3><table class="pr"><tr><th>By</th><td>'+esc(ro.by)+(ro.role?' ('+esc(ro.role)+')':'')+(ro.reg?', reg. '+esc(ro.reg):'')+'</td><th>Date</th><td>'+fmtDT(ro.at)+'</td></tr>'
+          +'<tr><th>Reason</th><td colspan="3" style="white-space:pre-wrap;">'+esc(ro.reason||'')+'</td></tr>'
+          +'<tr><th>Decision reversed</th><td colspan="3">'+outWord(ro.from&&ro.from.outcome)+((ro.from||{}).max?', '+ro.from.total+' / '+ro.from.max:'')+((ro.from||{}).by?', by '+esc(ro.from.by)+' on '+fmtDT(ro.from.at):'')+((ro.from||{}).viaAI?' (AI result confirmed in one click)':'')+'. The test went back to the assessor to be marked again.'+((ro.relocked||[]).length?' '+esc(modTitle(ro.relocked[0]).split(':')[0])+' was closed again until then.':'')+'</td></tr></table>';
+        afterReopen=true; return; }
       const sg=a.byUid&&sigs[a.byUid];
-      if(!a.change) n++;
+      const sameSub= afterReopen && lastSub!==null && ms(a.submittedAt)===lastSub;
+      if(!a.change && !sameSub) n++;
+      if(!a.change){ lastSub=ms(a.submittedAt); afterReopen=false; }
       const ch=a.change;
       b+=(ch? '<h3>Mark changed (attempt '+n+'): '+(a.outcome==='C'?'Competent':'Not yet competent')+'</h3>'
           +'<table class="pr"><tr><th>Changed by</th><td>'+esc(ch.by)+(ch.role?' ('+esc(ch.role)+')':'')+(ch.reg?', reg. '+esc(ch.reg):'')+'</td><th>Date</th><td>'+fmtDT(ch.at)+'</td></tr>'
           +'<tr><th>Reason</th><td colspan="3" style="white-space:pre-wrap;">'+esc(ch.reason)+'</td></tr>'
           +'<tr><th>Result before</th><td>'+(ch.from.outcome==='C'?'Competent':ch.from.outcome==='NYC'?'Not yet competent':'—')+(ch.from.max?', '+ch.from.total+' / '+ch.from.max:'')+'</td><th>Result after</th><td>'+(ch.to.outcome==='C'?'Competent':'Not yet competent')+', '+ch.to.total+' / '+ch.to.max+'</td></tr>'
           +'<tr><th>Questions changed</th><td colspan="3">'+(ch.qs||[]).map(c=>'Question '+c.n+': '+c.from+' → '+c.to+(c.comment?' ('+esc(c.comment)+')':'')).join('<br>')+'</td></tr></table>'
-        : '<h3>Attempt '+n+': '+(a.outcome==='C'?'Competent':'Not yet competent')+'</h3>')+'<table class="pr"><tr><th>Handed in</th><td>'+fmtDT(a.submittedAt)+'</td><th>Assessed</th><td>'+fmtDT(a.at)+'</td></tr>'
+        : '<h3>Attempt '+n+(sameSub?' (marked again)':'')+': '+(a.outcome==='C'?'Competent':'Not yet competent')+'</h3>')
+        +(a.reversed? '<p style="font-size:10pt;"><b>Reversed</b> by '+esc(a.reversed.by)+' on '+fmtDT(a.reversed.at)+': '+esc(a.reversed.reason||'')+'. This decision no longer counts; it is kept for the record.</p>' : '')
+        +'<table class="pr"><tr><th>Handed in</th><td>'+fmtDT(a.submittedAt)+'</td><th>Assessed</th><td>'+fmtDT(a.at)+'</td></tr>'
         +'<tr><th>Assessor</th><td>'+esc(a.by)+'</td><th>Registration no.</th><td>'+esc(a.reg||'')+'</td></tr>'
         +(a.link?'<tr><th>Answer sheet link</th><td colspan="3">'+esc(a.link)+'</td></tr>':'')
         +(a.paper?'<tr><th>Paper</th><td colspan="3">Answer sheet handed in on paper: file it behind this page.</td></tr>':'')
@@ -6303,9 +6449,9 @@ window.printPoE = async uid=>{
     return prPage((m===last?'4. Summative: ':'3. Formative: ')+modTitle(m), sub, b);
   };
   h+=prPage('3. Formative assessment: summary', sub, '<table class="pr"><tr><th>Module</th><th>First opened</th><th>Video watched</th><th>Attempts</th><th>Outcome</th><th>Date</th><th>Assessor</th></tr>'
-    +x.mids.map(m=>{ const pm=(p.mods||{})[m]||{}, op=pm.opened||{}, hs=hist[m]||[], la=hs[hs.length-1];
+    +x.mids.map(m=>{ const pm=(p.mods||{})[m]||{}, op=pm.opened||{}, hs=hist[m]||[], live=hs.filter(a=>a && !a.reopen && !a.reversed), la=live[live.length-1], reop=lastReopen(hs);
       const first=Math.min(...Object.values(op).map(ms).filter(Boolean), Infinity);
-      return '<tr><td>'+esc(modTitle(m))+'</td><td>'+(first<Infinity?fmtD(first):'—')+'</td><td>'+watchTxt(m,pm).replace(/<[^>]+>/g,' ')+'</td><td>'+hs.filter(a=>!a.change).length+'</td><td>'+(passed[m]===true?(la&&la.prior?'Competent before the online portal':'Competent'):la?'Not yet competent':'—')+'</td><td>'+(la?fmtD(la.at):'—')+'</td><td>'+(la?esc(la.by):'')+'</td></tr>'; }).join('')
+      return '<tr><td>'+esc(modTitle(m))+'</td><td>'+(first<Infinity?fmtD(first):'—')+'</td><td>'+watchTxt(m,pm).replace(/<[^>]+>/g,' ')+'</td><td>'+new Set(hs.filter(a=>a && !a.change && !a.reopen).map((a,i)=>ms(a.submittedAt)||'p'+i)).size+'</td><td>'+(reop?'Reopened for re-marking':passed[m]===true?(la&&la.prior?'Competent before the online portal':'Competent'):la?'Not yet competent':'—')+'</td><td>'+(la?fmtD(la.at):'—')+'</td><td>'+(la?esc(la.by):'')+'</td></tr>'; }).join('')
     +'</table><p style="margin-top:4mm;font-size:9pt;">Time active on this unit standard: '+fmtDur(x.totalSec)+' · Sessions in the last 90 days: '+x.sess.length+'</p>');
   setupMids(CID).filter(m=>m!==last).forEach(m=>{ h+=modPage(m); });
   h+=modPage(last);
