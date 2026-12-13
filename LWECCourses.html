@@ -146,10 +146,13 @@ table.t tr.click:hover td{background:#fbf8f0;}
 .fixq{display:flex; gap:10px; align-items:flex-start; padding:5px 0; border-top:1px solid rgba(0,0,0,.08);}
 .fixq:first-of-type{border-top:0;}
 .qbadge{flex:none; min-width:40px; text-align:center; background:var(--green-deep); color:#fff; border-radius:6px; padding:1px 6px; font-weight:800; font-size:.8rem; margin-top:1px;}
-.wiq{border-top:1px solid rgba(0,0,0,.08); padding:8px 0;}
-.wih{margin-bottom:4px;}
+.wiq{border:1px solid #e3ddcc; border-left:4px solid var(--gold); border-radius:10px; padding:8px 10px; margin:8px 0; background:#fffdf7;}
+.wih{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
+.wih .wisec{margin-left:auto; font-size:.8rem; background:#e8f1fb; color:#1d4f80; border-radius:999px; padding:2px 10px;}
 textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-height:1.4; padding:6px 8px; box-sizing:border-box;}
-.wil{display:block; margin:6px 0 2px; font-weight:600;}
+.wipl{display:flex; gap:6px; align-items:flex-start; margin-top:6px;}
+.wipl .wil{flex:none; font-size:.8rem; font-weight:600; color:#7a5512; padding-top:6px; white-space:nowrap;}
+.wipl textarea.wit{font-size:.85rem; background:#fffbef; border-style:dashed;}
 .attb{background:#e8f1fb; border:1.5px solid #9ec3e8; border-radius:10px; padding:8px 12px; margin:6px 0 8px; font-size:.9rem; line-height:1.5;}
 .attn{display:inline-block; background:#1f5a92; color:#fff; border-radius:6px; padding:1px 10px; font-weight:800; margin-right:4px;}
 .aic{margin-top:6px; padding:5px 8px; background:#eef3fb; border-left:3px solid #9ec3e8; border-radius:6px; color:var(--ink); white-space:normal;}
@@ -2349,13 +2352,17 @@ function renderImprove(id){
   const rows=improveRows(id, cardQs(id));
   box.innerHTML= rows.length? '<p class="note" style="margin-top:8px;"><b>📝 What to improve</b> <span class="sm">(the student sees these lines once you confirm the mark; edit any line. Say what was missing, never the memo answer.)</span></p>'
     // One block per question, with text boxes that wrap and grow, so the whole line can be read and edited on a phone (Zeriah, 13 Dec 2026).
-    +rows.map(x=>'<div class="wiq"><div class="wih"><span class="qbadge">Q'+x.n+'</span> <span class="sm">'+x.s+' / '+x.max+' marks</span></div>'
-      +'<textarea id="tip-'+id+'-'+x.n+'" class="wit" rows="1" maxlength="300" oninput="TIPS[this.id]=this.value.replace(/\\n+/g,\' \');wiGrow(this)">'+esc(x.tip)+'</textarea>'
-      +((x.plain!=null && x.plain!=='') || x.s<=x.max/2? '<label class="sm wil">💡 In plain words: what the question asks (optional, never the answer)</label><textarea id="pl-'+id+'-'+x.n+'" class="wit" rows="1" maxlength="400" placeholder="Optional" oninput="TIPS[this.id]=this.value.replace(/\\n+/g,\' \');wiGrow(this)">'+esc(x.plain||'')+'</textarea>' : '')
-      +(x.sec? '<div class="sm">📖 Re-read: '+esc(x.sec)+'</div>' : '')+'</div>').join('') : '';
-  box.querySelectorAll('textarea.wit').forEach(el=>{ el.rows=Math.min(6, Math.ceil(el.value.length/38)||1); wiGrow(el); });
+    // One card per question: badge, marks and the section to re-read on top, then the line for the student,
+    // then the optional "in plain words" line, smaller (Zeriah, 13 Dec 2026: "any suggestions for the 2nd screenshot?").
+    +rows.map(x=>'<div class="wiq"><div class="wih"><span class="qbadge">Q'+x.n+'</span><span class="sm">'+x.s+' / '+x.max+' marks</span>'+(x.sec? '<span class="wisec">📖 Re-read: '+esc(x.sec.replace(/ of the learner guide$/,''))+'</span>' : '')+'</div>'
+      +'<textarea id="tip-'+id+'-'+x.n+'" class="wit" rows="1" maxlength="300" title="What to improve (the student sees this)" oninput="TIPS[this.id]=this.value.replace(/\\n+/g,\' \');wiGrow(this)">'+esc(x.tip)+'</textarea>'
+      +((x.plain!=null && x.plain!=='') || x.s<=x.max/2? '<div class="wipl"><span class="wil" title="What the question asks, in plain words (optional, never the answer)">💡 In plain words</span><textarea id="pl-'+id+'-'+x.n+'" class="wit" rows="1" maxlength="400" placeholder="Optional: what the question asks, never the answer" oninput="TIPS[this.id]=this.value.replace(/\\n+/g,\' \');wiGrow(this)">'+esc(x.plain||'')+'</textarea></div>' : '')
+      +'</div>').join('') : '';
+  box.querySelectorAll('textarea.wit').forEach(wiGrow);
 }
-window.wiGrow = el=>{ if(!el.offsetParent) return; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; };   // hidden: keep the rows height
+// Fit a text box to its text. rows=1 first, so the box never keeps extra empty lines (it is measured at its real width).
+window.wiGrow = el=>{ if(!el.offsetParent) return; el.rows=1; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; };
+let WI_W=0; window.addEventListener('resize', ()=>{ if(Math.abs(innerWidth-WI_W)<20) return; WI_W=innerWidth; document.querySelectorAll('textarea.wit, textarea.fbta').forEach(wiGrow); });
 
 // Online test: competence is needed in BOTH parts (multiple choice and written), each at the pass mark.
 function testParts(id){
