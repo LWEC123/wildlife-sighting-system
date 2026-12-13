@@ -5528,7 +5528,7 @@ function guideIndex(cid, mid){
     for(let p=1;p<=pdf.numPages;p++){
       const tc=await (await pdf.getPage(p)).getTextContent(), rows={};
       tc.items.forEach(it=>{ if(!it.str) return; const y=Math.round(it.transform[5]); const r=rows[y]||(rows[y]={t:[], h:0, x:1e9}); r.t.push([it.transform[4], it.str]); r.h=Math.max(r.h, Math.abs(it.transform[3])||it.height||0); });
-      Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ const r=rows[y]; const t=r.t.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\ufb01/g,'fi').replace(/\ufb02/g,'fl').replace(/(fi|fl) (?=[a-z])/g,'$1').replace(/\s+/g,' ').trim(); if(t) lines.push({p, t, h:r.h}); });
+      Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ const r=rows[y]; const t=r.t.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\ufb01/g,'fi').replace(/\ufb02/g,'fl').replace(/([a-z]) (ffi|ffl|ff|fi|fl) (?=[a-z])/g,'$1$2').replace(/(^|\s)(ffi|ffl|ff|fi|fl) (?=[a-z])/g,'$1$2').replace(/\s+/g,' ').trim(); if(t) lines.push({p, t, h:r.h}); });
     }
     return {path, lines};
   })().catch(e=>{ console.warn('guide index', e); delete GIDX[k]; return null; });
