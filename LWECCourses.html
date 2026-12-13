@@ -1495,22 +1495,27 @@ function fixNorm(t){
 function fixItems(t){
   t=fixNorm(t);
   // "Q12:", "Question 12:", and groups like "Q18 and Q19:" or "Q3, Q4 & Q5:" (one line, both numbers in the badge)
-  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Questions?\s*)(\d+[a-z]?(?:\s*(?:,|&|and|to)\s*(?:Q|Question\s*)?\d+[a-z]?)*)\s*[:.)–-]\s*/gi; const hits=[];
-  let m; while((m=rx.exec(t))) hits.push({n:m[2].split(/\s*(?:,|&|and|to)\s*(?:Q|Question\s*)?/i).join(' + Q'), at:m.index+m[1].length, end:rx.lastIndex});
+  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Questions?\s*)(\d+[a-z]?(?:\s*(?:,|&|\+|and|to)\s*(?:Q|Question\s*)?\d+[a-z]?)*)\s*[:.)–-]\s*/gi; const hits=[];
+  let m; while((m=rx.exec(t))) hits.push({n:m[2].split(/\s*(?:,|&|\+|and|to)\s*(?:Q|Question\s*)?/i).join(' + Q'), at:m.index+m[1].length, end:rx.lastIndex});
   if(hits.length<2) return null;
   const items=hits.map((h,i)=>({n:h.n, t:t.slice(h.end, i+1<hits.length? hits[i+1].at : t.length).trim().replace(/[;,]$/,'')}));
+  // A closing remark on its own line after the last question stays a separate paragraph, not part of that question.
+  const last=items[items.length-1], br=last.t.indexOf('\n'); let outro='';
+  if(br>0){ outro=last.t.slice(br+1).trim(); last.t=last.t.slice(0,br).trim(); }
+  items.forEach(i=>{ i.t=i.t.replace(/\s*\n\s*/g,' '); });
   items.sort((a,b)=>parseInt(a.n,10)-parseInt(b.n,10));   // in question order, whatever order they were typed in
-  return {intro:t.slice(0,hits[0].at).trim(), items};
+  return {intro:t.slice(0,hits[0].at).trim(), items, outro};
 }
 function fixView(t){
   const x=fixItems(t); if(!x) return '<div class="answer">'+esc(fbPlain(t))+'</div>';
   return '<div class="fixv">'+(x.intro? '<p class="fixi">'+esc(fbPlain(x.intro))+'</p>' : '')
-    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t.charAt(0).toUpperCase()+i.t.slice(1)))+'</span></div>').join('')+'</div>';
+    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t.charAt(0).toUpperCase()+i.t.slice(1)))+'</span></div>').join('')
+    +(x.outro? '<p class="fixi" style="margin-top:8px;">'+esc(fbPlain(x.outro))+'</p>' : '')+'</div>';
 }
 window.fixPrev = id=>{ const b=$('fp-'+id), t=(($('ff-'+id)||{}).value||'').trim(); if(b) b.innerHTML= fixItems(t)? '<div class="btnrow" style="margin:4px 0 0;"><button type="button" class="btn ghost small" onclick="fixTidy(\''+id+'\')">↵ Put each question on its own line, in order</button></div><p class="sm" style="margin:4px 0 2px;">👁 The learner sees it like this:</p>'+fixView(t) : ''; };
 // Tidy the box itself: the opening line, then one "Q12: ..." line per question, in question order.
 window.fixTidy = id=>{ const el=$('ff-'+id), x=fixItems(el&&el.value); if(!x) return;
-  el.value=(x.intro? x.intro+'\n' : '')+x.items.map(i=>'Q'+i.n+': '+i.t.charAt(0).toUpperCase()+i.t.slice(1)).join('\n'); wiGrow(el); fixPrev(id); };
+  el.value=(x.intro? x.intro+'\n' : '')+x.items.map(i=>'Q'+i.n+': '+i.t.charAt(0).toUpperCase()+i.t.slice(1)).join('\n')+(x.outro? '\n'+x.outro : ''); wiGrow(el); fixPrev(id); };
 function feedbackBox(mk){
   if(!mk) return '';
   const g=mk.good||'', imp=mk.improve||[];
