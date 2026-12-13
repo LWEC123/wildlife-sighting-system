@@ -2246,6 +2246,9 @@ function oldSheetsNote(c,uid,m,started){
 }
 window.sumMark = id=>{
   let t=0, mx=0; document.querySelectorAll('[id^="sc-'+id+'-"]').forEach(i=>{ t+=+i.value||0; mx+=+i.max||0; });
+  // A resit of one part: the total includes the part kept from the attempt before, as the student's result does.
+  let kp=null; try{ kp=JSON.parse((($('pass-'+id)||{dataset:{}}).dataset.keep)||'null'); }catch(e){}
+  if(kp){ const k=kp.mc||kp.wr; if(k){ t+=+k.s||0; mx+=+k.max||0; } }
   const el=$('tot-'+id); if(el) el.textContent=t+' / '+mx+(mx?' ('+Math.round(t/mx*100)+'%)':'');
   // Written questions stay empty until the assessor marks them (or uses the AI marks), so the total above is
   // only "so far". Say so, and show what it comes to with the AI's written marks (Zeriah, 13 Dec 2026:
