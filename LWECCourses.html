@@ -561,7 +561,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <p class="note">Everything that waits for a staff member, by role and by person, oldest first, so you can see where the process is stuck. ⚠️ = waiting longer than it should. It updates by itself. The same overview is in your daily email.</p>
     <details style="margin-top:8px;"><summary style="cursor:pointer;"><b>What each role does</b></summary>
       <div class="sm" style="margin-top:6px; line-height:1.5;">
-        <p><b>🧑‍🏫 Facilitator</b> (set per student on the Student monitor): keeps their students moving. Checks who has gone quiet (7+ days), phones those still away after the portal's two reminder emails, and notes the call in the Learner support log.</p>
+        <p><b>🧑‍🏫 Facilitator</b> (set per student on the Student monitor): keeps their students moving. Checks who has gone quiet (7+ days) and sends each a personal reminder from <b>Who must do what</b> (✉️ Send reminder: the AI writes an email or WhatsApp from the student's progress, you check it and send it). It is kept in the Learner support log. Phone only if they still do not answer.</p>
         <p><b>✍️ Assessor</b> (CATHSSETA-registered): marks handed-in tests (✍️ Marking), accepts or returns uploaded evidence, signs the PoE forms on 🖊️ To sign (assessment plan, induction, module feedback, observations, final report). Should be done within 3 working days, because a test waiting to be marked stops the student from opening the next module.</p>
         <p><b>🔎 Moderator</b> (CATHSSETA-registered, not the assessor of that student): moderates and signs each unit standard once the assessor's final report is signed.</p>
         <p><b>🦁 Field mentor</b> (the name the student typed as "mentor"): checks and signs Field Logbook entries and the weekly wildlife-sightings summaries. Emailed when something new waits, reminded every 3 days.</p>
@@ -655,7 +655,7 @@ import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-de
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
 import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
-import { workplaceSchedule, wpHtml, nextOnDay, addOnDays } from "./poe-workplace.js";
+import { workplaceSchedule, wpHtml, nextOnDay, addOnDays, COLLEGE_BREAKS } from "./poe-workplace.js";
 import { dayKey, monthRange, monthLabel, dayLabel, hhmm, monthsUpTo, monthOf, prevMonth, learnerDays, learnerActs, learnerSecs, totals as attTotals, REG_START } from "./attendance.js";
 
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL
@@ -4478,6 +4478,7 @@ function renderPreview(){
 setInterval(()=>{ if(isMentor && $('tab-course') && !$('tab-course').hidden && !OV_PREVIEW) renderStaffOverview(); }, 60000);
 /* ---------- Who must do what (Zeriah, 5 Dec 2026): every waiting item by role and person ---------- */
 const DUTY={field:null, loading:false, at:0};
+const DUTY_QUIET='Students quiet 7+ days: send each a personal reminder (email or WhatsApp)';
 const dDays=t=>{ const x=ms(t); return x? Math.max(0,Math.floor((Date.now()-x)/86400000)) : 0; };
 async function dutyLoadField(){
   if(DUTY.loading || (DUTY.field && Date.now()-DUTY.at<120000) || !window.LWECSignQueue) return;
@@ -4513,9 +4514,10 @@ function dutyRows(){
   S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
     const x=stuSummary(e, PK), d=x.lastSeen? dDays(x.lastSeen) : 999;
     if(d<7) return;
-    const f=e.facilitator||''; (byF[f]=byF[f]||[]).push({d: d===999? 0 : d, t:(e.name||e.email)+' · '+(x.lastSeen? 'quiet '+d+' days' : 'never started'), uid:e.uid, fac:true, noFac:!f});
+    const f=e.facilitator||'', n=remSent(e.uid, x.lastSeen).length;
+    (byF[f]=byF[f]||[]).push({d: d===999? 0 : d, t:(e.name||e.email)+' · '+(x.lastSeen? 'quiet '+d+' days' : 'never started')+' · 📨 '+(n? n+' reminder'+(n===1?'':'s') : 'no reminder yet'), uid:e.uid, fac:true, rem:true, noFac:!f});
   });
-  Object.entries(byF).forEach(([f,items])=>add('🧑‍🏫 Facilitator', f||'⚠️ No facilitator set', 'Students quiet 7+ days: check in, phone after two reminders', items, 14));
+  Object.entries(byF).forEach(([f,items])=>add('🧑‍🏫 Facilitator', f||'⚠️ No facilitator set', DUTY_QUIET, items, 14));
   // Field mentors
   const q=DUTY.field;
   if(q){
@@ -4528,8 +4530,10 @@ function dutyRows(){
   add('💬 Course staff', 'Anyone on staff', 'Student suggestions and corrections to answer (Field records › 💬 Suggestions)', (DUTY.ideas||[]).map(x=>({d:dDays(x.at), t:(x.name||'Student')+' · '+(x.about?x.about+': ':'')+String(x.text||'').slice(0,80), log:true})), 3);
   return rows;
 }
-function renderDuties(){
+function renderDuties(force){
   if(!$('navDuties') || $('navDuties').hidden) return;
+  // the minute refresh must not wipe a reminder that is being edited
+  if(force!==true && document.activeElement && document.activeElement.closest && document.activeElement.closest('.rempanel')) return;
   const rows=dutyRows(), warn=rows.filter(r=>r.warn).length;
   $('dutyBadge').hidden=!warn; $('dutyBadge').textContent=warn; $('dutyBadge').title=warn+' role'+(warn===1?'':'s')+' with work waiting too long';
   if($('tab-duties').hidden) return;
@@ -4552,11 +4556,12 @@ function renderDuties(){
   if(DUTY.focus){ DUTY.focus=false; const l=$('dutyLate'); if(l) l.scrollIntoView({behavior:'smooth'}); else toast('Nothing is waiting too long any more.'); }
 }
 const DUTY_WHY={'Tests to mark':'should be marked within 3 days', 'Evidence to accept or return':'should be checked within 3 days',
-  'Logbook entries and weekly summaries to sign':'should be signed within 3 days', 'Students quiet 7+ days: check in, phone after two reminders':'a student quiet 14+ days needs a phone call'};
+  'Logbook entries and weekly summaries to sign':'should be signed within 3 days', [DUTY_QUIET]:'a student quiet 14+ days needs a personal reminder from you (email or WhatsApp) or a call'};
 function dutyItemBtns(i, late){
   const b=[];
   if(i.go==='marking') b.push('<button class="btn small secondary" onclick="showTab(\'marking\')">✍️ Mark</button>');
   if(i.go==='tosign') b.push('<button class="btn small secondary" onclick="showTab(\'tosign\')">🖊️ Sign</button>');
+  if(i.rem && i.uid) b.push('<button class="btn small secondary" onclick="remOpen(\''+i.uid+'\','+late+')">✉️ Send reminder</button>');
   if(i.uid) b.push('<button class="btn small ghost" onclick="dutyOpenStu(\''+i.uid+'\')">📊 Open student</button>');
   if(i.fac && i.uid) b.push('<select id="dfac'+(late?'L':'')+'-'+i.uid+'" style="width:auto;display:inline-block;padding:4px;"><option value="">'+(i.noFac?'Give a facilitator…':'Change facilitator…')+'</option>'+STAFF_NAMES.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
     +' <button class="btn small ghost" onclick="dutySetFac(\''+i.uid+'\','+late+')">Save</button>');
@@ -4566,9 +4571,10 @@ function dutyItemBtns(i, late){
 function dutyBlock(r, late){
   const why=r.warn&&DUTY_WHY[r.what]? ' <span class="sm">('+DUTY_WHY[r.what]+')</span>' : '';
   return '<details class="modset" style="margin:6px 0;"'+(late?' open':'')+'><summary style="cursor:pointer;">'+(late? esc(r.role)+' · ' : '')+'<b>'+esc(r.who)+'</b>: '+esc(r.what)+' <span class="pill '+(r.warn?'wait':'gold')+'">'+r.n+'</span>'
-    +(r.oldest? ' <span class="sm">oldest '+r.oldest+' day'+(r.oldest===1?'':'s')+'</span>' : '')+(r.warn?' ⚠️'+why:'')+'</summary>'
+    +(r.oldest? ' <span class="sm">oldest '+r.oldest+' day'+(r.oldest===1?'':'s')+'</span>' : '')+(r.warn?' ⚠️'+why:'')
+    +(r.what===DUTY_QUIET && remHoliday()? '<div class="sm" style="margin-top:3px;">🏖️ Student holiday ('+esc(remHoliday().why)+'): the portal sends no automatic reminders until then, and quiet days in the holiday do not count for them.</div>' : '')+'</summary>'
     +'<div class="sm" style="margin:6px 0 0 14px;">'+r.items.slice().sort((a,b)=>b.d-a.d).slice(0,60).map(i=>{ const btn=dutyItemBtns(i, late);
-      return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e8e0cd;"><span'+(i.uid?' style="cursor:pointer;text-decoration:underline dotted;" title="Open this student" onclick="dutyOpenStu(\''+i.uid+'\')"':'')+'>'+esc(i.t)+(i.d?' · '+i.d+' d':'')+'</span>'+(btn? '<span>'+btn+'</span>' : '')+'</div>'; }).join('')
+      return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e8e0cd;"><span'+(i.uid?' style="cursor:pointer;text-decoration:underline dotted;" title="Open this student" onclick="dutyOpenStu(\''+i.uid+'\')"':'')+'>'+esc(i.t)+(i.d?' · '+i.d+' d':'')+'</span>'+(btn? '<span>'+btn+'</span>' : '')+'</div>'+(i.rem && REM.uid===i.uid && REM.late===late? remPanel(i.uid) : ''); }).join('')
     +(r.items.length>60?'<div>…</div>':'')+'</div></details>';
 }
 window.dutyOpenWaiting = ()=>{ DUTY.focus=true; showTab('duties'); };
@@ -4580,6 +4586,142 @@ window.dutySetFac = async (uid, late)=>{
   catch(err){ toast('Could not save: '+err.code); }
 };
 setInterval(()=>{ if($('tab-duties') && !$('tab-duties').hidden) renderDuties(); }, 60000);
+/* ---------- Personal reminders to quiet students (Zeriah, 13 Dec 2026) ----------
+   Instead of phoning, "✉️ Send reminder" on a quiet student's line drafts a personal email and a
+   WhatsApp in the facilitator's name, from the student's progress (functions/personal.js; a plain
+   template when the AI cannot be reached). Staff read and change it, then send the email through
+   the portal (sendPersonalReminder: kept in contactlog) or open WhatsApp with the text filled in and
+   tap send there; "Yes, I sent it" keeps the WhatsApp in the log too. Nothing is sent by itself. */
+let REM={};   // {uid, late, busy, subject, email, wa, model, lang, phone, ch, waOpened, msg}
+const SIGN_AS={'E.Z. Wessels':'E.Z. (Zeriah) Wessels'};
+function remHoliday(){
+  const k=isoDay(new Date()), b=(COLLEGE_BREAKS||[]).find(x=>k>=x[0] && k<=x[1]); if(!b) return null;
+  const back=new Date(b[1]+'T12:00:00'); back.setDate(back.getDate()+1);
+  return {why:b[2], text:'until '+longDay(b[1])+'; classes start again on '+longDay(isoDay(back))};
+}
+// Reminders and contact since the student was last active (what the facilitator has already tried).
+function remSent(uid, lastSeen){ return supLog(uid).filter(l=>l.status!=='failed' && ms(l.at)>(lastSeen||0)); }
+function remFacts(e){
+  const all=stuSummary(e, PK), lastSeen=all.lastSeen;
+  const cs=courseIds(true).filter(c=>allowedFor(e,c));
+  let c=cs.map(c=>[c, ms(((S.prog[c+'_'+e.uid]||{}).current||{}).at)]).sort((a,b)=>b[1]-a[1]).find(x=>x[1]);
+  c=c? c[0] : (cs.includes(PK)? PK : cs[0]||PK);
+  const x=stuSummary(e, c), d=cdef(c), cur=x.cur&&x.cur.mid? x.cur : null;
+  const num=m=>parseInt(String(m).slice(1,3),10)||m;
+  let where='', doing='', next='';
+  if(cur){
+    where=(d.code||c)+' '+modTitle(cur.mid,c);
+    doing=cur.item==='test-submitted'? 'handed in the test' : itemLabel(cur.item);
+    const i=x.mids.indexOf(cur.mid);
+    if(x.done>=x.mids.length) next='This unit standard is finished; carry on with the next one on the portal.';
+    else if((x.r.passed||{})[cur.mid]===true){ const n=x.mids.slice(i+1).find(m=>(x.r.passed||{})[m]!==true); next=n? 'Start '+modTitle(n,c)+' (it is open).' : 'Finish the last module.'; }
+    else if(x.waiting.includes(cur.mid)) next='The Module '+num(cur.mid)+' test is handed in and waiting for marking; read ahead in the next module meanwhile.';
+    else next='Finish Module '+num(cur.mid)+' ('+(cur.item==='video'?'the rest of the video, ':'')+'the learner guide and video) and hand in the Module '+num(cur.mid)+' test.';
+  } else next='Sign in, open Module 1 of '+(d.code||c)+' and start with the learner guide and the video.';
+  const others=cs.filter(o=>o!==c).map(o=>{ const y=stuSummary(e,o); return (y.done||y.cur)? (cdef(o).code||o)+' '+y.done+'/'+y.mids.length : ''; }).filter(Boolean).join(', ');
+  const sent=remSent(e.uid, lastSeen), lr=sent[sent.length-1];
+  const hol=remHoliday();
+  return { name:e.name||e.email||'', sign:SIGN_AS[e.facilitator]||e.facilitator||SIGN_AS[assessor().name]||assessor().name||'Your facilitator', lang:REM.lang||'en',
+    started:!!(lastSeen && cur), days:lastSeen? Math.floor((Date.now()-lastSeen)/86400000) : null, lastSeen:lastSeen? longDay(isoDay(new Date(lastSeen))) : '',
+    course:(d.code||c)+' '+(d.title||''), where, doing, next, done:x.done, total:x.mids.length, others,
+    reminders:sent.length, lastReminder:lr? ago(lr.at)+' ('+(SUP_CH[lr.channel]||lr.channel||'').replace(/^\S+\s/,'')+')' : '', holiday:hol? hol.text : '' };
+}
+// The same draft without the AI (used when the AI cannot be reached or is not set up yet).
+function remTemplate(f){
+  const hi=(f.name.trim().split(/\s+/)[0]||'there'), mf=(f.sign.match(/\(([^)]+)\)/)||[])[1] || (/\./.test(f.sign.split(/\s+/)[0])? f.sign : f.sign.split(/\s+/)[0]);
+  const P=[];
+  P.push(f.started? 'I see you have not been on the LWEC Learning Portal for '+f.days+' days. You stopped at '+f.where+' ('+f.doing+'). Next step: '+f.next
+    : 'I noticed you have not started your course on the LWEC Learning Portal yet ('+f.course.trim()+'). The first step is easy: '+f.next);
+  P.push(f.holiday? 'I know it is the student holiday ('+f.holiday+'). Your work is waiting whenever you are ready, and the portal remembers exactly where you were.'
+    : f.reminders? 'I have not heard from you since our last reminder, so I wanted to check that everything is all right. Is something in the way, like data, time or signing in? A quick reply is enough and we will make a plan together.'
+    : 'Even 30 minutes a day keeps you moving, and the portal remembers exactly where you were.');
+  P.push('When do you think you can carry on? You are welcome to reply to this message or phone us on +27 72 929 7167.');
+  return { subject:f.started? 'Checking in: '+f.where : 'Your course is ready for you, '+hi, model:'template',
+    email:['Hi '+hi+',', ...P, 'Kind regards\n'+f.sign+'\nLimpopo Wildlife Eco College'].join('\n\n'),
+    wa:'Hi '+hi+', it\'s '+mf+' from LWEC. '+(f.started? 'I see you have not been on the portal for '+f.days+' days; you stopped at '+f.where+'.' : 'Your course on the portal is ready and waiting for you.')
+      +(f.holiday? ' No rush during the holiday; it is waiting when you are ready.' : ' Is everything OK? Let me know if something is in the way.')+'\nhttps://lwec123.github.io/wildlife-sighting-system/LWECCourses.html\n'+mf };
+}
+const waNum=p=>{ let n=String(p||'').replace(/[^\d+]/g,''); if(n.startsWith('+')) n=n.slice(1); else if(n.startsWith('00')) n=n.slice(2); else if(/^0\d{9}$/.test(n)) n='27'+n.slice(1); return /^\d{10,15}$/.test(n)? n : ''; };
+window.remOpen = async (uid, late)=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  if(REM.uid===uid && REM.late===late && !REM.busy){ REM={}; renderDuties(true); return; }   // a second click closes it
+  REM={uid, late, lang:REM.lang||'en', ch:'email', busy:'The AI is writing a personal reminder from '+(e.name||'the student').split(/\s+/)[0]+'\'s progress…', phone:e.phone||''};
+  renderDuties(true);
+  if(!REM.phone){   // a number from the learnership agreement or the profile, when there is one
+    try{ const a=await getDoc(doc(db,'poeA',poeKey('prog',uid))); const v=((((a.data()||{}).f||{}).lpaA||{}).v)||{}; if(v.phone && REM.uid===uid) REM.phone=v.phone; }catch(err){}
+    if(!REM.phone){ try{ const u=await getDoc(doc(db,'users',uid)); const v=u.data()||{}; if((v.phone||v.cell) && REM.uid===uid) REM.phone=v.phone||v.cell; }catch(err){} }
+  }
+  await remDraft(uid);
+};
+async function remDraft(uid){
+  const e=S.enrol.find(x=>x.uid===uid); if(!e || REM.uid!==uid) return;
+  const f=remFacts(e); let r;
+  try{ const x=await httpsCallable(fns,'personalReminderDraft',{timeout:120000})(f); r={subject:x.data.subject, email:x.data.email, wa:x.data.whatsapp, model:x.data.model, msg:x.data.aiError? 'The AI could not be reached, so this is the standard wording. Change anything you like.' : ''}; }
+  catch(err){ console.warn('reminder draft', err); r=Object.assign(remTemplate(f), {msg:'The AI writer is not switched on yet, so this is the standard wording. Change anything you like.'}); }
+  if(REM.uid!==uid) return;
+  Object.assign(REM, r, {busy:''}); renderDuties(true);
+}
+window.remLang = lang=>{ if(!REM.uid) return; REM.lang=lang; REM.busy='Writing it again in '+(lang==='af'?'Afrikaans':'English')+'…'; renderDuties(true); remDraft(REM.uid); };
+window.remSet = (k, v)=>{ REM[k]=v; };
+window.remAgain = ()=>remLang(REM.lang||'en');
+window.remNotSent = ()=>{ REM.waOpened=false; renderDuties(true); };
+window.remCh = ch=>{ REM.ch=ch; renderDuties(true); };
+function remPanel(uid){
+  const e=S.enrol.find(x=>x.uid===uid)||{}, fn=esc((e.name||'the student').split(/\s+/)[0]);
+  const sent=remSent(uid, stuSummary(e, PK).lastSeen);
+  let h='<div class="rempanel" style="border:2px solid var(--green,#2f6b45);border-radius:10px;padding:10px;margin:6px 0 10px;background:#fbfaf5;font-size:.92rem;">'
+    +'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center;"><b>✉️ Personal reminder to '+esc(e.name||e.email||'')+'</b>'
+    +'<span>Language: <select style="width:auto;display:inline-block;padding:3px;" onchange="remLang(this.value)" '+(REM.busy?'disabled':'')+'><option value="en"'+(REM.lang!=='af'?' selected':'')+'>English</option><option value="af"'+(REM.lang==='af'?' selected':'')+'>Afrikaans</option></select>'
+    +' <button class="btn small ghost" onclick="remOpen(\''+uid+'\','+REM.late+')">✖ Close</button></span></div>'
+    +'<div class="sm" style="margin:4px 0;">Already sent since '+fn+' went quiet: '+(sent.length? sent.map(l=>esc((SUP_CH[l.channel]||l.channel||'')+' '+ago(l.at))).join(', ') : 'nothing yet')+'.</div>';
+  if(REM.busy) return h+'<p class="note">⏳ '+esc(REM.busy)+'</p></div>';
+  if(REM.msg) h+='<div class="sm" style="color:#8a5a00;margin:4px 0;">'+esc(REM.msg)+'</div>';
+  h+='<div class="btnrow" style="margin:6px 0;"><button class="btn small '+(REM.ch==='email'?'':'ghost')+'" onclick="remCh(\'email\')">✉️ Email</button><button class="btn small '+(REM.ch==='wa'?'':'ghost')+'" onclick="remCh(\'wa\')">💬 WhatsApp</button>'
+    +'<button class="btn small ghost" onclick="remAgain()" title="Let the AI write it again">🔄 Write again</button></div>';
+  if(REM.ch==='email'){
+    h+=e.email? '<div class="sm">To: '+esc(e.email)+' · from the college address, signed in the facilitator\'s name. A green "Open the LWEC Learning Portal" button is added.</div>'
+      +'<label>Subject</label><input value="'+esc(REM.subject||'')+'" oninput="remSet(\'subject\',this.value)" maxlength="120">'
+      +'<label>Message (change anything you like)</label><textarea rows="11" oninput="remSet(\'email\',this.value)" maxlength="2500">'+esc(REM.email||'')+'</textarea>'
+      +'<div class="btnrow"><button class="btn small" onclick="remSendEmail(\''+uid+'\')">✉️ Send this email to '+esc(e.email)+'</button></div>'
+      : '<p class="note">⚠️ This student has no email address on the portal. Use WhatsApp.</p>';
+  } else {
+    const n=waNum(REM.phone);
+    h+='<label>'+fn+'\'s cellphone number (saved on the student for next time)</label><input value="'+esc(REM.phone||'')+'" placeholder="e.g. 082 123 4567" oninput="remSet(\'phone\',this.value)" style="max-width:220px;">'
+      +(REM.phone && !n? '<div class="sm" style="color:var(--danger);">That does not look like a cellphone number.</div>' : '')
+      +'<label>Message (change anything you like)</label><textarea rows="7" oninput="remSet(\'wa\',this.value)" maxlength="1800">'+esc(REM.wa||'')+'</textarea>'
+      +'<div class="btnrow"><button class="btn small" onclick="remOpenWa(\''+uid+'\')">💬 Open in WhatsApp</button>'
+      +'<span class="sm">WhatsApp opens with the message filled in. Check it and tap send there.</span></div>'
+      +(REM.waOpened? '<div class="callout" style="margin-top:6px;">Did you send it in WhatsApp? <button class="btn small secondary" onclick="remLogWa(\''+uid+'\')">✔ Yes, I sent it: keep it in the log</button> <button class="btn small ghost" onclick="remNotSent()">Not sent</button></div>' : '');
+  }
+  return h+'</div>';
+}
+window.remSendEmail = async uid=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  if(String(REM.email||'').trim().length<20){ toast('Write the message first.'); return; }
+  const keep=Object.assign({}, REM); REM.busy='Sending the email…'; renderDuties(true);
+  try{
+    const r=await httpsCallable(fns,'sendPersonalReminder',{timeout:60000})({uid, subject:keep.subject||'', text:keep.email, by:remFacts(e).sign, model:keep.model||''});
+    REM={lang:keep.lang}; toast('Reminder emailed to '+r.data.to+' and kept in the learner support log.');
+  }catch(err){ REM=Object.assign(keep, {busy:'', msg:/not.?found|internal/i.test(err.code||'') && !/could not be sent/.test(err.message||'')? 'Not sent: the email sender is not switched on yet (it needs the Cloud Shell update). You can use WhatsApp meanwhile.' : 'Not sent: '+(err.message||err.code)}); }
+  renderDuties(true);
+};
+window.remOpenWa = async uid=>{
+  const n=waNum(REM.phone); if(!n){ toast('Type the student\'s cellphone number first.'); return; }
+  if(String(REM.wa||'').trim().length<10){ toast('Write the message first.'); return; }
+  const e=S.enrol.find(x=>x.uid===uid);
+  if(e && (e.phone||'')!==REM.phone){ try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {phone:String(REM.phone).trim().slice(0,30)}); e.phone=REM.phone; }catch(err){ console.warn('save phone', err); } }
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(REM.wa), '_blank', 'noopener');
+  REM.waOpened=true; renderDuties(true);
+};
+window.remLogWa = async uid=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  const by=remFacts(e).sign;
+  try{
+    await addDoc(collection(db,'contactlog'), {uid, name:e.name||e.email||'', kind:'note', channel:'whatsapp', when:isoDay(new Date()), text:('WhatsApp reminder sent to '+REM.phone+':\n'+REM.wa).slice(0,2000), by, byUid:me.uid, at:serverTimestamp()});
+    REM={lang:REM.lang}; toast('Kept in '+(e.name||'the student')+'\'s learner support log.');
+  }catch(err){ toast('Could not save: '+err.code); }
+  renderDuties(true);
+};
 function tsAll(rolesIn){
   const roles=rolesIn||tsRoles(), out=[];
   S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{

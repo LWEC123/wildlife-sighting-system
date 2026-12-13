@@ -439,6 +439,42 @@ exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 6
   return { ok: true, id: out.id, to: e.email };
 });
 
+// ---------- personal reminders from the facilitator (personal.js, 13 Dec 2026) ----------
+// personalReminderDraft: the AI writes an email + WhatsApp from the student's facts (nothing stored).
+// sendPersonalReminder: emails the facilitator's (edited) text to the student and logs it in contactlog.
+const personal = require('./personal');
+exports.personalReminderDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {};
+  try {
+    const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 100 * 1000, maxRetries: 1 });
+    return await personal.draftPersonal(client, d);
+  } catch (e) {
+    console.error('personal reminder draft failed', e.message);
+    return Object.assign(personal.templateDraft(d), { aiError: String(e.message || e).slice(0, 200) });
+  }
+});
+exports.sendPersonalReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {}, uid = d.uid;
+  if (!/^[A-Za-z0-9]+$/.test(uid || '')) throw new HttpsError('invalid-argument', 'Bad student.');
+  const text = String(d.text || '').trim();
+  if (text.length < 20) throw new HttpsError('invalid-argument', 'The message is empty.');
+  const data = await reminderData([uid]);
+  const e = data.enrol[0];
+  if (!e) throw new HttpsError('not-found', 'Student not found.');
+  if (!e.email) throw new HttpsError('failed-precondition', 'This student has no email address.');
+  const me = await getAuth().getUser(req.auth.uid);
+  const by = String(d.by || me.displayName || me.email || 'Facilitator').slice(0, 80);
+  const w = whereNow(uid, data), last = lastActive(uid, data);
+  const r = { uid, name: e.name || e.email, email: e.email, started: !!(last && w), where: whereText(w, data), cid: w ? w.cid : '', mid: w ? w.mid : '', lastSeen: last };
+  const mail = personal.personalEmail(d.subject, text);
+  const tr = mailer(); if (!tr) throw new HttpsError('failed-precondition', 'The email password is not set up.');
+  const out = await sendAndLog(tr, r, 'manual', mail, { by, byUid: req.auth.uid, byEmail: me.email || '', personal: true, ai: String(d.model || '').slice(0, 60) });
+  if (out.status !== 'sent') throw new HttpsError('internal', 'The email could not be sent: ' + out.error);
+  return { ok: true, id: out.id, to: e.email };
+});
+
 // ---------- free short courses on the college website (Tutor LMS) ----------
 // freeCourses: the staff tab "Free courses". Read only: asks the LWEC helper snippet on the website
 // (wordpress/lwec-helper.php, action free-courses) for each course's students, progress and
