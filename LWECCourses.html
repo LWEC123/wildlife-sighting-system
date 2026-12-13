@@ -5264,7 +5264,7 @@ window.admLpaUpload = ()=>{
 function inductDefaults(F, uid){
   const today=new Date().toISOString().slice(0,10);
   if(F==='induct') return {date:today, idno:(profile&&profile.idno)||''};
-  if(F==='eea1' || F==='disDecl'){ const nd=((((isMentor? SP.LP : PLP)||{}).f||{}).needs||{}).v||{}, ind=((((isMentor? SP.LP : PLP)||{}).f||{}).induct||{}).v||{};
+  if((F==='eea1' || F==='disDecl') && !isMentor){ const nd=((((isMentor? SP.LP : PLP)||{}).f||{}).needs||{}).v||{}, ind=((((isMentor? SP.LP : PLP)||{}).f||{}).induct||{}).v||{};
     const o={name:(!isMentor&&profile&&profile.name)||(enrolOf(uid)||{}).name||'', idno:(!isMentor&&profile&&profile.idno)||ind.idno||''};
     if(nd.dis==='Yes'){ o.disType=nd.disType||''; o.disTxt=nd.disTxt||''; o.disSupport=nd.disSupport||''; if(F==='eea1'){ o.dis='Yes'; if(nd.disSupport){ o.accom='Yes'; o.accomTxt=nd.disSupport; } } }
     return o; }
