@@ -170,6 +170,10 @@ textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-he
 .mksel{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
 textarea.fbta{min-height:70px; overflow:hidden; resize:vertical; line-height:1.45;}
 ul.fbgood{background:#eef7f0; border-radius:8px; padding:8px 10px 8px 28px; margin:6px 0 0; font-size:.88rem;} ul.fbgood li{margin:3px 0;}
+.scbox{border:1px solid #e3ddcc; border-radius:10px; padding:10px 12px; margin-top:8px; background:#fffdf7;}
+.sct{margin-bottom:6px; font-size:1rem;}
+.scp{display:grid; grid-template-columns:130px 80px 60px 1fr; gap:8px; align-items:center; padding:4px 8px; border-radius:6px; margin:3px 0; font-size:.9rem;}
+.scp.ok{background:#dff1e5;} .scp.bad{background:#fbeae7;} .scp.ok .scv{color:var(--ok); font-weight:700;} .scp.bad .scv{color:var(--danger); font-weight:700;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
 .af-part{font-weight:700; margin:14px 0 4px;}
@@ -1392,10 +1396,10 @@ function modBody(mid, st){
     const fin=baseOf(mid)===midsOf(CID).slice(-1)[0];
     h+='<h3>'+(fin? '🎓 Final assessment' : '📝 Module quiz')+'</h3>';
     h+=HELP_BTN;
-    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk)+feedbackBox(mk)+mfBox(mid);
+    if(st==='passed') h+='<p class="note">Your assessor marked this '+(fin?'assessment':'module')+' <b>competent</b> on '+fmtD(mk&&mk.at)+'.</p>'+scoreBox(mk,mid)+feedbackBox(mk)+mfBox(mid);
     else if(st==='waiting') h+=(stuReview(mid)? REVIEW_NOTE : '')+'<p class="note">You handed in on '+fmtDT(p.submittedAt)+'. Your assessor will mark it soon.'+(fin?'':' The next module opens once it is marked competent.')+'</p>';
     else {
-      if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk)+feedbackBox(mk);
+      if(st==='nyc') h+='<div class="callout">Your assessor marked this <b>not yet competent</b>. Read the feedback, go back over the module, then take the test again: you will get different questions.</div>'+scoreBox(mk,mid)+feedbackBox(mk);
       h+= canHandIn(mid)? '<div id="ot-'+mid+'"></div>' : lockMsg(mid,'start the test');
     }
     if(srcOf(m.sheet) || mySheets(mid).length) h+=sheetBox(mid, st);
@@ -2117,11 +2121,24 @@ function otShowWarn(head, mid){
   try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
 }
 function otHideWarn(){ const w=$('otWarn'); if(w) w.remove(); }
-function scoreBox(mk){
+// The student's result in one box: total, each part against the pass mark, and what to do next.
+// A total of 70% can still be "not yet competent" when one part is below 70% (Zeriah, 13 Dec 2026).
+function scoreParts(mk, mid){
+  if(mk.parts) return mk.parts;
+  const hs=(((typeof results!=='undefined' && results) || {}).hist||{})[mid]||[];
+  const h=[...hs].reverse().find(x=>x && !x.reversed && !x.reopen && x.parts && (!mk.att || +x.att===+mk.att));
+  return h? h.parts : null;
+}
+function scoreBox(mk, mid){
   if(!mk || mk.total==null) return '';
-  const pct=mk.max? Math.round(mk.total/mk.max*100) : 0;
-  return '<p class="note" style="margin-top:6px;"><b>Test score: '+mk.total+' / '+mk.max+' ('+pct+'%)</b>'+(mk.ver?' · version '+esc(mk.ver):'')+(mk.att?' · attempt '+esc(mk.att):'')+(mk.scores?' (online test question numbers)':'')+'</p>'
-    +(mk.scores? '<div class="sm">'+Object.keys(mk.scores).sort((a,b)=>a-b).map(n=>'Q'+n+': '+mk.scores[n].s+'/'+mk.scores[n].max).join(' · ')+'</div>' : '');
+  const pc=(s,m)=>m? Math.round(s/m*1000)/10 : 0, P=mid? scoreParts(mk, mid) : null, pass=P? (+P.pass||70) : 0;
+  const part=(lbl,x)=>{ if(!x || !x.max) return ''; const v=x.pct!=null? +x.pct : pc(x.s,x.max), ok=v>=pass;
+    return '<div class="scp '+(ok?'ok':'bad')+'"><span>'+lbl+'</span><b>'+x.s+' / '+x.max+'</b><span>'+v+'%</span><span class="scv">'+(ok?'✔ passed':'✗ below '+pass+'%')+'</span></div>'; };
+  const low=P? [['multiple-choice',P.mc],['written',P.wr]].filter(([l,x])=>x && x.max && (x.pct!=null? +x.pct : pc(x.s,x.max))<pass).map(r=>r[0]) : [];
+  return '<div class="scbox"><div class="sct"><b>Your result: '+mk.total+' / '+mk.max+' ('+pc(mk.total,mk.max)+'%)</b>'+(mk.att?' <span class="sm">· attempt '+esc(mk.att)+'</span>':'')+'</div>'
+    +(P? part('Multiple choice',P.mc)+part('Written',P.wr)
+      +'<p class="sm" style="margin:6px 0 0;">You need <b>'+pass+'% in each part</b>, not only in the total.'+(low.length? ' <b>Redo the '+low.join(' and ')+' part'+(low.length>1?'s':'')+'.</b>'+(low.length===1?' The other part is kept.':'') : '')+'</p>' : '')
+    +(mk.scores? '<details class="sm" style="margin-top:6px;"><summary>Marks per question</summary>'+Object.keys(mk.scores).sort((a,b)=>a-b).map(n=>'Q'+n+': '+mk.scores[n].s+'/'+mk.scores[n].max).join(' · ')+'</details>' : '')+'</div>';
 }
 
 /* ---------- test files: parse the plain-text format ---------- */
@@ -3937,7 +3954,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     const total=qa.reduce((a,x)=>a+x.s,0), max=qa.reduce((a,x)=>a+x.max,0), scores={}; qa.forEach(x=>scores[x.n]={s:x.s,max:x.max});
     rec.parts={mc:tp.mc, wr:tp.wr, pass:tp.pass};
     Object.assign(rec,{att:pm.testAtt, ver:d.ver, qa, total, max, startedAt:d.attempt.startedAt||null, submittedAt:d.attempt.submittedAt||rec.submittedAt});
-    mx={att:pm.testAtt, ver:d.ver, total:tp.mc.s+tp.wr.s, max:tp.mc.max+tp.wr.max, scores};
+    mx={att:pm.testAtt, ver:d.ver, total:tp.mc.s+tp.wr.s, max:tp.mc.max+tp.wr.max, scores, parts:rec.parts};
     rec.total=mx.total; rec.max=mx.max; if(d.only) rec.only=d.only;
     if(outcome==='NYC' && tp.redo.length===1){ mx.redo=tp.redo; mx.keep= tp.redo[0]==='written'? {mc:tp.mc} : {wr:tp.wr}; }
   }
