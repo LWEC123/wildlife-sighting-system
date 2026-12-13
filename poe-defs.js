@@ -1387,8 +1387,9 @@ export const FB_FORMS = {
      done. poeL f.modEval.<mid>.
    All three go into the PoE PDF on the module's page (section 3 or 4). */
 POE_FORMS.modFb = {who:'staff', sec:3, perMod:true, title:'Assessor feedback on the module', special:'modFb',
-  intro:'Written feedback to the learner on this module. The boxes were drafted by the AI from the marked test and your own marking comments: read them, change anything, then sign. The learner sees the feedback only after you sign, then answers it and signs.',
-  fields:[{k:'good', l:'What you did well', t:'area', req:true},
+  intro:'Written feedback to the learner on this module. The boxes were drafted by the AI from the marked test and your own marking comments: read them, change anything, then sign. Put each point on its own line: the learner sees them as short bullets in coloured panels, and SECTION-6 becomes a button that opens section 6 of the learner guide. The learner sees the feedback only after you sign, then answers it and signs.',
+  fields:[{k:'sum', l:'One-line summary for the learner (optional)', t:'text'},
+          {k:'good', l:'What you did well', t:'area', req:true},
           {k:'develop', l:'Areas to keep developing', t:'area'},
           {k:'next', l:'Next steps', t:'area'},
           {k:'how', l:'How the feedback is given', t:'sel', o:['Online on the portal (the learner can answer and ask for a meeting or call)','In person','Phone or video call'], req:true}],

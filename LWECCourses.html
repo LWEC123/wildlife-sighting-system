@@ -125,6 +125,27 @@ table.t tr.click{cursor:pointer;}
 table.t tr.click:hover td{background:#fbf8f0;}
 .tablewrap{overflow-x:auto;}
 .sm{font-size:.76rem; color:var(--muted);}
+.fbv{margin-top:6px;}
+.fbsum{background:#f3ecd9; border-left:5px solid var(--gold-deep); border-radius:8px; padding:9px 12px; font-weight:700; font-size:.95rem; line-height:1.4;}
+.fbres{margin:4px 2px 0;}
+.fbp{border-radius:10px; padding:8px 12px 6px; margin-top:8px; border:1.5px solid; font-size:.9rem; line-height:1.5;}
+.fbp .fbh{font-weight:800; margin-bottom:2px;}
+.fbp ul{margin:2px 0 4px; padding-left:22px;} .fbp li{margin:3px 0;}
+.fbp.good{background:#eaf6ee; border-color:#9fd2b0;} .fbp.good .fbh{color:var(--ok);}
+.fbp.dev{background:#fdf3dd; border-color:#e6c27a;} .fbp.dev .fbh{color:#8a6116;}
+.fbp.next{background:#e8f1fb; border-color:#9ec3e8;} .fbp.next .fbh{color:#1f5a92;}
+.fbp ul.fbchk{list-style:none; padding-left:2px;}
+.fbchk label{display:flex; gap:8px; align-items:flex-start; font-weight:400; margin:0; cursor:pointer;}
+.fbchk input{width:auto; margin-top:4px; flex:none;}
+.fbchk li.done span{text-decoration:line-through; opacity:.6;}
+.fbsec{display:inline; border:0; background:#fff; border-radius:999px; padding:1px 8px; font:inherit; font-size:.8rem; font-weight:700; color:#1f5a92; box-shadow:inset 0 0 0 1.2px #9ec3e8; cursor:pointer; white-space:nowrap;}
+.fbsec:hover{background:#dcebfa;}
+.fbre{margin-top:8px; font-size:.88rem;}
+.fixv{background:var(--sand); border-radius:8px; padding:8px 10px; margin-top:6px; font-size:.88rem; line-height:1.5;}
+.fixi{margin:0 0 6px; font-weight:600;}
+.fixq{display:flex; gap:10px; align-items:flex-start; padding:5px 0; border-top:1px solid rgba(0,0,0,.08);}
+.fixq:first-of-type{border-top:0;}
+.qbadge{flex:none; min-width:40px; text-align:center; background:var(--green-deep); color:#fff; border-radius:6px; padding:1px 6px; font-weight:800; font-size:.8rem; margin-top:1px;}
 .answer{white-space:pre-wrap; background:var(--sand); border-radius:8px; padding:10px; font-size:.88rem; margin-top:6px;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
@@ -1438,6 +1459,21 @@ function todoHTML(mid, st){
   });
   return h+'<div class="btnrow" style="margin-top:6px;">'+TODO_HELP+'</div></div>';
 }
+/* "Needs correction" notes (Zeriah, 13 Dec 2026): "Q12: ...  Q13: ..." in one paragraph is hard to read.
+   Each question becomes its own line with the number in a bold badge; the text before the first question
+   (e.g. "Revise and redo the written test.") stays on top. Assessors still type it as one box. */
+function fixItems(t){
+  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Question\s*)(\d+[a-z]?)\s*[:.)–-]\s*/gi; const hits=[];
+  let m; while((m=rx.exec(t))) hits.push({n:m[2], at:m.index+m[1].length, end:rx.lastIndex});
+  if(hits.length<2) return null;
+  return {intro:t.slice(0,hits[0].at).trim(), items:hits.map((h,i)=>({n:h.n, t:t.slice(h.end, i+1<hits.length? hits[i+1].at : t.length).trim().replace(/[;,]$/,'')}))};
+}
+function fixView(t){
+  const x=fixItems(t); if(!x) return '<div class="answer">'+esc(fbPlain(t))+'</div>';
+  return '<div class="fixv">'+(x.intro? '<p class="fixi">'+esc(fbPlain(x.intro))+'</p>' : '')
+    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t.charAt(0).toUpperCase()+i.t.slice(1)))+'</span></div>').join('')+'</div>';
+}
+window.fixPrev = id=>{ const b=$('fp-'+id), t=(($('ff-'+id)||{}).value||'').trim(); if(b) b.innerHTML= fixItems(t)? '<p class="sm" style="margin:4px 0 2px;">👁 The learner sees it like this:</p>'+fixView(t) : ''; };
 function feedbackBox(mk){
   if(!mk) return '';
   const g=mk.good||'', imp=mk.improve||[];
@@ -1450,7 +1486,7 @@ function feedbackBox(mk){
   if(!g && !f && !imp.length) return '';
   return '<div class="sub-entry" style="margin-top:8px;"><b>📋 Assessor feedback</b> <span class="sm">'+esc(mk.by||'')+(mk.at?' · '+fmtD(mk.at):'')+'</span>'
     +(g?'<p class="note" style="margin-top:6px;"><b style="color:var(--ok)">✔ Done well:</b></p><div class="answer">'+esc(g)+'</div>':'')
-    +(f? (comp? '<p class="note" style="margin-top:6px;"><b>✎ Note from your assessor:</b></p>' : '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p>')+'<div class="answer">'+esc(f)+'</div>':'')
+    +(f? (comp? '<p class="note" style="margin-top:6px;"><b>✎ Note from your assessor:</b></p>' : '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p>')+fixView(f):'')
     +(old? '<details class="sm" style="margin-top:6px;"><summary>Earlier feedback (replaced when your mark was reviewed; nothing to redo)</summary><div class="answer" style="opacity:.75;">'+esc(old)+'</div></details>':'')
     +improveBox(imp, comp)
     +(mk.outcome==='NYC' && mk.reassessBy? '<p class="note" style="margin-top:6px;">📅 <b>Reassessment: hand in by '+esc(fmtD(new Date(mk.reassessBy+'T12:00:00')))+'</b>'+((mk.redo||[]).length===1?' (only the '+esc(mk.redo[0])+' questions)':'')+'</p>':'')+'</div>';
@@ -1764,7 +1800,7 @@ function loadPdfJs(){
   }));
 }
 let viewTok=0, viewIO=null, viewConf=false;
-async function showPdf(path, title, onOpen, noStore){
+async function showPdf(path, title, onOpen, noStore, seek){
   const tok=++viewTok; $('viewer').hidden=false; document.body.style.overflow='hidden';
   $('vTitle').textContent=title; $('vNote').textContent='View only · LWEC watermark on every page';
   $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">Opening… <span id="vProg"></span><div class="bar"><i id="vBar" style="width:0%"></i></div></div>';
@@ -1789,6 +1825,7 @@ async function showPdf(path, title, onOpen, noStore){
     if(viewIO) viewIO.disconnect();
     viewIO=new IntersectionObserver(en=>en.forEach(x=>{ if(x.isIntersecting) render(x.target).catch(e=>console.warn(e)); }), {root:body, rootMargin:'800px'});
     for(let i=1;i<=pdf.numPages;i++){ const d=document.createElement('div'); d.className='pg'; d.dataset.n=i; d.style.aspectRatio=vp1.width+'/'+vp1.height; body.appendChild(d); viewIO.observe(d); }
+    if(seek>1){ const d=body.querySelector('.pg[data-n="'+seek+'"]'); if(d) body.scrollTop=d.offsetTop-body.offsetTop; }
     $('vNote').textContent=pdf.numPages+' page'+(pdf.numPages>1?'s':'')+' · view only · LWEC watermark on every page';
   }catch(e){ console.warn(e); if(tok===viewTok) $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">'+mediaErr(e)+'</div>'; }
 }
@@ -1802,7 +1839,7 @@ async function showVideo(path, title){
     $('vBody').innerHTML='<div style="max-width:1000px;margin:0 auto;">'+videoHTML(u)+'</div>';
   }catch(e){ if(tok===viewTok) $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">'+mediaErr(e)+'</div>'; }
 }
-function closeViewer(){ viewTok++; viewConf=false; if(viewIO){ viewIO.disconnect(); viewIO=null; } const vb=$('vBody'); if(vb) vb.innerHTML=''; $('viewer').hidden=true; document.body.style.overflow=''; }
+function closeViewer(){ $('viewer').style.zIndex=''; viewTok++; viewConf=false; if(viewIO){ viewIO.disconnect(); viewIO=null; } const vb=$('vBody'); if(vb) vb.innerHTML=''; $('viewer').hidden=true; document.body.style.overflow=''; }
 window.closeViewer=closeViewer;
 window.viewDoc = (mid,k)=>{
   const s=srcOf((curMod(mid)||{})[k]); if(!s||s.kind!=='store') return;
@@ -3569,7 +3606,7 @@ async function confirmAIOne(c,uid,m,quiet){
   if(!aiCanConfirm(p,pm)) return false;
   const r=p.result;
   if($('fg-'+id) && !$('fg-'+id).value.trim()) $('fg-'+id).value=r.good||'';
-  if($('ff-'+id) && !$('ff-'+id).value.trim()) $('ff-'+id).value=r.fix||'';
+  if($('ff-'+id) && !$('ff-'+id).value.trim()){ $('ff-'+id).value=r.fix||''; fixPrev(id); }
   let outcome=r.recommendation;
   if(pm.testAtt){
     if(!$('mk-'+id) || !document.querySelector('[id^="sc-'+id+'-"]')){ if(!quiet) toast('The online test is still loading. Try again in a moment.'); return false; }
@@ -3611,7 +3648,7 @@ window.useAIMarks = (c,uid,m)=>{
 };
 window.useAIFeedback = (c,uid,m)=>{
   const id=c+'-'+uid+'-'+m, p=S.pre[c+'_'+uid+'_'+m]; if(!p||!p.result) return;
-  if($('fg-'+id)) $('fg-'+id).value=p.result.good||''; if($('ff-'+id)) $('ff-'+id).value=p.result.fix||'';
+  if($('fg-'+id)) $('fg-'+id).value=p.result.good||''; if($('ff-'+id)){ $('ff-'+id).value=p.result.fix||''; fixPrev(id); }
   toast('Feedback copied. Edit it as you like before you confirm.');
 };
 function renderMemos(){
@@ -3671,7 +3708,7 @@ function renderMarking(){
       +'<div id="ai-'+id+'">'+aiBox(c,e.uid,m,pm,id)+'</div>'
       +'<div id="wi-'+id+'"></div>'
       +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
-      +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea>'
+      +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" oninput="fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
       +'<label>Reassessment date (used only if Not yet competent)</label><input type="date" id="rd-'+id+'" value="'+reassessDefault()+'" style="max-width:220px;">'
       +(own? '<div class="callout">This is <b>your own work</b>. Another assessor must mark it.</div>' : '')
       +(e.facilitator? '<p class="sm">Facilitator: <b>'+esc(e.facilitator)+'</b></p>' : '')
@@ -4809,17 +4846,122 @@ function evalBlocks(mid){
   return (!stuMf(prev).ev && !modStarted(mid))? prev : '';
 }
 function mfResult(mk){ if(!mk) return ''; return (mk.outcome==='C'?'Competent':'Not yet competent')+(mk.max? ' · '+mk.total+' / '+mk.max+' ('+Math.round(mk.total/mk.max*100)+'%)' : '')+(mk.prior?' · work done before the online portal':'')+(mk.at?' · marked '+fmtD(mk.at):''); }
-function mfFbTable(fb, mk){
-  const v=fb.v||{};
-  return '<table class="t">'+(mk?'<tr><th style="width:34%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')
-    +formDef('modFb').fields.filter(f=>v[f.k]).map(f=>'<tr><th style="width:34%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(v[f.k])+'</td></tr>').join('')+'</table>';
+/* ---------- Module feedback as the learner sees it (Zeriah, 13 Dec 2026: "more reader friendly") ----------
+   The assessor still types (or edits the AI draft of) the same boxes. The learner sees:
+   a one-line summary, then a green "What you did well", an amber "Keep developing" and a blue "Next steps"
+   panel, each as short bullets (a box with several lines keeps its lines, a paragraph is split into
+   sentences). SECTION-6 tags become "📖 Section 6" buttons that open the module's learner guide on that
+   section's page, and the section titles are read from the guide itself. Next steps are a checklist the
+   learner can tick (kept on their device). The PoE PDF keeps the plain text, with "Section 6" for the tag. */
+const FB_SEC=/\(\s*SECTION[- ](\d+(?:\.\d+)*)\s*\)|\bSECTION[- ](\d+(?:\.\d+)*)/gi;
+function fbPlain(t){ return String(t||'').replace(FB_SEC, (m,a,b)=>m[0]==='('? '(Section '+a+')' : 'Section '+b); }
+function fbSecs(...ts){ const out=[]; ts.forEach(t=>String(t||'').replace(FB_SEC,(m,a,b)=>{ const s=a||b; if(!out.includes(s)) out.push(s); return m; })); return out; }
+// Short bullets: lines if the assessor typed lines, otherwise one bullet per sentence.
+function fbBullets(t){
+  t=String(t||'').replace(/\r/g,'').trim(); if(!t) return [];
+  const strip=s=>s.replace(/^\s*(?:[-•*–·]|\d+[.)])\s+/,'').trim();
+  const lines=t.split(/\n+/).map(strip).filter(Boolean);
+  if(lines.length>1) return lines;
+  const keep=t.replace(/\b(e\.g|i\.e|etc|vs|No|Mr|Mrs|Ms|Dr|Prof|St)\./g, '$1\u0001');
+  return keep.replace(/([.!?])\s+(?=["'(“]?[A-Z0-9])/g, '$1\u0002').split('\u0002').map(s=>strip(s.replace(/\u0001/g,'.'))).filter(Boolean);
 }
+// Escape, then turn the SECTION tags into buttons (or plain "Section 6" when there is no guide to open).
+function fbInline(t, ctx){
+  return esc(t).replace(FB_SEC, (m,a,b)=>{ const s=a||b;
+    return ctx && ctx.cid? '<button type="button" class="fbsec" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+s+'\')" title="Open this part of the learner guide">📖 Section '+esc(s)+'</button>' : (m[0]==='('?'(Section '+esc(s)+')':'Section '+esc(s)); });
+}
+function fbAutoSum(v, mk){
+  const dev=fbBullets(v.develop).length, secs=fbSecs(v.good, v.develop, v.next).length;
+  const head= !mk? 'Your assessor\'s feedback' : mk.outcome==='C'? 'Well done: you are competent in this module' : 'Not yet competent: see what to work on below';
+  const bits=[]; if(dev) bits.push(dev+' point'+(dev>1?'s':'')+' to keep developing'); if(secs) bits.push(secs+' section'+(secs>1?'s':'')+' to re-read');
+  return head+(bits.length? '. '+bits.join(' and ')+'.' : '.');
+}
+function fbChkKey(ctx){ return 'lwecFbChk:'+(ctx.uid||'')+':'+ctx.cid+':'+ctx.mid; }
+function fbChkGet(ctx){ try{ return JSON.parse(localStorage.getItem(fbChkKey(ctx))||'[]'); }catch(e){ return []; } }
+window.fbTick = (el, key, i)=>{
+  let a=[]; try{ a=JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){}
+  a=a.filter(x=>x!==i); if(el.checked) a.push(i);
+  try{ localStorage.setItem(key, JSON.stringify(a)); }catch(e){}
+  const li=el.closest('li'); if(li) li.classList.toggle('done', el.checked);
+};
+// ctx = {cid, mid, uid, staff}. v = the signed (or typed) feedback values, mk = the module mark.
+function fbView(v, mk, ctx){
+  v=v||{}; ctx=ctx||{};
+  const sum=String(v.sum||'').trim()||fbAutoSum(v, mk);
+  const good=fbBullets(v.good), dev=fbBullets(v.develop), next=fbBullets(v.next), secs=fbSecs(v.good, v.develop, v.next);
+  const ul=a=>'<ul>'+a.map(x=>'<li>'+fbInline(x, ctx)+'</li>').join('')+'</ul>';
+  const done=ctx.staff? [] : fbChkGet(ctx), key=fbChkKey(ctx);
+  let h='<div class="fbv">';
+  h+='<div class="fbsum">'+(mk&&mk.outcome!=='C'?'⚠️':'🌟')+' '+fbInline(sum, ctx)+'</div>';
+  if(mk) h+='<div class="sm fbres">'+esc(mfResult(mk))+'</div>';
+  if(good.length) h+='<div class="fbp good"><div class="fbh">✅ What you did well</div>'+ul(good)+'</div>';
+  if(dev.length) h+='<div class="fbp dev"><div class="fbh">🔧 Keep developing</div>'+ul(dev)+'</div>';
+  if(next.length) h+='<div class="fbp next"><div class="fbh">➡️ Next steps <span class="sm">'+(ctx.staff?'(the learner can tick these off)':'(tick each one when you have done it)')+'</span></div><ul class="fbchk">'
+    +next.map((x,i)=>'<li'+(done.includes(i)?' class="done"':'')+'><label><input type="checkbox"'+(done.includes(i)?' checked':'')+(ctx.staff?' disabled':' onchange="fbTick(this,\''+key+'\','+i+')"')+'><span>'+fbInline(x, ctx)+'</span></label></li>').join('')+'</ul></div>';
+  if(secs.length && ctx.cid) h+='<div class="fbre"><b>📖 Re-read in your learner guide</b><div class="btnrow" style="margin-top:4px;">'
+    +secs.map(s=>'<button type="button" class="btn small secondary" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+s+'\')">Section '+esc(s)+'<span class="fbst" data-fbsec="'+esc(ctx.cid+'|'+ctx.mid+'|'+s)+'"></span></button>').join('')+'</div></div>';
+  if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(v.how)+'. Not sure about something? Tick "Partly" or "No" when you answer, and your assessor will talk it through with you.</div>';
+  h+='</div>';
+  if(secs.length && ctx.cid) setTimeout(()=>fbFillTitles(ctx.cid, ctx.mid), 0);
+  return h;
+}
+// The module's learner guide, read once: every line of text with its page and font size.
+const GIDX={};
+async function guideSrc(cid, mid){
+  const key=cid+'/'+mid; let m=modCache[key];
+  if(!m || !m.guide){ try{ const s=await getDoc(doc(db,'courses',cid,'modules',mid)); if(s.exists()){ m=s.data(); if(!modCache[key]||!modHasContent(modCache[key])) modCache[key]=m; } }catch(e){} }
+  const s=srcOf((m||{}).guide); return s && s.kind==='store' && extOf(s.path)==='pdf'? s.path : null;
+}
+function guideIndex(cid, mid){
+  const k=cid+'/'+mid; if(GIDX[k]) return GIDX[k];
+  return GIDX[k]=(async()=>{
+    const path=await guideSrc(cid, mid); if(!path) return null;
+    const [lib,u]=await Promise.all([loadPdfJs(), getMedia(path)]);
+    const pdf=await lib.getDocument({data:await (await fetch(u)).arrayBuffer()}).promise, lines=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      const tc=await (await pdf.getPage(p)).getTextContent(), rows={};
+      tc.items.forEach(it=>{ if(!it.str) return; const y=Math.round(it.transform[5]); const r=rows[y]||(rows[y]={t:[], h:0, x:1e9}); r.t.push([it.transform[4], it.str]); r.h=Math.max(r.h, Math.abs(it.transform[3])||it.height||0); });
+      Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ const r=rows[y]; const t=r.t.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim(); if(t) lines.push({p, t, h:r.h}); });
+    }
+    return {path, lines};
+  })().catch(e=>{ console.warn('guide index', e); delete GIDX[k]; return null; });
+}
+// The heading of section "6" or "6.2": a line that starts with the number, in the biggest type.
+function guideFind(ix, sec){
+  if(!ix) return null;
+  const rx=new RegExp('^(?:Section\\s+)?'+sec.replace(/\./g,'\\.')+'\\.?\\s+(?=[A-Z])(.{2,90})$', 'i');
+  const c=ix.lines.map(l=>{ const m=l.t.match(rx); return m? {p:l.p, h:l.h, title:m[1].trim()} : null; }).filter(Boolean);
+  if(!c.length) return null;
+  const top=Math.max(...c.map(x=>x.h));
+  return c.find(x=>x.h>=top-0.5);
+}
+async function fbFillTitles(cid, mid){
+  const ix=await guideIndex(cid, mid); if(!ix) return;
+  document.querySelectorAll('[data-fbsec^="'+cid+'|'+mid+'|"]').forEach(el=>{ const f=guideFind(ix, el.dataset.fbsec.split('|')[2]); if(f) el.textContent=': '+cut(f.title, 60); });
+}
+window.fbOpenSec = async (cid, mid, sec)=>{
+  toast('Opening your learner guide…');
+  const ix=await guideIndex(cid, mid);
+  if(!ix){ toast('The learner guide for this module could not be opened here. Open it from the module.'); return; }
+  const f=guideFind(ix, sec);
+  $('viewer').style.zIndex='330';   // above the feedback form, so it opens on top of it
+  showPdf(ix.path, modTitle(mid, cid).split(':')[0]+' · Learner guide · Section '+sec+(f? ': '+f.title : ''), null, false, f? f.p : 1);
+  if(!f) toast('Section '+sec+' was not found in the guide, so it opens at the start.');
+};
+// Staff: live preview of what the learner will see, under the boxes on the To sign form.
+function fbPrevDraw(){
+  const box=$('fbPrev'); if(!box || !PF) return;
+  const v={}; ['sum','good','develop','next','how'].forEach(k=>{ const el=$('pf-'+k); if(el) v[k]=el.value; });
+  const mk=((S.res[PF.cid+'_'+PF.uid]||{}).marks||{})[PF.sub];
+  box.innerHTML=fbView(v, mk, {cid:PF.cid, mid:PF.sub, uid:PF.uid, staff:true});
+}
+document.addEventListener('input', e=>{ if(/^pf-(sum|good|develop|next)$/.test((e.target||{}).id||'') && $('fbPrev')) { clearTimeout(fbPrevDraw.t); fbPrevDraw.t=setTimeout(fbPrevDraw, 250); } });
 // Student: the box at the bottom of a competent module.
 function mfBox(mid){
   if(PL_CID!==CID) return '';
   const x=stuMf(mid), lk=!!PL.locked, last=mid===MIDS[MIDS.length-1];
   let h='<div class="sub-entry" style="margin-top:12px;"><b>💬 Feedback and evaluation for this module</b>';
-  if(x.fb) h+='<p class="note" style="margin-top:6px;">Written feedback from your assessor:</p>'+mfFbTable(x.fb, (results.marks||{})[mid])+sigHtml(x.fb.sig)
+  if(x.fb) h+='<p class="note" style="margin-top:6px;">Written feedback from your assessor:</p>'+fbView(x.fb.v, (results.marks||{})[mid], {cid:CID, mid, uid:me.uid})+sigHtml(x.fb.sig)
       +(x.ack? '<p class="sm" style="margin-top:6px;">✔ You answered and signed this feedback. <a href="#" onclick="openPoeForm(\'modAck\',\''+mid+'\');return false;">View</a></p>'
         : lk? '' : '<div class="btnrow"><button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer and sign the feedback</button></div>');
   else h+='<p class="sm" style="margin-top:6px;">⏳ Your assessor is writing your feedback on this module. It will appear here; then you answer and sign it.</p>';
@@ -4853,12 +4995,13 @@ async function mfStaffHtml(uid, mid, rec, ro){
   let v=rec.v;
   if(!ro){
     const d=await mfDraft(CID, uid, mid);
-    if(!v){ v=Object.assign({how:formDef('modFb').fields[3].o[0]}, (d&&d.result)||{}); }
+    if(!v){ v=Object.assign({how:formDef('modFb').fields.find(f=>f.k==='how').o[0]}, (d&&d.result)||{}); }
     h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ The AI is drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No AI draft yet. Write the feedback yourself, or click "Draft with AI".')
       +(rec.v? '<br><span class="sm">These boxes show what you saved earlier.</span>' : '')
       +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn ghost small" onclick="mfRedraft(\''+CID+'\',\''+uid+'\',\''+mid+'\')">🤖 '+(d?'Draft with AI again':'Draft with AI')+'</button></div></div>';
   }
-  return h+fieldsHtml('pf-', formDef('modFb').fields, v||{}, ro);
+  return h+fieldsHtml('pf-', formDef('modFb').fields, v||{}, ro)
+    +'<details class="modset" open style="margin-top:10px;"><summary><b>👁 What the learner will see</b> <span class="sm">(updates as you type; put each point on its own line, and write SECTION-6 to link section 6 of the guide)</span></summary><div id="fbPrev"></div></details>';
 }
 window.mfRedraft = async (cid, uid, mid)=>{
   if(!confirm('Ask the AI for a new draft of this feedback? The boxes are replaced with the new draft (nothing is saved until you click Save).')) return;
@@ -4869,7 +5012,7 @@ window.mfRedraft = async (cid, uid, mid)=>{
     const s=await getDoc(doc(db,'modfb',cid+'_'+uid+'_'+mid)), d=s.exists()? s.data() : null;
     if(!d || !d.result){ toast('No draft came back: '+((r.data&&r.data.status)||'')); return; }
     if(TS.D) TS.D[cid+'_'+uid+'_'+mid]=d;
-    if(PF && PF.F==='modFb' && PF.sub===mid && PF.uid===uid) ['good','develop','next'].forEach(k=>{ const el=$('pf-'+k); if(el) el.value=d.result[k]||''; });
+    if(PF && PF.F==='modFb' && PF.sub===mid && PF.uid===uid){ ['sum','good','develop','next'].forEach(k=>{ const el=$('pf-'+k); if(el) el.value=d.result[k]||''; }); fbPrevDraw(); }
     toast(d.status==='error'? 'The AI could not draft it: '+(d.error||'') : 'New draft filled in. Check it, then Save and sign.');
   }catch(e){ console.warn(e); toast('The AI draft failed: '+(e.code||e.message)); }
 };
@@ -4949,7 +5092,7 @@ window.mfCsv = ()=>{
 function prMf(m, A, L, mk){
   const fb=(A.modFb||{})[m], ack=(L.modAck||{})[m], ev=(L.modEval||{})[m], fd=formDef('modFb');
   let b='<h3>Assessor feedback on this module</h3>';
-  b+= fb && fb.v && fb.sig? '<table class="pr">'+(mk?'<tr><th style="width:38%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:pre-wrap;">'+esc(fb.v[f.k]||'')+'</td></tr>').join('')+'</table>'
+  b+= fb && fb.v && fb.sig? '<table class="pr">'+(mk?'<tr><th style="width:38%">Result</th><td>'+esc(mfResult(mk))+'</td></tr>':'')+fd.fields.filter(f=>f.k!=='sum'||fb.v.sum).map(f=>'<tr><th style="width:38%">'+esc(f.l.replace(' (optional)',''))+'</th><td style="white-space:pre-wrap;">'+esc(fbPlain(fb.v[f.k]||''))+'</td></tr>').join('')+'</table>'
       +'<div class="prsig"><i>'+esc(fd.sign)+'</i>'+sigHtml(fb.sig)+'</div>' : '<p class="prnote">Not signed by the assessor yet.</p>';
   return b+prForm('modAck', ack, 'Learner response to the feedback')+prForm('modEval', ev, 'Learner evaluation of the module');
 }
@@ -5018,7 +5161,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(fd.perMod && F!=='modFb') h+='<p class="note"><b>'+esc(modTitle(sub))+'</b></p>';
   if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub]; const mk=staffUid? ((S.res[CID+'_'+uid]||{}).marks||{})[sub] : (results.marks||{})[sub];
     if(!mfSig(fb)){ $('pfTitle').textContent=fd.title; $('pfBody').innerHTML='<p class="note">Your assessor has not signed the feedback on this module yet.</p>'; $('pfModal').hidden=false; return; }
-    h+='<div class="modset"><b>Your assessor\'s feedback</b>'+mfFbTable(fb, mk)+sigHtml(fb.sig)+'</div>'; }
+    h+='<div class="modset"><b>'+(staffUid?'The assessor\'s feedback':'Your assessor\'s feedback')+'</b>'+fbView(fb.v, mk, {cid:CID, mid:sub, uid, staff:!!staffUid})+sigHtml(fb.sig)+'</div>'; }
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
@@ -5033,6 +5176,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
   $('pfTitle').textContent=fd.title+(fd.perMod? ' · '+modTitle(sub).split(':')[0] : '')+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
+  if(F==='modFb') fbPrevDraw();
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
   if((fd.fields||[]).some(f=>f.up)) disSetup(uid, ro);
@@ -5871,7 +6015,7 @@ function pracFocus(ctx){
   Object.entries(((L.self||{}).v)||{}).forEach(([c,o])=>{ if(o && o.a==='I need more practice') add(c, 'your self-assessment'); });
   const nyc=Object.entries(res.hist||{}).filter(([m,hs])=>(hs||[]).some(h=>h && !h.change && !h.prior && !h.reversed && h.outcome==='NYC')).map(([m])=>m).sort();
   const tips=[]; Object.entries(res.marks||{}).sort(([a],[b])=>a.localeCompare(b)).forEach(([m,mk])=>((mk&&mk.improve)||[]).forEach(x=>x&&x.tip&&tips.push({m, n:x.n, tip:x.tip})));
-  const fbs=Object.entries(A.modFb||{}).filter(([m,f])=>f&&f.sig&&f.v&&(f.v.develop||f.v.next)).sort(([a],[b])=>a.localeCompare(b)).map(([m,f])=>({m, d:f.v.develop||'', n:f.v.next||''}));
+  const fbs=Object.entries(A.modFb||{}).filter(([m,f])=>f&&f.sig&&f.v&&(f.v.develop||f.v.next)).sort(([a],[b])=>a.localeCompare(b)).map(([m,f])=>({m, d:fbPlain(f.v.develop||''), n:fbPlain(f.v.next||'')}));
   const rows=P.rows.map((r,i)=>({i, codes:r.codes.filter(c=>weak[c])})).filter(x=>x.codes.length);
   const open=u.items.filter(x=>[4,5].includes(x.sec) && !x.optional && !['assessor','auto'].includes(x.kind) && !['L-PREP','L-REFL','X-CLIENT','L-DECL'].includes(x.id))
     .map(x=>({x, st:itemStatus(x,ctx)})).filter(o=>o.st.s!=='done');
