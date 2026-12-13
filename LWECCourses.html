@@ -1463,17 +1463,23 @@ function todoHTML(mid, st){
    Each question becomes its own line with the number in a bold badge; the text before the first question
    (e.g. "Revise and redo the written test.") stays on top. Assessors still type it as one box. */
 function fixItems(t){
-  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Question\s*)(\d+[a-z]?)\s*[:.)–-]\s*/gi; const hits=[];
-  let m; while((m=rx.exec(t))) hits.push({n:m[2], at:m.index+m[1].length, end:rx.lastIndex});
+  // "Q12:", "Question 12:", and groups like "Q18 and Q19:" or "Q3, Q4 & Q5:" (one line, both numbers in the badge)
+  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Questions?\s*)(\d+[a-z]?(?:\s*(?:,|&|and|to)\s*(?:Q|Question\s*)?\d+[a-z]?)*)\s*[:.)–-]\s*/gi; const hits=[];
+  let m; while((m=rx.exec(t))) hits.push({n:m[2].split(/\s*(?:,|&|and|to)\s*(?:Q|Question\s*)?/i).join(' + Q'), at:m.index+m[1].length, end:rx.lastIndex});
   if(hits.length<2) return null;
-  return {intro:t.slice(0,hits[0].at).trim(), items:hits.map((h,i)=>({n:h.n, t:t.slice(h.end, i+1<hits.length? hits[i+1].at : t.length).trim().replace(/[;,]$/,'')}))};
+  const items=hits.map((h,i)=>({n:h.n, t:t.slice(h.end, i+1<hits.length? hits[i+1].at : t.length).trim().replace(/[;,]$/,'')}));
+  items.sort((a,b)=>parseInt(a.n,10)-parseInt(b.n,10));   // in question order, whatever order they were typed in
+  return {intro:t.slice(0,hits[0].at).trim(), items};
 }
 function fixView(t){
   const x=fixItems(t); if(!x) return '<div class="answer">'+esc(fbPlain(t))+'</div>';
   return '<div class="fixv">'+(x.intro? '<p class="fixi">'+esc(fbPlain(x.intro))+'</p>' : '')
     +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t.charAt(0).toUpperCase()+i.t.slice(1)))+'</span></div>').join('')+'</div>';
 }
-window.fixPrev = id=>{ const b=$('fp-'+id), t=(($('ff-'+id)||{}).value||'').trim(); if(b) b.innerHTML= fixItems(t)? '<p class="sm" style="margin:4px 0 2px;">👁 The learner sees it like this:</p>'+fixView(t) : ''; };
+window.fixPrev = id=>{ const b=$('fp-'+id), t=(($('ff-'+id)||{}).value||'').trim(); if(b) b.innerHTML= fixItems(t)? '<div class="btnrow" style="margin:4px 0 0;"><button type="button" class="btn ghost small" onclick="fixTidy(\''+id+'\')">↵ Put each question on its own line, in order</button></div><p class="sm" style="margin:4px 0 2px;">👁 The learner sees it like this:</p>'+fixView(t) : ''; };
+// Tidy the box itself: the opening line, then one "Q12: ..." line per question, in question order.
+window.fixTidy = id=>{ const el=$('ff-'+id), x=fixItems(el&&el.value); if(!x) return;
+  el.value=(x.intro? x.intro+'\n' : '')+x.items.map(i=>'Q'+i.n+': '+i.t.charAt(0).toUpperCase()+i.t.slice(1)).join('\n'); el.style.height=Math.min(400, el.scrollHeight+4)+'px'; fixPrev(id); };
 function feedbackBox(mk){
   if(!mk) return '';
   const g=mk.good||'', imp=mk.improve||[];
