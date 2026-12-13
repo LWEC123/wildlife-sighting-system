@@ -146,6 +146,10 @@ table.t tr.click:hover td{background:#fbf8f0;}
 .fixq{display:flex; gap:10px; align-items:flex-start; padding:5px 0; border-top:1px solid rgba(0,0,0,.08);}
 .fixq:first-of-type{border-top:0;}
 .qbadge{flex:none; min-width:40px; text-align:center; background:var(--green-deep); color:#fff; border-radius:6px; padding:1px 6px; font-weight:800; font-size:.8rem; margin-top:1px;}
+.wiq{border-top:1px solid rgba(0,0,0,.08); padding:8px 0;}
+.wih{margin-bottom:4px;}
+textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-height:1.4; padding:6px 8px; box-sizing:border-box;}
+.wil{display:block; margin:6px 0 2px; font-weight:600;}
 .answer{white-space:pre-wrap; background:var(--sand); border-radius:8px; padding:10px; font-size:.88rem; margin-top:6px;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
@@ -2266,10 +2270,14 @@ function renderImprove(id){
   const box=$('wi-'+id); if(!box) return;
   const rows=improveRows(id, cardQs(id));
   box.innerHTML= rows.length? '<p class="note" style="margin-top:8px;"><b>📝 What to improve</b> <span class="sm">(the student sees these lines once you confirm the mark; edit any line. Say what was missing, never the memo answer.)</span></p>'
-    +'<div class="tablewrap"><table class="t">'+rows.map(x=>'<tr><td style="white-space:nowrap;">Q'+x.n+' · '+x.s+' / '+x.max+'</td><td style="width:100%;"><input id="tip-'+id+'-'+x.n+'" value="'+esc(x.tip)+'" maxlength="300" style="width:100%;" oninput="TIPS[this.id]=this.value">'
-      +((x.plain!=null && x.plain!=='') || x.s<=x.max/2? '<input id="pl-'+id+'-'+x.n+'" value="'+esc(x.plain||'')+'" maxlength="400" placeholder="💡 In plain words: what the question asks (optional, never the answer)" style="width:100%;margin-top:3px;" oninput="TIPS[this.id]=this.value">' : '')
-      +(x.sec? '<div class="sm">📖 Re-read: '+esc(x.sec)+'</div>' : '')+'</td></tr>').join('')+'</table></div>' : '';
+    // One block per question, with text boxes that wrap and grow, so the whole line can be read and edited on a phone (Zeriah, 13 Dec 2026).
+    +rows.map(x=>'<div class="wiq"><div class="wih"><span class="qbadge">Q'+x.n+'</span> <span class="sm">'+x.s+' / '+x.max+' marks</span></div>'
+      +'<textarea id="tip-'+id+'-'+x.n+'" class="wit" rows="1" maxlength="300" oninput="TIPS[this.id]=this.value.replace(/\\n+/g,\' \');wiGrow(this)">'+esc(x.tip)+'</textarea>'
+      +((x.plain!=null && x.plain!=='') || x.s<=x.max/2? '<label class="sm wil">💡 In plain words: what the question asks (optional, never the answer)</label><textarea id="pl-'+id+'-'+x.n+'" class="wit" rows="1" maxlength="400" placeholder="Optional" oninput="TIPS[this.id]=this.value.replace(/\\n+/g,\' \');wiGrow(this)">'+esc(x.plain||'')+'</textarea>' : '')
+      +(x.sec? '<div class="sm">📖 Re-read: '+esc(x.sec)+'</div>' : '')+'</div>').join('') : '';
+  box.querySelectorAll('textarea.wit').forEach(el=>{ el.rows=Math.min(6, Math.ceil(el.value.length/38)||1); wiGrow(el); });
 }
+window.wiGrow = el=>{ if(!el.offsetParent) return; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; };   // hidden: keep the rows height
 
 // Online test: competence is needed in BOTH parts (multiple choice and written), each at the pass mark.
 function testParts(id){
