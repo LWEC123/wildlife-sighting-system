@@ -2033,10 +2033,13 @@ async function saveDraftThenHandIn(mid){
 async function submitOnline(mid, auto){
   const key=CID+'/'+mid, st=OT[key]; if(!st||!st.attempt&&!st.att) return;
   const att=st.att||st.attempt.att;
+  if(st.handing || st.phase==='handed') return;   // the timer and a click can both hand in: save it once
+  st.handing=true;
   try{
     await updateDoc(doc(db,'attempts',attKey(CID,me.uid,mid,att)), {submittedAt:serverTimestamp()});
   }catch(e){ console.warn('submit',e); }
-  await saveProg({mods:{[mid]:{submittedAt:serverTimestamp(), testAtt:att, testVer:st.ver||'', answers:'', link:'', paper:false}}});
+  try{ await saveProg({mods:{[mid]:{submittedAt:serverTimestamp(), testAtt:att, testVer:st.ver||'', answers:'', link:'', paper:false}}}); }
+  catch(e){ st.handing=false; throw e; }
   setCurrent(mid,'test-submitted');
   st.phase='handed'; drawTest(mid);
   toast(auto? 'The test was handed in.' : 'Test handed in. Your assessor will mark it soon.');
@@ -2284,7 +2287,9 @@ window.sumMark = id=>{
     nb.innerHTML= todo.length? '⚠️ <b>'+todo.length+' question'+(todo.length>1?'s are':' is')+' not marked yet</b> ('+todo.reduce((a,i)=>a+(+i.max||0),0)+' marks), so this is the total so far.'
       +(haveAi? ' With the AI\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "1. Put the AI marks in the boxes" to fill them in.' : '') : ''; }
   renderImprove(id);
-  const pe=$('parts-'+id); if(pe){ const x=testParts(id); pe.innerHTML=[['Multiple choice',x.mc],['Written',x.wr]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
+  // A part with empty mark boxes is not "below 70%" yet: it is not marked yet.
+  const pe=$('parts-'+id); if(pe){ const x=testParts(id), open=w=>todo.some(i=>(i.dataset.w==='1')===w);
+    pe.innerHTML=[['Multiple choice',x.mc,false],['Written',x.wr,true]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔': open(r[2])?'<span class="pill wait">not marked yet</span>':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
 };
 /* ---------- "What to improve" on the Marking page: the assessor checks the lines the student will see ---------- */
 window.TIPS=window.TIPS||{};
@@ -3641,7 +3646,9 @@ window.staffUpload = async uid=>{
 };
 
 /* ---------- AI pre-marking (suggestions only; the assessor decides) ---------- */
-function preFor(c,uid,m,pm){ const p=S.pre[c+'_'+uid+'_'+m]; if(!p) return {status:'none'}; if(pm && p.forSub!==ms(pm.submittedAt)) return Object.assign({},p,{status:'old'}); return p; }
+// Same hand-in when the times are within 2 minutes: a test handed in by the timer can be saved twice
+// a moment apart, and the AI result was then wrongly called "for an earlier hand-in" (13 Dec 2026).
+function preFor(c,uid,m,pm){ const p=S.pre[c+'_'+uid+'_'+m]; if(!p) return {status:'none'}; if(pm && Math.abs((+p.forSub||0)-ms(pm.submittedAt))>120000) return Object.assign({},p,{status:'old'}); return p; }
 const AI_REC={C:'<span class="pill ok">AI suggests: Competent</span>', NYC:'<span class="pill bad">AI suggests: Not yet competent</span>', UNSURE:'<span class="pill wait">AI is unsure: check carefully</span>'};
 const AI_CONF={high:'', medium:' <span class="pill wait">check</span>', low:' <span class="pill bad">check carefully</span>'};
 function aiBox(c,uid,m,pm,id){
