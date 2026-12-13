@@ -1928,7 +1928,7 @@ async function loadTest(mid, force){
     if(!last){ Object.assign(st,{phase:'start', nextAtt:1, ver:'A'}); }
     else if(!last.submittedAt){
       st.attempt=last; st.att=last.att; st.ver=last.ver; st.skew=skewOf(attKey(CID,me.uid,mid,last.att));
-      const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+last.ver)); st.only=resitPart(mk,last.att); st.paper=onlyPart(ps.data(),st.only);
+      const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+last.ver)); st.only=last.only||resitPart(mk,last.att); st.paper=onlyPart(ps.data(),st.only);
       const as=await getDocs(query(collection(db,'answers'), where('uid','==',me.uid), where('cid','==',CID), where('mid','==',mid), where('att','==',last.att)));
       st.answers={}; as.docs.forEach(d=>{ st.answers[d.data().n]=d.data().a; });
       st.phase='doing';
@@ -2215,8 +2215,14 @@ async function loadMarkData(c, uid, m, att){
   }
   const ver=AN[ak].attempt.ver||'A', tk=c+'_'+m+'_'+ver;
   if(!TK[tk]){ const [p,k]=await Promise.all([getDoc(doc(db,'tests',tk)), getDoc(doc(db,'testkeys',tk))]); TK[tk]={paper:p.data()||{questions:[]}, keys:(k.data()||{}).keys||{}}; }
-  const prev=prevMarkFor(c,uid,m,att), only=resitPart(prev,att);
-  return {ak, ver, ...AN[ak], ...TK[tk], paper:onlyPart(TK[tk].paper,only), only, keep: only? prev.keep : null};
+  // Which part this attempt covers is saved on the attempt when the student starts it (attempt.only), so an
+  // undo or reopen later cannot change it. The kept mark of the other part comes from the assessor's own
+  // earlier decision (marks or history), never from anything the student's device wrote.
+  const prev=prevMarkFor(c,uid,m,att), rec=AN[ak].attempt.only||null, guess=resitPart(prev,att), only=rec||guess;
+  const keep= only && prev && prev.keep && (only==='written'? prev.keep.mc : prev.keep.wr)? prev.keep : null;
+  const warn= rec && guess && rec!==guess? 'The attempt says it is a resit of the '+rec+' part, but the earlier mark says '+guess+'.'
+    : only && !keep? 'This is a resit of the '+only+' part only, but the mark kept from the attempt before could not be found. Check the earlier attempt in the student\'s PoE before you confirm.' : '';
+  return {ak, ver, ...AN[ak], ...TK[tk], paper:onlyPart(TK[tk].paper,only), only, keep, warn};
 }
 function autoScore(q,key,a){ if(q.type==='WRITTEN') return null; return a && key && a===key.answer ? q.marks : 0; }
 async function fillMark(c, uid, m, att){
@@ -2238,8 +2244,9 @@ async function fillMark(c, uid, m, att){
         const key= q.type==='MC'? esc(k.answer||'')+') '+esc(q.options[LETTERS.indexOf(k.answer)]||'') : q.type==='TF'? esc(k.answer||'') : '';
         return '<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;max-width:260px;">'+esc(q.text)+'</td><td>'+shown+(au!=null?(au?' ✔':' ✘'):'')+'</td><td class="sm" style="white-space:pre-wrap;">'+key+(k.memo?(key?'<br>':'')+'Memo: '+esc(k.memo):'')+'</td>'
           +'<td style="white-space:nowrap;"><input id="sc-'+id+'-'+q.n+'" data-w="'+(q.type==='WRITTEN'?1:0)+'" data-tags="'+esc((q.tags||[]).join(','))+'" type="number" min="0" max="'+q.marks+'" step="0.5" value="'+(MV['sc-'+id+'-'+q.n]!=null? MV['sc-'+id+'-'+q.n] : was[q.n]? was[q.n].s : au!=null?au:'')+'" style="width:70px;" oninput="window.MV[this.id]=this.value;sumMark(\''+id+'\')"> / '+q.marks+'</td></tr>'; }).join('')
-      +'</table></div>'+oldSheetsNote(c,uid,m,d.attempt.startedAt)+(d.only? '<p class="sm">Resit of the <b>'+d.only+'</b> part only. Kept from the attempt before: '+(d.only==='written'? 'multiple choice '+d.keep.mc.s+'/'+d.keep.mc.max : 'written '+d.keep.wr.s+'/'+d.keep.wr.max)+'.</p>' : '')
-      +'<p class="note" style="margin-top:6px;" data-pass="'+(d.paper.pass||70)+'" data-keep="'+esc(d.only? JSON.stringify(d.only==='written'? {mc:d.keep.mc} : {wr:d.keep.wr}) : '')+'" id="pass-'+id+'"><b>Total: <span id="tot-'+id+'"></span></b> · pass mark '+(d.paper.pass||70)+'% in <b>each</b> part<br><span id="parts-'+id+'"></span><br><span class="sm" id="totn-'+id+'"></span></p>'; });
+      +'</table></div>'+oldSheetsNote(c,uid,m,d.attempt.startedAt)+(d.only && d.keep? '<p class="sm">Resit of the <b>'+d.only+'</b> part only. Kept from the attempt before: '+(d.only==='written'? 'multiple choice '+d.keep.mc.s+'/'+d.keep.mc.max : 'written '+d.keep.wr.s+'/'+d.keep.wr.max)+'.</p>' : '')
+      +(d.warn? '<div class="callout">⚠️ '+esc(d.warn)+'</div>' : '')
+      +'<p class="note" style="margin-top:6px;" data-pass="'+(d.paper.pass||70)+'" data-keep="'+esc(d.only&&d.keep? JSON.stringify(d.only==='written'? {mc:d.keep.mc} : {wr:d.keep.wr}) : '')+'" id="pass-'+id+'"><b>Total: <span id="tot-'+id+'"></span></b> · pass mark '+(d.paper.pass||70)+'% in <b>each</b> part<br><span id="parts-'+id+'"></span><br><span class="sm" id="totn-'+id+'"></span></p>'; });
     sumMark(id);
   }catch(e){ console.warn(e); box.innerHTML='<p class="note">Could not load the online test ('+esc(e.code||e.message)+').</p>'; }
 }
@@ -3777,6 +3784,20 @@ function assessor(){ let a={}; try{ a=JSON.parse(localStorage.getItem('lwec_asse
 window.saveAssessor = ()=>{ const v={name:val('asName'), reg:val('asReg')};
   try{ localStorage.setItem('lwec_assessor', JSON.stringify(v)); }catch(e){}
   if(me && isMentor){ profile.assessor=v; setDoc(doc(db,'users',me.uid), {assessor:v}, {merge:true}).catch(e=>console.warn('assessor save',e)); } };
+// Checks on a marked online test: stop = cannot be confirmed; ask = the assessor must say it is right.
+async function markChecks(c,uid,m,att,id){
+  const out={stop:'', ask:[]};
+  let d; try{ d=await loadMarkData(c,uid,m,att); }catch(e){ return out; }
+  if(d.only && !d.keep) out.stop='This is a resit of the '+d.only+' part only, but the mark kept from the attempt before is missing, so the total would be wrong. Ask the college admin to check this student before marking.';
+  const na=d.paper.questions.filter(q=>d.answers[q.n]==null || String(d.answers[q.n]).trim()==='');
+  if(na.length && na.length>=Math.max(2, d.paper.questions.length/4)) out.ask.push(na.length+' of the '+d.paper.questions.length+' questions show as not answered (Q'+na.map(q=>q.n).join(', Q')+'). They get 0 marks.');
+  let t=0, mx=0; document.querySelectorAll('[id^="sc-'+id+'-"]').forEach(i=>{ t+=+i.value||0; mx+=+i.max||0; });
+  if(d.keep){ const k=d.only==='written'? d.keep.mc : d.keep.wr; t+=+k.s||0; mx+=+k.max||0; }
+  const rp=((((S.res[c+'_'+uid]||{}).reopened)||{})[m]||{}).prev;
+  if(rp && +rp.att===+att && rp.total!=null && (rp.total!==t || rp.max!==mx)) out.ask.push('This attempt was marked '+rp.total+' / '+rp.max+' before it was reopened. Now it comes to '+t+' / '+mx+'. The student saw the earlier total.');
+  if(rp && +rp.att===+att && rp.max && mx && rp.max!==mx) out.ask.push('The total is out of '+mx+' now, but was out of '+rp.max+' before. Some questions may be missing or extra.');
+  return out;
+}
 window.mark = async (c,uid,m,outcome,opts)=>{
   opts=opts||{};
   const id=c+'-'+uid+'-'+m;
@@ -3794,6 +3815,11 @@ window.mark = async (c,uid,m,outcome,opts)=>{
   if(outcome==='NYC' && !fix){ toast('Write what needs correction, so the student knows what to fix.'); return; }
   if(!good && !fix && !opts.quiet && !confirm('Mark without any written feedback?')) return;
   const pm=((S.prog[c+'_'+uid]||{}).mods||{})[m]||{};
+  // Safety check before anything is saved (Zeriah, 13 Dec 2026, after resit totals came out too low).
+  if(pm.testAtt){ const sc=await markChecks(c,uid,m,pm.testAtt,id);
+    if(sc.stop){ toast(sc.stop); return; }
+    if(sc.ask.length && opts.viaAI && confirmAllRunning()) return false;   // "confirm all": left for the assessor to check one by one
+    if(sc.ask.length && !confirm('Please check before you confirm:\n\n• '+sc.ask.join('\n• ')+'\n\nConfirm this mark anyway?')) return; }
   const reassessBy= outcome==='NYC'? ((($('rd-'+id)||{}).value)||'') : '';
   const rec={outcome, good, fix, by:as.name, reg:as.reg, byUid:me.uid, at:Timestamp.now(), reassessBy,
     submittedAt:pm.submittedAt||null, answers:pm.answers||'', link:pm.link||'', paper:!!pm.paper};
