@@ -141,6 +141,11 @@ table.t tr.click:hover td{background:#fbf8f0;}
 .fbsec{display:inline; border:0; background:#fff; border-radius:999px; padding:1px 8px; font:inherit; font-size:.8rem; font-weight:700; color:#1f5a92; box-shadow:inset 0 0 0 1.2px #9ec3e8; cursor:pointer; white-space:nowrap;}
 .fbsec:hover{background:#dcebfa;}
 .fbre{margin-top:8px; font-size:.88rem;}
+.fixv{background:var(--sand); border-radius:8px; padding:8px 10px; margin-top:6px; font-size:.88rem; line-height:1.5;}
+.fixi{margin:0 0 6px; font-weight:600;}
+.fixq{display:flex; gap:10px; align-items:flex-start; padding:5px 0; border-top:1px solid rgba(0,0,0,.08);}
+.fixq:first-of-type{border-top:0;}
+.qbadge{flex:none; min-width:40px; text-align:center; background:var(--green-deep); color:#fff; border-radius:6px; padding:1px 6px; font-weight:800; font-size:.8rem; margin-top:1px;}
 .answer{white-space:pre-wrap; background:var(--sand); border-radius:8px; padding:10px; font-size:.88rem; margin-top:6px;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
@@ -1448,6 +1453,21 @@ function todoHTML(mid, st){
   });
   return h+'<div class="btnrow" style="margin-top:6px;">'+TODO_HELP+'</div></div>';
 }
+/* "Needs correction" notes (Zeriah, 13 Dec 2026): "Q12: ...  Q13: ..." in one paragraph is hard to read.
+   Each question becomes its own line with the number in a bold badge; the text before the first question
+   (e.g. "Revise and redo the written test.") stays on top. Assessors still type it as one box. */
+function fixItems(t){
+  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Question\s*)(\d+[a-z]?)\s*[:.)–-]\s*/gi; const hits=[];
+  let m; while((m=rx.exec(t))) hits.push({n:m[2], at:m.index+m[1].length, end:rx.lastIndex});
+  if(hits.length<2) return null;
+  return {intro:t.slice(0,hits[0].at).trim(), items:hits.map((h,i)=>({n:h.n, t:t.slice(h.end, i+1<hits.length? hits[i+1].at : t.length).trim().replace(/[;,]$/,'')}))};
+}
+function fixView(t){
+  const x=fixItems(t); if(!x) return '<div class="answer">'+esc(fbPlain(t))+'</div>';
+  return '<div class="fixv">'+(x.intro? '<p class="fixi">'+esc(fbPlain(x.intro))+'</p>' : '')
+    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t))+'</span></div>').join('')+'</div>';
+}
+window.fixPrev = id=>{ const b=$('fp-'+id), t=(($('ff-'+id)||{}).value||'').trim(); if(b) b.innerHTML= fixItems(t)? '<p class="sm" style="margin:4px 0 2px;">👁 The learner sees it like this:</p>'+fixView(t) : ''; };
 function feedbackBox(mk){
   if(!mk) return '';
   const g=mk.good||'', imp=mk.improve||[];
@@ -1460,7 +1480,7 @@ function feedbackBox(mk){
   if(!g && !f && !imp.length) return '';
   return '<div class="sub-entry" style="margin-top:8px;"><b>📋 Assessor feedback</b> <span class="sm">'+esc(mk.by||'')+(mk.at?' · '+fmtD(mk.at):'')+'</span>'
     +(g?'<p class="note" style="margin-top:6px;"><b style="color:var(--ok)">✔ Done well:</b></p><div class="answer">'+esc(g)+'</div>':'')
-    +(f? (comp? '<p class="note" style="margin-top:6px;"><b>✎ Note from your assessor:</b></p>' : '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p>')+'<div class="answer">'+esc(f)+'</div>':'')
+    +(f? (comp? '<p class="note" style="margin-top:6px;"><b>✎ Note from your assessor:</b></p>' : '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p>')+fixView(f):'')
     +(old? '<details class="sm" style="margin-top:6px;"><summary>Earlier feedback (replaced when your mark was reviewed; nothing to redo)</summary><div class="answer" style="opacity:.75;">'+esc(old)+'</div></details>':'')
     +improveBox(imp, comp)
     +(mk.outcome==='NYC' && mk.reassessBy? '<p class="note" style="margin-top:6px;">📅 <b>Reassessment: hand in by '+esc(fmtD(new Date(mk.reassessBy+'T12:00:00')))+'</b>'+((mk.redo||[]).length===1?' (only the '+esc(mk.redo[0])+' questions)':'')+'</p>':'')+'</div>';
@@ -3579,7 +3599,7 @@ async function confirmAIOne(c,uid,m,quiet){
   if(!aiCanConfirm(p,pm)) return false;
   const r=p.result;
   if($('fg-'+id) && !$('fg-'+id).value.trim()) $('fg-'+id).value=r.good||'';
-  if($('ff-'+id) && !$('ff-'+id).value.trim()) $('ff-'+id).value=r.fix||'';
+  if($('ff-'+id) && !$('ff-'+id).value.trim()){ $('ff-'+id).value=r.fix||''; fixPrev(id); }
   let outcome=r.recommendation;
   if(pm.testAtt){
     if(!$('mk-'+id) || !document.querySelector('[id^="sc-'+id+'-"]')){ if(!quiet) toast('The online test is still loading. Try again in a moment.'); return false; }
@@ -3621,7 +3641,7 @@ window.useAIMarks = (c,uid,m)=>{
 };
 window.useAIFeedback = (c,uid,m)=>{
   const id=c+'-'+uid+'-'+m, p=S.pre[c+'_'+uid+'_'+m]; if(!p||!p.result) return;
-  if($('fg-'+id)) $('fg-'+id).value=p.result.good||''; if($('ff-'+id)) $('ff-'+id).value=p.result.fix||'';
+  if($('fg-'+id)) $('fg-'+id).value=p.result.good||''; if($('ff-'+id)){ $('ff-'+id).value=p.result.fix||''; fixPrev(id); }
   toast('Feedback copied. Edit it as you like before you confirm.');
 };
 function renderMemos(){
@@ -3680,7 +3700,7 @@ function renderMarking(){
       +'<div id="ai-'+id+'">'+aiBox(c,e.uid,m,pm,id)+'</div>'
       +'<div id="wi-'+id+'"></div>'
       +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
-      +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea>'
+      +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" oninput="fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
       +'<label>Reassessment date (used only if Not yet competent)</label><input type="date" id="rd-'+id+'" value="'+reassessDefault()+'" style="max-width:220px;">'
       +(own? '<div class="callout">This is <b>your own work</b>. Another assessor must mark it.</div>' : '')
       +(e.facilitator? '<p class="sm">Facilitator: <b>'+esc(e.facilitator)+'</b></p>' : '')
