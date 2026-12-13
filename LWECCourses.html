@@ -158,6 +158,12 @@ textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-he
 .mkwho{display:flex; width:100%; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; text-align:left; background:#fff; border:1px solid #e3ddcc; border-radius:10px; padding:10px 14px; margin-bottom:8px; cursor:pointer; font:inherit; color:inherit;}
 .mkwho:hover{border-color:var(--gold); background:#fffbef;}
 .mkwho .mkn{font-weight:700;} .mkwho .mkn .sm{display:block; font-weight:400;}
+.mkwho .mkt{flex-basis:100%; display:flex; flex-direction:column; gap:4px;}
+.mkwho .mkl{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; font-size:.9rem;}
+.mkwho .mkx{font-size:.85rem; padding:2px 8px; border-radius:6px; background:#fdf3dd; color:#7a5512;}
+.mkwho .mkx.ok{background:#dff1e5; color:var(--ok);} .mkwho .mkx.bad{background:#fbeae7; color:var(--danger);}
+.mkwho .mkgo{flex-basis:100%; text-align:right; font-weight:700; color:var(--green); font-size:.9rem;}
+.mksteps{margin:4px 0 12px 18px; padding:0; font-size:.92rem;} .mksteps li{margin:3px 0;}
 .mksel{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
@@ -2033,10 +2039,13 @@ async function saveDraftThenHandIn(mid){
 async function submitOnline(mid, auto){
   const key=CID+'/'+mid, st=OT[key]; if(!st||!st.attempt&&!st.att) return;
   const att=st.att||st.attempt.att;
+  if(st.handing || st.phase==='handed') return;   // the timer and a click can both hand in: save it once
+  st.handing=true;
   try{
     await updateDoc(doc(db,'attempts',attKey(CID,me.uid,mid,att)), {submittedAt:serverTimestamp()});
   }catch(e){ console.warn('submit',e); }
-  await saveProg({mods:{[mid]:{submittedAt:serverTimestamp(), testAtt:att, testVer:st.ver||'', answers:'', link:'', paper:false}}});
+  try{ await saveProg({mods:{[mid]:{submittedAt:serverTimestamp(), testAtt:att, testVer:st.ver||'', answers:'', link:'', paper:false}}}); }
+  catch(e){ st.handing=false; throw e; }
   setCurrent(mid,'test-submitted');
   st.phase='handed'; drawTest(mid);
   toast(auto? 'The test was handed in.' : 'Test handed in. Your assessor will mark it soon.');
@@ -2284,7 +2293,9 @@ window.sumMark = id=>{
     nb.innerHTML= todo.length? '⚠️ <b>'+todo.length+' question'+(todo.length>1?'s are':' is')+' not marked yet</b> ('+todo.reduce((a,i)=>a+(+i.max||0),0)+' marks), so this is the total so far.'
       +(haveAi? ' With the AI\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "1. Put the AI marks in the boxes" to fill them in.' : '') : ''; }
   renderImprove(id);
-  const pe=$('parts-'+id); if(pe){ const x=testParts(id); pe.innerHTML=[['Multiple choice',x.mc],['Written',x.wr]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
+  // A part with empty mark boxes is not "below 70%" yet: it is not marked yet.
+  const pe=$('parts-'+id); if(pe){ const x=testParts(id), open=w=>todo.some(i=>(i.dataset.w==='1')===w);
+    pe.innerHTML=[['Multiple choice',x.mc,false],['Written',x.wr,true]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔': open(r[2])?'<span class="pill wait">not marked yet</span>':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
 };
 /* ---------- "What to improve" on the Marking page: the assessor checks the lines the student will see ---------- */
 window.TIPS=window.TIPS||{};
@@ -2824,7 +2835,7 @@ function renderMonitor(){
     [S.enrol.filter(e=>e.active && onStaffProg(e)).length,'students with access'+(STAFF_PROG?' ('+esc(progLabel())+')':'')],[online,'online now'],[active7,'active this week'],[waitProg,STAFF_PROG?'tests to mark (this programme)':'tests to mark (all unit standards)'],[finished,'finished '+esc(course.code||'')]
   ].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
   const aiReady=courseIds(true).reduce((a,c)=>a+S.enrol.reduce((b,e)=>{ if(!allowedFor(e,c)) return b; const x=stuSummary(e,c); return b+x.waiting.filter(m=>preFor(c,e.uid,m,(x.p.mods||{})[m]).status==='done').length; },0),0);
-  $('markBadge').hidden=!waiting; $('markBadge').textContent=waiting+(aiReady?' · 🤖'+aiReady:''); $('markBadge').title=waiting+' to mark'+(aiReady?', '+aiReady+' pre-marked by AI and ready to check':'');
+  $('markBadge').hidden=!waiting; $('markBadge').textContent=waiting; $('markBadge').title=waiting+' to mark'+(aiReady?', '+aiReady+' pre-marked by AI and ready to check':'');
   if(!rows.length){ $('classGrid').hidden=true; $('hardQs').hidden=true; $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on '+(STAFF_PROG? esc(progLabel())+' is on '+esc(course.code||'this unit standard') : 'a programme that includes '+esc(course.code||'this unit standard'))+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
   $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days with at least a minute of use, all unit standards">Sessions (all, 90 days)</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
@@ -3641,7 +3652,9 @@ window.staffUpload = async uid=>{
 };
 
 /* ---------- AI pre-marking (suggestions only; the assessor decides) ---------- */
-function preFor(c,uid,m,pm){ const p=S.pre[c+'_'+uid+'_'+m]; if(!p) return {status:'none'}; if(pm && p.forSub!==ms(pm.submittedAt)) return Object.assign({},p,{status:'old'}); return p; }
+// Same hand-in when the times are within 2 minutes: a test handed in by the timer can be saved twice
+// a moment apart, and the AI result was then wrongly called "for an earlier hand-in" (13 Dec 2026).
+function preFor(c,uid,m,pm){ const p=S.pre[c+'_'+uid+'_'+m]; if(!p) return {status:'none'}; if(pm && Math.abs((+p.forSub||0)-ms(pm.submittedAt))>120000) return Object.assign({},p,{status:'old'}); return p; }
 const AI_REC={C:'<span class="pill ok">AI suggests: Competent</span>', NYC:'<span class="pill bad">AI suggests: Not yet competent</span>', UNSURE:'<span class="pill wait">AI is unsure: check carefully</span>'};
 const AI_CONF={high:'', medium:' <span class="pill wait">check</span>', low:' <span class="pill bad">check carefully</span>'};
 function aiBox(c,uid,m,pm,id){
@@ -3767,21 +3780,31 @@ let MARK_JUMP='';   // email link #marking-<cid>-<uid>-<mid> scrolls to that tes
 // Marking opens as a list of students; clicking a name shows only that student's tests (Zeriah, 13 Dec 2026).
 var MARK_SEL='';
 window.markOpen = uid=>{ if($('tab-marking').hidden) showTab('marking'); MARK_SEL=uid||''; renderMarking(); window.scrollTo({top:($('markList').getBoundingClientRect().top+window.scrollY-80)}); };
+// What the assessor must do next for one test, in plain words (Zeriah, 13 Dec 2026: "explain better what needs to be done").
+function markNext(it, ai){
+  const {e,c,m,pm}=it, p=preFor(c,e.uid,m,pm), w=(p.warnings||[]).length;
+  if(isOwnWork(e)) return ['bad','Your own work: another assessor must mark it'];
+  if(ai.has(e.uid+'|'+c+'|'+m)) return ['ok','🤖 The AI has marked it. Check its marks, then confirm or change them'];
+  if(p.status==='running') return ['wait','🤖 The AI is marking it now (1 to 3 minutes)'];
+  if(p.status==='done' && p.result) return ['wait','🤖 The AI marked it but '+(w?'found something to check':'is not sure')+'. Check each answer, then decide'];
+  return ['wait','✍️ Mark it yourself: the AI has not marked it'];
+}
 function markWho(items){
   const by={};
   items.forEach(it=>{ const u=it.e.uid; (by[u]=by[u]||{e:it.e, list:[]}).list.push(it); });
   const now=Date.now(), ai=new Set(aiBulkItems(items).map(it=>it.e.uid+'|'+it.c+'|'+it.m));
   const rows=Object.values(by).map(g=>{ const old=Math.min(...g.list.map(it=>ms(it.pm.submittedAt)||now));
-    return Object.assign(g,{old, days:Math.floor((now-old)/864e5), nAI:g.list.filter(it=>ai.has(it.e.uid+'|'+it.c+'|'+it.m)).length, units:g.list.map(it=>(cdef(it.c).code||it.c)+' '+String(it.m).toUpperCase())}); })
-    .sort((a,b)=>a.old-b.old);
-  return '<div class="card"><h3 style="margin-top:0;">Students with tests to mark</h3><p class="sm">Click a name to see only that student\'s tests. Longest waiting first.</p>'
+    return Object.assign(g,{old, days:Math.floor((now-old)/864e5)}); }).sort((a,b)=>a.old-b.old);
+  return '<div class="card"><h3 style="margin-top:0;">Students with tests to mark</h3>'
+    +'<ol class="mksteps"><li><b>Click a student\'s name.</b> Only their tests open.</li><li><b>Check each answer.</b> The memo and the 🤖 AI\'s mark are next to it. Type your mark in the box, or click <i>Put the AI marks in the boxes</i>.</li><li><b>Decide.</b> Click <i>Competent</i> or <i>Not yet competent</i> at the bottom (or <i>Confirm the AI result</i> if you agree with the AI).</li></ol>'
     +'<input id="mkFind" placeholder="🔍 Find a student" oninput="markFind()" style="max-width:280px;margin-bottom:8px;">'
-    +'<div id="mkWho">'+rows.map(g=>{ const n=g.list.length;
+    +'<div id="mkWho">'+rows.map(g=>{ const late=g.days>=3;
       return '<button class="mkwho" data-n="'+esc((g.e.name||g.e.email||'').toLowerCase())+'" onclick="markOpen(\''+g.e.uid+'\')">'
-        +'<span class="mkn">'+esc(g.e.name||g.e.email)+'<span class="sm">'+esc(g.units.join(' · '))+(g.e.facilitator?' · facilitator '+esc(g.e.facilitator):'')+'</span></span>'
-        +'<span class="mkb"><span class="pill gold">✍️ '+n+' test'+(n>1?'s':'')+' to mark</span>'
-        +(g.nAI?' <span class="pill">🤖 '+g.nAI+' AI-checked</span>':'')
-        +' <span class="pill '+(g.days>=3?'bad':'wait')+'">waiting '+(g.days<1?'since today':g.days+' day'+(g.days>1?'s':''))+'</span></span></button>'; }).join('')+'</div></div>';
+        +'<span class="mkn">'+esc(g.e.name||g.e.email)+(g.e.facilitator?'<span class="sm">Facilitator: '+esc(g.e.facilitator)+'</span>':'')+'</span>'
+        +'<span class="mkb"><span class="pill '+(late?'bad':'wait')+'">'+(late?'⚠️ waiting '+g.days+' days (mark within 3)':g.days<1?'handed in today':'waiting '+g.days+' day'+(g.days>1?'s':''))+'</span></span>'
+        +'<span class="mkt">'+g.list.map(it=>{ const [k,t]=markNext(it,ai);
+          return '<span class="mkl"><b>'+esc(cdef(it.c).code||it.c)+' · '+esc(modTitle(it.m,it.c))+'</b>'+(it.pm.testAtt>1?' (attempt '+it.pm.testAtt+')':'')+'<span class="mkx '+k+'">'+esc(t)+'</span></span>'; }).join('')+'</span>'
+        +'<span class="mkgo">Open →</span></button>'; }).join('')+'</div></div>';
 }
 window.markFind = ()=>{ const q=(($('mkFind')||{}).value||'').trim().toLowerCase();
   document.querySelectorAll('#mkWho .mkwho').forEach(b=>{ b.hidden= !!q && !b.dataset.n.includes(q); }); };
