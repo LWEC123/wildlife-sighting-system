@@ -231,6 +231,7 @@ exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Joh
   const data = await loadData(db, now);
   try { data.field = await loadSightingsForDaily(db, now); } catch (e) { console.error('sightings for daily summary failed', e.message); }
   try { data.queue = require('./signqueue').buildQueues(await loadQueueData(db), now); } catch (e) { console.error('sign queue for daily summary failed', e.message); }
+  try { data.remDrafts = (await db.collection('remdraft').where('day', '==', require('./offdays').saDay(now)).get()).size; } catch (e) { console.error('reminder drafts for daily summary failed', e.message); }
   try { data.feedback = (await db.collection('feedback').where('status', '==', 'open').select('at', 'status').get()).docs.map(d => ({ at: d.get('at'), status: 'open' })); } catch (e) { console.error('suggestions for daily summary failed', e.message); }
   const s = buildSummary(data, now);
   const sheets = monitorCids(data.courses).map(cid => buildMonitorCsv(data, cid, now)).map(f => Object.assign({ dir: 'student-monitor/' + f.code + '/' }, f));
@@ -435,6 +436,71 @@ exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 6
   if (preview) return { to: e.email, subject: mail.subject, text: mail.text };
   const tr = mailer(); if (!tr) throw new HttpsError('failed-precondition', 'The email password is not set up.');
   const out = await sendAndLog(tr, r, 'manual', mail, { by, byUid: req.auth.uid, byEmail: me.email || '', note });
+  if (out.status !== 'sent') throw new HttpsError('internal', 'The email could not be sent: ' + out.error);
+  return { ok: true, id: out.id, to: e.email };
+});
+
+// ---------- personal reminders from the facilitator (personal.js, 13 Dec 2026) ----------
+// personalReminderDraft: the AI writes an email + WhatsApp from the student's facts (nothing stored).
+// sendPersonalReminder: emails the facilitator's (edited) text to the student and logs it in contactlog.
+const personal = require('./personal');
+const { saDay, inBreak } = require('./offdays');
+exports.personalReminderDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {};
+  // This morning's draft, when there is one (not for "Write again" or another language).
+  if (!d.fresh && d.lang !== 'af' && /^[A-Za-z0-9]+$/.test(d.uid || '')) {
+    try {
+      const x = (await db.doc('remdraft/' + d.uid).get()).data();
+      if (x && x.day === saDay(Date.now())) return { subject: x.subject, email: x.email, whatsapp: x.whatsapp, model: x.model, ready: x.at ? x.at.toMillis() : true };
+    } catch (e) { console.warn('remdraft read', e.message); }
+  }
+  try {
+    const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 100 * 1000, maxRetries: 1 });
+    return await personal.draftPersonal(client, d);
+  } catch (e) {
+    console.error('personal reminder draft failed', e.message);
+    return Object.assign(personal.templateDraft(d), { aiError: String(e.message || e).slice(0, 200) });
+  }
+});
+// Morning drafts: weekdays 06:30, a draft for every quiet student (never sent by itself).
+async function runMorningDrafts(now, draft) {
+  const data = await loadData(db, now);
+  const day = saDay(now), b = inBreak(day);
+  let holiday = '';
+  if (b) { const back = new Date(Date.parse(b[1] + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10); holiday = 'until ' + b[1] + '; classes start again on ' + back; }
+  const out = { day, quiet: 0, drafted: 0, failed: 0 };
+  for (const e of personal.quietStudents(data, now)) {
+    out.quiet++;
+    const f = personal.factsFromData(e, data, now, holiday);
+    let r;
+    try { r = await draft(f); } catch (err) { out.failed++; console.error('morning draft failed', e.uid, err.message); r = personal.templateDraft(f); }
+    await db.doc('remdraft/' + e.uid).set({ uid: e.uid, day, subject: r.subject, email: r.email, whatsapp: r.whatsapp, model: r.model || '', days: f.days, at: FieldValue.serverTimestamp() });
+    out.drafted++;
+  }
+  return out;
+}
+exports.morningReminderDrafts = onSchedule({ schedule: '30 6 * * 1-5', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 540, memory: '512MiB', retryCount: 0 }, async () => {
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 100 * 1000, maxRetries: 1 });
+  console.log('morning reminder drafts', JSON.stringify(await runMorningDrafts(Date.now(), f => personal.draftPersonal(client, f))));
+});
+exports.sendPersonalReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {}, uid = d.uid;
+  if (!/^[A-Za-z0-9]+$/.test(uid || '')) throw new HttpsError('invalid-argument', 'Bad student.');
+  const text = String(d.text || '').trim();
+  if (text.length < 20) throw new HttpsError('invalid-argument', 'The message is empty.');
+  const data = await reminderData([uid]);
+  const e = data.enrol[0];
+  if (!e) throw new HttpsError('not-found', 'Student not found.');
+  if (!e.email) throw new HttpsError('failed-precondition', 'This student has no email address.');
+  const me = await getAuth().getUser(req.auth.uid);
+  const by = String(d.by || me.displayName || me.email || 'Facilitator').slice(0, 80);
+  const w = whereNow(uid, data), last = lastActive(uid, data);
+  const r = { uid, name: e.name || e.email, email: e.email, started: !!(last && w), where: whereText(w, data), cid: w ? w.cid : '', mid: w ? w.mid : '', lastSeen: last };
+  const mail = personal.personalEmail(d.subject, text);
+  const tr = mailer(); if (!tr) throw new HttpsError('failed-precondition', 'The email password is not set up.');
+  const out = await sendAndLog(tr, r, 'manual', mail, { by, byUid: req.auth.uid, byEmail: me.email || '', personal: true, ai: String(d.model || '').slice(0, 60) });
   if (out.status !== 'sent') throw new HttpsError('internal', 'The email could not be sent: ' + out.error);
   return { ok: true, id: out.id, to: e.email };
 });

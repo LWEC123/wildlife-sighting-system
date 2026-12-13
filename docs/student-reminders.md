@@ -52,3 +52,32 @@ REMIND_FAKE=1 firebase emulators:exec --config firebase.test.json --project demo
   --only functions,firestore,auth "node functions/test/remind-ui-check.js"
 ```
 `REMIND_FAKE=1` makes the functions pretend to send, so tests email nobody.
+
+## Personal reminders from the facilitator (13 December 2026)
+
+Instead of phoning a quiet student, staff click **✉️ Send reminder** on the student's line on
+**Who must do what** (Facilitator section). The AI (functions/personal.js) writes a short personal
+email and a WhatsApp from the student's progress: days quiet, the module they stopped on, the next
+step, the reminders already sent and the student holiday. It is signed in the facilitator's name.
+Staff read and change it, then:
+
+- **Email**: sent from the college address with a portal button (sendPersonalReminder), kept in
+  contactlog (kind manual, personal: true).
+- **WhatsApp**: opens WhatsApp with the text filled in; staff tap send there, then click
+  "Yes, I sent it" so it is kept in the log (kind note, channel whatsapp). The number is saved on
+  the student's enrolment (enrol.phone) for next time.
+
+**Morning drafts** (Zeriah's choice, 13 Dec 2026: "Draft each morning, I send"): every working day
+at 06:30 (morningReminderDrafts) the AI drafts a reminder for every student quiet 7+ days (most
+quiet first, at most 25), kept in remdraft/<uid> (server only). The panel opens with that draft at
+once; "Write again" or Afrikaans makes a new one. The 07:00 daily summary says how many are ready.
+
+Nothing is sent by itself. Each line shows how many reminders the student has had since going quiet.
+Until the functions below are deployed the portal uses a standard wording and only WhatsApp works.
+
+Deploy (Google Cloud Shell, project lwec-field-logbook; no rules change):
+
+```
+cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss
+cd ~/wss/functions && npm ci && cd .. && firebase deploy --only functions:personalReminderDraft,functions:sendPersonalReminder,functions:morningReminderDrafts,functions:dailySummary --project lwec-field-logbook
+```

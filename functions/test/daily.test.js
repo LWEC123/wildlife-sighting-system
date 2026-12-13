@@ -61,8 +61,8 @@ assert.strictEqual(r.counts.mailed, 2); assert.strictEqual(r.counts.away, 1);
 assert.match(r.text, /Reminder emails to students: 2 sent, 1 still away/);
 assert.match(r.text, /Kyle Talbot · automatic reminder 2/);
 assert.match(r.text, /Shaun Vrey · sent by E\.Z\. Wessels/);
-assert.match(r.text, /please phone them[\s\S]*Kyle Talbot · last seen 10 days ago · second reminder today/);
-assert.match(r.subject, /1 to phone/);
+assert.match(r.text, /send each a personal reminder[\s\S]*Kyle Talbot · last seen 10 days ago · second reminder today/);
+assert.match(r.subject, /1 to remind personally/);
 
 // Student monitor spreadsheet: same columns as the portal's CSV export.
 data.enrol[0].paused = {};

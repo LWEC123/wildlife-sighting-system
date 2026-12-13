@@ -121,7 +121,8 @@ function buildSummary(data, now) {
     if (toReview.length) { const o = Math.max(...toReview.map(v => age(ms(v.at)))); d.push('<b>Assessor</b>: ' + toReview.length + ' evidence file' + (toReview.length === 1 ? '' : 's') + ' to accept or return (oldest ' + o + ' days)' + (o >= 3 ? ' ⚠️' : '')); }
     const facOf = n => { const e = students.find(x => (x.name || x.email) === n); return (e && e.facilitator) || ''; };
     const byF = {}; away.forEach(r => { const f = facOf(r.name) || 'no facilitator set'; byF[f] = (byF[f] || 0) + 1; });
-    Object.entries(byF).forEach(([f, n]) => d.push('<b>Facilitator ' + esc(f) + '</b>: ' + n + ' student' + (n === 1 ? '' : 's') + ' to phone ⚠️'));
+    Object.entries(byF).forEach(([f, n]) => d.push('<b>Facilitator ' + esc(f) + '</b>: ' + n + ' student' + (n === 1 ? '' : 's') + ' to send a personal reminder ⚠️'));
+    if (data.remDrafts) d.push('<b>Facilitators</b>: ' + data.remDrafts + ' personal reminder' + (data.remDrafts === 1 ? '' : 's') + ' to quiet students drafted, ready to check and send');
     if (data.queue) {
       Object.values(data.queue.mentors).filter(m => m.items.length).forEach(m => d.push('<b>Field mentor ' + esc(m.name || '') + '</b>: ' + m.items.length + ' to sign (oldest ' + m.items[0].days + ' days)' + (m.items[0].days >= 3 ? ' ⚠️' : '')));
       if (data.queue.unmatched.length) d.push('<b>You</b>: ' + data.queue.unmatched.length + ' field record' + (data.queue.unmatched.length === 1 ? '' : 's') + ' not linked to a mentor ⚠️');
@@ -150,10 +151,11 @@ function buildSummary(data, now) {
   if (activeToday.length) h.push(li(activeToday.map(r => esc(r.name) + (r.mins ? ' (' + r.mins + ' min)' : '') + ' · ' + esc(r.prog))));
   if (quiet.length) h.push('<p style="margin:0 0 2px"><b>Quiet for ' + QUIET_DAYS + '+ days</b> (the portal emails them a reminder after 7 and 14 days, except on weekends, public holidays and the student holiday):</p>' + li(quiet.map(r => esc(r.name) + ' · last seen ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
 
-  if (mailed.length || away.length) {
+  if (mailed.length || away.length || data.remDrafts) {
     h.push('<h3 style="margin-bottom:2px">📨 Reminder emails to students: ' + mailed.length + ' sent' + (away.length ? ', ' + away.length + ' still away' : '') + '</h3>');
     if (mailed.length) h.push(li(mailed.map(l => esc(nameOf(l.uid)) + ' · ' + (l.kind === 'manual' ? 'sent by ' + esc(l.by || 'staff') : 'automatic reminder ' + (l.step || 1)) + (l.status === 'failed' ? ' · <b style="color:#a33">could not be sent</b>' : ''))));
-    if (away.length) h.push('<p style="margin:0 0 2px"><b>Still away after two reminder emails: please phone them</b> (then note the call on the Student monitor › the student › Learner support log):</p>'
+    if (data.remDrafts) h.push('<p style="margin:0 0 2px">📝 <b>' + data.remDrafts + ' personal reminder' + (data.remDrafts === 1 ? '' : 's') + ' drafted this morning</b> for quiet students, ready to check and send: portal › Who must do what › ✉️ Send reminder. Nothing is sent until you press send.</p>');
+    if (away.length) h.push('<p style="margin:0 0 2px"><b>Still away after two reminder emails: send each a personal reminder</b> (portal › Who must do what › ✉️ Send reminder: email or WhatsApp in your name, kept in the Learner support log; phone only if they still do not answer):</p>'
       + li(away.map(r => esc(r.name) + ' · ' + (r.lastSeen ? 'last seen ' + agoText(r.lastSeen, now) : 'never started') + ' · second reminder ' + agoText(r.second, now))));
   }
 
@@ -200,7 +202,7 @@ function buildSummary(data, now) {
   h.push('<p style="color:#888;font-size:12px">LWEC Learning Portal daily summary, sent at 07:00. It never contains memos or student answers. "US335815 3/12" means 3 of 12 modules competent.</p>');
 
   const subject = 'Portal today: ' + waiting.length + ' to mark, ' + newEv.length + ' new upload' + (newEv.length === 1 ? '' : 's') + ', ' + activeToday.length + ' active'
-    + (away.length ? ' · ' + away.length + ' to phone' : '') + (reminders.length ? ' · reminder' : '');
+    + (away.length ? ' · ' + away.length + ' to remind personally' : '') + (reminders.length ? ' · reminder' : '');
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:640px">' + h.join('') + '</div>';
   const text = html.replace(/<li>/g, '\n- ').replace(/<\/(p|h3|ul)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
   return { subject, html, text, counts: { waiting: waiting.length, newEvidence: newEv.length, toReview: toReview.length, active: activeToday.length, quiet: quiet.length, students: rows.length, mailed: mailed.length, away: away.length, sightings: fieldCount, toSign: queue ? queue.all.length : 0 } };
