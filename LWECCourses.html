@@ -3772,7 +3772,7 @@ function markWho(items){
   items.forEach(it=>{ const u=it.e.uid; (by[u]=by[u]||{e:it.e, list:[]}).list.push(it); });
   const now=Date.now(), ai=new Set(aiBulkItems(items).map(it=>it.e.uid+'|'+it.c+'|'+it.m));
   const rows=Object.values(by).map(g=>{ const old=Math.min(...g.list.map(it=>ms(it.pm.submittedAt)||now));
-    return Object.assign(g,{old, days:Math.floor((now-old)/864e5), nAI:g.list.filter(it=>ai.has(it.e.uid+'|'+it.c+'|'+it.m)).length, units:[...new Set(g.list.map(it=>cdef(it.c).code||it.c))]}); })
+    return Object.assign(g,{old, days:Math.floor((now-old)/864e5), nAI:g.list.filter(it=>ai.has(it.e.uid+'|'+it.c+'|'+it.m)).length, units:g.list.map(it=>(cdef(it.c).code||it.c)+' '+String(it.m).toUpperCase())}); })
     .sort((a,b)=>a.old-b.old);
   return '<div class="card"><h3 style="margin-top:0;">Students with tests to mark</h3><p class="sm">Click a name to see only that student\'s tests. Longest waiting first.</p>'
     +'<input id="mkFind" placeholder="🔍 Find a student" oninput="markFind()" style="max-width:280px;margin-bottom:8px;">'
