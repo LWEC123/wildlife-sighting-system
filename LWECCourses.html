@@ -146,6 +146,16 @@ table.t tr.click:hover td{background:#fbf8f0;}
 .fbsec{display:inline; border:0; background:#fff; border-radius:999px; padding:1px 8px; font:inherit; font-size:.8rem; font-weight:700; color:#1f5a92; box-shadow:inset 0 0 0 1.2px #9ec3e8; cursor:pointer; white-space:nowrap;}
 .fbsec:hover{background:#dcebfa;}
 .fbre{margin-top:8px; font-size:.88rem;}
+/* Next steps for learners who are not computer-savvy (Zeriah, 13 Dec 2026): numbered cards, a big tick box, one big "Open" button per guide section. */
+.fbsteps{list-style:none; padding:0; margin:6px 0 0;}
+.fbstep{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid #c9dcef; border-radius:12px; background:#fff; margin:8px 0;}
+.fbstep.done{background:#f1f8f3; border-color:#9fd0aa;} .fbstep.done .fbtx{text-decoration:line-through; opacity:.6;}
+.fbstep input[type=checkbox]{width:28px; height:28px; flex:none; margin:2px 0 0; cursor:pointer; accent-color:#25713a;}
+.fbstep .fbbody{flex:1; min-width:0;} .fbnum{display:block; font-weight:800; color:#1f5a92; font-size:.82rem; text-transform:uppercase; letter-spacing:.03em;}
+.fbtx{font-size:1rem; line-height:1.45;}
+.fbopen{display:flex; gap:8px; align-items:center; width:100%; text-align:left; margin-top:8px; padding:11px 14px; min-height:46px; border-radius:10px; border:0; background:#1f5a92; color:#fff; font:inherit; font-weight:700; font-size:.98rem; cursor:pointer;}
+.fbopen:hover{background:#174a7a;} .fbopen small{font-weight:400; opacity:.8; margin-left:auto; white-space:nowrap;}
+.fbsay{border:1px solid #c9a227; background:#fffaf0; color:#6b5200; border-radius:999px; padding:6px 14px; font:inherit; font-weight:700; cursor:pointer; min-height:40px;}
 .fixv{background:var(--sand); border-radius:8px; padding:8px 10px; margin-top:6px; font-size:.88rem; line-height:1.5;}
 .fixi{margin:0 0 6px; font-weight:600;}
 .fixq{display:flex; gap:10px; align-items:flex-start; padding:5px 0; border-top:1px solid rgba(0,0,0,.08);}
@@ -5466,6 +5476,10 @@ window.fbTick = async (el, key, i, cid, mid)=>{
   try{ await setDoc(doc(db,'poeL',poeKey(cid,me.uid)), {uid:me.uid, cid, f:{modSteps:{[mid]:{done, at}}}}, {mergeFields:['uid','cid','f.modSteps.'+mid]}); }
   catch(e){ toast('Your tick is kept on this phone only for now ('+(e.code||e.message)+').'); }
 };
+const FBSAY={}; let FBSAY_N=0;
+window.fbSay = id=>{ const ss=window.speechSynthesis; if(!ss){ toast('Your browser cannot read aloud.'); return; }
+  if(ss.speaking){ ss.cancel(); return; }
+  const u=new SpeechSynthesisUtterance(FBSAY[id]||''); const vs=ss.getVoices(); u.voice=vs.find(x=>/en[-_]ZA/i.test(x.lang))||vs.find(x=>/en[-_]GB/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null; u.rate=.95; ss.speak(u); toast('🔊 Reading… tap again to stop.'); };
 // ctx = {cid, mid, uid, staff}. v = the signed (or typed) feedback values, mk = the module mark.
 function fbView(v, mk, ctx){
   v=v||{}; ctx=ctx||{};
@@ -5479,13 +5493,20 @@ function fbView(v, mk, ctx){
   if(mk) h+='<div class="sm fbres">'+esc(mfResult(mk))+'</div>';
   if(good.length) h+='<div class="fbp good"><div class="fbh">✅ What you did well</div>'+ul(good)+'</div>';
   if(dev.length) h+='<div class="fbp dev"><div class="fbh">🔧 Keep developing</div>'+ul(dev)+'</div>';
-  if(next.length) h+='<div class="fbp next"><div class="fbh">➡️ Next steps'+fbDuePill(v.by, allDone)+' <span class="sm">'+(ctx.staff?'(the learner ticks each step when it is done; the ticks show here)':'(tick each one when you have done it: your assessor sees your ticks)')+'</span></div><ul class="fbchk">'
-    +next.map((x,i)=>{ const at=tk&&tk.at&&tk.at[i];
-      return '<li'+(done.includes(i)?' class="done"':'')+'><label><input type="checkbox"'+(done.includes(i)?' checked':'')+(ctx.staff||ctx.ro?' disabled':' onchange="fbTick(this,\''+key+'\','+i+',\''+ctx.cid+'\',\''+ctx.mid+'\')"')+'><span>'+fbInline(x, ctx)+'</span>'
-        +(ctx.staff&&done.includes(i)? '<span class="sm fbtk">✔ done'+(at?' '+esc(fmtD(at)):'')+'</span>' : '')+'</label></li>'; }).join('')+'</ul>'
-    +(!ctx.staff && v.by && !allDone? '<p class="sm" style="margin:6px 0 0;">Not sure how to do a step? Ask your assessor before the date: they would rather help than see you stuck.</p>' : '')+'</div>';
-  if(secs.length && ctx.cid) h+='<div class="fbre"><b>📖 Re-read in your learner guide</b><div class="btnrow" style="margin-top:4px;">'
-    +secs.map(s=>'<button type="button" class="btn small secondary" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+s+'\')">Section '+esc(s)+'<span class="fbst" data-fbsec="'+esc(ctx.cid+'|'+ctx.mid+'|'+s)+'"></span></button>').join('')+'</div></div>';
+  // Read aloud (speechSynthesis): the summary and every panel, in plain words.
+  const sayId='fbs'+(++FBSAY_N); FBSAY[sayId]=[sum, good.length?'What you did well. '+good.join(' '):'', dev.length?'Keep developing. '+dev.join(' '):'', next.length?'Next steps. '+next.map((x,i)=>'Step '+(i+1)+'. '+x).join(' ')+(v.by?' Do these by '+fbDueTxt(v.by)+'.':''):''].filter(Boolean).map(fbPlain).join(' ');
+  h=h.replace('<div class="fbsum">', '<div class="btnrow" style="margin:0 0 6px;"><button type="button" class="fbsay" onclick="fbSay(\''+sayId+'\')">🔊 Read it to me</button></div><div class="fbsum">');
+  const nextSecs=fbSecs(v.next);
+  if(next.length) h+='<div class="fbp next"><div class="fbh">➡️ Next steps'+fbDuePill(v.by, allDone)+'</div><p class="sm" style="margin:2px 0 0;">'+(ctx.staff?'The learner ticks each step when it is done; the ticks show here.':'Do each step, then tick its box. Your assessor sees your ticks.')+'</p><ol class="fbsteps">'
+    +next.map((x,i)=>{ const at=tk&&tk.at&&tk.at[i], d=done.includes(i), ss=fbSecs(x);
+      return '<li class="fbstep'+(d?' done':'')+'"><input type="checkbox" aria-label="Step '+(i+1)+' done"'+(d?' checked':'')+(ctx.staff||ctx.ro?' disabled':' onchange="fbTick(this,\''+key+'\','+i+',\''+ctx.cid+'\',\''+ctx.mid+'\')"')+'>'
+        +'<div class="fbbody"><span class="fbnum">Step '+(i+1)+(ctx.staff&&d? ' · ✔ done'+(at?' '+esc(fmtD(at)):'') : '')+'</span><div class="fbtx">'+esc(fbPlain(x))+'</div>'
+        +(ctx.cid? ss.map(sc=>'<button type="button" class="fbopen" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+sc+'\')">📖 Open: <span data-fbt="'+esc(ctx.cid+'|'+ctx.mid+'|'+sc)+'">Section '+esc(sc)+' of your guide</span><small>Section '+esc(sc)+'</small></button>').join('') : '')
+        +'</div></li>'; }).join('')+'</ol>'
+    +(!ctx.staff && v.by && !allDone? '<p class="sm" style="margin:6px 0 0;">Not sure how to do a step? Ask your assessor in writing when you answer this feedback.</p>' : '')+'</div>';
+  const other=secs.filter(x=>!nextSecs.includes(x));
+  if(other.length && ctx.cid) h+='<div class="fbre"><b>📖 Also re-read in your learner guide</b>'
+    +other.map(sc=>'<button type="button" class="fbopen" onclick="fbOpenSec(\''+ctx.cid+'\',\''+ctx.mid+'\',\''+sc+'\')">📖 Open: <span data-fbt="'+esc(ctx.cid+'|'+ctx.mid+'|'+sc)+'">Section '+esc(sc)+' of your guide</span><small>Section '+esc(sc)+'</small></button>').join('')+'</div>';
   if(v.how) h+='<div class="sm" style="margin-top:6px;">💬 '+esc(fbHow(v.how))+'. Not sure about something? Choose "Partly" or "No" when you answer and tap a question: your assessor answers in writing, and both go into your PoE.</div>';
   h+='</div>';
   if(secs.length && ctx.cid) setTimeout(()=>fbFillTitles(ctx.cid, ctx.mid), 0);
@@ -5507,7 +5528,7 @@ function guideIndex(cid, mid){
     for(let p=1;p<=pdf.numPages;p++){
       const tc=await (await pdf.getPage(p)).getTextContent(), rows={};
       tc.items.forEach(it=>{ if(!it.str) return; const y=Math.round(it.transform[5]); const r=rows[y]||(rows[y]={t:[], h:0, x:1e9}); r.t.push([it.transform[4], it.str]); r.h=Math.max(r.h, Math.abs(it.transform[3])||it.height||0); });
-      Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ const r=rows[y]; const t=r.t.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim(); if(t) lines.push({p, t, h:r.h}); });
+      Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{ const r=rows[y]; const t=r.t.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\ufb01/g,'fi').replace(/\ufb02/g,'fl').replace(/(fi|fl) (?=[a-z])/g,'$1').replace(/\s+/g,' ').trim(); if(t) lines.push({p, t, h:r.h}); });
     }
     return {path, lines};
   })().catch(e=>{ console.warn('guide index', e); delete GIDX[k]; return null; });
@@ -5524,6 +5545,7 @@ function guideFind(ix, sec){
 async function fbFillTitles(cid, mid){
   const ix=await guideIndex(cid, mid); if(!ix) return;
   document.querySelectorAll('[data-fbsec^="'+cid+'|'+mid+'|"]').forEach(el=>{ const f=guideFind(ix, el.dataset.fbsec.split('|')[2]); if(f) el.textContent=': '+cut(f.title, 60); });
+  document.querySelectorAll('[data-fbt^="'+cid+'|'+mid+'|"]').forEach(el=>{ const f=guideFind(ix, el.dataset.fbt.split('|')[2]); if(f) el.textContent=cut(f.title, 70); });
 }
 window.fbOpenSec = async (cid, mid, sec)=>{
   toast('Opening your learner guide…');
