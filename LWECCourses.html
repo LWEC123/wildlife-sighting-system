@@ -165,6 +165,8 @@ textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-he
 .mkwho .mkgo{flex-basis:100%; text-align:right; font-weight:700; color:var(--green); font-size:.9rem;}
 .mksteps{margin:4px 0 12px 18px; padding:0; font-size:.92rem;} .mksteps li{margin:3px 0;}
 .mksel{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+textarea.fbta{min-height:70px; overflow:hidden; resize:vertical; line-height:1.45;}
+ul.fbgood{background:#eef7f0; border-radius:8px; padding:8px 10px 8px 28px; margin:6px 0 0; font-size:.88rem;} ul.fbgood li{margin:3px 0;}
 .sub-entry{border:1px solid #e3ddcc; border-radius:10px; padding:12px 14px; margin-bottom:10px;}
 .af-head{background:var(--sand); border-radius:8px; padding:10px 12px; margin:6px 0;}
 .af-part{font-weight:700; margin:14px 0 4px;}
@@ -1482,24 +1484,38 @@ function todoHTML(mid, st){
 /* "Needs correction" notes (Zeriah, 13 Dec 2026): "Q12: ...  Q13: ..." in one paragraph is hard to read.
    Each question becomes its own line with the number in a bold badge; the text before the first question
    (e.g. "Revise and redo the written test.") stays on top. Assessors still type it as one box. */
+// The AI writes "Revise these questions: Q11 (what the rule means), Q15 and Q17 (head and ear references), ...".
+// Turn each "Qn (...)" into its own "Qn: ..." line so the badges below can find them (13 Dec 2026).
+function fixNorm(t){
+  t=String(t||'');
+  const rx=/\b(Q\d+[a-z]?(?:\s*(?:,|&|and)\s*Q\d+[a-z]?)*)\s*\(([^()]{3,})\)\s*[,;.]?\s*(?:and\s+(?=Q\d))?/gi;
+  if((t.match(rx)||[]).length<2) return t;
+  return t.replace(rx,(m,q,x)=>'\n'+q+': '+x.trim()+'\n').replace(/[ \t]+\n/g,'\n').replace(/\n{2,}/g,'\n').trim();
+}
 function fixItems(t){
+  t=fixNorm(t);
   // "Q12:", "Question 12:", and groups like "Q18 and Q19:" or "Q3, Q4 & Q5:" (one line, both numbers in the badge)
-  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Questions?\s*)(\d+[a-z]?(?:\s*(?:,|&|and|to)\s*(?:Q|Question\s*)?\d+[a-z]?)*)\s*[:.)–-]\s*/gi; const hits=[];
-  let m; while((m=rx.exec(t))) hits.push({n:m[2].split(/\s*(?:,|&|and|to)\s*(?:Q|Question\s*)?/i).join(' + Q'), at:m.index+m[1].length, end:rx.lastIndex});
+  t=String(t||'').trim(); const rx=/(^|[\s.;,])(?:Q|Questions?\s*)(\d+[a-z]?(?:\s*(?:,|&|\+|and|to)\s*(?:Q|Question\s*)?\d+[a-z]?)*)\s*[:.)–-]\s*/gi; const hits=[];
+  let m; while((m=rx.exec(t))) hits.push({n:m[2].split(/\s*(?:,|&|\+|and|to)\s*(?:Q|Question\s*)?/i).join(' + Q'), at:m.index+m[1].length, end:rx.lastIndex});
   if(hits.length<2) return null;
   const items=hits.map((h,i)=>({n:h.n, t:t.slice(h.end, i+1<hits.length? hits[i+1].at : t.length).trim().replace(/[;,]$/,'')}));
+  // A closing remark on its own line after the last question stays a separate paragraph, not part of that question.
+  const last=items[items.length-1], br=last.t.indexOf('\n'); let outro='';
+  if(br>0){ outro=last.t.slice(br+1).trim(); last.t=last.t.slice(0,br).trim(); }
+  items.forEach(i=>{ i.t=i.t.replace(/\s*\n\s*/g,' '); });
   items.sort((a,b)=>parseInt(a.n,10)-parseInt(b.n,10));   // in question order, whatever order they were typed in
-  return {intro:t.slice(0,hits[0].at).trim(), items};
+  return {intro:t.slice(0,hits[0].at).trim(), items, outro};
 }
 function fixView(t){
   const x=fixItems(t); if(!x) return '<div class="answer">'+esc(fbPlain(t))+'</div>';
   return '<div class="fixv">'+(x.intro? '<p class="fixi">'+esc(fbPlain(x.intro))+'</p>' : '')
-    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t.charAt(0).toUpperCase()+i.t.slice(1)))+'</span></div>').join('')+'</div>';
+    +x.items.map(i=>'<div class="fixq"><span class="qbadge">Q'+esc(i.n)+'</span><span>'+esc(fbPlain(i.t.charAt(0).toUpperCase()+i.t.slice(1)))+'</span></div>').join('')
+    +(x.outro? '<p class="fixi" style="margin-top:8px;">'+esc(fbPlain(x.outro))+'</p>' : '')+'</div>';
 }
 window.fixPrev = id=>{ const b=$('fp-'+id), t=(($('ff-'+id)||{}).value||'').trim(); if(b) b.innerHTML= fixItems(t)? '<div class="btnrow" style="margin:4px 0 0;"><button type="button" class="btn ghost small" onclick="fixTidy(\''+id+'\')">↵ Put each question on its own line, in order</button></div><p class="sm" style="margin:4px 0 2px;">👁 The learner sees it like this:</p>'+fixView(t) : ''; };
 // Tidy the box itself: the opening line, then one "Q12: ..." line per question, in question order.
 window.fixTidy = id=>{ const el=$('ff-'+id), x=fixItems(el&&el.value); if(!x) return;
-  el.value=(x.intro? x.intro+'\n' : '')+x.items.map(i=>'Q'+i.n+': '+i.t.charAt(0).toUpperCase()+i.t.slice(1)).join('\n'); el.style.height=Math.min(400, el.scrollHeight+4)+'px'; fixPrev(id); };
+  el.value=(x.intro? x.intro+'\n' : '')+x.items.map(i=>'Q'+i.n+': '+i.t.charAt(0).toUpperCase()+i.t.slice(1)).join('\n')+(x.outro? '\n'+x.outro : ''); wiGrow(el); fixPrev(id); };
 function feedbackBox(mk){
   if(!mk) return '';
   const g=mk.good||'', imp=mk.improve||[];
@@ -1511,7 +1527,7 @@ function feedbackBox(mk){
   if(!comp) old='';
   if(!g && !f && !imp.length) return '';
   return '<div class="sub-entry" style="margin-top:8px;"><b>📋 Assessor feedback</b> <span class="sm">'+esc(mk.by||'')+(mk.at?' · '+fmtD(mk.at):'')+'</span>'
-    +(g?'<p class="note" style="margin-top:6px;"><b style="color:var(--ok)">✔ Done well:</b></p><div class="answer">'+esc(g)+'</div>':'')
+    +(g?'<p class="note" style="margin-top:6px;"><b style="color:var(--ok)">✔ Done well:</b></p>'+(()=>{ const b=fbBullets(g); return b.length>1? '<ul class="fbgood">'+b.map(x=>'<li>'+esc(fbPlain(x))+'</li>').join('')+'</ul>' : '<div class="answer">'+esc(g)+'</div>'; })():'')
     +(f? (comp? '<p class="note" style="margin-top:6px;"><b>✎ Note from your assessor:</b></p>' : '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p>')+fixView(f):'')
     +(old? '<details class="sm" style="margin-top:6px;"><summary>Earlier feedback (replaced when your mark was reviewed; nothing to redo)</summary><div class="answer" style="opacity:.75;">'+esc(old)+'</div></details>':'')
     +improveBox(imp, comp)
@@ -3738,7 +3754,9 @@ window.useAIMarks = (c,uid,m)=>{
 };
 window.useAIFeedback = (c,uid,m)=>{
   const id=c+'-'+uid+'-'+m, p=S.pre[c+'_'+uid+'_'+m]; if(!p||!p.result) return;
-  if($('fg-'+id)) $('fg-'+id).value=p.result.good||''; if($('ff-'+id)){ $('ff-'+id).value=p.result.fix||''; fixPrev(id); }
+  // One point per line, so the assessor can read and edit it (Zeriah, 13 Dec 2026: "not reader friendly").
+  if($('fg-'+id)){ const g=fbBullets(p.result.good||''); $('fg-'+id).value= g.length>1? g.map(x=>'- '+x).join('\n') : (p.result.good||''); wiGrow($('fg-'+id)); }
+  if($('ff-'+id)){ $('ff-'+id).value=p.result.fix||''; fixPrev(id); fixTidy(id); wiGrow($('ff-'+id)); }
   toast('Feedback copied. Edit it as you like before you confirm.');
 };
 function renderMemos(){
@@ -3835,8 +3853,8 @@ function renderMarking(){
       +(pm.paper?'<p class="note" style="margin-top:6px;">📄 Student says the answer sheet was handed in on paper.</p>':'')
       +'<div id="ai-'+id+'">'+aiBox(c,e.uid,m,pm,id)+'</div>'
       +'<div id="wi-'+id+'"></div>'
-      +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
-      +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" oninput="fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
+      +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" class="fbta" oninput="wiGrow(this)" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
+      +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" class="fbta" oninput="wiGrow(this);fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
       +'<label>Reassessment date (used only if Not yet competent)</label><input type="date" id="rd-'+id+'" value="'+reassessDefault()+'" style="max-width:220px;">'
       +(own? '<div class="callout">This is <b>your own work</b>. Another assessor must mark it.</div>' : '')
       +(e.facilitator? '<p class="sm">Facilitator: <b>'+esc(e.facilitator)+'</b></p>' : '')
@@ -3844,6 +3862,7 @@ function renderMarking(){
   }).join('')
     + (shown.length? '<div class="btnrow"><button class="btn small ghost" onclick="markOpen(\'\')">← Back to all students</button></div>' : ''); });
   if($('mkFind') && find){ $('mkFind').value=find; markFind(); }
+  document.querySelectorAll('#markList textarea.fbta').forEach(t=>{ if(t.value){ wiGrow(t); if(t.id.startsWith('ff-')) fixPrev(t.id.slice(3)); } });
   document.querySelectorAll('#markList [id^="mk-"]').forEach(b=>fillMark(b.dataset.c, b.dataset.u, b.dataset.m, +b.dataset.a));
   document.querySelectorAll('#markList [id^="ai-"] [id^="tot-"]').forEach(t=>sumMark(t.id.slice(4)));
   if(MARK_JUMP && $('card-'+MARK_JUMP)){ $('card-'+MARK_JUMP).scrollIntoView({behavior:'smooth'}); MARK_JUMP=''; }
