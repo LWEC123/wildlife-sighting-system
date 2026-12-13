@@ -650,7 +650,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
          onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, deleteField, orderBy, limit
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems } from "./poe-defs.js";
+import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems, DIS_PROOF } from "./poe-defs.js";
 import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
 import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
@@ -4085,7 +4085,7 @@ let ORALQ={};   // cid -> [{code,q}] (staff only, from testkeys/oral_<cid>)
 /* ---------- small helpers ---------- */
 // A field's value as HTML for read-only and print views (the workplace schedule is formatted).
 function fHtml(f, v){ return f.fmt==='sched' && v? wpHtml(v) : esc(fVal(f, v)); }
-function fVal(f, v){ if(v==null||v==='') return ''; if(f.t==='check') return v? '✔ On file' : ''; if(f.t==='yn') return v; if(f.t==='rate') return RATE5[(+v||0)-1]||v; return v; }
+function fVal(f, v){ if(v==null||v==='') return ''; if(f.t==='check') return v? '✔ '+(f.cl||'On file') : ''; if(f.t==='yn') return v; if(f.t==='rate') return RATE5[(+v||0)-1]||v; return v; }
 function sigHtml(s, label){
   if(!s) return '<div class="sigbox empty">'+esc(label||'Not signed yet')+'</div>';
   return '<div class="sigbox">'+(s.png?'<img src="'+esc(s.png)+'" alt="signature">':'')+'<div><b>'+esc(s.name||'')+'</b>'+(s.role?' · '+esc(s.role):'')+'<br><span class="sm">Signed online '+fmtDT(s.at)+(s.email?' · '+esc(s.email):'')+'</span></div></div>';
@@ -4096,12 +4096,18 @@ function fieldInput(id, f, v, ro){
   if(f.t==='sel') return '<select id="'+id+'"'+dis+'><option value=""></option>'+f.o.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
   if(f.t==='yn') return '<select id="'+id+'"'+dis+'><option value=""></option>'+['Yes','No'].map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('')+'</select>';
   if(f.t==='rate') return '<select id="'+id+'"'+dis+'><option value=""></option>'+RATE5.map((o,i)=>'<option value="'+(i+1)+'"'+(String(i+1)===String(v)?' selected':'')+'>'+o+'</option>').join('')+'</select>';
-  if(f.t==='check') return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" id="'+id+'" style="width:auto;"'+(v?' checked':'')+dis+'> On file</label>';
+  if(f.t==='check') return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" id="'+id+'" style="width:auto;"'+(v?' checked':'')+dis+'> '+esc(f.cl||'On file')+'</label>';
   return '<input id="'+id+'" type="'+(f.t==='date'?'date':f.t==='num'?'number':'text')+'" value="'+esc(v)+'"'+dis+'>';
 }
+// A field with if:'key=Value' shows only while that other field has that value (case ignored). Hidden
+// fields keep their values (old answers are never lost).
 function fieldsHtml(pre, fields, vals, ro){
-  return fields.map(f=>'<label>'+esc(f.l)+'</label>'+fieldInput(pre+f.k, f, (vals||{})[f.k], ro)).join('');
+  return fields.map(f=>{ const h='<label>'+esc(f.l)+'</label>'+fieldInput(pre+f.k, f, (vals||{})[f.k], ro);
+    if(!f.if) return h; const [k,want]=f.if.split('=');
+    return '<div data-if="'+esc(pre+k)+'='+esc(want)+'"'+(String((vals||{})[k]||'').toLowerCase()===want.toLowerCase()?'':' hidden')+'>'+h+'</div>'; }).join('');
 }
+function ifRefresh(){ document.querySelectorAll('[data-if]').forEach(d=>{ const [id,want]=d.dataset.if.split('='), el=$(id); if(el) d.hidden= el.value.toLowerCase()!==want.toLowerCase(); }); }
+document.addEventListener('change', e=>{ if(e.target && e.target.id && document.querySelector('[data-if^="'+e.target.id+'="]')) ifRefresh(); });
 function readFields(pre, fields){ const o={}; fields.forEach(f=>{ const el=$(pre+f.k); if(!el) return; o[f.k]= f.t==='check'? el.checked : el.value.trim(); }); return o; }
 function textBlock(t){ return (t||[]).length? '<div class="agree">'+t.map((p,i)=>'<p>'+(t.length>1?(i+1)+'. ':'')+esc(p)+'</p>').join('')+'</div>' : ''; }
 
@@ -4868,7 +4874,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(fd.perMod) rec= ((((store.f||{})[F])||{})[sub])||{};
   const locked= !!(Ld.locked) && fd.who==='learner';
   const ro= !mine || locked || (F==='prep' && !prepOpen(pracCtxOf(uid)));
-  PF={F, sub, uid, cid, fd, ro};
+  PF={F, sub, uid, cid, fd, ro, saved:rec.v||null};
   let h='<p class="note">'+esc(progSub(fd.intro||'', progFor(uid)))+'</p>'+textBlock((fd.text||[]).map(t=>progSub(t, progFor(uid))));
   if(fd.needs){ const need=((formDef(fd.needs).who==='learner'?Ld:Ad).f||{})[fd.needs]; if(need&&need.v) h+='<details class="modset" open><summary>'+esc(formDef(fd.needs).title)+'</summary>'+readOnlyForm(fd.needs, need)+'</details>'; }
   if(F==='revAck'){ const r=((((Ad.f||{}).review||{}).items||{})[sub])||{}; h+='<div class="modset">'+readOnlyForm('review', r)+'</div>'; }
@@ -4892,7 +4898,9 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
-  if(F==='lpaA' && isMentor) lpaSetup(uid, rec.v||{}, ro);
+  if((fd.fields||[]).some(f=>f.up)) disSetup(uid, ro);
+  if(F==='lpaA' && isMentor) await lpaSetup(uid, rec.v||{}, ro);
+  ifRefresh();
   if(F==='inductA' && isMentor && !ro){ const lv=((((SP.LP||{}).f||{}).induct||{}).v)||{};
     if(!inductNoQ(lv.q) && $('pf-qa')) $('pf-qa').insertAdjacentHTML('afterend','<div class="btnrow"><button type="button" class="btn small ghost" id="inductAiBtn" onclick="inductDraft()">🤖 Draft the answers with AI</button></div><p class="sm">The learner sees your signed answer on the portal (their induction form).</p>'); }
   if(F==='induct' && !staffUid){ const A=((PAP||{}).f||{}).inductA;
@@ -5002,6 +5010,51 @@ window.wplaceRefill = ()=>{
    (name and ID number as on the contract, start and end dates) and (4) the SA ID number (date of birth,
    sex, citizenship, under 18). Only empty boxes are filled. The PoE item and the To sign row are done
    once the signed scan is uploaded. */
+/* Proof of disability (learner profile form and the agreement, 5.8): a doctor's or health professional's
+   letter or an EEA1 self-declaration, uploaded by the learner or by staff as evidence us:'ADMIN', slot
+   ADM-DIS. The rules already let only full staff and the learner read evidence (never other learners or
+   workplace mentors). The upload button sits under the Proof box. */
+function disUps(uid){ return (isMentor? (S.evidence||[]) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-DIS'); }
+function disUpList(uid){ const ups=disUps(uid);
+  return ups.length? 'Proof on file: '+ups.map(e=>'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a>').join(', ') : 'No proof uploaded yet.'; }
+function disSetup(uid, ro){
+  const el=$('pf-disProof'); if(!el) return;
+  el.insertAdjacentHTML('afterend','<div class="sm" style="margin-top:4px;"><span id="disUps">'+disUpList(uid)+'</span>'
+    +((!ro || isMentor)? ' <button type="button" class="btn small ghost" onclick="disUpload()">⬆️ Upload proof (PDF or photo)</button>' : '')
+    +'<br>Only the LWEC office, assessors and moderators can open it.</div>'
+    +disDeclHtml(uid));
+}
+// The online declaration that goes with the proof: EEA1 for learnership learners (SAQA 71549, employed by
+// the host employer), the short self-declaration for everyone else. Not a PoE item (confidential).
+function disDeclForm(uid){ return progFor(uid)===QUAL? 'eea1' : 'disDecl'; }
+function disDeclHtml(uid){
+  const F=disDeclForm(uid), rec=((((isMentor? SP.LP : PLP)||{}).f||{})[F])||{};
+  const st= rec.sig? '✔ '+esc(formDef(F).title.replace(/\s*\(confidential\)/,''))+' signed online '+fmtD(rec.sig.at) : (F==='eea1'? 'EEA1 declaration not signed yet.' : 'Self-declaration not signed yet.');
+  const lab= isMentor? '🔒 Open the '+(F==='eea1'?'EEA1':'self-declaration') : rec.sig? '🔒 View my '+(F==='eea1'?'EEA1':'self-declaration') : '✍️ Sign the '+(F==='eea1'?'EEA1 declaration':'self-declaration')+' online';
+  return '<div class="sm" style="margin-top:4px;">'+st+' <button type="button" class="btn small ghost" onclick="disDeclOpen()">'+lab+'</button></div>';
+}
+window.disDeclOpen = ()=>{
+  if(!PF) return; const {uid, fd, ro, saved}=PF;
+  if(!ro){ const now=readFields('pf-', fd.fields||[]), was=saved||{};
+    if((fd.fields||[]).some(f=>String(now[f.k]??'')!==String(was[f.k]??(f.t==='check'?false:'')) && !(f.t!=='check' && !now[f.k] && !was[f.k]))){ toast('Save this form first (Save without signing, or Save and sign), then open the declaration.'); return; } }
+  openPoeForm(disDeclForm(uid), null, isMentor? uid : undefined);
+};
+window.disUpload = ()=>{
+  const uid=PF&&PF.uid; if(!uid) return;
+  const i=document.createElement('input'); i.type='file'; i.accept='image/*,application/pdf'; i.multiple=true;
+  i.onchange=async ()=>{ const files=[...i.files]; if(!files.length) return;
+    const odd=files.find(f=>!/^(image\/|application\/pdf$)/.test(evType(f))); if(odd){ toast(odd.name+': upload a PDF or a photo.'); return; }
+    const e=S.enrol.find(x=>x.uid===uid)||enrol||{}, by=isMentor? (val('asName')||assessor().name||profile.name||'') : '';
+    const meta=Object.assign({us:'ADMIN', slot:'ADM-DIS', title:'Proof of disability', note:'Health information (POPIA): LWEC office, assessors and moderators only.', studentName:e.name||profile.name||''},
+      isMentor? {byStaff:true, uploadedBy:me.uid, uploadedByName:by, review:{status:'accepted', comment:'Proof of disability filed by staff.', by, at:serverTimestamp()}} : {});
+    toast('Uploading… keep this page open.');
+    try{ for(let n=0;n<files.length;n++) await putEvidence(uid, files[n], Object.assign({}, meta, files.length>1? {title:meta.title+' ('+(n+1)+')'} : {}), ()=>{});
+      if($('disUps')) $('disUps').innerHTML='✔ Uploaded: '+files.map(f=>esc(f.name)).join(', ');
+      toast('Uploaded ✔ Choose the kind of proof in the box above and save the form.'); }
+    catch(err){ console.warn(err); toast('Upload failed: '+(err.code||err.message)); }
+  };
+  i.click();
+};
 function lpaUps(uid){ return (isMentor? (S.evidence||[]) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-LPA'); }
 async function lpaDefaults(uid){
   const e=S.enrol.find(x=>x.uid===uid)||{}; let u={};
@@ -5014,9 +5067,18 @@ async function lpaDefaults(uid){
   const nm= pn && (!enSur || new RegExp('\\b'+enSur.replace(/[^\w]/g,'')+'\\b','i').test(pn))? pn : (e.name||pn);
   const o=Object.assign(await lpaCohortVals(uid), {name:nm, idno, email:e.email||u.email||'', phone:u.phone||u.cell||'', lang:(nd.lang||'').split(/[,;(]/)[0].trim()});
   if(!o.ptype) o.ptype='Learnership';
+  Object.assign(o, lpaDisVals(nd, uid));
   const yr=String(nd.school||'').match(/\b(19|20)\d{2}\b/); if(yr) o.schoolYr=yr[0];
   Object.assign(o, lpaIdVals(id));
   return o;
+}
+// 5.8 disability, from what the learner gave on their learner profile form (needs). The proof counts as
+// received once a proof file is uploaded (evidence slot ADM-DIS).
+function lpaDisVals(nd, uid){
+  if(nd.dis!=='Yes' && nd.dis!=='No') return {};
+  if(nd.dis==='No') return {dis:'NO'};
+  const up=disUps(uid).length, pi=DIS_PROOF.indexOf(nd.disProof);
+  return {dis:'YES', disType:nd.disType||'', disTxt:nd.disTxt||'', disSupport:nd.disSupport||'', disProof: up&&pi>=0? DIS_PROOF[pi] : up? '' : 'Not received yet'};
 }
 // Date of birth, sex, citizenship and under 18, from a valid SA ID number (saId).
 function lpaIdVals(id){
@@ -5105,7 +5167,7 @@ async function lpaSetup(uid, saved, ro){
    once on the admin documents form) for agreement files, offers one click to upload them (slot ADM-LPA).
    (3) Check a CIMS PDF: reads the text of the agreement PDF that CIMS generates (pdf.js, nothing is
    uploaded for this) and shows which portal details appear in it. A scan has no text: check it by eye. */
-const LPA_COPY=['name','idno','passport','dob','sex','race','raceOther','dis','disTxt','school','schoolYr','schoolArea','home','post','muni','urban','email','phone','lang','citizen','citTxt','gName','gId','gAddr','gPost','gTel','gEmail','ptype','start','end','amount','desig'];
+const LPA_COPY=['name','idno','passport','dob','sex','race','raceOther','dis','disType','disTxt','school','schoolYr','schoolArea','home','post','muni','urban','email','phone','lang','citizen','citTxt','gName','gId','gAddr','gPost','gTel','gEmail','ptype','start','end','amount','desig'];
 function lpaVals(){ const v=readFields('pf-', formDef('lpaA').fields); const parts=String(v.name||'').trim().split(/\s+/).filter(Boolean); v.surname= parts.length>1? parts[parts.length-1] : (parts[0]||''); v.names=parts.slice(0,-1).join(' '); return v; }
 window.lpaCopyShow = ()=>{
   const v=lpaVals(), lab={}; formDef('lpaA').fields.forEach(f=>lab[f.k]=f.l.replace(/\s*\(.*$/,'')); lab.surname='Surname'; lab.names='First names';
@@ -5202,6 +5264,10 @@ window.admLpaUpload = ()=>{
 function inductDefaults(F, uid){
   const today=new Date().toISOString().slice(0,10);
   if(F==='induct') return {date:today, idno:(profile&&profile.idno)||''};
+  if(F==='eea1' || F==='disDecl'){ const nd=((((isMentor? SP.LP : PLP)||{}).f||{}).needs||{}).v||{}, ind=((((isMentor? SP.LP : PLP)||{}).f||{}).induct||{}).v||{};
+    const o={name:(!isMentor&&profile&&profile.name)||(enrolOf(uid)||{}).name||'', idno:(!isMentor&&profile&&profile.idno)||ind.idno||''};
+    if(nd.dis==='Yes'){ o.disType=nd.disType||''; o.disTxt=nd.disTxt||''; o.disSupport=nd.disSupport||''; if(F==='eea1'){ o.dis='Yes'; if(nd.disSupport){ o.accom='Yes'; o.accomTxt=nd.disSupport; } } }
+    return o; }
   if(F==='inductA'){ const a=assessor(), L=((SP.LP||{}).f||{}).induct, lv=(L&&L.v)||{};
     return inductAVals(lv, today); }
   return undefined;
@@ -5566,6 +5632,15 @@ function readOnlyForm(F, rec){
   const fd=formDef(F); if(!rec||!rec.v) return '<p class="note">Not completed yet.</p>';
   return '<table class="t">'+(fd.fields||[]).map(f=>'<tr><th style="width:40%">'+esc(f.l)+'</th><td style="white-space:'+(f.fmt?'normal':'pre-wrap')+';">'+fHtml(f,rec.v[f.k])+'</td></tr>').join('')+'</table>'+sigHtml(rec.sig);
 }
+// Disability answers that must be complete before signing (learner profile and the agreement).
+function disCheck(F, v){
+  if(!('dis' in v) || String(v.dis).toLowerCase()!=='yes') return '';
+  if(!v.disType) return 'Choose the type of disability.';
+  if(/^0[79]/.test(v.disType) && !v.disTxt) return 'Describe the disability in a few words.';
+  if(F==='needs' && !v.disProof) return 'Say how you will give proof of your disability.';
+  if(F==='needs' && !v.disOk) return 'Tick "I agree" under the consent for your disability information, or choose No.';
+  return '';
+}
 window.savePoeForm = async sign=>{
   if(!PF) return; const {F, sub, uid, cid, fd}=PF;
   let v;
@@ -5575,6 +5650,7 @@ window.savePoeForm = async sign=>{
   if(F==='admin' && PF.adm) Object.assign(v, adminExtra(v));
   if(sign){
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
+    const dm=disCheck(F, v); if(dm){ toast(dm); return; }
     if(fd.special==='rep' && !v.outcome){ toast('Choose the overall outcome.'); return; }
     if(fd.special==='obs'){ const m=obsCheck(v); if(m){ toast(m); return; } if(pracUnit() && !v.lsig && !confirm('The learner has not signed on your phone yet. Sign without the learner\'s signature?')) return; }
   }
@@ -6132,11 +6208,19 @@ window.importOral = async input=>{
 
 /* ---------- The CATHSSETA PoE (one learner, one unit standard), printed or saved as PDF ---------- */
 const PROVIDER='Africa Expectation Safari\'s t/a Limpopo Wildlife Eco College · CATHSSETA accreditation 613/P/00392/2022';
+// Disability details are health information (POPIA): the printed PoE, which moderators and verifiers page
+// through, shows only whether a disability was declared and that support is in the assessment plan. The
+// details, proof and declaration stay in the confidential admin record on the portal.
+function prConfRow(fd, v){
+  if(!(fd.fields||[]).some(f=>f.conf)) return '';
+  const d=String((v||{}).dis||'').toLowerCase();
+  return '<tr><th style="width:38%">Disability (Employment Equity Act)</th><td>'+(d==='yes'? 'Declared. Support arranged: see the assessment plan (special needs and arrangements). The details, proof and declaration are kept in the learner\'s confidential admin record (LWEC office, assessor and moderator only).' : d==='no'? 'None declared.' : 'Not answered.')+'</td></tr>';
+}
 function prForm(F, rec, title){
   const fd=formDef(F); if(!rec || !rec.v) return '<h3>'+esc(title||fd.title)+'</h3><p class="prnote">Not completed.</p>';
   const pg=progFor(SP.uid);
   return '<h3>'+esc(title||fd.title)+'</h3>'+(fd.text?'<div class="prtext">'+fd.text.map((t,i)=>'<p>'+(fd.text.length>1?(i+1)+'. ':'')+esc(progSub(t,pg))+'</p>').join('')+'</div>':'')
-    +((fd.fields||[]).length?'<table class="pr">'+fd.fields.map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:'+(f.fmt?'normal':'pre-wrap')+';">'+fHtml(f,rec.v[f.k])+'</td></tr>').join('')+'</table>':'')
+    +((fd.fields||[]).length?'<table class="pr">'+fd.fields.filter(f=>!f.conf).map(f=>'<tr><th style="width:38%">'+esc(f.l)+'</th><td style="white-space:'+(f.fmt?'normal':'pre-wrap')+';">'+fHtml(f,rec.v[f.k])+'</td></tr>').join('')+prConfRow(fd, rec.v)+'</table>':'')
     +(fd.after?'<div class="prtext">'+fd.after.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>':'')
     +'<div class="prsig">'+(fd.sign?'<i>'+esc(fd.sign)+'</i>':'')+sigHtml(rec.sig, 'NOT SIGNED')+'</div>';
 }

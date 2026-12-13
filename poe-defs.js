@@ -1108,6 +1108,15 @@ Object.values(Object.assign({}, UNITS_MORE, UNITS_NVC, UNITS_DG)).forEach(d=>{ i
    scope: 'prog' = once for the whole of SAQA 71549; otherwise once per unit standard. */
 export const RATE5 = ['1 Poor', '2 Fair', '3 Good', '4 Very good', '5 Excellent'];
 
+// Disability (Employment Equity Act). Categories and codes as on the SAQA NLRD / SETA (CIMS) and QCTO
+// learner records (Disability Status: 01-07, 09 = disabled but not specified; N = none). Proof: a letter or
+// medical certificate from a registered health professional, or the EEA1 self-declaration.
+// Health information under POPIA: only full staff (office, assessors, moderators) and the learner see it.
+export const DIS_TYPES = ['01 Sight (blind or partially sighted)', '02 Hearing (deaf or hard of hearing)', '03 Communication (speech)',
+  '04 Physical (for example uses a wheelchair, crutches or a prosthesis)', '05 Intellectual (serious difficulty in learning)',
+  '06 Emotional (behavioural or psychological)', '07 Multiple (more than one of the above)', '09 Other (describe below)'];
+export const DIS_PROOF = ['Letter or medical certificate from a doctor or health professional', 'EEA1 or self-declaration, signed online on the portal'];
+export const AES_EMPLOYER = 'Africa Expectation Safaris (Pty) Ltd (Reg. 2017/427468/07, SDL L710809585)';
 export const POE_FORMS = {
   induct: {who:'learner', scope:'prog', sec:1, title:'Learner induction', intro:'Read each point of your induction below. It takes about 10 minutes. When you understand everything, fill in the boxes and sign. Your signature is your entry in the induction attendance register.',
     text:[
@@ -1149,10 +1158,51 @@ export const POE_FORMS = {
       {k:'work', l:'Where do you do your practical work? (lodge, reserve, operator or LWEC) and the name of your supervisor or mentor', t:'area'},
       {k:'barrier', l:'Do you have any barrier to learning or assessment? (reading or writing difficulty, hearing, sight, mobility, health, a learning disability, no internet or device)', t:'sel', o:['No','Yes (explain below)']},
       {k:'barrierTxt', l:'If yes: what, and what support or arrangement would help you? (e.g. extra time, oral questions instead of writing, large print, a reader)', t:'area'},
+      {k:'dis', l:'Do you have a disability? (Employment Equity Act: a long-term or recurring physical or mental condition that limits you in daily life, work or learning)', t:'sel', o:['No','Yes'], conf:true},
+      {k:'disType', l:'Which type of disability? (the categories on your SETA and QCTO learner record)', t:'sel', o:DIS_TYPES, if:'dis=Yes', conf:true},
+      {k:'disTxt', l:'Describe it in a few words (needed if you chose Multiple or Other)', t:'text', if:'dis=Yes', conf:true},
+      {k:'disSupport', l:'What support do you need for training or assessment? (e.g. extra time, oral questions instead of writing, large print, a reader, wheelchair access on field work)', t:'area', if:'dis=Yes', conf:true},
+      {k:'disProof', l:'Proof of your disability (upload it below, or bring it to the office)', t:'sel', o:DIS_PROOF.concat(['Not yet: I will bring or send it to the office']), if:'dis=Yes', up:true, conf:true},
+      {k:'disOk', l:'Consent (POPIA): disability is health information. I agree that LWEC may keep my disability details and proof safely and use them only to support me and for my learner record. Only the LWEC office, my assessor and moderator, and CATHSSETA or the QCTO may see them, never other learners or workplace mentors.', t:'check', cl:'I agree', if:'dis=Yes', conf:true},
       {k:'med', l:'Medical conditions or allergies your assessor should know about on field work (optional)', t:'area'},
       {k:'goal', l:'Your goal: what do you want to do with this qualification?', t:'area'},
       {k:'support', l:'Where do you think you will need the most help?', t:'area'}],
     sign:'The information above is true.'},
+  // Kept in the learner's confidential admin record: these two forms are not PoE items, so they are never
+  // printed in the PoE. Learnership learners (SAQA 71549, employed by the host employer) sign the EEA1;
+  // other students sign the short self-declaration. Opened from the learner profile form.
+  eea1: {who:'learner', scope:'prog', title:'EEA1: Employment Equity declaration by employee (confidential)',
+    intro:'The Employment Equity Act asks every employee to declare their population group, gender and any disability on form EEA1. As a learnership learner you are employed by the host employer for the learnership. Only the LWEC office, your assessor and moderator see this form; it is not part of your PoE and it is used only for employment equity reports and your learner record.',
+    text:['Designated groups are black people (African, Coloured and Indian), women and people with disabilities who are South African citizens by birth or descent, or who became citizens by naturalisation before 27 April 1994 (or after 26 April 1994 if they would have been entitled to it before then but for apartheid policies).',
+      'People with disabilities are people who have a long-term or recurring physical or mental impairment which substantially limits their prospects of entry into, or advancement in, employment.',
+      'You have the right to declare or not to declare a disability. If you declare one, the employer and LWEC must keep it confidential and arrange reasonable accommodation where needed.'],
+    fields:[
+      {k:'employer', l:'Employer (host employer for your learnership; change it only if the office tells you that you are placed with another employer)', t:'text', v:AES_EMPLOYER, req:true},
+      {k:'name', l:'Full names and surname', t:'text', req:true},
+      {k:'empno', l:'Employee or student number (if you have one)', t:'text'},
+      {k:'idno', l:'ID or passport number', t:'text', req:true},
+      {k:'gender', l:'Gender', t:'sel', o:['Male','Female'], req:true},
+      {k:'race', l:'Population group', t:'sel', o:['African','Coloured','Indian','White'], req:true},
+      {k:'nat', l:'Nationality', t:'sel', o:['South African citizen by birth or descent','South African citizen by naturalisation before 27 April 1994','South African citizen by naturalisation on or after 27 April 1994','Foreign national'], req:true},
+      {k:'natDate', l:'If you became a citizen by naturalisation: date citizenship was acquired', t:'date'},
+      {k:'dis', l:'Are you a person with a disability?', t:'sel', o:['No','Yes'], req:true},
+      {k:'disType', l:'If yes: type of disability', t:'sel', o:DIS_TYPES, if:'dis=Yes'},
+      {k:'disTxt', l:'If yes: the nature of your disability', t:'text', if:'dis=Yes'},
+      {k:'accom', l:'Do you need reasonable accommodation at work or in training?', t:'sel', o:['No','Yes'], if:'dis=Yes'},
+      {k:'accomTxt', l:'If yes: what accommodation?', t:'area', if:'dis=Yes'}],
+    sign:'I declare that the information above is true and correct (EEA1, Employment Equity Act 55 of 1998).'},
+  disDecl: {who:'learner', scope:'prog', title:'Disability self-declaration (confidential)',
+    intro:'Use this if you cannot get a letter from a doctor or health professional now. Only the LWEC office, your assessor and moderator see this form; it is not part of your PoE. A SETA may still ask for a medical letter for disability funding.',
+    text:['People with disabilities are people who have a long-term or recurring physical or mental impairment which substantially limits them in daily life, work or learning.',
+      'You have the right to declare or not to declare a disability. LWEC keeps it confidential and uses it only to support you and for your learner record.'],
+    fields:[
+      {k:'name', l:'Full names and surname', t:'text', req:true},
+      {k:'idno', l:'ID or passport number', t:'text', req:true},
+      {k:'disType', l:'Type of disability', t:'sel', o:DIS_TYPES, req:true},
+      {k:'disTxt', l:'The nature of your disability, in a few words', t:'text', req:true},
+      {k:'since', l:'Since when (year, or "since birth")', t:'text'},
+      {k:'disSupport', l:'Support you need for training or assessment', t:'area'}],
+    sign:'I declare that I have the disability described above and that this information is true and correct.'},
   lpaA: {who:'staff', scope:'prog', sec:1, title:'CATHSSETA learning programme agreement (Annexure A)',
     intro:'The details below fill in the CATHSSETA Workplace Based Learning Programme Agreement (2021 template). Empty boxes are filled in from the learner\'s portal record and ID number: check them, add what is missing, then press Download the agreement (Word). Print it, and have the learner, you (employer and provider) and a witness for each sign and initial every page in black ink on the same day, before the start date. Then upload the signed scan here. LWEC\'s employer and provider details are filled in by the portal.',
     fields:[
@@ -1171,7 +1221,10 @@ export const POE_FORMS = {
       {k:'race', l:'5.6 Race', t:'sel', o:['African','Indian','Coloured','White','Other']},
       {k:'raceOther', l:'5.7 Other race (specify)', t:'text'},
       {k:'dis', l:'5.8 Disability (Employment Equity Act)', t:'sel', o:['NO','YES']},
-      {k:'disTxt', l:'5.8 If yes, which disability (attach proof)', t:'text'},
+      {k:'disType', l:'5.8 Type of disability (SETA / QCTO category)', t:'sel', o:DIS_TYPES, if:'dis=YES', conf:true},
+      {k:'disTxt', l:'5.8 Details of the disability (needed for Multiple or Other)', t:'text', if:'dis=YES', conf:true},
+      {k:'disProof', l:'5.8 Proof', t:'sel', o:DIS_PROOF.concat(['Not received yet']), if:'dis=YES', up:true, conf:true},
+      {k:'disSupport', l:'5.8 Support the learner needs for training or assessment', t:'area', if:'dis=YES', conf:true},
       {k:'school', l:'5.9 Last school attended', t:'text'},
       {k:'schoolYr', l:'5.9 Year', t:'text'},
       {k:'schoolArea', l:'5.10 Area of last school attended', t:'text'},
