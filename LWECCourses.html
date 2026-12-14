@@ -198,7 +198,7 @@ textarea.wit{width:100%; min-height:0; resize:vertical; overflow:hidden; line-he
 .mkwho .mkgo{flex-basis:100%; text-align:right; font-weight:700; color:var(--green); font-size:.9rem;}
 .mksteps{margin:4px 0 12px 18px; padding:0; font-size:.92rem;} .mksteps li{margin:3px 0;}
 .mksel{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
-textarea.fbta{min-height:70px; overflow:hidden; resize:vertical; line-height:1.45;}
+textarea.fbta{min-height:70px; overflow-y:auto; resize:vertical; line-height:1.45;}
 ul.fbgood{background:#eef7f0; border-radius:8px; padding:8px 10px 8px 28px; margin:6px 0 0; font-size:.88rem;} ul.fbgood li{margin:3px 0;}
 .scbox{border:1px solid #e3ddcc; border-radius:10px; padding:10px 12px; margin-top:8px; background:#fffdf7;}
 .sct{margin-bottom:6px; font-size:1rem;}
@@ -5926,13 +5926,15 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub];
     if(!ro) h+='<div class="btnrow" style="margin-top:4px;">'+micBtn('pf-note')+'</div>';
     h+=ackAnsHtml(fb, !!staffUid);
-    if(staffUid && isMentor && rec.sig) h+='<div class="modset" style="margin-top:8px;"><b>✍️ '+(fb&&fb.ans?'Your written answer to the learner (you can change it)':'Answer the learner in writing')+'</b><p class="sm" style="margin:2px 0 6px;">Answer every question and every point marked Partly or No. The learner sees your answer on the portal, and it prints in the PoE with your name and the date.</p><textarea id="ackAns" class="fbta" style="min-height:90px;">'+esc(((fb||{}).ans||{}).text||'')+'</textarea><div class="btnrow"><button type="button" class="btn small secondary" onclick="ackAiDraft(\''+uid+'\',\''+sub+'\')">🤖 Draft the answer with AI</button>'+micBtn('ackAns')+'</div><div class="btnrow"><button class="btn" onclick="ackAnswer(\''+uid+'\',\''+sub+'\')">Save the answer</button></div></div>'; }
+    if(staffUid && isMentor && rec.sig) h+='<div class="modset" style="margin-top:8px;"><b>✍️ '+(fb&&fb.ans?'Your written answer to the learner (you can change it)':'Answer the learner in writing')+'</b><p class="sm" style="margin:2px 0 6px;">Answer every question and every point marked Partly or No. The learner sees your answer on the portal, and it prints in the PoE with your name and the date.</p><textarea id="ackAns" class="fbta" style="min-height:90px;" oninput="wiGrow(this)">'+esc(((fb||{}).ans||{}).text||'')+'</textarea><div class="btnrow"><button type="button" class="btn small secondary" onclick="ackAiDraft(\''+uid+'\',\''+sub+'\')">🤖 Draft the answer with AI</button>'+micBtn('ackAns')+'</div><div class="btnrow"><button class="btn" onclick="ackAnswer(\''+uid+'\',\''+sub+'\')">Save the answer</button></div></div>'; }
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
   // Staff opening a learner's form: "My response…" is the learner's, not the staff member's (Zeriah, 14 Dec 2026).
   const fTitle= staffUid && fd.who==='learner'? fd.title.replace(/^My /, 'The learner\'s ') : fd.title;
   $('pfTitle').textContent=fTitle+(fd.perMod? ' · '+modTitle(sub).split(':')[0] : '')+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
+  // Text boxes grow to show all their text, so a long answer can be read on a phone (Zeriah, 14 Dec 2026).
+  requestAnimationFrame(()=>$('pfBody').querySelectorAll('textarea').forEach(t=>{ if(t.value) wiGrow(t); }));
   if(F==='modFb') fbPrevDraw();
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
   if(F==='plan') wplaceView(ro);
