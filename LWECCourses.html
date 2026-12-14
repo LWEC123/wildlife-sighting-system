@@ -124,6 +124,21 @@ table.t th{font-size:.74rem; text-transform:uppercase; letter-spacing:.4px; colo
 table.t tr.click{cursor:pointer;}
 table.t tr.click:hover td{background:#fbf8f0;}
 .tablewrap{overflow-x:auto;}
+/* Question/answer tables on a phone (Zeriah, 13 Dec 2026: "the spacing seems too big"): the memo/AI column sat off-screen
+   to the right and made every row very tall. Under 700 px each question becomes one card: question, answer, memo, mark. */
+@media (max-width:700px){
+  table.qa, table.qa tbody, table.qa tr, table.qa td{display:block; width:auto !important;}
+  table.qa tr:first-child{display:none;}
+  table.qa tr{border-bottom:2px solid #e3dccb; padding:8px 0;}
+  table.qa td{border:0 !important; padding:3px 4px !important;}
+  table.qa td:first-child{font-weight:800; color:var(--green-deep);} table.qa td:first-child::before{content:'Question ';}
+  table.qa td:nth-child(2){font-weight:600;}
+  table.qa td:nth-child(3)::before{content:'Answer: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
+  table.qa.mk td:nth-child(4)::before{content:'Memo / AI: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
+  table.qa.oc td:nth-child(4)::before{content:'Outcomes: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
+  table.qa td:nth-child(4):empty{display:none;}
+  table.qa td:nth-child(5)::before{content:'Mark: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
+}
 .sm{font-size:.76rem; color:var(--muted);}
 .fbv{margin-top:6px;}
 .fbsum{background:#f3ecd9; border-left:5px solid var(--gold-deep); border-radius:8px; padding:9px 12px; font-weight:700; font-size:.95rem; line-height:1.4;}
@@ -1797,7 +1812,7 @@ function afRecord(mid){
 // Staff and PoE: a handed-in on-screen form as a table.
 function formTable(fm, print){
   if(!fm || !(fm.items||[]).length) return '';
-  const cls=print? 'pr' : 'aft';
+  const cls=print? 'pr' : 'aft qa';
   return (fm.facilitator? '<p class="sm" style="margin:6px 0;">Facilitator: <b>'+esc(fm.facilitator)+'</b></p>' : '')
     +'<table class="'+cls+'"><tr><th>#</th><th>Question</th><th>Learner\'s answer</th></tr>'
     +fm.items.map(x=>'<tr><td>'+x.n+'</td><td style="white-space:pre-wrap;">'+(x.type==='MC'? 'Multiple choice' : esc(x.q||'See the test'))+(x.marks?' <span class="sm">('+x.marks+')</span>':'')+'</td><td style="white-space:pre-wrap;">'+(x.a? '<b>'+esc(x.a)+'</b>' : '<i>(not answered)</i>')+'</td></tr>').join('')
@@ -2406,7 +2421,7 @@ async function fillMark(c, uid, m, att){
       +'<div class="row" style="margin-top:6px;"><div><select id="vdr-'+id+'"><option>Opened by the system, the student did not write it</option><option>Started by mistake or twice</option><option>Technical problem during the test</option><option>Other</option></select></div><div><input id="vdn-'+id+'" maxlength="300" placeholder="Short note (optional)"></div></div>'
       +'<div class="btnrow"><button class="btn small" onclick="voidAttempt(\''+c+'\',\''+uid+'\',\''+m+'\','+att+')">🚫 Void: not a real attempt</button></div></div>';
     keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML=attHead+emptyNote+endNote+'<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
-      +'<div class="tablewrap"><table class="t"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo'+(Object.keys(AIQ).length?' / 🤖 AI':'')+'</th><th>Mark</th></tr>'
+      +'<div class="tablewrap"><table class="t qa mk"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo'+(Object.keys(AIQ).length?' / 🤖 AI':'')+'</th><th>Mark</th></tr>'
       +d.paper.questions.map(q=>{ const a=d.answers[q.n], k=d.keys[q.n]||{}, au=autoScore(q,k,a);
         const shown= a==null? '<i class="sm">not answered</i>' : q.type==='MC'? esc(a)+') '+esc(q.options[LETTERS.indexOf(a)]||'') : '<span style="white-space:pre-wrap">'+esc(a)+'</span>';
         const key= q.type==='MC'? esc(k.answer||'')+') '+esc(q.options[LETTERS.indexOf(k.answer)]||'') : q.type==='TF'? esc(k.answer||'') : '';
@@ -3050,7 +3065,7 @@ window.showOutcome=(uid,t,edit)=>{
     h+='<h3 style="margin-top:16px;">'+esc(modTitle(m))+'</h3><p class="sm">Latest marked attempt'+(last.at?', '+esc(fmtD(last.at)):'')+(mk.outcome?' · '+(mk.outcome==='C'?'competent':'not yet competent'):'')+'. Questions on this outcome are highlighted.</p>'
       +(last.change?'<p class="sm">✎ Mark changed by '+esc(last.change.by)+' on '+esc(fmtD(last.change.at))+': '+esc(last.change.reason)+'</p>':'')
       +(mk.fix&&!ed?'<p class="note">Feedback given: '+esc(mk.fix)+'</p>':'')
-      +'<div class="tablewrap"><table class="t"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Outcomes</th><th>Mark</th></tr>'
+      +'<div class="tablewrap"><table class="t qa oc"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Outcomes</th><th>Mark</th></tr>'
       +last.qa.map(q=>row(m,q,(q.tags||[]).includes(t),ed)).join('')+'</table></div>'
       +(ed? '<div class="sub-entry" style="margin-top:10px;"><p class="note" id="ocLive">'+ocPartsTxt(ocParts(last.qa,last))+'</p>'
           +'<label class="sm"><b>Reason for the change</b> (required, kept in the PoE)</label><textarea id="ocWhy" rows="2" style="width:100%;" placeholder="e.g. Moderation: the answer names a correct second reason, so 3 marks."></textarea>'
