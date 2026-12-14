@@ -253,8 +253,8 @@ table.aft th, table.aft td{border:1px solid #e3ddcc; padding:5px 7px; text-align
 #boot{position:fixed; inset:0; background:var(--green-deep); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:500;}
 #boot .spin{width:34px; height:34px; border:4px solid rgba(255,255,255,.25); border-top-color:var(--gold); border-radius:50%; animation:sp 1s linear infinite;}
 @keyframes sp{to{transform:rotate(360deg);}}
-.toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--green-deep); color:#fff; padding:10px 20px; border-radius:999px; font-size:.85rem; opacity:0; transition:opacity .3s; z-index:200; pointer-events:none; max-width:92vw; text-align:center;}
-.toast.show{opacity:1;}
+.toast{position:fixed; top:calc(10px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); background:var(--green-deep); color:#fff; padding:10px 16px; border-radius:12px; box-shadow:0 4px 18px rgba(0,0,0,.3); font-size:.9rem; line-height:1.35; opacity:0; transition:opacity .3s; z-index:450; pointer-events:none; width:max-content; max-width:min(560px,92vw); text-align:center; cursor:pointer;}
+.toast.show{opacity:1; pointer-events:auto;}
 /* Test time limit (30 Nov 2026): notice before start, big clock that stays on screen, 5- and 1-minute warnings */
 .ot-limit{border:3px solid var(--danger); background:#fff4f1; border-radius:12px; padding:14px; margin:10px 0;}
 .ot-limit .big{font-size:1.6rem; font-weight:800; color:var(--danger); line-height:1.2;}
@@ -724,7 +724,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <p class="sm" style="margin-top:10px;">Or let them scan this code with their phone camera:</p><div id="shareQr"></div>
 </div></div></div>
 <div id="slips"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" title="Tap to close" onclick="this.classList.remove('show')"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="functions/signqueue.js"></script>
@@ -920,7 +920,11 @@ const AGREE_TEXT = [
 
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
-function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+// Messages show at the top of the screen, never over the buttons or "Recently marked" (Zeriah, 14 Dec 2026).
+// Long messages stay longer; tap one to close it.
+let TOAST_T=0;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(TOAST_T);
+  TOAST_T=setTimeout(()=>t.classList.remove('show'), Math.min(8000, 2800+String(m).length*35)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function val(id){ return $(id).value.trim(); }
 function ms(t){ if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t instanceof Date) return t.getTime(); return +t||0; }
@@ -2473,6 +2477,7 @@ window.sumMark = id=>{
   // "the score is lower on the assessor's computer than on the student's portal").
   const aw=$('aiw-'+id), aq=$('aiq-'+id); if(aw && aq){ const x=testParts(id), T=x.mc.s+(+aq.dataset.t||0), M=x.mc.max+(+aq.dataset.m||0);
     aw.innerHTML= x.mc.max? 'With the multiple-choice mark ('+x.mc.s+' / '+x.mc.max+') that is <b>'+T+' / '+M+' ('+(M?Math.round(T/M*100):0)+'%)</b> for the whole test.' : ''; }
+  updOvr(id);
   const todo=[...document.querySelectorAll('[id^="sc-'+id+'-"]')].filter(i=>i.value===''), nb=$('totn-'+id);
   if(nb){ let ai={}; try{ ai=JSON.parse(($('aiq-'+id)||{dataset:{}}).dataset.ai||'{}'); }catch(e){}
     const n=i=>i.id.slice(('sc-'+id+'-').length), withAi=t+todo.reduce((a,i)=>a+(+ai[n(i)]||0),0), haveAi=todo.some(i=>ai[n(i)]!=null);
@@ -3874,7 +3879,7 @@ function aiBox(c,uid,m,pm,id){
   // this box only sums up (Zeriah, 13 Dec 2026: two tables with two totals were confusing).
   if(!sheet) return '<div class="aisum" id="aiq-'+id+'" data-ai="'+esc(JSON.stringify(Object.fromEntries(r.questions.map(q=>[q.n, +q.mark||0]))))+'" data-t="'+(+r.total||0)+'" data-m="'+(+r.max_total||0)+'">'
       +'<b>🤖 AI pre-mark</b> <span class="sm">(a suggestion only: you make the decision)</span><br>'
-      +'The AI marked the <b>written</b> questions: <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>. Its mark and comment are under each answer above. <span id="aiw-'+id+'"></span> '+(AI_REC[r.recommendation]||'')
+      +'The AI marked the <b>written</b> questions: <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>. Its mark and comment are under each answer above. <span id="aiw-'+id+'"></span> <span id="aip-'+id+'">'+(AI_REC[r.recommendation]||'')+'</span>'
       +((r.notes||(p.warnings||[]).length)? '<details class="sm" style="margin-top:4px;"><summary>The AI\'s notes</summary>'+(r.notes?'<p>⚠️ '+esc(r.notes)+'</p>':'')+((p.warnings||[]).length?'<p>⚠️ '+p.warnings.map(esc).join('<br>⚠️ ')+'</p>':'')+'</details>' : '')
       +'<div class="btnrow"><button class="btn small secondary" onclick="useAIMarks(\''+c+'\',\''+uid+'\',\''+m+'\')">1. Put the AI marks in the boxes</button>'
       +'<button class="btn small secondary" onclick="useAIFeedback(\''+c+'\',\''+uid+'\',\''+m+'\')">2. Copy the AI feedback into the boxes</button>'
@@ -3984,10 +3989,26 @@ function longDay(iso){ return iso? new Date(iso+'T12:00:00').toLocaleDateString(
 // they choose why. The reason is saved with the mark (rec.ai.override) and printed in the PoE.
 const OVR_REASONS=['The AI missed or misread an answer','The answer is correct in the student\'s own words','The answer is on the answer sheet or on paper','System problem (e.g. an empty or duplicate attempt)','Practical or oral evidence shows competence','Other'];
 const AI_WORD={C:'Competent', NYC:'Not yet competent'};
+// The AI marks only the written questions of an online test. Its suggestion must follow the same rule as the
+// portal: BOTH parts at the pass mark. When the multiple-choice part is below it, the AI's "Competent" becomes
+// "Not yet competent", and choosing Not yet competent needs no reason (Zeriah, 14 Dec 2026: "doesn't matter what I choose").
+function aiEff(id, rec){
+  if(rec!=='C' || !$('pass-'+id)) return {rec, why:''};
+  const x=testParts(id);
+  return x.mc.max && x.mc.pct<x.pass? {rec:'NYC', why:'the multiple-choice part is '+x.mc.s+' / '+x.mc.max+' ('+x.mc.pct+'%), below '+x.pass+'%'} : {rec, why:''};
+}
+function ovrHead(id, rec){
+  const e=aiEff(id, rec);
+  return e.why? '🤖 The AI marked the written answers as <b>Competent</b>, but '+e.why+'. Both parts must reach it, so the AI suggests <b>Not yet competent</b>. Click <b>Not yet competent</b>: no reason is needed.'
+    : '🤖 The AI suggests <b>'+AI_WORD[e.rec]+'</b>. If your decision is different, choose why (saved in the PoE):';
+}
+window.updOvr = id=>{ const l=$('ovrl-'+id); if(!l) return; const rec=l.dataset.rec, e=aiEff(id, rec);
+  l.innerHTML=ovrHead(id, rec); const w=$('ovrw-'+id); if(w) w.hidden=!!e.why;
+  const pl=$('aip-'+id); if(pl) pl.innerHTML=AI_REC[e.rec]||''; };
 function ovrBox(c,uid,m,pm,id){
   const p=preFor(c,uid,m,pm), r=p.status==='done' && p.result; if(!r || !AI_WORD[r.recommendation]) return '';
-  return '<div class="ovr"><label>🤖 The AI suggests <b>'+AI_WORD[r.recommendation]+'</b>. If your decision is different, choose why (saved in the PoE):</label>'
-    +'<div class="row" style="margin-top:4px;"><div><select id="ovr-'+id+'"><option value="">Choose a reason…</option>'+OVR_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
+  return '<div class="ovr"><label id="ovrl-'+id+'" data-rec="'+r.recommendation+'">'+ovrHead(id, r.recommendation)+'</label>'
+    +'<div class="row" id="ovrw-'+id+'" style="margin-top:4px;"><div><select id="ovr-'+id+'"><option value="">Choose a reason…</option>'+OVR_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
     +'<div><input id="ovn-'+id+'" maxlength="300" placeholder="Short note (needed for Other)"></div></div></div>';
 }
 let MARK_JUMP='';   // email link #marking-<cid>-<uid>-<mid> scrolls to that test
@@ -4143,10 +4164,12 @@ window.mark = async (c,uid,m,outcome,opts)=>{
       Object.assign(rec,{qa, total, max, ver:r.version||''}); mx={ver:r.version||'', total, max, scores};
     }
     const changed=r.questions.filter(q=>{ const x=(rec.qa||[]).find(y=>y.n===q.n); return x && x.s!==q.mark; }).length;
-    const ai={model:pre.model||'', at:pre.at||null, total:r.total, max:r.max_total, rec:r.recommendation, changed, agreed:r.recommendation===outcome, oneClick:!!opts.viaAI};
-    const ovr=(($('ovr-'+id)||{}).value||''), ovn=((($('ovn-'+id)||{}).value)||'').trim();
-    if(!opts.viaAI && AI_WORD[r.recommendation] && outcome!==r.recommendation){
-      if(!ovr){ toast('Your decision ('+AI_WORD[outcome]+') differs from the AI\'s ('+AI_WORD[r.recommendation]+'). Choose why, just above the buttons.'); if($('ovr-'+id)){ $('ovr-'+id).focus(); $('ovr-'+id).scrollIntoView({block:'center'}); } return; }
+    const eff= pm.testAtt? aiEff(id, r.recommendation) : {rec:r.recommendation, why:''};
+    const ai={model:pre.model||'', at:pre.at||null, total:r.total, max:r.max_total, rec:eff.rec, changed, agreed:eff.rec===outcome, oneClick:!!opts.viaAI};
+    if(eff.why){ ai.aiRec=r.recommendation; ai.recWhy='Both parts must reach the pass mark: '+eff.why+'.'; }
+    const ovr= eff.why? '' : (($('ovr-'+id)||{}).value||''), ovn= eff.why? '' : ((($('ovn-'+id)||{}).value)||'').trim();
+    if(!opts.viaAI && AI_WORD[eff.rec] && outcome!==eff.rec){
+      if(!ovr){ toast('Your decision ('+AI_WORD[outcome]+') differs from the AI\'s ('+AI_WORD[eff.rec]+'). Choose why in the box just above the buttons.'); if($('ovr-'+id)){ $('ovr-'+id).focus(); $('ovr-'+id).scrollIntoView({block:'center'}); } return; }
       if(ovr==='Other' && !ovn){ toast('Write a short note for "Other".'); $('ovn-'+id).focus(); return; }
     }
     if(ovr) ai.override={reason:ovr, note:ovn};
@@ -5137,7 +5160,9 @@ function dutyRows(){
       const it=m.items.map(i=>({d:i.days, t:i.student+' · '+i.what, log:true}));
       add('🦁 Field mentor', m.name||'Mentor', 'Logbook entries and weekly summaries to sign', it, window.LWECSignQueue.REMIND_DAYS);
     });
-    if(q.unmatched.length) add('🦁 Field mentor', '⚠️ Not linked to a mentor', 'Student\'s mentor name matches no staff account: fix the name or sign yourself', q.unmatched.map(i=>({d:i.days, t:i.student+' · '+i.what+' (typed: "'+(i.mentorText||'none')+'")', log:true})), 0);
+    if(q.unmatched.length) add('🦁 Field mentor', '⚠️ Not linked to a mentor', 'Student\'s mentor name matches no staff account: fix the name or sign yourself', q.unmatched.map(i=>({d:i.days, t:i.student+' · '+i.what+' (typed: "'+(i.mentorText||'none')+'")', log:true, muid:i.studentUid})), 0);
+    // Typed "none" (or left empty) means the student has no mentor yet, not a wrong name (Zeriah, 14 Dec 2026).
+    if((q.none||[]).length) add('🦁 Field mentor', '⚠️ No mentor chosen', 'The student typed "none" or left the mentor empty: ask the student to choose a mentor on their Field Logbook profile, or sign yourself', q.none.map(i=>({d:i.days, t:i.student+' · '+i.what, log:true, muid:i.studentUid})), 0);
   }
   add('💬 Course staff', 'Anyone on staff', 'Student suggestions and corrections to answer (Field records › 💬 Suggestions)', (DUTY.ideas||[]).map(x=>({d:dDays(x.at), t:(x.name||'Student')+' · '+(x.about?x.about+': ':'')+String(x.text||'').slice(0,80), log:true})), 3);
   return rows;
@@ -5177,6 +5202,11 @@ function dutyItemBtns(i, late){
   if(i.uid) b.push('<button class="btn small ghost" onclick="dutyOpenStu(\''+i.uid+'\')">📊 Open student</button>');
   if(i.fac && i.uid) b.push('<select id="dfac'+(late?'L':'')+'-'+i.uid+'" style="width:auto;display:inline-block;padding:4px;"><option value="">'+(i.noFac?'Give a facilitator…':'Change facilitator…')+'</option>'+STAFF_NAMES.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
     +' <button class="btn small ghost" onclick="dutySetFac(\''+i.uid+'\','+late+')">Save</button>');
+  // Give the student a field mentor right here (Zeriah, 14 Dec 2026: "a drop down to choose"). Saved on the student's
+  // Field Logbook profile; their unsigned records then go to that mentor's "To sign" list and email.
+  if(i.muid && DUTY.field && DUTY.field.mentors){ const ms_=Object.values(DUTY.field.mentors).filter(m=>m.name).map(m=>m.name).sort();
+    b.push('<select id="dmen'+(late?'L':'')+'-'+i.muid+'" style="width:auto;display:inline-block;padding:4px;"><option value="">Give a mentor…</option>'+ms_.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
+      +' <button class="btn small ghost" onclick="dutySetMentor(\''+i.muid+'\','+late+')">Save</button>'); }
   if(i.log) b.push('<button class="btn small ghost" onclick="window.open(\'LWECFieldLogbook.html\',\'_blank\')">🦁 Open Field Logbook</button>');
   return b.join(' ');
 }
@@ -5196,6 +5226,20 @@ window.dutySetFac = async (uid, late)=>{
   const e=S.enrol.find(x=>x.uid===uid); if(e && samePerson(e.name, v)){ toast('A student cannot be their own facilitator.'); return; }
   try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {facilitator:v}); toast('Facilitator set to '+v+'.'); renderDuties(); }
   catch(err){ toast('Could not save: '+err.code); }
+};
+window.dutySetMentor = async (suid, late)=>{
+  const v=($('dmen'+(late?'L':'')+'-'+suid)||{}).value, names=Object.values((DUTY.field||{}).mentors||{}).map(m=>m.name);
+  if(!v || !names.includes(v)){ toast('Pick the mentor first.'); return; }
+  try{
+    await updateDoc(doc(db,'users',suid), {mentor:v});
+    // Unsigned logbook entries carry their own mentor name: put the new mentor on those that match nobody.
+    const Q=window.LWECSignQueue, ml=Object.values(DUTY.field.mentors);
+    const en=await getDocs(query(collection(db,'entries'),where('uid','==',suid)));
+    await Promise.all(en.docs.filter(d=>!d.data().signed && d.data().mentor && !Q.noMentor(d.data().mentor) && !Q.matchMentor(d.data().mentor, ml))
+      .map(d=>updateDoc(d.ref, {mentor:v}).catch(e=>console.warn('entry mentor',e))));
+    toast('Mentor set to '+v+'. Their records now wait on '+v+'\'s "To sign" list.');
+    DUTY.at=0; dutyLoadField();
+  }catch(err){ toast('Could not save: '+err.code); }
 };
 setInterval(()=>{ if($('tab-duties') && !$('tab-duties').hidden) renderDuties(); }, 60000);
 /* ---------- Personal reminders to quiet students (Zeriah, 13 Dec 2026) ----------
@@ -5882,10 +5926,12 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub];
     if(!ro) h+='<div class="btnrow" style="margin-top:4px;">'+micBtn('pf-note')+'</div>';
     h+=ackAnsHtml(fb, !!staffUid);
-    if(staffUid && isMentor && rec.sig) h+='<div class="modset" style="margin-top:8px;"><b>✍️ '+(fb&&fb.ans?'Change your written answer':'Answer the learner in writing')+'</b><p class="sm" style="margin:2px 0 6px;">Answer every question and every point marked Partly or No. The learner sees your answer on the portal, and it prints in the PoE with your name and the date.</p><textarea id="ackAns" class="fbta" style="min-height:90px;">'+esc(((fb||{}).ans||{}).text||'')+'</textarea><div class="btnrow"><button type="button" class="btn small secondary" onclick="ackAiDraft(\''+uid+'\',\''+sub+'\')">🤖 Draft the answer with AI</button>'+micBtn('ackAns')+'</div><div class="btnrow"><button class="btn" onclick="ackAnswer(\''+uid+'\',\''+sub+'\')">Save the answer</button></div></div>'; }
+    if(staffUid && isMentor && rec.sig) h+='<div class="modset" style="margin-top:8px;"><b>✍️ '+(fb&&fb.ans?'Your written answer to the learner (you can change it)':'Answer the learner in writing')+'</b><p class="sm" style="margin:2px 0 6px;">Answer every question and every point marked Partly or No. The learner sees your answer on the portal, and it prints in the PoE with your name and the date.</p><textarea id="ackAns" class="fbta" style="min-height:90px;">'+esc(((fb||{}).ans||{}).text||'')+'</textarea><div class="btnrow"><button type="button" class="btn small secondary" onclick="ackAiDraft(\''+uid+'\',\''+sub+'\')">🤖 Draft the answer with AI</button>'+micBtn('ackAns')+'</div><div class="btnrow"><button class="btn" onclick="ackAnswer(\''+uid+'\',\''+sub+'\')">Save the answer</button></div></div>'; }
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
-  $('pfTitle').textContent=fd.title+(fd.perMod? ' · '+modTitle(sub).split(':')[0] : '')+(staffUid? ' · '+(SP.name||'') : '');
+  // Staff opening a learner's form: "My response…" is the learner's, not the staff member's (Zeriah, 14 Dec 2026).
+  const fTitle= staffUid && fd.who==='learner'? fd.title.replace(/^My /, 'The learner\'s ') : fd.title;
+  $('pfTitle').textContent=fTitle+(fd.perMod? ' · '+modTitle(sub).split(':')[0] : '')+(staffUid? ' · '+(SP.name||'') : '');
   $('pfBody').innerHTML=h; $('pfModal').hidden=false; $('pfBody').scrollTop=0;
   if(F==='modFb') fbPrevDraw();
   if(F==='plan' && !ro){ planPrefill(uid, rec.v||{}); wplaceSetup(uid); }
@@ -7292,7 +7338,7 @@ window.printPoE = async uid=>{
           +'<tr><th>Questions changed</th><td colspan="3">'+(ch.qs||[]).map(c=>'Question '+c.n+': '+c.from+' → '+c.to+(c.comment?' ('+esc(c.comment)+')':'')).join('<br>')+'</td></tr></table>'
         : '<h3>Attempt '+n+(sameSub?' (marked again)':'')+': '+(a.void?'Voided (not a real attempt)':a.outcome==='C'?'Competent':'Not yet competent')+'</h3>')
         +(a.void? '<p style="font-size:10pt;"><b>Voided</b> by '+esc(a.void.by)+' on '+fmtDT(a.void.at)+': '+esc(a.void.reason||'')+(a.void.note?' ('+esc(a.void.note)+')':'')+'. No answers were given in this attempt; it does not count and the learner was given a fresh attempt.</p>' : '')
-        +(a.ai && a.ai.rec? '<p style="font-size:10pt;">AI pre-mark suggested '+esc(AI_WORD[a.ai.rec]||a.ai.rec)+(a.ai.max?' ('+a.ai.total+' / '+a.ai.max+')':'')+'; the assessor '+(a.ai.agreed?'agreed':'decided differently')+(a.ai.override? '. Reason: '+esc(a.ai.override.reason)+(a.ai.override.note?' ('+esc(a.ai.override.note)+')':'') : '')+'.</p>' : '')
+        +(a.ai && a.ai.rec? '<p style="font-size:10pt;">AI pre-mark suggested '+esc(AI_WORD[a.ai.rec]||a.ai.rec)+(a.ai.max?' ('+a.ai.total+' / '+a.ai.max+')':'')+'; the assessor '+(a.ai.agreed?'agreed':'decided differently')+(a.ai.override? '. Reason: '+esc(a.ai.override.reason)+(a.ai.override.note?' ('+esc(a.ai.override.note)+')':'') : '')+'.'+(a.ai.recWhy? ' '+esc(a.ai.recWhy) : '')+'</p>' : '')
         +(a.reversed? '<p style="font-size:10pt;"><b>Reversed</b> by '+esc(a.reversed.by)+' on '+fmtDT(a.reversed.at)+': '+esc(a.reversed.reason||'')+'. This decision no longer counts; it is kept for the record.</p>' : '')
         +'<table class="pr"><tr><th>Handed in</th><td>'+fmtDT(a.submittedAt)+'</td><th>Assessed</th><td>'+fmtDT(a.at)+'</td></tr>'
         +'<tr><th>Assessor</th><td>'+esc(a.by)+'</td><th>Registration no.</th><td>'+esc(a.reg||'')+'</td></tr>'

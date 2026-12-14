@@ -15,8 +15,12 @@
 
   // mentors: [{uid, name}] -> uid or null. Exact name first; else a unique mentor whose name starts
   // with, or contains, what the student typed (e.g. "Johan" -> "Johan Botha").
+  // Students who have no mentor yet type "none", "n/a", "-" or similar (Zeriah, 14 Dec 2026): that is not a
+  // name that failed to match, it means no mentor was chosen. Such items go to the college as "No mentor chosen".
+  const NONE = ['none', 'no', 'nobody', 'no one', 'noone', 'no mentor', 'n a', 'na', 'nil', 'null', 'geen', 'nee', 'not yet', 'unknown', 'not sure', 'tbc', 'tba', 'self', 'myself', 'x'];
+  function noMentor(text) { const t = norm(text); return !t || NONE.includes(t); }
   function matchMentor(text, mentors) {
-    const t = norm(text); if (!t) return null;
+    const t = norm(text); if (!t || NONE.includes(t)) return null;
     const list = (mentors || []).filter(m => norm(m.name));
     const exact = list.filter(m => norm(m.name) === t);
     if (exact.length === 1) return exact[0].uid;
@@ -35,24 +39,25 @@
    * data = { students:[{uid,name,email,mentor}], mentors:[{uid,name,email}],
    *          entries:[{id,uid,kind,date,cat,species,area,loc,mentor,signed,createdAt}],
    *          weekly:[{id,uid,student,weekStart,weekEnd,count,mentorSigned,createdAt}] }
-   * Returns { mentors: {uid:{uid,name,email,items:[...]}}, unmatched:[...], all:[...] }, items oldest first.
+   * Returns { mentors: {uid:{uid,name,email,items:[...]}}, unmatched:[...], none:[...], all:[...] }, items oldest first.
+   * unmatched = a mentor name was typed but matches no staff account; none = no mentor chosen (blank or "none").
    */
   function buildQueues(data, now) {
     const students = {}; (data.students || []).forEach(s => { students[s.uid] = s; });
     const mentors = {}; (data.mentors || []).forEach(m => { mentors[m.uid] = Object.assign({ items: [] }, m); });
     const mlist = Object.values(mentors);
-    const unmatched = [], all = [];
+    const unmatched = [], none = [], all = [];
     const place = (it, mentorText) => {
       it.mentorText = mentorText || '';
       const uid = matchMentor(mentorText, mlist);
       it.mentorUid = uid;
       all.push(it);
-      if (uid) mentors[uid].items.push(it); else unmatched.push(it);
+      if (uid) mentors[uid].items.push(it); else if (noMentor(mentorText)) none.push(it); else unmatched.push(it);
     };
     (data.entries || []).filter(e => !e.signed && e.uid && students[e.uid]).forEach(e => {
       const s = students[e.uid];
       const since = ms(e.createdAt) || ms(e.date);
-      place({ type: 'entry', id: e.id, studentUid: e.uid, student: s.name || s.email || 'Student', what: entryLabel(e), date: e.date || '', since, days: Math.max(0, Math.floor((now - since) / DAY)) }, e.mentor || s.mentor);
+      place({ type: 'entry', id: e.id, studentUid: e.uid, student: s.name || s.email || 'Student', what: entryLabel(e), date: e.date || '', since, days: Math.max(0, Math.floor((now - since) / DAY)) }, noMentor(e.mentor) ? s.mentor : e.mentor);   // an entry with "none" uses the profile's mentor
     });
     (data.weekly || []).filter(w => !w.mentorSigned && w.uid).forEach(w => {
       const s = students[w.uid] || { name: w.student };
@@ -60,8 +65,8 @@
       place({ type: 'week', id: w.id, studentUid: w.uid, student: s.name || w.student || 'Student', what: 'Weekly sightings summary ' + (w.weekStart || '') + ' to ' + (w.weekEnd || '') + ' (' + (w.count || 0) + ' sightings)', date: w.weekEnd || '', since, days: Math.max(0, Math.floor((now - since) / DAY)) }, s.mentor);
     });
     const old = (a, b) => a.since - b.since;
-    Object.values(mentors).forEach(m => m.items.sort(old)); unmatched.sort(old); all.sort(old);
-    return { mentors, unmatched, all };
+    Object.values(mentors).forEach(m => m.items.sort(old)); unmatched.sort(old); none.sort(old); all.sort(old);
+    return { mentors, unmatched, none, all };
   }
   // Which mentors to email now. state = { mentorUid: { lastAt, ids:[...] } } from the last emails.
   // Email when something new is waiting, or as a reminder when something waits REMIND_DAYS+ days
@@ -96,5 +101,5 @@
     const text = html.replace(/<li>/g, '\n- ').replace(/<br>/g, '\n').replace(/<\/(p|ul)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
     return { subject, html, text };
   }
-  return { REMIND_DAYS, norm, ms, matchMentor, entryLabel, buildQueues, planMail, mailFor };
+  return { REMIND_DAYS, norm, ms, noMentor, matchMentor, entryLabel, buildQueues, planMail, mailFor };
 })());
