@@ -126,6 +126,8 @@ function buildSummary(data, now) {
     if (data.queue) {
       Object.values(data.queue.mentors).filter(m => m.items.length).forEach(m => d.push('<b>Field mentor ' + esc(m.name || '') + '</b>: ' + m.items.length + ' to sign (oldest ' + m.items[0].days + ' days)' + (m.items[0].days >= 3 ? ' ⚠️' : '')));
       if (data.queue.unmatched.length) d.push('<b>You</b>: ' + data.queue.unmatched.length + ' field record' + (data.queue.unmatched.length === 1 ? '' : 's') + ' not linked to a mentor ⚠️');
+      const nm = (data.queue.none || []).length;
+      if (nm) d.push('<b>You</b>: ' + nm + ' field record' + (nm === 1 ? '' : 's') + ' from students with no mentor chosen ⚠️');
     }
     // Student suggestions: only when there is a new one (24 h) or one waiting 3+ days; otherwise nothing
     const fb = require('./feedback').digest(data.feedback || [], now);
@@ -193,6 +195,10 @@ function buildSummary(data, now) {
     if (queue.unmatched.length) {
       const by = {}; queue.unmatched.forEach(i => { const k = i.student + ' (mentor typed: "' + (i.mentorText || 'none') + '")'; by[k] = (by[k] || 0) + 1; });
       h.push('<p style="margin:0 0 2px"><b>Not linked to a mentor</b> (the student\'s mentor name matches no staff account: correct it on the student\'s profile, or sign these yourself):</p>' + li(Object.entries(by).map(([k, n]) => esc(k) + ': ' + n)));
+    }
+    if ((queue.none || []).length) {
+      const by = {}; queue.none.forEach(i => { by[i.student] = (by[i.student] || 0) + 1; });
+      h.push('<p style="margin:0 0 2px"><b>No mentor chosen</b> (the student typed "none" or left it empty: ask the student to choose a mentor, or sign these yourself):</p>' + li(Object.entries(by).map(([k, n]) => esc(k) + ': ' + n)));
     }
   }
 

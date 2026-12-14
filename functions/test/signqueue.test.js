@@ -30,6 +30,13 @@ assert.strictEqual(q.mentors.m1.items[0].days, 6);
 assert.deepStrictEqual(q.mentors.m2.items.map(i => i.type), ['week']);
 assert.deepStrictEqual(q.unmatched.map(i => i.id), ['e4'], 'unknown mentor name -> college');
 assert.strictEqual(q.all.length, 4);
+// "none" typed as the mentor = no mentor chosen, not a name that fails to match (14 Dec 2026)
+assert.strictEqual(Q.matchMentor('none', [{ uid: 'mx', name: 'None Smith' }]), null);
+assert.ok(Q.noMentor('None') && Q.noMentor(' n/a ') && Q.noMentor('') && Q.noMentor('Geen') && !Q.noMentor('Johan'));
+const qn = Q.buildQueues({ students: [{ uid: 'a', name: 'A', mentor: 'none' }, { uid: 'b', name: 'B', mentor: 'Someone Else' }], mentors,
+  weekly: [{ id: 'wa', uid: 'a', count: 1, mentorSigned: null }, { id: 'wb', uid: 'b', count: 1, mentorSigned: null }] }, now);
+assert.deepStrictEqual(qn.none.map(i => i.id), ['wa'], 'typed none -> no mentor chosen');
+assert.deepStrictEqual(qn.unmatched.map(i => i.id), ['wb'], 'unknown name stays not linked');
 
 // emails: first time both mentors with email get one (m3 has none and no items)
 let plan = Q.planMail(q, {}, now);
