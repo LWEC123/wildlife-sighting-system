@@ -1640,17 +1640,70 @@ function improveBox(imp, comp){
 // so they never count towards "modules competent". courses/<cid>.extras=[{t, v:'storage:course/<cid>/extras/…', d}].
 // Set by staff (setDoc merge on the course doc); Course setup's save keeps them (merge).
 function extrasOf(c){ return Array.isArray(c&&c.extras)? c.extras.filter(x=>x&&x.t&&srcOf(x.v)) : []; }
+// One-way files (15 Dec 2026), e.g. a mock exam: an extras entry with ow:true opens for a
+// student one page at a time with only a Next button. A page they have moved past cannot be
+// opened again, and once finished the file stays closed. The place is kept in the student's
+// progress doc (progress.ow[key]={p,n}); staff open the file normally.
+function owKey(x){ const s=srcOf(x.v); return ((s&&s.path)||'').split('/').pop().replace(/[^A-Za-z0-9]/g,'_').slice(0,60); }
+function owState(x){ const o=(progress&&progress.ow&&progress.ow[owKey(x)])||{}; return {p:+o.p||0, n:+o.n||0}; }
 function extrasBox(){
   const ex=extrasOf(course); if(!ex.length) return '';
-  return '<div class="card"><h3 style="margin-top:0;">📚 Revision and extra files ('+ex.length+')</h3><p class="sm">For the whole course, not one module. Open them as often as you like.</p>'
-    +ex.map((x,i)=>itemRow(esc(x.t)+(x.d?'<div class="sm">'+esc(x.d)+'</div>':''),
-      '<button class="btn small secondary" onclick="openExtra('+i+')">'+(isVideoExt(extOf(x.v))?'▶ Watch':'📖 Open')+'</button>')).join('')+'</div>';
+  return '<div class="card"><h3 style="margin-top:0;">📚 Revision and extra files ('+ex.length+')</h3><p class="sm">For the whole course, not one module. Open them as often as you like, except files marked <b>one way</b>.</p>'
+    +ex.map((x,i)=>{
+      let b;
+      if(x.ow && !isMentor){
+        const o=owState(x);
+        b= o.n&&o.p>o.n? '<span class="sm">✔ Finished</span>'
+          : '<button class="btn small secondary" onclick="openExtra('+i+')">'+(o.p? '▶ Continue (page '+o.p+')' : '📝 Start (one way)')+'</button>';
+      } else b='<button class="btn small secondary" onclick="openExtra('+i+')">'+(isVideoExt(extOf(x.v))?'▶ Watch':'📖 Open')+'</button>';
+      return itemRow(esc(x.t)+(x.ow?' <span class="sm"><b>· one way</b></span>':'')+(x.d?'<div class="sm">'+esc(x.d)+'</div>':''), b);
+    }).join('')+'</div>';
 }
 window.openExtra = i=>{
   const x=extrasOf(course)[i]; if(!x) return; const s=srcOf(x.v), title=course.title+' · '+x.t;
   if(s.kind==='url'){ window.open(s.url,'_blank','noopener'); return; }
+  if(x.ow && !isMentor){ showOneWay(s.path, title, owKey(x)); return; }
   if(isVideoExt(extOf(x.v))) showVideo(s.path, title); else showPdf(s.path, title);
 };
+async function showOneWay(path, title, key){
+  const tok=++viewTok; $('viewer').hidden=false; document.body.style.overflow='hidden';
+  $('vTitle').textContent=title; $('vNote').textContent='One way · you cannot go back to a page you have left';
+  const st=()=>{ const o=(progress.ow&&progress.ow[key])||{}; return {p:+o.p||0, n:+o.n||0}; };
+  const save=(p,n)=>{ progress.ow=Object.assign({}, progress.ow, {[key]:{p,n}}); return saveProg({ow:{[key]:{p, n, at:serverTimestamp()}}}); };
+  const msg=h=>{ $('vBody').innerHTML='<div class="loadbox" style="max-width:560px;margin:30px auto;">'+h+'</div>'; };
+  let o=st();
+  if(o.n && o.p>o.n){ msg('<b>You have finished this.</b><p>It cannot be opened again.</p><button class="btn small" onclick="closeViewer()">Close</button>'); return; }
+  if(!o.p){
+    msg('<b>Before you start</b><ul style="text-align:left;"><li>You see <b>one page at a time</b>, with a <b>Next</b> button only.</li><li>Once you click Next, you <b>cannot go back</b> to the page before. Answer everything on a page before you move on.</li><li>Write your answers on the answer sheet your assessor gives you.</li><li>If you close this by mistake, you carry on from the page you were on.</li></ul><button class="btn" id="owGo">Start at page 1</button> <button class="btn ghost small" onclick="closeViewer()">Not now</button>');
+    await new Promise(r=>{ $('owGo').onclick=r; });
+    if(tok!==viewTok) return;
+  }
+  msg('Opening… <span id="vProg"></span><div class="bar"><i id="vBar" style="width:0%"></i></div>');
+  try{
+    const [lib,u]=await Promise.all([loadPdfJs(), getMedia(path,(g,t)=>{ const el=$('vProg'); if(el) el.textContent=t? Math.round(g/t*100)+'%' : fmtSize(g); const b=$('vBar'); if(b&&t) b.style.width=Math.round(g/t*100)+'%'; }, true)]);
+    if(tok!==viewTok) return;
+    const pdf=await lib.getDocument({data:await (await fetch(u)).arrayBuffer()}).promise;
+    if(tok!==viewTok) return;
+    const n=pdf.numPages; let p=Math.max(1, st().p);
+    if(!st().p) await save(1,n);
+    const show=async()=>{
+      const body=$('vBody'); body.innerHTML='<div class="pg" id="owPg" style="max-width:1000px;margin:0 auto;"></div><div style="text-align:center;margin:10px 0 30px;"><span class="sm">Page '+p+' of '+n+'</span> <button class="btn" id="owNext">'+(p<n?'Next page ▶':'Finish ✔')+'</button></div>';
+      body.scrollTop=0;
+      const d=$('owPg'), pg=await pdf.getPage(p); if(tok!==viewTok) return;
+      const v0=pg.getViewport({scale:1}), dpr=Math.min(2,window.devicePixelRatio||1), w=(d.clientWidth||800)*dpr;
+      const vp=pg.getViewport({scale:w/v0.width}), c=document.createElement('canvas');
+      const ph=Math.round(vp.height); c.width=Math.round(vp.width); c.height=ph+Math.max(18,Math.round(vp.width*.026)); c.oncontextmenu=()=>false;
+      await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise; stamp(c, ph); d.appendChild(c);
+      $('vNote').textContent='One way · page '+p+' of '+n+' · you cannot go back';
+      $('owNext').onclick=async()=>{
+        $('owNext').disabled=true; p++; await save(p,n);
+        if(p>n){ msg('<b>Finished.</b><p>Hand your answer sheet to your assessor.</p><button class="btn small" onclick="closeViewer()">Close</button>'); return; }
+        show().catch(e=>console.warn(e));
+      };
+    };
+    await show();
+  }catch(e){ console.warn(e); if(tok===viewTok) msg(mediaErr(e)); }
+}
 function itemRow(l,r){ return '<div class="item"><span class="lbl">'+l+'</span>'+r+'</div>'; }
 // Step-by-step videos (14 Dec 2026): short extra videos per module (one per step of the
 // curriculum), listed under the module files. Module doc field steps:[{t,v:'storage:…'}].
