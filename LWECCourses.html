@@ -1472,6 +1472,7 @@ function modBody(mid, st){
     else h+=itemRow(it.label, '<span class="sm">Being prepared for viewing. Ask your assessor.</span>');
   });
   h+=stepsBox(mid, m, opened);
+  h+=resBox(mid, m, opened);
   if(otOf(m)){
     const fin=baseOf(mid)===midsOf(CID).slice(-1)[0];
     h+='<h3>'+(fin? '🎓 Final assessment' : '📝 Module quiz')+'</h3>';
@@ -1667,6 +1668,33 @@ window.watchStep = (mid,i)=>{
   if(s.kind==='url'){ window.open(s.url,'_blank','noopener'); return; }
   showVideo(s.path, modTitle(mid)+' · '+x.t); openedItem(mid,'step'+(i+1));
 };
+// Module resources (15 Dec 2026): templates, calculators and other working files for a module.
+// Module doc field res:[{t, v:'storage:…pdf' (view only, optional), d:'storage:…docx|xlsx' (download, optional)}].
+// A PDF and a Word/Excel file with the same name become one row. They never lock the test.
+function resOf(m){ return Array.isArray(m&&m.res)? m.res.filter(x=>x&&x.t&&(srcOf(x.v)||srcOf(x.d))) : []; }
+function resBox(mid, m, opened){
+  const r=resOf(m); if(!r.length) return '';
+  opened=opened||{};
+  return '<h3>🧰 Templates and tools ('+r.length+')</h3><p class="sm">Working documents for this module. View them here, or download the Word or Excel copy to fill in.</p>'
+    +r.map((x,i)=>itemRow(esc(x.t)+(opened['res'+(i+1)]?' <span class="pill ok">opened</span>':''),
+      '<span style="display:flex;gap:6px;flex-wrap:wrap;">'+(srcOf(x.v)?'<button class="btn small secondary" onclick="openRes(\''+mid+'\','+i+',0)">👁 View</button>':'')
+      +(srcOf(x.d)?'<button class="btn small ghost" onclick="openRes(\''+mid+'\','+i+',1)">⬇️ '+(/^xlsx?$/.test(extOf(x.d))?'Excel':'Word')+'</button>':'')+'</span>')).join('');
+}
+async function dlStore(path, name){
+  try{ toast('Downloading…'); const u=await getMedia(path); const a=document.createElement('a'); a.href=u; a.download=name; a.click(); }
+  catch(e){ toast(mediaErr(e)); }
+}
+function resName(x, v){ return String(x.t).replace(/[^A-Za-z0-9 ().-]+/g,' ').replace(/\s+/g,' ').trim()+'.'+(extOf(v)||'docx'); }
+window.openRes = (mid,i,dl)=>{
+  const x=resOf(curMod(mid))[i]; if(!x) return; const v=dl?x.d:x.v, s=srcOf(v); if(!s) return;
+  if(s.kind==='url') window.open(s.url,'_blank','noopener');
+  else if(dl) dlStore(s.path, resName(x,v));
+  else showPdf(s.path, modTitle(mid)+' · '+x.t);
+  openedItem(mid,'res'+(i+1));
+};
+function resTitle(name){
+  return String(name).replace(/\.[^.]+$/,'').replace(/^OTK_/,'').replace(/_/g,' ').replace(/^(T\d{2})\s+/,'$1 ').trim();
+}
 function stepTitle(name){
   let t=String(name).replace(/\.[^.]+$/,'').replace(/^[A-Z]{2,3}-?\d{2}\s+/,'').trim();
   const mm=t.match(/^Step\s*0*(\d+)\s*[-:.]?\s*(.*)$/i);
@@ -3348,7 +3376,8 @@ window.renderStaffRes = async ()=>{
   mids.forEach(mid=>{ const m=mods[mid];
     const btns=ITEMS.map(it=>{ const s=srcOf(m[it.k]); if(!s) return ''; return '<button class="btn small secondary" onclick="openStaffMod(\''+cid+'\',\''+mid+'\',\''+it.k+'\')">'+it.label+'</button>'; }).join('');
     const sb=stepsOf(m).length? '<button class="btn small secondary" onclick="staffSteps(\''+cid+'\',\''+mid+'\')">🎞️ Step videos ('+stepsOf(m).length+')</button>' : '';
-    if(btns||sb) h+='<div class="item"><div class="lbl" style="flex:1 1 200px;">'+esc(modTitle(mid,cid))+'</div><div class="btnrow" style="margin:0;">'+btns+sb+'</div></div>'; });
+    const rb=resOf(m).length? '<button class="btn small secondary" onclick="staffRes(\''+cid+'\',\''+mid+'\')">🧰 Templates ('+resOf(m).length+')</button>' : '';
+    if(btns||sb||rb) h+='<div class="item"><div class="lbl" style="flex:1 1 200px;">'+esc(modTitle(mid,cid))+'</div><div class="btnrow" style="margin:0;">'+btns+sb+rb+'</div></div>'; });
   h+='</div>';
   const fac=list('fac');
   h+='<div class="card"><h2>🧑‍🏫 Facilitator documents</h2><p class="note">For all staff. The Facilitator and Assessor Guide is confidential: it holds answer keys. Never share it with learners.</p>'
@@ -3368,6 +3397,17 @@ window.openStaffDoc = id=>{
   logStaffView(d.cid, d.tier, d.title||d.name, d.path);
   showPdf(d.path, cdef(d.cid).code.replace(/^US/,'US ')+' · '+(d.title||d.name)+(d.tier==='conf'?' · CONFIDENTIAL':''), null, true);
   viewConf=true;
+};
+window.staffRes = (cid, mid)=>{
+  const r=resOf((SR.mods[cid]||{})[mid]); if(!r.length) return;
+  $('viewer').hidden=false; document.body.style.overflow='hidden'; viewTok++;
+  $('vTitle').textContent=modTitle(mid,cid)+' · Templates and tools'; $('vNote').textContent='';
+  $('vBody').innerHTML='<div class="card" style="max-width:760px;margin:20px auto;">'+r.map((x,i)=>itemRow(esc(x.t),'<span style="display:flex;gap:6px;">'+(srcOf(x.v)?'<button class="btn small secondary" onclick="staffResOpen(\''+cid+'\',\''+mid+'\','+i+',0)">👁 View</button>':'')+(srcOf(x.d)?'<button class="btn small ghost" onclick="staffResOpen(\''+cid+'\',\''+mid+'\','+i+',1)">⬇️ Download</button>':'')+'</span>')).join('')+'</div>';
+};
+window.staffResOpen = (cid, mid, i, dl)=>{
+  const x=resOf((SR.mods[cid]||{})[mid])[i]; if(!x) return; const v=dl?x.d:x.v, s=srcOf(v); if(!s) return;
+  const title=modTitle(mid,cid)+' · '+x.t; logStaffView(cid, 'course', title, s.path||s.url);
+  if(s.kind==='url') window.open(s.url,'_blank','noopener'); else if(dl) dlStore(s.path, resName(x,v)); else showPdf(s.path, title);
 };
 window.staffSteps = (cid, mid)=>{
   const st=stepsOf((SR.mods[cid]||{})[mid]); if(!st.length) return;
@@ -4475,6 +4515,9 @@ function renderSetup(){
       +'<label>🎞️ Step-by-step videos (optional)</label><div class="sm" id="sts-'+m+'">'+stepsHint(d)+'</div>'
       +'<div class="btnrow" style="margin-top:4px;"><label class="btn small ghost" style="margin:0;cursor:pointer;">⬆️ Upload step videos (pick them all)<input type="file" accept="video/*" multiple hidden onchange="uploadSteps(this,\''+m+'\')"></label>'
       +(stepsOf(d).length?'<button class="btn small ghost" type="button" onclick="clearSteps(\''+m+'\')">Remove step videos</button>':'')+'</div>'
+      +'<label>🧰 Templates and tools (optional)</label><div class="sm" id="rss-'+m+'">'+resHint(d)+'</div>'
+      +'<div class="btnrow" style="margin-top:4px;"><label class="btn small ghost" style="margin:0;cursor:pointer;">⬆️ Upload templates (PDF + Word/Excel, pick them all)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" multiple hidden onchange="uploadRes(this,\''+m+'\')"></label>'
+      +(resOf(d).length?'<button class="btn small ghost" type="button" onclick="clearRes(\''+m+'\')">Remove templates</button>':'')+'</div>'
       +'</details>';
   }).join('');
 }
@@ -4515,6 +4558,34 @@ window.uploadSteps = async (inp,m)=>{
   }
   out.innerHTML='✔ '+done+' of '+files.length+' step video(s) uploaded and saved. '+stepsHint(S.modules[m]);
   delete modCache[CID+'/'+m];
+};
+function resHint(d){ const r=resOf(d); return r.length? '🔒 '+r.length+' file(s): '+r.map(x=>esc(x.t)).join(' · ') : 'None yet. Pick the PDF and the Word or Excel copy together: files with the same name become one row (PDF to view, Word/Excel to download).'; }
+window.uploadRes = async (inp,m)=>{
+  const files=[...inp.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})); inp.value='';
+  if(files.some(f=>/memo|memorand|_CONF/i.test(f.name))){ toast('One of these looks like an assessor memo. Memos must never go on the website.'); return; }
+  const ok=files.filter(f=>/\.(pdf|docx?|xlsx?)$/i.test(f.name) && f.size<200*1024*1024);
+  if(!ok.length){ toast('Pick PDF, Word or Excel files.'); return; }
+  const out=$('rss-'+m), ref=doc(db,'courses',CID,'modules',m);
+  let r=resOf(S.modules[m]).slice(), done=0;
+  for(const f of ok){
+    const path='course/'+CID+'/'+m+'/res_'+rnd()+'_'+safeName(f.name), t=resTitle(f.name), isPdf=/\.pdf$/i.test(f.name);
+    try{
+      const task=uploadBytesResumable(sref(storage,path), f, {contentType:typeOf(f)||'application/octet-stream'});
+      await new Promise((res,rej)=>task.on('state_changed', x=>{ out.textContent='Uploading '+(done+1)+' of '+ok.length+' ('+f.name+'): '+Math.round(x.bytesTransferred/x.totalBytes*100)+'%'; }, rej, res));
+      let row=r.find(x=>x.t===t); if(!row){ row={t, n:f.name}; r.push(row); }
+      if(isPdf) row.v='storage:'+path; else row.d='storage:'+path;
+      r.sort((a,b)=>(a.n||a.t).localeCompare(b.n||b.t,undefined,{numeric:true}));
+      await setDoc(ref, {res:r}, {merge:true});
+      S.modules[m]=Object.assign({}, S.modules[m]||{}, {res:r}); done++;
+    }catch(e){ console.warn(e); toast('Upload failed for '+f.name+' ('+(e.code||e.message)+').'); }
+  }
+  out.innerHTML='✔ '+done+' of '+ok.length+' file(s) uploaded and saved. '+resHint(S.modules[m]);
+  delete modCache[CID+'/'+m];
+};
+window.clearRes = async m=>{
+  if(!confirm('Remove the templates and tools from this module? (The files stay in storage; students just no longer see them.)')) return;
+  try{ await setDoc(doc(db,'courses',CID,'modules',m), {res:[]}, {merge:true}); S.modules[m]=Object.assign({}, S.modules[m]||{}, {res:[]}); $('rss-'+m).innerHTML=resHint(S.modules[m]); delete modCache[CID+'/'+m]; toast('Templates removed.'); }
+  catch(e){ toast('Could not remove ('+(e.code||e.message)+').'); }
 };
 window.clearSteps = async m=>{
   if(!confirm('Remove the step-by-step videos from this module? (The files stay in storage; students just no longer see them.)')) return;
