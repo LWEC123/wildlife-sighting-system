@@ -459,6 +459,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
       <div id="mfCall"></div>
     </div>
+    <div id="extrasBox"></div>
     <div id="poeBox"></div>
     <div id="attBox"></div>
     <div id="modList"></div>
@@ -1275,6 +1276,7 @@ function renderCourse(){
   $('cProgTxt').textContent=done+' of '+NMODS+' modules competent'+(done===NMODS?' · unit standard complete 🎉':'');
   $('cProgBar').style.width=Math.round(done/NMODS*100)+'%';
   keepInputs('mfCall', ()=>{ $('mfCall').innerHTML=mfCallout(); });
+  { const h=extrasBox(); if($('extrasBox').innerHTML!==h) $('extrasBox').innerHTML=h; }
   const html=MIDS.map(mid=>{
     const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval' && st!=='soon';
     return '<div class="mod '+(st==='locked'||st==='eval'||st==='soon'?'locked':st==='passed'?'passed':'')+'" id="mod-'+mid+'">'
@@ -1633,6 +1635,21 @@ function improveBox(imp, comp){
     +imp.map(x=>'<li style="margin:3px 0;"><b>Question '+esc(x.n)+'</b> ('+esc(x.s)+' / '+esc(x.max)+' marks): '+esc(x.tip||'')+impExtra(x)+'</li>').join('')+'</ul>'
     +'<p class="sm" style="margin-top:4px;">These lines tell you what was missing, not the answers. Go back over that part of the module before you try again. If a line says no answer was found but you did answer that question, tell your assessor.</p>';
 }
+// Course-wide files (14 Dec 2026), e.g. a final exam revision guide: not part of any module,
+// so they never count towards "modules competent". courses/<cid>.extras=[{t, v:'storage:course/<cid>/extras/…', d}].
+// Set by staff (setDoc merge on the course doc); Course setup's save keeps them (merge).
+function extrasOf(c){ return Array.isArray(c&&c.extras)? c.extras.filter(x=>x&&x.t&&srcOf(x.v)) : []; }
+function extrasBox(){
+  const ex=extrasOf(course); if(!ex.length) return '';
+  return '<div class="card"><h3 style="margin-top:0;">📚 Revision and extra files ('+ex.length+')</h3><p class="sm">For the whole course, not one module. Open them as often as you like.</p>'
+    +ex.map((x,i)=>itemRow(esc(x.t)+(x.d?'<div class="sm">'+esc(x.d)+'</div>':''),
+      '<button class="btn small secondary" onclick="openExtra('+i+')">'+(isVideoExt(extOf(x.v))?'▶ Watch':'📖 Open')+'</button>')).join('')+'</div>';
+}
+window.openExtra = i=>{
+  const x=extrasOf(course)[i]; if(!x) return; const s=srcOf(x.v), title=course.title+' · '+x.t;
+  if(s.kind==='url'){ window.open(s.url,'_blank','noopener'); return; }
+  if(isVideoExt(extOf(x.v))) showVideo(s.path, title); else showPdf(s.path, title);
+};
 function itemRow(l,r){ return '<div class="item"><span class="lbl">'+l+'</span>'+r+'</div>'; }
 // Step-by-step videos (14 Dec 2026): short extra videos per module (one per step of the
 // curriculum), listed under the module files. Module doc field steps:[{t,v:'storage:…'}].
