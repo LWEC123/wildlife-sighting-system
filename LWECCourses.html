@@ -204,6 +204,8 @@ ul.fbgood{background:#eef7f0; border-radius:8px; padding:8px 10px 8px 28px; marg
 .sct{margin-bottom:6px; font-size:1rem;}
 .scp{display:grid; grid-template-columns:130px 80px 60px 1fr; gap:8px; align-items:center; padding:4px 8px; border-radius:6px; margin:3px 0; font-size:.9rem;}
 .scp.ok{background:#dff1e5;} .scp.bad{background:#fbeae7;} .scp.ok .scv{color:var(--ok); font-weight:700;} .scp.bad .scv{color:var(--danger); font-weight:700;}
+.ppbox{border:1px dashed #9bb5c9; border-radius:8px; padding:8px 10px; margin:8px 0; background:#f3f8fc; font-size:.88rem;}
+.ppbox.on{border-style:solid; border-color:#3d7ea6;}
 .ovr{border:1px dashed #c9b98a; border-radius:8px; padding:8px 10px; margin:8px 0; background:#fffbef; font-size:.88rem;}
 .callout.warn{background:#fdf3dd; border-color:#e5c37a;}
 .otpace{font-size:.82rem; margin:4px 0 2px; padding:4px 8px; border-radius:6px; background:#eef5ee; color:#24492f;}
@@ -2565,10 +2567,10 @@ function oldSheetsNote(c,uid,m,started){
   return old.length? '<p class="note" style="margin-top:6px;">⚠️ <b>'+old.map(v=>esc(v.name)).join(', ')+'</b> '+(old.length>1?'were':'was')+' uploaded before this attempt started ('+esc(fmtDT(started))+'). '+(old.length>1?'They belong':'It belongs')+' to an earlier attempt or the PowerPoint visual test, so the question numbers may not match this test. The AI does not use '+(old.length>1?'them':'it')+'.</p>' : '';
 }
 window.sumMark = id=>{
-  let t=0, mx=0; document.querySelectorAll('[id^="sc-'+id+'-"]').forEach(i=>{ t+=+i.value||0; mx+=+i.max||0; });
   // A resit of one part: the total includes the part kept from the attempt before, as the student's result does.
-  let kp=null; try{ kp=JSON.parse((($('pass-'+id)||{dataset:{}}).dataset.keep)||'null'); }catch(e){}
-  if(kp){ const k=kp.mc||kp.wr; if(k){ t+=+k.s||0; mx+=+k.max||0; } }
+  // A part marked from the paper sheet counts with that mark (testParts).
+  if($('ppo-'+id)) paperSync(id);
+  const T0=testParts(id), PP=paperMarks(id), t=T0.mc.s+T0.wr.s, mx=T0.mc.max+T0.wr.max;
   const el=$('tot-'+id); if(el) el.textContent=t+' / '+mx+(mx?' ('+Math.round(t/mx*100)+'%)':'');
   // Written questions stay empty until the assessor marks them (or uses the AI marks), so the total above is
   // only "so far". Say so, and show what it comes to with the AI's written marks (Zeriah, 13 Dec 2026:
@@ -2576,7 +2578,7 @@ window.sumMark = id=>{
   const aw=$('aiw-'+id), aq=$('aiq-'+id); if(aw && aq){ const x=testParts(id), T=x.mc.s+(+aq.dataset.t||0), M=x.mc.max+(+aq.dataset.m||0);
     aw.innerHTML= x.mc.max? 'With the multiple-choice mark ('+x.mc.s+' / '+x.mc.max+') that is <b>'+T+' / '+M+' ('+(M?Math.round(T/M*100):0)+'%)</b> for the whole test.' : ''; }
   updOvr(id);
-  const todo=[...document.querySelectorAll('[id^="sc-'+id+'-"]')].filter(i=>i.value===''), nb=$('totn-'+id);
+  const todo=[...document.querySelectorAll('[id^="sc-'+id+'-"]')].filter(i=>i.value==='' && !PP[i.dataset.w==='1'?'wr':'mc']), nb=$('totn-'+id);
   if(nb){ let ai={}; try{ ai=JSON.parse(($('aiq-'+id)||{dataset:{}}).dataset.ai||'{}'); }catch(e){}
     const n=i=>i.id.slice(('sc-'+id+'-').length), withAi=t+todo.reduce((a,i)=>a+(+ai[n(i)]||0),0), haveAi=todo.some(i=>ai[n(i)]!=null);
     nb.innerHTML= todo.length? '⚠️ <b>'+todo.length+' question'+(todo.length>1?'s are':' is')+' not marked yet</b> ('+todo.reduce((a,i)=>a+(+i.max||0),0)+' marks), so this is the total so far.'
@@ -2635,11 +2637,51 @@ window.wiGrow = el=>{ if(!el.offsetParent) return; el.rows=1; el.style.height='a
 let WI_W=0; window.addEventListener('resize', ()=>{ if(Math.abs(innerWidth-WI_W)<20) return; WI_W=innerWidth; document.querySelectorAll('textarea.wit, textarea.fbta').forEach(wiGrow); });
 
 // Online test: competence is needed in BOTH parts (multiple choice and written), each at the pass mark.
+/* ---------- test written on paper (Zeriah, 15 Dec 2026) ----------
+   A student who wrote the online test on paper has few or no online answers, so the written part always
+   came out below the pass mark. The assessor ticks "written on paper", types the part mark(s) from the paper
+   sheet, and may add a photo or scan of it. The 70% rule still applies, to the paper mark. */
+window.PPF=window.PPF||{};   // id -> files chosen (kept here: a page refresh of the list cannot keep a file input)
+function paperOnFor(id){ return !!(($('ppo-'+id)||{}).checked); }
+function liveMax(id, w){ let mx=0; document.querySelectorAll('[id^="sc-'+id+'-"][data-w="'+w+'"]').forEach(i=>mx+=+i.max||0); return mx; }
+function paperMarks(id){
+  const o={}; if(!paperOnFor(id)) return o;
+  [['wr','1'],['mc','0']].forEach(([k,w])=>{ const el=$('pp'+k+'-'+id), mx=liveMax(id,w); if(!el || el.value==='' || !mx) return;
+    o[k]={s:Math.min(mx, Math.max(0, +el.value||0)), max:mx}; });
+  return o;
+}
+function paperBox(id, pm){
+  return '<div class="ppbox" id="pp-'+id+'">'
+    +(pm.testAtt? '<label style="display:flex;gap:8px;align-items:center;margin:0;"><input type="checkbox" id="ppo-'+id+'" onchange="paperSync(\''+id+'\');sumMark(\''+id+'\')" style="width:auto;margin:0;"> <b>📄 The student wrote this test on paper</b></label>'
+      +'<div id="ppw-'+id+'" hidden style="margin-top:6px;"><p class="sm" style="margin:0 0 4px;">Type the mark from the paper answer sheet. The portal uses it instead of the online answers, and the pass mark still applies to it. It is saved in the PoE with your name. You do not need to fill in the question boxes above for a part you mark here.</p>'
+      +'<div class="row"><div><label>Written part: mark from the paper sheet</label><input type="number" id="ppwr-'+id+'" min="0" step="0.5" oninput="sumMark(\''+id+'\')" style="max-width:110px;"> <span class="sm" id="ppwrm-'+id+'"></span></div>'
+      +'<div><label>Multiple-choice part (only if also written on paper)</label><input type="number" id="ppmc-'+id+'" min="0" step="0.5" oninput="sumMark(\''+id+'\')" style="max-width:110px;"> <span class="sm" id="ppmcm-'+id+'"></span></div></div></div>' : '')
+    +'<label style="margin-top:6px;">📎 Photo or scan of the paper answer sheet (optional)</label>'
+    +'<input type="file" id="ppf-'+id+'" data-fresh="1" multiple accept="image/*,.pdf,.doc,.docx" onchange="paperPick(\''+id+'\',this)" style="width:auto;">'
+    +'<div class="sm" id="ppfl-'+id+'"></div>'
+    +'<p class="sm" style="margin:2px 0 0;">Saved in the student\'s PoE with this assessment when you click Competent or Not yet competent.</p></div>';
+}
+window.paperSync = id=>{ const on=paperOnFor(id), w=$('ppw-'+id), b=$('pp-'+id); if(w) w.hidden=!on; if(b) b.classList.toggle('on', on);
+  const wm=$('ppwrm-'+id), mm=$('ppmcm-'+id), W=liveMax(id,'1'), M=liveMax(id,'0');
+  if(wm) wm.textContent=W? '/ '+W : '(no written questions in this attempt)'; if($('ppwr-'+id)){ $('ppwr-'+id).max=W; $('ppwr-'+id).disabled=!W; }
+  if(mm) mm.textContent=M? '/ '+M : '(no multiple-choice questions in this attempt)'; if($('ppmc-'+id)){ $('ppmc-'+id).max=M; $('ppmc-'+id).disabled=!M; }
+  const fl=$('ppfl-'+id), fs=PPF[id]||[];
+  if(fl) fl.innerHTML= fs.length? 'Chosen: <b>'+fs.map(f=>esc(f.name)).join(', ')+'</b> <button type="button" class="btn small ghost" onclick="PPF[\''+id+'\']=[];paperSync(\''+id+'\')">Remove</button>' : ''; };
+window.paperPick = (id, el)=>{
+  const fs=[...el.files], bad=fs.find(f=>!evType(f)) || fs.find(f=>f.size>EV_MAX);
+  if(bad){ toast(bad.name+': only a photo, PDF or Word file under 500 MB can be added.'); el.value=''; return; }
+  PPF[id]=(PPF[id]||[]).concat(fs); el.value=''; paperSync(id); };
+// Picking "on the answer sheet or on paper" as the reason opens the paper box.
+window.ovrPick = id=>{ const v=(($('ovr-'+id)||{}).value||''); if(/on paper/.test(v) && $('ppo-'+id) && !$('ppo-'+id).checked){ $('ppo-'+id).checked=true; paperSync(id); sumMark(id); if($('ppwr-'+id)) $('ppwr-'+id).focus(); } };
 function testParts(id){
   const ds=(($('pass-'+id)||{}).dataset||{}), pass=+ds.pass||70, mc={s:0,max:0}, wr={s:0,max:0};
   let kp={}; try{ kp=ds.keep? JSON.parse(ds.keep) : {}; }catch(e){}
   if(kp.mc){ mc.s=+kp.mc.s||0; mc.max=+kp.mc.max||0; } if(kp.wr){ wr.s=+kp.wr.s||0; wr.max=+kp.wr.max||0; }
-  document.querySelectorAll('[id^="sc-'+id+'-"][data-w]').forEach(i=>{ const o=i.dataset.w==='1'?wr:mc; o.s+=+i.value||0; o.max+=+i.max||0; });
+  const live={mc:{s:0,max:0}, wr:{s:0,max:0}}, pp=paperMarks(id);
+  document.querySelectorAll('[id^="sc-'+id+'-"][data-w]').forEach(i=>{ const o=i.dataset.w==='1'?live.wr:live.mc; o.s+=+i.value||0; o.max+=+i.max||0; });
+  // Test written on paper: the mark typed from the paper sheet replaces the online answers' mark for that part.
+  ['mc','wr'].forEach(k=>{ if(pp[k] && live[k].max) live[k].s=pp[k].s; });
+  mc.s+=live.mc.s; mc.max+=live.mc.max; wr.s+=live.wr.s; wr.max+=live.wr.max;
   [mc,wr].forEach(o=>o.pct= o.max? Math.round(o.s/o.max*1000)/10 : 100);
   const redo=[mc.pct<pass&&'multiple-choice', wr.pct<pass&&'written'].filter(Boolean);
   return {mc, wr, pass, redo, outcome: redo.length?'NYC':'C'};
@@ -3163,6 +3205,8 @@ function ocParts(qa, last){
   const pass=+((last.parts||{}).pass)||70, mc={s:0,max:0}, wr={s:0,max:0};
   const sheet=qa.every(q=>q.type==='SHEET');
   qa.forEach(q=>{ const o=(sheet||isWrittenQ(q))?wr:mc; o.s+=+q.s||0; o.max+=+q.max||0; });
+  // A part marked from the paper answer sheet keeps the paper mark (its questions have no mark of their own).
+  const pk=last.paperMark||{}; if(pk.wr && pk.wr.max){ wr.s=+pk.wr.s||0; wr.max=+pk.wr.max; } if(pk.mc && pk.mc.max){ mc.s=+pk.mc.s||0; mc.max=+pk.mc.max; }
   const lp=last.parts||{};   // a one-part resit only holds the redone part: the other part is kept
   if(!mc.max && lp.mc && lp.mc.max){ mc.s=+lp.mc.s||0; mc.max=+lp.mc.max; }
   if(!wr.max && lp.wr && lp.wr.max){ wr.s=+lp.wr.s||0; wr.max=+lp.wr.max; }
@@ -3181,7 +3225,7 @@ window.showOutcome=(uid,t,edit)=>{
     +(aiNote(m,q.n)?'<div class="sm" style="margin-top:4px;">🤖 '+esc(aiNote(m,q.n))+'</div>':'')
     +(q.note&&!ed?'<div class="sm" style="margin-top:4px;">✎ '+esc(q.note)+'</div>':'')
     +(ed?'<input id="ocn-'+q.n+'" placeholder="Comment on this answer (optional)" value="'+esc(q.note||'')+'" style="margin-top:6px;width:100%;">':'')+'</td><td>'+esc((q.tags||[]).join(', '))+'</td>'
-    +'<td style="white-space:nowrap;">'+(ed?'<input id="ocs-'+q.n+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.s+'" style="width:64px;" oninput="ocLive()"> / '+q.max
+    +'<td style="white-space:nowrap;">'+(q.s==null && q.paper? '<i class="sm">marked on paper</i> / '+q.max : ed?'<input id="ocs-'+q.n+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.s+'" style="width:64px;" oninput="ocLive()"> / '+q.max
       : (q.s<q.max?'<b style="color:var(--danger)">'+q.s+' / '+q.max+'</b>':q.s+' / '+q.max)+(q.s0!=null&&q.s0!==q.s?'<div class="sm">was '+q.s0+'</div>':''))+'</td></tr>';
   let h='<p><b>'+esc(tagLabel(t))+'</b><br>'+esc(e.name||e.email||'')+': '+x.s+' / '+x.max+' ('+p+'%) '+light(p)+'</p>';
   mods.forEach(m=>{
@@ -3212,7 +3256,8 @@ window.ocSave=async m=>{
   if(!qs.length){ toast('Nothing was changed.'); return; }
   qa.forEach((q,i)=>{ const o=last.qa[i]; if(q.s!==(+o.s||0) && o.s0==null) q.s0=+o.s||0; });
   const as=assessor(), name=as.name||profile.name||me.email, x=ocParts(qa,last), now=Timestamp.now();
-  const total=x.mc.s+x.wr.s, max=x.mc.max+x.wr.max, scores={}; qa.forEach(q=>scores[q.n]={s:q.s,max:q.max});
+  qa.forEach((q,i)=>{ if(last.qa[i].s==null && last.qa[i].paper) q.s=null; });   // paper-marked questions stay without a mark
+  const total=x.mc.s+x.wr.s, max=x.mc.max+x.wr.max, scores={}; qa.forEach(q=>{ if(q.s!=null) scores[q.n]={s:q.s,max:q.max}; });
   const lines=qs.map(c=>'Question '+c.n+(c.from!==c.to?': '+c.from+' → '+c.to+' marks':'')+(c.comment?'. '+c.comment:'')).join('\n');
   // Now competent: the old "redo" feedback is replaced (kept as fixBefore for the PoE), not added to.
   const toC=x.outcome==='C' && (mk.outcome||last.outcome||'')==='NYC';
@@ -3224,7 +3269,7 @@ window.ocSave=async m=>{
   if(toC) rec.fixBefore=fixBefore;
   delete mx.redo; delete mx.keep;
   const oldTip={}; (mk.improve||[]).forEach(y=>oldTip[y.n]=y.tip);
-  mx.improve=qa.filter(q=>q.s<q.max).map(q=>({n:q.n, s:q.s, max:q.max, tip:(q.note||oldTip[q.n]||defaultTip(q.type!=='MC'&&q.type!=='TF', q.a!=null&&String(q.a).trim()!=='')).slice(0,300)}));
+  mx.improve=qa.filter(q=>q.s!=null && q.s<q.max).map(q=>({n:q.n, s:q.s, max:q.max, tip:(q.note||oldTip[q.n]||defaultTip(q.type!=='MC'&&q.type!=='TF', q.a!=null&&String(q.a).trim()!=='')).slice(0,300)}));
   rec.improve=mx.improve;
   if(x.outcome==='NYC'){ mx.reassessBy=mk.reassessBy||reassessDefault(); rec.reassessBy=mx.reassessBy; if(x.redo.length===1){ mx.redo=x.redo; mx.keep= x.redo[0]==='written'? {mc:x.mc} : {wr:x.wr}; } }
   else { mx.reassessBy=''; rec.reassessBy=''; }
@@ -4118,7 +4163,7 @@ window.updOvr = id=>{ const l=$('ovrl-'+id); if(!l) return; const rec=l.dataset.
 function ovrBox(c,uid,m,pm,id){
   const p=preFor(c,uid,m,pm), r=p.status==='done' && p.result; if(!r || !AI_WORD[r.recommendation]) return '';
   return '<div class="ovr"><label id="ovrl-'+id+'" data-rec="'+r.recommendation+'">'+ovrHead(id, r.recommendation)+'</label>'
-    +'<div class="row" id="ovrw-'+id+'" style="margin-top:4px;"><div><select id="ovr-'+id+'"><option value="">Choose a reason…</option>'+OVR_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
+    +'<div class="row" id="ovrw-'+id+'" style="margin-top:4px;"><div><select id="ovr-'+id+'" onchange="ovrPick(\''+id+'\')"><option value="">Choose a reason…</option>'+OVR_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
     +'<div><input id="ovn-'+id+'" maxlength="300" placeholder="Short note (needed for Other)"></div></div></div>';
 }
 let MARK_JUMP='';   // email link #marking-<cid>-<uid>-<mid> scrolls to that test
@@ -4183,6 +4228,7 @@ function renderMarking(){
       +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" class="fbta" oninput="wiGrow(this)" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
       +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" class="fbta" oninput="wiGrow(this);fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
       +'<label>Reassessment date (used only if Not yet competent)</label><input type="date" id="rd-'+id+'" value="'+reassessDefault()+'" style="max-width:220px;">'
+      +paperBox(id, pm)
       +ovrBox(c,e.uid,m,pm,id)
       +(own? '<div class="callout">This is <b>your own work</b>. Another assessor must mark it.</div>' : '')
       +(e.facilitator? '<p class="sm">Facilitator: <b>'+esc(e.facilitator)+'</b></p>' : '')
@@ -4190,6 +4236,7 @@ function renderMarking(){
   }).join('')
     + (shown.length? '<div class="btnrow"><button class="btn small ghost" onclick="markOpen(\'\')">← Back to all students</button></div>' : ''); });
   if($('mkFind') && find){ $('mkFind').value=find; markFind(); }
+  document.querySelectorAll('#markList .ppbox').forEach(b=>paperSync(b.id.slice(3)));
   document.querySelectorAll('#markList textarea.fbta').forEach(t=>{ if(t.value){ wiGrow(t); if(t.id.startsWith('ff-')) fixPrev(t.id.slice(3)); } });
   document.querySelectorAll('#markList [id^="mk-"]').forEach(b=>fillMark(b.dataset.c, b.dataset.u, b.dataset.m, +b.dataset.a));
   document.querySelectorAll('#markList [id^="ai-"] [id^="tot-"]').forEach(t=>sumMark(t.id.slice(4)));
@@ -4212,9 +4259,8 @@ async function markChecks(c,uid,m,att,id){
   let d; try{ d=await loadMarkData(c,uid,m,att); }catch(e){ return out; }
   if(d.only && !d.keep) out.stop='This is a resit of the '+d.only+' part only, but the mark kept from the attempt before is missing, so the total would be wrong. Ask the college admin to check this student before marking.';
   const na=d.paper.questions.filter(q=>d.answers[q.n]==null || String(d.answers[q.n]).trim()==='');
-  if(na.length && na.length>=Math.max(2, d.paper.questions.length/4)) out.ask.push(na.length+' of the '+d.paper.questions.length+' questions show as not answered (Q'+na.map(q=>q.n).join(', Q')+'). They get 0 marks.');
-  let t=0, mx=0; document.querySelectorAll('[id^="sc-'+id+'-"]').forEach(i=>{ t+=+i.value||0; mx+=+i.max||0; });
-  if(d.keep){ const k=d.only==='written'? d.keep.mc : d.keep.wr; t+=+k.s||0; mx+=+k.max||0; }
+  if(na.length && !paperOnFor(id) && na.length>=Math.max(2, d.paper.questions.length/4)) out.ask.push(na.length+' of the '+d.paper.questions.length+' questions show as not answered (Q'+na.map(q=>q.n).join(', Q')+'). They get 0 marks.');
+  const T0=testParts(id), t=T0.mc.s+T0.wr.s, mx=T0.mc.max+T0.wr.max;
   const rp=((((S.res[c+'_'+uid]||{}).reopened)||{})[m]||{}).prev;
   if(rp && +rp.att===+att && rp.total!=null && (rp.total!==t || rp.max!==mx)) out.ask.push('This attempt was marked '+rp.total+' / '+rp.max+' before it was reopened. Now it comes to '+t+' / '+mx+'. The student saw the earlier total.');
   if(rp && +rp.att===+att && rp.max && mx && rp.max!==mx) out.ask.push('The total is out of '+mx+' now, but was out of '+rp.max+' before. Some questions may be missing or extra.');
@@ -4250,15 +4296,25 @@ window.mark = async (c,uid,m,outcome,opts)=>{
   let mx={};
   if(pm.testAtt){
     let d; try{ d=await loadMarkData(c,uid,m,pm.testAtt); }catch(e){ toast('The online test could not be loaded.'); return; }
+    const pp=paperMarks(id), ppOn=paperOnFor(id);
+    const ppBad=['wr','mc'].find(k=>{ const el=$('pp'+k+'-'+id); return ppOn && el && el.value!=='' && (+el.value<0 || +el.value>liveMax(id,k==='wr'?'1':'0')); });
+    if(ppBad){ toast('The paper mark for the '+(ppBad==='wr'?'written':'multiple-choice')+' part is more than that part is out of ('+liveMax(id,ppBad==='wr'?'1':'0')+').'); $('pp'+ppBad+'-'+id).focus(); return; }
+    if(ppOn && !pp.wr && !pp.mc){ toast('You ticked "written on paper": type the mark from the paper sheet, or untick it.'); if($('ppwr-'+id)) $('ppwr-'+id).focus(); return; }
     const qa=d.paper.questions.map(q=>{ const el=$('sc-'+id+'-'+q.n); const v=el&&el.value!==''? Math.min(q.marks,Math.max(0,+el.value)) : null; const a=d.answers[q.n];
-      return {n:q.n, type:q.type, q:q.text, a: a==null? null : q.type==='MC'? a+') '+(q.options[LETTERS.indexOf(a)]||'') : a, s:v, max:q.marks, tags:q.tags||[]}; });
-    const miss=qa.filter(x=>x.s==null).map(x=>x.n); if(miss.length){ toast('Give a mark for question '+miss.join(', ')+'.'); return; }
+      const r={n:q.n, type:q.type, q:q.text, a: a==null? null : q.type==='MC'? a+') '+(q.options[LETTERS.indexOf(a)]||'') : a, s:v, max:q.marks, tags:q.tags||[]};
+      if(pp[q.type==='WRITTEN'?'wr':'mc']) r.paper=true;   // this part was marked from the paper sheet
+      return r; });
+    const miss=qa.filter(x=>x.s==null && !x.paper).map(x=>x.n); if(miss.length){ toast('Give a mark for question '+miss.join(', ')+'.'); return; }
     const tp=testParts(id);
-    if(outcome==='C' && tp.redo.length){ toast('Not competent yet: the '+tp.redo.join(' and ')+' part is below '+tp.pass+'%. Both parts must reach it.'); return; }
-    const total=qa.reduce((a,x)=>a+x.s,0), max=qa.reduce((a,x)=>a+x.max,0), scores={}; qa.forEach(x=>scores[x.n]={s:x.s,max:x.max});
+    if(outcome==='C' && tp.redo.length){ toast('Not competent yet: the '+tp.redo.join(' and ')+' part is below '+tp.pass+'%. Both parts must reach it.'
+      +(ppOn? '' : ' If the student wrote the test on paper, tick "📄 The student wrote this test on paper" and type the mark from the sheet.')); if(!ppOn && $('pp-'+id)) $('pp-'+id).scrollIntoView({block:'center'}); return; }
+    const total=qa.reduce((a,x)=>a+(+x.s||0),0), max=qa.reduce((a,x)=>a+x.max,0), scores={}; qa.forEach(x=>{ if(x.s!=null) scores[x.n]={s:x.s,max:x.max}; });
     rec.parts={mc:tp.mc, wr:tp.wr, pass:tp.pass};
+    if(pp.wr || pp.mc){ const ovr=(($('ovr-'+id)||{}).value||'');
+      rec.paperMark=Object.assign({by:as.name, reg:as.reg, byUid:me.uid, at:Timestamp.now(), reason: /on paper/.test(ovr)? ovr : 'The student wrote this test on paper'}, pp.wr?{wr:pp.wr}:{}, pp.mc?{mc:pp.mc}:{}); }
     Object.assign(rec,{att:pm.testAtt, ver:d.ver, qa, total, max, startedAt:d.attempt.startedAt||null, submittedAt:d.attempt.submittedAt||rec.submittedAt});
     mx={att:pm.testAtt, ver:d.ver, total:tp.mc.s+tp.wr.s, max:tp.mc.max+tp.wr.max, scores, parts:rec.parts};
+    if(rec.paperMark) mx.paperMark=rec.paperMark;
     rec.total=mx.total; rec.max=mx.max; if(d.only) rec.only=d.only;
     const en=testEnded(d); if(en) rec.ended={kind:en.kind, n:en.n, nq:en.nq, durMin:en.durMin, lastMin:en.lastMin, text:en.text};
     if(outcome==='NYC' && tp.redo.length===1){ mx.redo=tp.redo; mx.keep= tp.redo[0]==='written'? {mc:tp.mc} : {wr:tp.wr}; }
@@ -4285,7 +4341,22 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     if(ovr) ai.override={reason:ovr, note:ovn};
     rec.ai=ai; mx.ai=ai;
   }
-  if(rec.qa){ const imp=improveRows(id, rec.qa.map(x=>({n:x.n, s:x.s, max:x.max, w:x.type==='WRITTEN'?'1':'0', tags:x.tags||[]}))); rec.improve=imp; mx.improve=imp; }
+  // Photo or scan of the paper answer sheet (optional): goes into the student's evidence file / PoE with this
+  // assessment. Uploaded first, so a failed upload does not leave a mark that says a scan is filed.
+  const ppf=PPF[id]||[];
+  if(ppf.length){
+    try{
+      const ids=[];
+      for(let i=0;i<ppf.length;i++){ const f=ppf[i];
+        toast('Uploading the paper answer sheet '+(ppf.length>1?(i+1)+' of '+ppf.length:'')+'…');
+        await putEvidence(uid, f, {title:modTitle(m,c)+': paper answer sheet'+(ppf.length>1?' ('+(i+1)+')':''), note:'Scanned by the assessor when marking'+(pm.testAtt?' attempt '+pm.testAtt:'')+'.', us:cdef(c).code||c, cid:c, mid:m, kind:'sheet', paper:true, att:pm.testAtt||0,
+          studentName:(stu&&stu.name)||'', byStaff:true, uploadedBy:me.uid, uploadedByName:as.name,
+          review:{status:'accepted', comment:'Paper answer sheet, assessed with the '+modTitle(m,c)+' test: '+(outcome==='C'?'competent':'not yet competent'), by:as.name, reg:as.reg, at:serverTimestamp(), withTest:true}}, ()=>{});
+        ids.push(f.name); }
+      rec.paperFiles=ids; mx.paperFiles=ids; PPF[id]=[];
+    }catch(err){ console.warn(err); toast('The paper answer sheet could not be uploaded ('+(err.code||err.message)+'). The mark is not saved yet: try again, or click Remove next to the file and mark without it.'); return; }
+  }
+  if(rec.qa){ const imp=improveRows(id, rec.qa.filter(x=>x.s!=null).map(x=>({n:x.n, s:x.s, max:x.max, w:x.type==='WRITTEN'?'1':'0', tags:x.tags||[]}))); rec.improve=imp; mx.improve=imp; }
   try{
     // set() with mergeFields replaces an arrayUnion field instead of adding to it, which would
     // drop earlier attempts from the PoE: create the doc if needed, then update() the fields.
@@ -7491,13 +7562,16 @@ window.printPoE = async uid=>{
             return '<tr><th>How the test ended</th><td colspan="3">'+(un? 'Handed in by the timer: '+un+' of '+a.qa.length+' questions were not answered' : 'Handed in by the learner, all '+a.qa.length+' questions answered')+(du!=null? ' (started '+fmtDT(a.startedAt)+', handed in '+fmtDT(a.submittedAt)+')' : '')+'.</td></tr>'; })()
         +(a.link?'<tr><th>Answer sheet link</th><td colspan="3">'+esc(a.link)+'</td></tr>':'')
         +(a.paper?'<tr><th>Paper</th><td colspan="3">Answer sheet handed in on paper: file it behind this page.</td></tr>':'')
+        +(a.paperMark? '<tr><th>Marked from the paper sheet</th><td colspan="3">'+[['Written part',a.paperMark.wr],['Multiple-choice part',a.paperMark.mc]].filter(r=>r[1]).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+Math.round(r[1].s/r[1].max*100)+'%)</b>').join(' · ')
+            +', typed in from the learner\'s paper answer sheet by '+esc(a.paperMark.by||'')+(a.paperMark.reg?' ('+esc(a.paperMark.reg)+')':'')+' on '+fmtDT(a.paperMark.at)+'. Reason: '+esc(a.paperMark.reason||'')+'. '
+            +((a.paperFiles||[]).length? 'Photo/scan of the sheet in the evidence file: '+a.paperFiles.map(esc).join(', ')+'.' : 'No scan was added: file the paper sheet behind this page.')+'</td></tr>' : (a.paperFiles||[]).length? '<tr><th>Paper sheet scan</th><td colspan="3">'+a.paperFiles.map(esc).join(', ')+' (in the evidence file).</td></tr>' : '')
         +'<tr><th>Feedback: done well</th><td colspan="3" style="white-space:pre-wrap;">'+esc(a.good||'')+'</td></tr>'
         +'<tr><th>Feedback: needs correction</th><td colspan="3" style="white-space:pre-wrap;">'+esc(a.fix||a.comment||'')+'</td></tr>'
         +((a.improve||[]).length? '<tr><th>What to improve</th><td colspan="3">'+a.improve.map(x=>'Question '+esc(x.n)+' ('+esc(x.s)+' / '+esc(x.max)+'): '+esc(x.tip||'')).join('<br>')+'</td></tr>' : '')+'</table>'
         +(a.form? '<p style="margin-top:3mm;font-size:10pt;"><b>Answers typed on screen in the portal</b> (headings, questions and names are added by the portal and cannot be changed by the learner)</p>'+formTable(a.form,true)
           : a.answers?'<div style="white-space:pre-wrap;border:1px solid #777;padding:4mm;margin-top:3mm;font-size:10pt;">'+esc(a.answers)+'</div>':'')
         +(a.qa? '<p style="margin-top:3mm;font-size:10pt;">Online test version '+esc(a.ver||'')+' · started '+fmtDT(a.startedAt)+' · handed in '+fmtDT(a.submittedAt)+' · score <b>'+a.total+' / '+a.max+' ('+(a.max?Math.round(a.total/a.max*100):0)+'%)</b></p>'
-          +'<table class="pr"><tr><th>#</th><th>Question</th><th>Learner\'s answer</th><th>Outcomes</th><th>Mark</th></tr>'+a.qa.map(q=>'<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;">'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+(q.a==null?'(not answered)':esc(q.a))+(q.note?'<br><i>Assessor: '+esc(q.note)+'</i>':'')+'</td><td>'+esc((q.tags||[]).join(', '))+'</td><td>'+q.s+' / '+q.max+(q.s0!=null&&q.s0!==q.s?' (was '+q.s0+')':'')+'</td></tr>').join('')+'</table>' : '')
+          +'<table class="pr"><tr><th>#</th><th>Question</th><th>Learner\'s answer</th><th>Outcomes</th><th>Mark</th></tr>'+a.qa.map(q=>'<tr><td>'+q.n+'</td><td style="white-space:pre-wrap;">'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+(q.a==null?'(not answered)':esc(q.a))+(q.note?'<br><i>Assessor: '+esc(q.note)+'</i>':'')+'</td><td>'+esc((q.tags||[]).join(', '))+'</td><td>'+(q.s==null && q.paper? '<i>on paper</i>' : q.s)+' / '+q.max+(q.s0!=null&&q.s0!==q.s?' (was '+q.s0+')':'')+'</td></tr>').join('')+'</table>' : '')
         +'<div class="prsig">'+sigHtml(sg? {name:a.by, png:sg.png, role:'Assessor'+(a.reg?' (reg. '+a.reg+')':''), at:a.at} : {name:a.by, role:'Assessor (marked online)', at:a.at})+'</div>';
     });
     if(passed[m]===true) b+=prMf(m, A, L, (r.marks||{})[m]);
