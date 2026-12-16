@@ -1641,7 +1641,9 @@ function improveBox(imp, comp){
 // Course-wide files (14 Dec 2026), e.g. a final exam revision guide: not part of any module,
 // so they never count towards "modules competent". courses/<cid>.extras=[{t, v:'storage:course/<cid>/extras/…', d}].
 // Set by staff (setDoc merge on the course doc); Course setup's save keeps them (merge).
-function extrasOf(c){ return Array.isArray(c&&c.extras)? c.extras.filter(x=>x&&x.t&&srcOf(x.v)) : []; }
+// An entry with only:[uid,…] (16 Dec 2026) is listed only for those students; staff see it with a note.
+function extraFor(x){ return !Array.isArray(x.only) || isMentor || (me && x.only.includes(me.uid)); }
+function extrasOf(c){ return Array.isArray(c&&c.extras)? c.extras.filter(x=>x&&x.t&&srcOf(x.v)&&extraFor(x)) : []; }
 // One-way files (15 Dec 2026), e.g. a mock exam: an extras entry with ow:true opens for a
 // student one page at a time with only a Next button. A page they have moved past cannot be
 // opened again, and once finished the file stays closed. The place is kept in the student's
@@ -1658,7 +1660,7 @@ function extrasBox(){
         b= o.n&&o.p>o.n? '<span class="sm">✔ Finished</span>'
           : '<button class="btn small secondary" onclick="openExtra('+i+')">'+(o.p? '▶ Continue (page '+o.p+')' : '📝 Start (one way)')+'</button>';
       } else b='<button class="btn small secondary" onclick="openExtra('+i+')">'+(isVideoExt(extOf(x.v))?'▶ Watch':'📖 Open')+'</button>';
-      return itemRow(esc(x.t)+(x.ow?' <span class="sm"><b>· one way</b></span>':'')+(x.d?'<div class="sm">'+esc(x.d)+'</div>':''), b);
+      return itemRow(esc(x.t)+(x.ow?' <span class="sm"><b>· one way</b></span>':'')+(isMentor&&Array.isArray(x.only)?' <span class="sm"><b>· only for '+x.only.length+' student'+(x.only.length===1?'':'s')+(x.onlyNames?': '+esc(x.onlyNames):'')+'</b></span>':'')+(x.d?'<div class="sm">'+esc(x.d)+'</div>':''), b);
     }).join('')+'</div>';
 }
 window.openExtra = i=>{
