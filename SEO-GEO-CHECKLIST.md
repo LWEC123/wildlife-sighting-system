@@ -20,7 +20,7 @@ These steps link the college's legal name (as listed by SAQA) to its trading nam
 | LEDET Nature Conservation permit: Elfrieda Wessels, Professional Hunting School Director, valid 20 Aug 2024 to 20 Aug 2027 | footers, `about.html`, schema `employee` and `hasCredential` |
 | Full accreditation scope page: 3 qualifications, 3 skills programmes, 87 unit standards | `accreditation.html` |
 | SAQA record details for 58930 (133 credits, last enrolment 30 June 2028, last achievement 30 June 2031) and 71549 (134 credits) | `saqa-58930-professional-hunting.html`, `about.html`, FAQ schema |
-| QCTO SDP accreditation (26 Oct 2022 to 25 Oct 2027): Eco Ranger SP-191213 and New Venture SP-211001; Organisation Unique ID 2017/427468/07; spelling "Africa Expectation Safaris" | `accreditation.html`, `about.html`, schema |
+| QCTO SDP accreditation (26 Oct 2022 to 25 Oct 2027): Eco Ranger SP-191213 and New Venture Creation SP-210401 (was SP-211001 on the 2022 letter; amended letter requested Dec 2026); Organisation Unique ID 2017/427468/07; spelling "Africa Expectation Safaris" | `accreditation.html`, `about.html`, schema |
 | Address (Ranch Zyvergat 474LS, Bandelierkop 0800), phone (072 929 7167) and office hours (Mon–Fri 08:00–17:00) | `contact.html`, `about.html`, schema |
 | The organisation's schema identity (`@id`, `url`) points at the main domain, https://limpopowildlifeecocollege.com/ | all pages |
 
