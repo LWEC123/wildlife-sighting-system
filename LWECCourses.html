@@ -5597,12 +5597,13 @@ window.remLogWa = async uid=>{
 function tsAll(rolesIn){
   const roles=rolesIn||tsRoles(), out=[];
   S.enrol.filter(e=>e.active!==false && !isOwnWork(e)).forEach(e=>{
-    let progDone=false;
+    let progDone=false; const progLater={};
     const rows=[], later=[];
     courseIds(true).filter(c=>allowedFor(e,c) && poeUnit(cdef(c).code)).forEach(c=>{
       const r=tsItems(e, c, roles);
       r.now.forEach(x=>{ if(x.prog){ if(progDone) return; progDone=true; } rows.push(Object.assign({cid:c},x)); });
-      r.later.forEach(x=>later.push(Object.assign({cid:c},x)));
+      // Whole-programme forms (e.g. the induction countersignature) are listed once per learner, not under every unit standard.
+      r.later.forEach(x=>{ if(x.prog){ if(progLater[x.F]) return; progLater[x.F]=true; } later.push(Object.assign({cid:c},x)); });
     });
     if(roles.ass) rows.push(...mfRows(e));
     if(rows.length||later.length) out.push({e, rows, later});
