@@ -83,7 +83,11 @@ function deps(extra) {
   let h = await runHealth({ fetch: okFetch, wp: wpH, db: hdb, now: () => now, mail: async (to, s, html) => mails.push({ to, s, html }) });
   assert.strictEqual(h.items.find(i => i.name === 'Learning Portal').ok, true);
   assert.strictEqual(h.items.find(i => i.name === 'Website email').ok, true);
-  assert.strictEqual(h.ok, false);                        // stuck sign-ups
+  assert.strictEqual(h.ok, true);                         // old unconfirmed + duplicates are information only, new one got a link
+  assert.strictEqual(h.items.find(i => i.name === 'Website sign-ups').ok, true);
+  assert.match(h.items.find(i => i.name === 'Website sign-ups').detail, /^working \(1 new sign-up still to confirm/);
+  assert.strictEqual(h.oldUnverified, 1);
+  assert.deepStrictEqual(h.unverified.map(u => u.email), ['new@example.com']);
   assert.deepStrictEqual(mails.map(m => m.to), ['new@example.com']);   // too old one is skipped
   assert.strictEqual(h.fixed.length, 1);
   // second day: no second link to the same person
@@ -92,6 +96,30 @@ function deps(extra) {
   assert.strictEqual(mails.length, 0);
   let html = healthHtml(h, now);
   assert.match(html, /New Person/); assert.match(html, /confirm link sent/); assert.match(html, /dup@example\.com/);
+  assert.match(html, /For information only/); assert.match(html, /1 older sign-up/); assert.doesNotMatch(html, /Old Person/);
+  assert.doesNotMatch(html, /❌/);
+
+  // 17 Dec 2026 replay: one new sign-up (link sent), many old ones, a person listed twice, 8 duplicate emails = all OK
+  const D1 = 86400;
+  const real = [{ id: 1, name: 'New', email: 'new1@example.com', registered: now / 1000 - 16 * 3600 }]
+    .concat([18, 22, 22, 24, 26, 26, 30, 31, 32, 32, 50, 50, 52, 58].map((a, i) => ({ id: 10 + i, name: 'P' + i, email: (a === 22 || a === 26 || a === 50 ? 'twice' + a : 'p' + i) + '@example.com', registered: now / 1000 - a * D1 })));
+  const realDb = fakeDb();
+  mails = [];
+  const wpReal = async a => a === 'health' ? { mail: { last_ok: now / 1000 - 3600, last_fail: 0 }, verify_supported: true, unverified: real,
+    duplicates: Array.from({ length: 8 }, (_, i) => ({ email: 'd' + i + '@example.com', count: 2 })) } : a === 'verify-link' ? { status: 'ok', link: 'https://site/?v=1' } : {};
+  h = await runHealth({ fetch: okFetch, wp: wpReal, db: realDb, now: () => now, mail: async to => mails.push(to) });
+  assert.strictEqual(h.ok, true);
+  assert.deepStrictEqual(mails, ['new1@example.com']);
+  assert.strictEqual(h.oldUnverified, 11);                // 14 old accounts, 3 people signed up twice
+  // a new sign-up that could not get a link (website can't make links) IS a problem
+  h = await runHealth({ fetch: okFetch, wp: async a => a === 'health' ? { mail: { last_ok: now / 1000 - 3600, last_fail: 0 }, verify_supported: false,
+    unverified: [{ id: 5, name: 'Stuck', email: 'stuck@example.com', registered: now / 1000 - 2 * D1 }], duplicates: [] } : {}, db: fakeDb(), now: () => now, mail: async () => {} });
+  assert.strictEqual(h.ok, false);
+  assert.match(h.items.find(i => i.name === 'Website sign-ups').detail, /1 new sign-up stuck/);
+  // a brand-new sign-up (under 12 h) is not stuck yet
+  h = await runHealth({ fetch: okFetch, wp: async a => a === 'health' ? { mail: { last_ok: now / 1000 - 3600, last_fail: 0 }, verify_supported: false,
+    unverified: [{ id: 6, name: 'Fresh', email: 'fresh@example.com', registered: now / 1000 - 3600 }], duplicates: [] } : {}, db: fakeDb(), now: () => now, mail: async () => {} });
+  assert.strictEqual(h.ok, true);
 
   // website can't send mail + portal down
   const badFetch = async url => url.includes('LWECCourses') ? { ok: false, status: 404, text: async () => '' } : { ok: true, status: 200, text: async () => '' };
