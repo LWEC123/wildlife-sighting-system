@@ -7,6 +7,10 @@
 //  4. Stuck sign-ups on the website: accounts whose email is not confirmed yet, and duplicate accounts
 //  5. Help chat: requests passed to the college in the last 24 hours
 //
+// Sign-ups only turn the check red when a NEW sign-up (last 10 days) is stuck and the portal could not
+// send that person a fresh confirm link. Older unconfirmed accounts (people who gave up, or spam bots)
+// and duplicate accounts are listed for information only: they are not a sign-up problem.
+//
 // Safe fix it does by itself: a student whose website sign-up has been stuck (email not confirmed)
 // for more than 12 hours and less than 10 days gets ONE fresh "Confirm my email" link from the
 // college address (at most 5 a day). Only the owner of that mailbox can use it. Nothing is deleted.
@@ -50,7 +54,7 @@ async function runHealth(deps) {
 
   let wh = null;
   try { wh = await deps.wp('health', {}); } catch (e) { wh = { error: String(e.message || e).slice(0, 120) }; }
-  let unverified = [], duplicates = [];
+  let unverified = [], duplicates = [], oldUnverified = 0;
   if (!wh || wh.error || !wh.mail) {
     add('Website email and sign-ups', false, 'the LWEC helper on the website did not answer' + (wh && wh.error ? ' (' + wh.error + ')' : ''),
       'WP Admin › Snippets: check that "LWEC helper" is switched on. If it is, tell Claude in the project chat.');
@@ -60,7 +64,13 @@ async function runHealth(deps) {
     if (failing) add('Website email', false, 'the website CANNOT send email' + (m.last_error ? ' (' + m.last_error + ')' : '') + '. Students get no password-reset or confirm emails.',
       'WP Admin › GoSMTP › Settings: put in a new Gmail app password (make one at myaccount.google.com/apppasswords), Save, then GoSMTP › Test Mail.');
     else add('Website email', true, lastOk ? 'working (last email sent ' + ago(lastOk, now) + ')' : 'working');
-    unverified = (wh.unverified || []).filter(u => u && u.email);
+    // One line per person (a duplicate sign-up gives the same email twice); keep the newest account.
+    const seen = new Set();
+    const all = (wh.unverified || []).filter(u => u && u.email)
+      .sort((a, b) => (b.registered || 0) - (a.registered || 0))
+      .filter(u => { const k = String(u.email).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    unverified = all.filter(u => now - (u.registered || 0) * 1000 <= AUTO_VERIFY.maxDays * DAY);
+    oldUnverified = all.length - unverified.length;
     duplicates = (wh.duplicates || []).filter(d => d && d.count > 1);
 
     // Safe fix: one fresh confirm link per stuck sign-up, sent from the portal's own Gmail sender.
@@ -80,10 +90,14 @@ async function runHealth(deps) {
         } catch (e) { console.error('auto verify', e.message); }
       }
     }
-    add('Website sign-ups', !unverified.length && !duplicates.length,
-      unverified.length ? unverified.length + ' account' + (unverified.length === 1 ? '' : 's') + ' not confirmed yet' + (duplicates.length ? ', ' + duplicates.length + ' email(s) with duplicate accounts' : '')
-        : duplicates.length ? duplicates.length + ' email(s) with duplicate accounts' : 'none stuck',
-      unverified.length ? 'If you know the person: WP Admin › Users › hover over the name › click "Mark email verified". Or wait: they got a confirm link by email.' : '');
+    // Red only if a new sign-up is stuck and did not get a confirm link (too new for one yet is fine).
+    const stuck = unverified.filter(u => !u.autoSent && now - (u.registered || 0) * 1000 >= AUTO_VERIFY.minHours * H);
+    const waiting = unverified.length - stuck.length;
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    add('Website sign-ups', !stuck.length,
+      stuck.length ? plural(stuck.length, 'new sign-up') + ' stuck: email not confirmed and the portal could not send a confirm link'
+        : 'working' + (waiting ? ' (' + plural(waiting, 'new sign-up') + ' still to confirm their email; confirm link sent)' : ''),
+      stuck.length ? 'If you know the person: WP Admin › Users › hover over the name › click "Mark email verified".' : '');
   }
 
   let helpList = [];
@@ -92,7 +106,7 @@ async function runHealth(deps) {
     helpList = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
   } catch (e) { console.error('helpdesk read', e.message); }
 
-  return { ok: items.every(i => i.ok), items, unverified, duplicates, fixed, help: { count: helpList.length, list: helpList } };
+  return { ok: items.every(i => i.ok), items, unverified, oldUnverified, duplicates, fixed, help: { count: helpList.length, list: helpList } };
 }
 
 function healthHtml(h, now) {
@@ -100,9 +114,12 @@ function healthHtml(h, now) {
   const out = [];
   out.push('<h3 style="margin-bottom:2px;color:' + (h.ok ? '#2e6b34' : '#a33') + '">' + (h.ok ? '✅ Websites: all OK' : '⚠️ Websites: something needs you') + '</h3>');
   out.push(li(h.items.map(i => (i.ok ? '✅ ' : '❌ ') + '<b>' + esc(i.name) + '</b>: ' + esc(i.detail) + (!i.ok && i.fix ? '<br><span style="color:#555">What to do: ' + esc(i.fix) + '</span>' : ''))));
-  if (h.unverified.length) out.push('<p style="margin:0 0 2px"><b>Website sign-ups not confirmed:</b></p>' + li(h.unverified.slice(0, 15).map(u => esc(u.name || '(no name)') + ' · ' + esc(u.email)
+  if (h.unverified.length) out.push('<p style="margin:0 0 2px"><b>New website sign-ups (last ' + AUTO_VERIFY.maxDays + ' days) not confirmed yet:</b></p>' + li(h.unverified.slice(0, 15).map(u => esc(u.name || '(no name)') + ' · ' + esc(u.email)
     + ' · signed up ' + ago((u.registered || 0) * 1000, now) + (u.autoSent ? ' · confirm link sent' : '') + (u.fix_url ? ' · <a href="' + esc(u.fix_url) + '">open in Users</a>' : ''))));
-  if (h.duplicates.length) out.push('<p style="margin:0 0 2px"><b>Duplicate website accounts</b> (same email signed up more than once):</p>' + li(h.duplicates.slice(0, 10).map(d => esc(d.email) + ': ' + d.count + ' accounts')));
+  const info = [];
+  if (h.oldUnverified) info.push(h.oldUnverified + ' older sign-up' + (h.oldUnverified === 1 ? '' : 's') + ' (more than ' + AUTO_VERIFY.maxDays + ' days ago) never confirmed their email: people who gave up, or spam. Nothing to do.');
+  if (h.duplicates.length) info.push(h.duplicates.length + ' email' + (h.duplicates.length === 1 ? '' : 's') + ' signed up more than once (' + h.duplicates.slice(0, 10).map(d => esc(d.email)).join(', ') + '). Only a problem if that person says they cannot sign in.');
+  if (info.length) out.push('<p style="margin:0 0 2px;color:#555"><b>For information only:</b></p><ul style="margin:4px 0 12px 18px;padding:0;color:#555">' + info.map(x => '<li>' + x + '</li>').join('') + '</ul>');
   if (h.fixed.length) out.push('<p style="margin:0 0 2px"><b>Fixed by itself:</b></p>' + li(h.fixed.map(esc)));
   out.push('<p style="margin:0 0 12px">💬 Help chat: ' + (h.help.count ? '<b>' + h.help.count + ' student' + (h.help.count === 1 ? '' : 's') + ' asked for you</b> in the last 24 hours (you got an email for each).' : 'no requests for you in the last 24 hours.') + '</p>');
   return out.join('');
