@@ -160,7 +160,8 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
       <div id="wStaffBar" hidden class="filters" style="margin-top:8px;">
         <div><label for="wStudent">Student</label><select id="wStudent"><option value="">All students</option></select></div>
         <div><label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" id="wOpen" style="width:auto;" checked> Only weeks still to sign</label>
-          <label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" id="wMine" style="width:auto;" checked> Only my students</label></div>
+</div>
+        <div id="wMentorWrap"><label for="wMentor">Whose students</label><select id="wMentor"><option value="me">My students</option><option value="">Everyone's students</option></select></div>
       </div>
     </div>
     <div id="wList"></div>
@@ -878,10 +879,9 @@ function renderWeekly() {
     sel.value = cur;
     if (sel.value) list = list.filter(w => w.uid === sel.value);
     if ($('wOpen').checked) list = list.filter(w => !w.mentorSigned);
-    if ($('wMine').checked && window.LWECSignQueue) {
-      const Q = window.LWECSignQueue;
-      list = list.filter(w => Q.matchMentor((studentsInfo[w.uid] || {}).mentor, staffInfo) === R.me.uid);
-    }
+    fillMentorSel();
+    const mv = $('wMentor').value;
+    if (mv && !sel.value && window.LWECSignQueue) list = list.filter(w => mentorOf(w.uid) === (mv === 'me' ? R.me.uid : mv === 'none' ? '' : mv));
   }
   list.sort((a, b) => b.weekStart.localeCompare(a.weekStart) || String(a.student).localeCompare(b.student));
   let h = '';
@@ -897,7 +897,7 @@ function renderWeekly() {
   h += list.map(w => weekCard(w, false)).join('');
   if (!weeklyOk) h = '<div class="card note">' + (R.isStaff ? 'Weekly summaries switch on once the new Field records rules are live (Zeriah runs one line in Google Cloud Shell).' : 'Your weekly summaries are shown below but cannot be saved to the portal yet. They will be saved automatically once the college switches this on.') + '</div>' + h;
   const hidden = R.isStaff ? weeks.filter(w => !w.mentorSigned && !w._unsaved).length - list.filter(w => !w.mentorSigned && !w._unsaved).length : 0;
-  if (!h && hidden > 0) h = '<div class="card empty">Nothing to sign for your own students. ' + hidden + ' week' + (hidden === 1 ? ' is' : 's are') + ' waiting to be signed for other students: untick <b>Only my students</b>' + ($('wStudent').value ? ' or pick <b>All students</b>' : '') + ' to see ' + (hidden === 1 ? 'it' : 'them') + '.</div>';
+  if (!h && hidden > 0) h = '<div class="card empty">Nothing to sign for ' + esc($('wMentor').selectedOptions[0] ? $('wMentor').selectedOptions[0].dataset.who || 'these students' : 'these students') + '. ' + hidden + ' week' + (hidden === 1 ? ' is' : 's are') + ' waiting to be signed for other students: pick <b>Everyone\'s students</b> under <b>Whose students</b> to see ' + (hidden === 1 ? 'it' : 'them') + '.</div>';
   $('wList').innerHTML = h || '<div class="card empty">' + (R.isStaff ? 'No weekly summaries yet. They appear after the first full week with sightings.' : 'No weekly summaries yet. After each week in which you record sightings, a summary appears here (and in your PoE) for your mentor to sign.') + '</div>';
   $('wCount').textContent = R.isStaff ? weeks.filter(w => !w.mentorSigned && !w._unsaved).length : '';
   $('wCount').hidden = !R.isStaff || !weeks.some(w => !w.mentorSigned && !w._unsaved);
@@ -933,15 +933,35 @@ $('wList').addEventListener('click', async e => {
 });
 $('wStudent').addEventListener('input', renderWeekly);
 $('wOpen').addEventListener('change', renderWeekly);
-$('wMine').addEventListener('change', renderWeekly);
+$('wMentor').addEventListener('input', renderWeekly);
 let studentsInfo = {}, staffInfo = [];
+// Which staff member a student's mentor field points to ('' = none chosen, '?' = typed name matches no staff account)
+function mentorOf(uid) {
+  const Q = window.LWECSignQueue, txt = (studentsInfo[uid] || {}).mentor;
+  if (!Q || Q.noMentor(txt)) return '';
+  return Q.matchMentor(txt, staffInfo) || '?';
+}
+// "Whose students" list: me, everyone, then each staff member with students (with weeks still to sign), then no mentor / not matched
+function fillMentorSel() {
+  const sel = $('wMentor'), cur = sel.value, open = {}, has = {};
+  Object.keys(studentsInfo).forEach(u => { has[mentorOf(u)] = 1; });
+  weeks.filter(w => !w.mentorSigned && !w._unsaved).forEach(w => { const m = mentorOf(w.uid); open[m] = (open[m] || 0) + 1; has[m] = 1; });
+  const n = k => open[k] ? ' (' + open[k] + ' to sign)' : '';
+  const opt = (v, label, who) => '<option value="' + esc(v) + '" data-who="' + esc(who) + '">' + esc(label) + '</option>';
+  const staff = staffInfo.filter(m => m.uid !== R.me.uid && has[m.uid]).sort((a, b) => a.name.localeCompare(b.name));
+  sel.innerHTML = opt('me', 'My students' + n(R.me.uid), 'your own students') + opt('', 'Everyone\'s students', 'anyone')
+    + staff.map(m => opt(m.uid, (m.name || 'Staff member') + '\'s students' + n(m.uid), (m.name || 'this staff member') + '\'s students')).join('')
+    + (has[''] ? opt('', 'No mentor chosen' + n(''), 'students with no mentor').replace('value=""', 'value="none"') : '')
+    + (has['?'] ? opt('?', 'Mentor name not matched' + n('?'), 'students whose mentor name matches no staff account') : '');
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'me';
+}
 async function loadPeople() {
   try {
     const [st, mt] = await Promise.all([getDocs(query(collection(R.db, 'users'), where('role', '==', 'student'))), getDocs(query(collection(R.db, 'users'), where('role', '==', 'mentor')))]);
     studentsInfo = {}; st.forEach(d => { studentsInfo[d.id] = d.data(); });
     staffInfo = mt.docs.map(d => ({ uid: d.id, name: d.data().name || '' }));
     if (!staffInfo.find(x => x.uid === R.me.uid)) staffInfo.push({ uid: R.me.uid, name: R.myName });
-  } catch (e) { $('wMine').checked = false; $('wMine').parentElement.hidden = true; }
+  } catch (e) { $('wMentor').value = ''; $('wMentorWrap').hidden = true; }
 }
 
 async function loadNotes() {
