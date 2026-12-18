@@ -3141,6 +3141,16 @@ function allProg(e){
       +'<div class="bar" style="height:6px;width:60px;margin:0;"><i style="width:'+Math.round(x.done/n*100)+'%;background:'+usColour(c)+'"></i></div></div>'; }).join('') || '<span class="sm">No unit standard published for this programme yet</span>';
 }
 // What the student did last, on whichever unit standard that was.
+// "Online now" with WHERE (18 Dec 2026): the course and module the student touched last, so staff can see which
+// programme a student with more than one (enrol.extra) is working in right now.
+function busyWhere(e){
+  let best=null;
+  courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{ const x=stuSummary(e,c); if(x.cur && x.cur.mid && (!best || ms(x.cur.at)>ms(best.cur.at))) best=x; });
+  if(!best) return '';
+  const n=parseInt(best.cur.mid.slice(1,3),10);
+  return '<div class="sm" style="margin-top:3px;">in '+usPill(best.cid)+' '+esc(PROGS[progIn(e,best.cid)].short.split(' (')[0])+(n?', Module '+n:'')+'</div>';
+}
+function onlineCell(e, online, lastSeen){ return online? '<span class="pill live">● online now</span>'+busyWhere(e) : esc(ago(lastSeen)); }
 function allBusy(e){
   let best=null;
   courseIds(true).filter(c=>allowedFor(e,c)).forEach(c=>{ const x=stuSummary(e,c); if(x.cur && x.cur.mid && (!best || ms(x.cur.at)>ms(best.cur.at))) best=x; });
@@ -3162,7 +3172,7 @@ function renderMonitorAll(){
     +rows.map(r=>'<tr class="click" onclick="openStuAll(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td class="sm">'+esc([progOf(r.e)].concat(progExtras(r.e)).map(x=>PROGS[x].label).join(' + '))+'</td>'
-      +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
+      +'<td>'+onlineCell(r.e, r.x.online, r.x.lastSeen)+'</td>'
       +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.x.lastSeen)+'</td>'
       +'<td>'+allProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td><td data-logc="'+r.e.uid+'" onclick="event.stopPropagation()"><span class="sm">…</span></td></tr>').join('');
@@ -3197,7 +3207,7 @@ function renderMonitor(){
   $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days with at least a minute of use, all unit standards">Sessions (all, 90 days)</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+progExtras(r.e).map(x=>' <span class="pill gold">+ '+esc(PROGS[x].label)+'</span>').join('')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
-      +'<td>'+(r.online?'<span class="pill live">● online now</span>':esc(ago(r.lastSeen)))+'</td>'
+      +'<td>'+onlineCell(r.e, r.online, r.lastSeen)+'</td>'
       +'<td>'+busyText(r)+(r.waiting.length?'<div><span class="pill wait">'+r.waiting.length+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.lastSeen)+'</td>'
       +'<td>'+r.done+'/'+NMODS+' modules<div class="bar" style="height:7px;width:90px;"><i style="width:'+Math.round(r.done/NMODS*100)+'%"></i></div>'+otherProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.weekSec)+'</td><td>'+fmtDur(r.totalSec)+'</td><td>'+r.sess.length+'</td></tr>').join('');
@@ -3352,7 +3362,7 @@ window.openStu = (uid, quiet)=>{
     +'<button class="btn small secondary" onclick="openStaffPoe(\''+uid+'\')">🗂️ PoE forms ('+esc(course.code)+')</button><button class="btn small" onclick="printPoE(\''+uid+'\')">📄 Full PoE (PDF)</button><button class="btn small ghost" onclick="closeStu()">Close</button></div></div>'
     +'<p class="note">'+esc(e.email||'')+' · joined '+fmtD(e.at)+' with code <span class="codechip">'+esc(fmtCode(e.code||''))+'</span> · '
     +(ag? '📜 learner agreement signed '+fmtDT(ag.at)+' as “'+esc(ag.name)+'”' : '<b style="color:var(--danger)">learner agreement not signed yet</b>')+'</p>'
-    +'<div class="statgrid"><div class="stat"><b>'+x.done+'/'+NMODS+'</b><span>'+esc(course.code)+' modules competent</span></div><div class="stat"><b>'+fmtDur(x.allSec)+'</b><span>total time (all unit standards)</span></div><div class="stat"><b>'+x.sess.length+'</b><span>sessions (90 days)</span></div><div class="stat"><b>'+(x.online?'Now':esc(ago(x.lastSeen)))+'</b><span>last on</span></div></div>'
+    +'<div class="statgrid"><div class="stat"><b>'+x.done+'/'+NMODS+'</b><span>'+esc(course.code)+' modules competent</span></div><div class="stat"><b>'+fmtDur(x.allSec)+'</b><span>total time (all unit standards)</span></div><div class="stat"><b>'+x.sess.length+'</b><span>sessions (90 days)</span></div><div class="stat"><b>'+(x.online?'Now':esc(ago(x.lastSeen)))+'</b><span>last on'+(x.online? busyWhere(e).replace('margin-top:3px;','') : '')+'</span></div></div>'
     +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Practical</th><th>Access</th></tr>'
     +courseIds(true).map(c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
       if(!allowedFor(e,c) && !y.done && !y.cur) return '';
