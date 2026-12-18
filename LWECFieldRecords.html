@@ -731,6 +731,55 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); };
 const fmtAt = t => { const d = t && t.toDate ? t.toDate() : t ? new Date(t) : null; return d && !isNaN(d) ? d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 R.extraTabs = (R.extraTabs || []).concat(['weekly']);
+
+/* ---------- suggested feedback: mentor picks a line, it goes into the comment box and can still be changed ---------- */
+const listTxt = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function weekTips(w) {
+  const t = [], days = (w.days || []).length, gs = W.GROUPS.filter(g => w.groups && w.groups[g]);
+  t.push(['Praise', 'Well done, a good week in the field. Keep it up.']);
+  t.push(['Praise', 'Neat, careful records. Thank you.']);
+  if (w.newLife && w.newLife.length) t.push(['Praise', 'Well done on adding ' + listTxt(w.newLife.slice(0, 4)) + (w.newLife.length > 4 ? ' and more' : '') + ' to your life list.']);
+  if (w.dg && w.dg.length) t.push(['Safety', 'Good record of dangerous game (' + listTxt([...new Set(w.dg.map(d => d.species).filter(Boolean))].slice(0, 3)) + '). Always keep a safe distance and stay with your guide.']);
+  if (days < 3) t.push(['Next week', 'Try to get out into the field on more days next week.']);
+  if ((w.count || 0) < 5) t.push(['Next week', 'Try to record more sightings next week, also the common animals and birds.']);
+  const ONE = { Mammals: 'mammal', Birds: 'bird', Reptiles: 'reptile', Amphibians: 'amphibian', 'Insects & Arthropods': 'insect' };
+  if (gs.length === 1) t.push(['Next week', 'Good ' + ONE[gs[0]] + ' records. Next week also record ' + listTxt(['Birds', 'Mammals', 'Reptiles', 'Insects & Arthropods'].filter(g => g !== gs[0]).slice(0, 3).map(g => ONE[g] + 's')) + '.']);
+  else if (!(w.groups && w.groups.Birds)) t.push(['Next week', 'No birds this week. Try to record birds too: they count for your species list.']);
+  if (!w.tracks) t.push(['Next week', 'Also look for tracks and signs. Take a photo with a pen or ruler next to the track.']);
+  t.push(['Improve', 'Add more detail to your notes: behaviour, habitat and how many males, females and young.']);
+  t.push(['Improve', 'Add GPS and a photo to every sighting where you can.']);
+  t.push(['Improve', 'Please check the species ID on some sightings. See my comments on them on the Sightings tab.']);
+  return t;
+}
+function sightTips(s) {
+  const t = [], sp = s.species || 'this animal';
+  t.push(['Praise', 'Well recorded, thank you.']);
+  t.push(['Praise', 'Good, clear notes.']);
+  if ((s.photos || []).length) t.push(['Praise', 'Good photo, it shows the ID features well.']);
+  if (s.track) t.push(['Praise', 'Good track record. Well done for measuring it.']);
+  t.push(['Check', 'Please check the ID of ' + sp + '. If it is wrong, delete the sighting in the app and record it again.']);
+  if (!(s.photos || []).length) t.push(['Next time', 'Add a photo next time so the ID can be checked.']);
+  if (s.lat == null || s.lng == null) t.push(['Next time', 'No GPS on this sighting. Switch on location on your phone before you record.']);
+  if (!s.habitat) t.push(['Next time', 'Add the habitat next time (for example open grassland, riverine bush).']);
+  if (!s.composition) t.push(['Next time', 'Add how many males, females and young you saw.']);
+  t.push(['Next time', 'Add what the animal was doing (behaviour) in your notes.']);
+  return t;
+}
+function tipSelect(tips, target) {
+  const grp = {}; tips.forEach(([g, x]) => { (grp[g] = grp[g] || []).push(x); });
+  return '<select data-tipfor="' + esc(target) + '" style="width:auto; max-width:100%; margin:4px 0;" title="Pick a line to add it to the comment. You can still change the words."><option value="">💡 Suggested feedback…</option>'
+    + Object.entries(grp).map(([g, xs]) => '<optgroup label="' + esc(g) + '">' + xs.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('') + '</optgroup>').join('') + '</select>';
+}
+document.addEventListener('change', e => {
+  const sel = e.target.closest && e.target.closest('select[data-tipfor]'); if (!sel || !sel.value) return;
+  const box = document.querySelector(sel.dataset.tipfor);
+  if (box) {
+    const cur = box.value.trim(), add = sel.value;
+    if (!cur.includes(add)) box.value = (cur ? cur + ' ' : '') + add;
+    box.focus(); box.setSelectionRange(box.value.length, box.value.length);
+  }
+  sel.value = '';
+});
 let notes = {}, weeks = [], weeklyOk = true, editing = null;
 
 /* ---------- comments and changes on each sighting ---------- */
@@ -738,7 +787,7 @@ R.rowExtra = s => {
   let h = (notes[s._id] || []).map(n => '<div class="note" style="margin-top:6px; background:#f3f7f1; border-radius:8px; padding:6px 8px;">💬 <b>' + esc(n.byName || 'Mentor') + '</b> (' + esc(fmtAt(n.at)) + '): ' + esc(n.text)
     + (R.isStaff && (n.by === R.me.uid || R.isCourseStaff) ? ' <a href="#" data-delnote="' + esc(n._id) + '">delete</a>' : '') + '</div>').join('');
   if (s.editedAt) h += '<div class="note">✏️ Changed by the student on ' + esc(fmtAt(s.editedAt)) + '</div>';
-  if (R.isStaff) h += '<div style="display:flex; gap:6px; margin-top:8px;"><input data-notefor="' + esc(s._id) + '" placeholder="Comment for the student (e.g. check the ID, well recorded)" maxlength="1900"><button class="btn small" data-addnote="' + esc(s._id) + '">Add comment</button></div>';
+  if (R.isStaff) h += '<div style="margin-top:8px;">' + tipSelect(sightTips(s), 'input[data-notefor="' + CSS.escape(s._id) + '"]') + '</div><div style="display:flex; gap:6px;"><input data-notefor="' + esc(s._id) + '" placeholder="Comment for the student (e.g. check the ID, well recorded)" maxlength="1900"><button class="btn small" data-addnote="' + esc(s._id) + '">Add comment</button></div>';
   else if (s.uid === R.me.uid) {
     if (editing === s._id) {
       const c = s.composition || {};
@@ -815,7 +864,7 @@ function weekCard(w, live) {
   if (w.mentorNote) h += '<div class="note" style="margin-top:6px; background:#f3f7f1; border-radius:8px; padding:6px 8px;">💬 <b>Mentor:</b> ' + esc(w.mentorNote) + '</div>';
   if (R.isStaff && !live && !w._unsaved) {
     h += signed ? '<div style="margin-top:8px;"><button class="btn small secondary" data-unsign="' + esc(w._id) + '">Undo signature</button></div>'
-      : '<label>Comment for the student (optional)</label><textarea rows="2" data-wnote="' + esc(w._id) + '">' + esc(w.mentorNote || '') + '</textarea>'
+      : '<label>Comment for the student (optional)</label>' + tipSelect(weekTips(w), 'textarea[data-wnote="' + CSS.escape(w._id) + '"]') + '<textarea rows="2" data-wnote="' + esc(w._id) + '">' + esc(w.mentorNote || '') + '</textarea>'
         + '<div style="margin-top:6px;"><button class="btn small" data-sign="' + esc(w._id) + '">✍️ Sign this week</button></div>';
   }
   return h + '</div>';
