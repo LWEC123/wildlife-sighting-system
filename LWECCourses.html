@@ -3572,7 +3572,7 @@ window.openStaffMod = (cid, mid, k)=>{
    staffviews), sign off with a saved signature (coursereview kind 'signoff': 'approved' or
    'changes') and, only after an approved sign-off, release it (published true + kind 'release',
    written together). coursereview records are never changed or deleted (rules). */
-const RV={list:[], err:null, cid:null, mods:{}, seen:{}, ready:false};
+const RV={list:[], all:[], voided:{}, showVoid:false, err:null, cid:null, mods:{}, seen:{}, ready:false};
 const RV_CHECKS=[
   {k:'cover', l:'The material covers every specific outcome, assessment criterion, essential embedded knowledge and critical cross-field outcome of the unit standard (mapping table checked).'},
   {k:'facts', l:'Facts, photos and sources are correct, current and credited (no AI-made pictures of real places, plants or animals).'},
@@ -3584,10 +3584,14 @@ const RV_CHECKS=[
 function startReview(){
   if(mentorLevel!=='full' || RV.ready) return; RV.ready=true;
   unsubs.push(onSnapshot(collection(db,'coursereview'), s=>{
-    RV.err=null; RV.list=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(ms(b.at)||Date.now())-(ms(a.at)||Date.now()));
+    RV.err=null; RV.all=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(ms(b.at)||Date.now())-(ms(a.at)||Date.now()));
+    // Removed duplicates (18 Dec 2026): a 'void' record names the sign-off it removes. Nothing is ever deleted
+    // (CATHSSETA/QCTO evidence); removed records just drop out of the lists, the status and the printout.
+    RV.voided={}; RV.all.forEach(r=>{ if(r.kind==='void' && r.signoff) RV.voided[r.signoff]=r; });
+    RV.list=RV.all.filter(r=>r.kind!=='void' && !RV.voided[r.id]);
     renderReview();
   }, e=>{ console.warn('coursereview',e); RV.err=e.code||e.message; renderReview(); }));
-  unsubs.push(()=>{ RV.ready=false; RV.list=[]; RV.mods={}; RV.seen={}; RV.cid=null; });
+  unsubs.push(()=>{ RV.ready=false; RV.list=[]; RV.all=[]; RV.voided={}; RV.mods={}; RV.seen={}; RV.cid=null; });
 }
 function rvHidden(){ return courseIds(true).filter(c=>cdef(c).published===false); }
 function rvProgs(cid){ return Object.keys(PROGS).filter(p=>progAllows(p,cid)).map(p=>PROGS[p].label); }
@@ -3687,7 +3691,9 @@ function renderRvBody(){
     +'<p class="sm">To change a file, use <b>Course setup</b> (choose '+esc(usNum(cid))+' in the Unit standard bar). After a change, sign off again.</p></div>';
   // step 2
   const mine=RV.list.filter(r=>r.cid===cid);
-  h+='<div class="card"><h2>2️⃣ Sign off</h2>'
+  const done=st.k==='ok';
+  h+='<div class="card" id="rvStep2"><h2>2️⃣ Sign off</h2>'
+    +(done? '<div class="callout" style="border-left-color:var(--ok);background:#eaf5ec;"><b>✔ Signed off as Approved on '+esc(fmtDT(st.so.at))+' by '+esc(st.so.name||'')+'.</b> You do not need to sign again. Go to <a href="#rvStep3" onclick="event.preventDefault();$(\'rvStep3\').scrollIntoView({behavior:\'smooth\',block:\'start\'});">3️⃣ Release to students</a> below.</div><details><summary class="sm" style="cursor:pointer;margin:6px 0;">Sign again (only if something was changed or you want to record Changes needed)</summary>' : '')
     +(RV.err? '<p class="note">⚠️ Signing off works once the database rules for the sign-off register are published.</p>' : '')
     +'<p class="note">Tick each check you are satisfied with. For <b>Approved</b> all six must be ticked. For <b>Changes needed</b>, write what must be fixed.</p>'
     +RV_CHECKS.map(x=>'<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0;"><input type="checkbox" id="rvc_'+x.k+'" style="width:auto;margin-top:3px;"> <span>'+esc(x.l)+'</span></label>').join('')
@@ -3695,12 +3701,13 @@ function renderRvBody(){
     +'<label>Decision</label><div style="display:flex;gap:16px;flex-wrap:wrap;">'
     +'<label style="display:flex;gap:6px;align-items:center;font-weight:600;"><input type="radio" name="rv_dec" id="rv_ok" value="approved" style="width:auto;"> ✔ Approved for release</label>'
     +'<label style="display:flex;gap:6px;align-items:center;font-weight:600;"><input type="radio" name="rv_dec" id="rv_ch" value="changes" style="width:auto;"> ✏️ Changes needed</label></div>'
-    +'<div class="btnrow"><button class="btn" id="rv_sign" onclick="rvSign(\''+cid+'\')"'+(RV.err?' disabled':'')+'>✍️ Sign off</button><span class="sm">You choose your saved signature in the next window.</span></div>';
+    +'<div class="btnrow"><button class="btn" id="rv_sign" onclick="rvSign(\''+cid+'\')"'+(RV.err?' disabled':'')+'>✍️ Sign off</button><span class="sm">You choose your saved signature in the next window.</span></div>'
+    +(done? '</details>' : '');
   const sos=mine.filter(r=>r.kind==='signoff');
-  if(sos.length) h+='<h3 style="margin-top:12px;">Sign-offs so far</h3>'+sos.map(rvRecHtml).join('');
+  if(sos.length) h+='<h3 style="margin-top:12px;">Sign-offs so far</h3>'+sos.map(r=>rvRecHtml(r, true)).join('');
   h+='</div>';
   // step 3
-  h+='<div class="card"><h2>3️⃣ Release to students</h2>';
+  h+='<div class="card" id="rvStep3"><h2>3️⃣ Release to students</h2>';
   if(st.k!=='ok') h+='<p class="note">🔒 Release opens after an <b>Approved</b> sign-off'+(st.k==='stale'?' made after the last change in Course setup':'')+'.</p>';
   else if(!isCourseAdmin()) h+='<p class="note">Approved. Only the college admin can release it to students.</p>';
   else h+='<p class="note">When you click the button, <b>'+esc(usNum(cid))+'</b> becomes visible to every student on: '+rvProgs(cid).map(esc).join(', ')+'. Module 1 opens for them straight away. The release is saved with your name and the time.</p>'
@@ -3708,9 +3715,10 @@ function renderRvBody(){
   h+='</div>';
   keepInputs('rvBody', ()=>{ box.innerHTML=h; });
 }
-function rvRecHtml(r){
+function rvVoidBtn(r){ return r.kind==='signoff' && isCourseAdmin()? ' <button class="btn small ghost" title="Remove this sign-off (for example a duplicate). It is kept in the register, marked removed." onclick="rvVoid(\''+esc(r.id)+'\')">🗑️ Remove</button>' : ''; }
+function rvRecHtml(r, withRemove){
   const ok=r.decision==='approved';
-  return '<div class="sub-entry" style="border-left:4px solid '+(r.kind==='release'?'#1b5e8a':ok?'var(--ok)':'#b3261e')+';">'
+  return '<div class="sub-entry" style="border-left:4px solid '+(r.kind==='release'?'#1b5e8a':ok?'var(--ok)':'#b3261e')+';">'+(withRemove? '<span style="float:right;">'+rvVoidBtn(r)+'</span>' : '')
     +'<b>'+(r.kind==='release'? '🚀 Released to students' : ok? '✔ Approved for release' : '✏️ Changes needed')+'</b> · '+esc(fmtDT(r.at))+' · '+esc(r.name||'')+(r.role?' ('+esc(r.role)+')':'')
     +(r.kind==='signoff'? '<div class="sm">Opened '+(r.opened||0)+' of '+(r.total||0)+' items · checks: '+RV_CHECKS.map(x=>((r.checks||{})[x.k]?'✔ ':'✘ ')+x.k).join(', ')+'</div>' : '')
     +(r.note? '<div class="sm" style="white-space:pre-wrap;margin-top:4px;">'+esc(r.note)+'</div>' : '')
@@ -3734,10 +3742,20 @@ window.rvSign = async cid=>{
   try{
     await addDoc(collection(db,'coursereview'), {kind:'signoff', cid, title:cdef(cid).title, decision:dec, checks, note, name:sig.name, role, email:me.email||'', uid:me.uid, png:sig.png||'', at:serverTimestamp(), opened, total:items.length});
     RV_CHECKS.forEach(x=>{ const el=$('rvc_'+x.k); if(el) el.checked=false; }); $('rv_note').value=''; $('rv_ok').checked=false; $('rv_ch').checked=false;
-    toast(dec==='approved'? 'Signed off as Approved. You can now release it in step 3.' : 'Saved: changes needed.');
+    toast(dec==='approved'? 'Signed off as Approved ✔ Now click Release in step 3.' : 'Saved: changes needed.');
+    if(dec==='approved') setTimeout(()=>{ const s3=$('rvStep3'); if(s3){ s3.scrollIntoView({behavior:'smooth', block:'start'}); s3.style.outline='3px solid var(--ok)'; setTimeout(()=>{ s3.style.outline=''; }, 4000); } }, 900);
   }catch(e){ console.warn(e); toast('Could not save the sign-off ('+(e.code||e.message)+').'); }
   const b=$('rv_sign'); if(b) b.disabled=false;
 };
+window.rvVoid = async id=>{
+  const r=RV.list.find(x=>x.id===id); if(!r || r.kind!=='signoff' || !isCourseAdmin()) return;
+  if(!confirm('Remove the sign-off of '+fmtDT(r.at)+' ('+usNum(r.cid)+', '+(r.decision==='approved'?'Approved':'Changes needed')+', '+(r.name||'')+')?\n\nUse this for duplicates or a sign-off made in error. It disappears from the lists and the printed record, but it is kept in the register as "removed" with your name and the time (CATHSSETA/QCTO evidence is never deleted).')) return;
+  try{
+    await addDoc(collection(db,'coursereview'), {kind:'void', cid:r.cid, title:cdef(r.cid).title||r.title||'', signoff:id, note:'Removed as duplicate or made in error', name:profile.name||'', role:ROLE_LABEL[staffRole]||'Staff', email:me.email||'', uid:me.uid, at:serverTimestamp()});
+    toast('Sign-off removed. It stays in the register as removed.');
+  }catch(e){ console.warn(e); toast('Could not remove ('+(e.code||e.message)+')'+(e.code==='permission-denied'?': the database rule for removing is not published yet.':'.')); }
+};
+window.rvShowVoid = on=>{ RV.showVoid=!!on; renderRvHist(); };
 window.rvRelease = async cid=>{
   const st=rvState(cid); if(st.k!=='ok' || !isCourseAdmin()) return;
   if(!confirm('Release '+usNum(cid)+' ('+cdef(cid).title+') to students now?\n\nIt becomes visible to every student on: '+rvProgs(cid).join(', ')+'.')) return;
@@ -3752,8 +3770,12 @@ window.rvRelease = async cid=>{
 function renderRvHist(){
   const box=$('rvHist'); if(!box) return;
   if(!RV.list.length){ box.innerHTML='<p class="sm">'+(RV.err?'Not available yet.':'No sign-offs yet.')+'</p>'; return; }
-  box.innerHTML='<div class="tablewrap"><table class="t"><tr><th>Date</th><th>Unit standard</th><th>What</th><th>By</th><th>Note</th><th></th></tr>'
-    +RV.list.slice(0,200).map(r=>'<tr><td style="white-space:nowrap;">'+esc(fmtDT(r.at))+'</td><td>'+usPill(r.cid)+'</td><td>'+(r.kind==='release'?'🚀 Released':r.decision==='approved'?'✔ Approved':'✏️ Changes needed')+'</td><td>'+esc(r.name||'')+'</td><td class="sm">'+esc(String(r.note||'').slice(0,140))+(String(r.note||'').length>140?'…':'')+'</td>'
+  const nv=Object.keys(RV.voided).length, rows=RV.showVoid? RV.all : RV.list;
+  box.innerHTML=(nv? '<p class="sm">'+nv+' removed sign-off'+(nv===1?' is':'s are')+' hidden. <a href="#" onclick="event.preventDefault();rvShowVoid('+(!RV.showVoid)+')">'+(RV.showVoid?'Hide removed':'Show removed')+'</a></p>' : '')
+    +'<div class="tablewrap"><table class="t"><tr><th>Date</th><th>Unit standard</th><th>What</th><th>By</th><th>Note</th><th></th></tr>'
+    +rows.slice(0,200).map(r=>r.kind==='void'? '<tr style="opacity:.65;"><td style="white-space:nowrap;">'+esc(fmtDT(r.at))+'</td><td>'+usPill(r.cid)+'</td><td>🗑️ Removed the sign-off of '+esc(fmtDT((RV.all.find(x=>x.id===r.signoff)||{}).at))+'</td><td>'+esc(r.name||'')+'</td><td class="sm">'+esc(r.note||'')+'</td><td></td></tr>'
+      : RV.voided[r.id]? '<tr style="opacity:.5;text-decoration:line-through;"><td style="white-space:nowrap;">'+esc(fmtDT(r.at))+'</td><td>'+usPill(r.cid)+'</td><td>'+(r.decision==='approved'?'✔ Approved':'✏️ Changes needed')+' (removed)</td><td>'+esc(r.name||'')+'</td><td class="sm">'+esc(String(r.note||'').slice(0,140))+'</td><td></td></tr>'
+      : '<tr><td style="white-space:nowrap;">'+esc(fmtDT(r.at))+'</td><td>'+usPill(r.cid)+'</td><td>'+(r.kind==='release'?'🚀 Released':r.decision==='approved'?'✔ Approved':'✏️ Changes needed')+'</td><td>'+esc(r.name||'')+'</td><td class="sm">'+esc(String(r.note||'').slice(0,140))+(String(r.note||'').length>140?'…':'')+'</td>'
       +'<td><button class="btn small ghost" onclick="rvPrint(\''+esc(r.cid)+'\')">🖨️</button></td></tr>').join('')+'</table></div>';
 }
 window.rvPrint = async cid=>{
