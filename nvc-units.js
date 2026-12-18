@@ -11,7 +11,7 @@ export const UNITS_NVC = {
   "type": "business",
   "noClient": true,
   "noChoice": true,
-  "title": "New Venture Creation (QCTO curriculum 900026-000-01-00), Hunting Outfitter examples",
+  "title": "New Venture Creation (QCTO SP-210401, curriculum 900026-000-01-00), Hunting Outfitter examples",
   "credits": 32,
   "nqf": 2,
   "choice": "Outfitting business idea",
