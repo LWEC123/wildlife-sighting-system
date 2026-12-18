@@ -896,6 +896,8 @@ function renderWeekly() {
   }
   h += list.map(w => weekCard(w, false)).join('');
   if (!weeklyOk) h = '<div class="card note">' + (R.isStaff ? 'Weekly summaries switch on once the new Field records rules are live (Zeriah runs one line in Google Cloud Shell).' : 'Your weekly summaries are shown below but cannot be saved to the portal yet. They will be saved automatically once the college switches this on.') + '</div>' + h;
+  const hidden = R.isStaff ? weeks.filter(w => !w.mentorSigned && !w._unsaved).length - list.filter(w => !w.mentorSigned && !w._unsaved).length : 0;
+  if (!h && hidden > 0) h = '<div class="card empty">Nothing to sign for your own students. ' + hidden + ' week' + (hidden === 1 ? ' is' : 's are') + ' waiting to be signed for other students: untick <b>Only my students</b>' + ($('wStudent').value ? ' or pick <b>All students</b>' : '') + ' to see ' + (hidden === 1 ? 'it' : 'them') + '.</div>';
   $('wList').innerHTML = h || '<div class="card empty">' + (R.isStaff ? 'No weekly summaries yet. They appear after the first full week with sightings.' : 'No weekly summaries yet. After each week in which you record sightings, a summary appears here (and in your PoE) for your mentor to sign.') + '</div>';
   $('wCount').textContent = R.isStaff ? weeks.filter(w => !w.mentorSigned && !w._unsaved).length : '';
   $('wCount').hidden = !R.isStaff || !weeks.some(w => !w.mentorSigned && !w._unsaved);
