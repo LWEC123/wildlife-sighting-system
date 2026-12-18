@@ -5329,7 +5329,7 @@ function ovCourseStats(cid){
    summaries and logbook entries their students are waiting on. "Their students" opens Field records ›
    Weekly with the Whose students drop-down already set to that mentor. */
 function ovMentorBox(q){
-  let h='<div class="card"><h2>🦁 Field mentors: work to sign</h2><p class="note">Wildlife sightings (weekly summaries) and Field Logbook entries waiting for each mentor. Tap <b>Their students</b> to see that mentor\'s students on Field records › Weekly.</p>';
+  let h='<div class="card"><h2>🦁 Field mentors: work to sign</h2><p class="note">Wildlife sightings (weekly summaries) and Field Logbook entries waiting for each mentor. Tap <b>Show what is waiting</b> under a name for the list (student, what, how many days), or <b>Their students</b> to open that mentor\'s students on Field records › Weekly.</p>';
   if(!q) return h+'<p class="note">Loading…</p></div>';
   const fr=m=>'LWECFieldRecords.html?mentor='+encodeURIComponent(m)+'#weekly';
   const rows=Object.values(q.mentors).map(m=>({key:m.uid, name:m.name||'Mentor', items:m.items}));
@@ -5339,7 +5339,9 @@ function ovMentorBox(q){
   const cell=x=>'<td style="text-align:center;">'+x+'</td>';
   h+='<div style="overflow-x:auto;"><table class="pr" style="width:100%;font-size:.88rem;"><tr><th style="text-align:left;">Mentor</th><th>Weekly summaries</th><th>Logbook entries</th><th>Oldest waiting</th><th></th></tr>'
     +rows.map(r=>{ const wk=r.items.filter(i=>i.type==='week').length, en=r.items.length-wk, old=r.items.length? Math.max(...r.items.map(i=>i.days)) : 0, late=old>=window.LWECSignQueue.REMIND_DAYS;
-      return '<tr><td><b>'+esc(r.name)+'</b>'+(me&&r.key===me.uid?' (you)':'')+'</td>'+cell(wk)+cell(en)+cell(r.items.length? old+' d'+(late?' ⚠️':'') : '–')
+      const list=r.items.length? '<details data-mkey="'+esc(r.key)+'" style="margin-top:2px;"><summary class="sm" style="cursor:pointer;">Show what is waiting ('+r.items.length+')</summary><ul class="sm" style="margin:4px 0 0 18px;padding:0;">'
+        +r.items.slice().sort((a,b)=>b.days-a.days).map(i=>'<li>'+esc(i.student)+' · '+esc(i.what)+' · waiting '+i.days+' day'+(i.days===1?'':'s')+(i.days>=window.LWECSignQueue.REMIND_DAYS?' ⚠️':'')+'</li>').join('')+'</ul></details>' : '';
+      return '<tr><td style="vertical-align:top;"><b>'+esc(r.name)+'</b>'+(me&&r.key===me.uid?' (you)':'')+list+'</td>'+cell(wk)+cell(en)+cell(r.items.length? old+' d'+(late?' ⚠️':'') : '–')
         +'<td style="white-space:nowrap;"><a class="btn small ghost" href="'+esc(fr(r.key))+'" target="_blank" rel="noopener">🔭 Their students</a>'+(en?' <a class="btn small ghost" href="LWECFieldLogbook.html" target="_blank" rel="noopener">🦁 Logbook</a>':'')+'</td></tr>'; }).join('')
     +'</table></div>'+(rows.length? '' : '<p class="note">✔ Nothing waiting for any mentor.</p>')
     +'<p class="note" style="margin-top:6px;"><a href="'+esc(fr(''))+'" target="_blank" rel="noopener">See everyone\'s students on Field records › Weekly</a></p></div>';
@@ -5371,7 +5373,9 @@ function renderStaffOverview(){
     +ids.map(c=>{ const x=ovCourseStats(c), d=cdef(c); return '<tr><td><b>'+esc(d.code||c)+'</b> '+esc(d.title||'')+(d.published===false?' <span class="pill">not published</span>':'')+'</td><td style="text-align:center;">'+x.n+'</td>'
       +'<td style="min-width:110px;"><div class="bar" style="height:8px;"><i style="width:'+x.pct+'%"></i></div><span class="sm">'+x.pct+'%</span></td><td style="text-align:center;">'+x.wk+'</td><td style="text-align:center;">'+x.complete+'</td><td style="text-align:center;">'+(x.waiting? '<b>'+x.waiting+'</b>':'0')+'</td>'
       +'<td style="white-space:nowrap;"><button class="btn small ghost" onclick="ovMonitor(\''+c+'\')">📊 Students</button> <button class="btn small secondary" onclick="ovPreview(\''+c+'\')">👁️ View as student</button></td></tr>'; }).join('')+'</table></div></div>';
+  const openM=[...box.querySelectorAll('details[data-mkey][open]')].map(d=>d.dataset.mkey);   // the minute refresh keeps opened mentor lists open
   box.innerHTML=h;
+  openM.forEach(k=>{ const d=box.querySelector('details[data-mkey="'+CSS.escape(k)+'"]'); if(d) d.open=true; });
 }
 window.ovMonitor = cid=>{ useCourse(cid); listenModules(); fillStaffCourses(); showTab('monitor'); };
 let OV_BACK=null;   // the unit standard the Student monitor showed before "View as student"
