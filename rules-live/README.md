@@ -19,6 +19,9 @@ does nothing the second time.
   portal courses with their module titles. Run after `deploy-nvc-rules.sh`. Safe to run again (adds NQF 2 if only NQF 4 is live).
 - `deploy-extra-rules.sh`: a second programme for one login (enrol.extra, set by staff in the Student monitor:
   "Add another programme"). The access code's programme stays the main one. Run after `deploy-ph-rules.sh`.
+- `deploy-review-void-rules.sh`: lets the New material tab's 🗑️ Remove button add a `void` record to the sign-off register
+  (hides a duplicate sign-off; nothing is deleted). Run after `deploy-review-rules.sh`.
+- `delete-nvc-duplicate-signoffs-18dec.sh`: one-off, deletes the duplicate NVC sign-offs of 18 Dec 2026 (keeps the latest). Asks first.
 - `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
   emails and logged calls). See docs/student-reminders.md.
 - `deploy-modfb-rules.sh` + `modfb-firestore.part`: module feedback drafts (modfb, staff read only,
