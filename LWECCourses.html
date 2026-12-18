@@ -831,8 +831,14 @@ const NOT_71549 = ['us8478','us8440','us8460','us8478c','us8438','us900026','us3
 function progOf(e){ const p=e&&e.prog; return p&&PROGS[p]? p : QUAL; }
 function progAllows(p, cid){ const P=PROGS[p]||PROGS[QUAL]; return P.courses? P.courses.includes(cid) : !NOT_71549.includes(cid); }
 function enrolOf(uid){ return isMentor? S.enrol.find(x=>x.uid===uid) : enrol; }
-function progFor(uid){ return progOf(enrolOf(uid)); }
-function allowedFor(e, cid){ return progAllows(progOf(e), cid); }
+/* A second programme (18 Dec 2026): staff may add enrol.extra = ['NVC', ...] so one login also opens another
+   programme's unit standards (e.g. a Professional Hunter student who also does New Venture Creation). The access
+   code's programme (enrol.prog) stays the main one. KEEP extraAllows() IN firestore.rules AND storage.rules IN STEP. */
+function progExtras(e){ const m=progOf(e); return [...new Set(((e&&e.extra)||[]).filter(p=>PROGS[p] && p!==m))]; }
+// The programme a unit standard belongs to for this student: the main one if it has it, else the added one.
+function progIn(e, cid){ const m=progOf(e); if(!cid || progAllows(m,cid)) return m; return progExtras(e).find(p=>progAllows(p,cid)) || m; }
+function progFor(uid, cid){ return progIn(enrolOf(uid), cid||CID); }
+function allowedFor(e, cid){ return progAllows(progOf(e), cid) || progExtras(e).some(p=>progAllows(p, cid)); }
 // Programme-wide wording (written for SAQA 71549) for a student on another programme.
 function progSub(t, p){ p=p||QUAL; return p===QUAL? t : String(t).split('SAQA ID 71549').join(PROGS[p].short).split('FETC: Tourist Guiding (SAQA 71549)').join(PROGS[p].short).split('SAQA 71549').join(PROGS[p].short); }
 const DEFAULT_MOD_TITLES = ['The Savanna Biome','The Desert Biome','The Forest Biome','The Fynbos Biome','The Grassland Biome','Indian Ocean Coastal Belt',
@@ -1022,7 +1028,7 @@ function isSlot(mid, cid){ const ch=choiceOf(cid||CID); return !!ch && mid===ch.
 function optName(mid, cid){ const ch=choiceOf(cid||CID); if(!ch || mid.length<4) return ''; return (ch.options||[])[LETTERS.indexOf(mid[3])]||''; }
 let myChoice={};   // student: cid -> option letter
 function useCourse(cid){ CID=cid; course=cdef(cid); MIDS= isMentor? midsOf(cid) : stuMids(cid, myChoice[cid]); NMODS=MIDS.length; }
-function courseIds(all){ return [...new Set([PK, ...Object.keys(courses)])].filter(c=>(all || cdef(c).published!==false) && (isMentor || progAllows(progOf(enrol), c))).sort((a,b)=>cdef(a).order-cdef(b).order || a.localeCompare(b)); }
+function courseIds(all){ return [...new Set([PK, ...Object.keys(courses)])].filter(c=>(all || cdef(c).published!==false) && (isMentor || allowedFor(enrol, c))).sort((a,b)=>cdef(a).order-cdef(b).order || a.localeCompare(b)); }
 function modTitle(mid, cid){
   cid=cid||CID; const c=cdef(cid), n=parseInt(mid.slice(1,3),10);
   if(mid.length>3){ const o=optName(mid,cid), t=(c.otitles||{})[mid]; return 'Module '+n+': '+(o||'Option '+mid[3].toUpperCase())+(t&&t!==o? ' · '+t : ''); }
@@ -1328,8 +1334,8 @@ window.stepsGo = (cid, mid)=>{
 };
 function renderLanding(){
   stepsLoad(); stepsDraw();
-  const ids=courseIds(), P=PROGS[progOf(enrol)];
-  $('progTitle').textContent='🎓 '+P.short; $('evProg').textContent=P.short;
+  const ids=courseIds(), P=PROGS[progOf(enrol)], both=[P.short].concat(progExtras(enrol).map(x=>PROGS[x].short)).join(' + ');
+  $('progTitle').textContent='🎓 '+both; $('evProg').textContent=both;
   $('courseCards').innerHTML=ids.map(cid=>{
     const c=cdef(cid), r=resultsBy[cid]||{passed:{}}, mids=midsOf(cid), done=mids.filter(m=>r.passed[m]===true).length, off=coursePaused(cid);
     const pill= off? '<span class="pill bad">⏸️ Paused by the college</span>' : done===mids.length? '<span class="pill ok">✔ Complete</span>' : done? '<span class="pill gold">In progress</span>' : '<span class="pill">Not started</span>';
@@ -2934,10 +2940,10 @@ function evGrouped(list, staff){
   return Object.keys(groups).sort().map(us=>'<h3>📂 '+esc(usLabel(us))+' <span class="sm">('+groups[us].length+')</span></h3>'
     +groups[us].sort((a,b)=>ms(b.at)-ms(a.at)).map(e=>evCard(e,staff)).join('')).join('');
 }
-function usOptions(withOther, uid){ const p=isMentor&&!uid? null : progFor(uid||(me&&me.uid));
-  return US_LIST.filter(u=>!p || progAllows(p, 'us'+u.id.replace(/^\D+/,'').toLowerCase())).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
+function usOptions(withOther, uid){ const e=isMentor&&!uid? null : enrolOf(uid||(me&&me.uid));
+  return US_LIST.filter(u=>!e || allowedFor(e, 'us'+u.id.replace(/^\D+/,'').toLowerCase())).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
 function renderMyEvidence(){
-  const sel=$('ev_us'), pg=progOf(enrol);
+  const sel=$('ev_us'), pg=[progOf(enrol)].concat(progExtras(enrol)).join('+');
   if(!sel.options.length || sel.dataset.p!==pg){ sel.innerHTML=usOptions(true); sel.dataset.p=pg; }
   $('evList').innerHTML='<div class="card">'+evGrouped(myEvidence,false)+'</div>';
 }
@@ -3025,7 +3031,7 @@ function monAll(){ return MON_ALL && isMentor && !$('tab-monitor').hidden; }
 let STAFF_PROG=''; try{ STAFF_PROG=localStorage.getItem('lwec_staff_prog')||''; }catch(e){}
 if(!PROGS[STAFF_PROG]) STAFF_PROG='';
 let PROG_FITTED=false;
-function onStaffProg(e){ return !STAFF_PROG || progOf(e)===STAFF_PROG; }
+function onStaffProg(e){ return !STAFF_PROG || progOf(e)===STAFF_PROG || progExtras(e).includes(STAFF_PROG); }
 function progCourses(ids){ return STAFF_PROG? ids.filter(c=>progAllows(STAFF_PROG,c)) : ids; }
 function progLabel(){ return STAFF_PROG? PROGS[STAFF_PROG].label : ''; }
 // If the open unit standard is not on the chosen programme, open the programme's first one.
@@ -3155,7 +3161,7 @@ function renderMonitorAll(){
   $('monTable').innerHTML='<tr><th>Student</th><th>Programme</th><th>Last on</th><th>Busy with (latest)</th><th>Progress per unit standard</th><th>This week (all courses)</th><th>Total time (all courses)</th><th>Sessions (all, 90 days)</th><th>Workplace logbook</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStuAll(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
-      +'<td class="sm">'+esc(PROGS[progOf(r.e)].label)+'</td>'
+      +'<td class="sm">'+esc([progOf(r.e)].concat(progExtras(r.e)).map(x=>PROGS[x].label).join(' + '))+'</td>'
       +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
       +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.x.lastSeen)+'</td>'
       +'<td>'+allProg(r.e)+'</td>'
@@ -3190,7 +3196,7 @@ function renderMonitor(){
   if(!rows.length){ $('classGrid').hidden=true; $('hardQs').hidden=true; $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on '+(STAFF_PROG? esc(progLabel())+' is on '+esc(course.code||'this unit standard') : 'a programme that includes '+esc(course.code||'this unit standard'))+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
   $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days with at least a minute of use, all unit standards">Sessions (all, 90 days)</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
-      +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
+      +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+progExtras(r.e).map(x=>' <span class="pill gold">+ '+esc(PROGS[x].label)+'</span>').join('')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td>'+(r.online?'<span class="pill live">● online now</span>':esc(ago(r.lastSeen)))+'</td>'
       +'<td>'+busyText(r)+(r.waiting.length?'<div><span class="pill wait">'+r.waiting.length+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.lastSeen)+'</td>'
       +'<td>'+r.done+'/'+NMODS+' modules<div class="bar" style="height:7px;width:90px;"><i style="width:'+Math.round(r.done/NMODS*100)+'%"></i></div>'+otherProg(r.e)+'</td>'
@@ -3355,6 +3361,7 @@ window.openStu = (uid, quiet)=>{
         +(off?'<span class="pill bad">Paused</span> ':'<span class="pill ok">Open</span> ')
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; }).join('')
     +'</table></div>'
+    +extraLine(e)
     +facLine(e)
     +'<h3>'+esc(course.title)+': modules</h3>'+choiceLine(e,x)+'<div class="tablewrap"><table class="t"><tr><th>Module</th><th>Opened</th><th>Watched (real viewing time)</th><th>Test</th><th>Result</th></tr>'
     +x.mids.map(m=>{
@@ -3426,6 +3433,21 @@ window.toggleAccess = async (uid,on)=>{
   if(!on && !confirm('Pause this student\'s access to ALL unit standards? They will not be able to open anything until you switch it back on.')) return;
   try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {active:on}); toast(on?'Access switched on.':'Access paused.'); }
   catch(e){ toast('Could not change access: '+e.code); }
+};
+// Second programme for one login (18 Dec 2026). Adding needs no confirm: it only opens more, and Remove undoes it.
+function extraLine(e){
+  const has=progExtras(e), main=progOf(e), can=Object.keys(PROGS).filter(p=>p!==main && !has.includes(p));
+  return '<p class="note" style="margin-top:8px;">Programme: <b>'+esc(PROGS[main].label)+'</b> (from the access code)'
+    +has.map(p=>' · also <b>'+esc(PROGS[p].label)+'</b> <button class="btn small ghost" onclick="setExtra(\''+e.uid+'\',\''+p+'\',false)">Remove</button>').join('')
+    +(can.length?' · <select id="xp-'+e.uid+'" aria-label="Add another programme"><option value="">Add another programme…</option>'+can.map(p=>'<option value="'+p+'">'+esc(PROGS[p].short)+'</option>').join('')+'</select> <button class="btn small secondary" onclick="setExtra(\''+e.uid+'\',$(\'xp-'+e.uid+'\').value,true)">Add</button>':'')
+    +'</p>';
+}
+window.setExtra = async (uid,p,on)=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e || !p || !PROGS[p]){ toast('Choose a programme first.'); return; }
+  if(!on && !confirm('Remove '+PROGS[p].short+' for this student? Their work there is kept; they just cannot open it until you add it again.')) return;
+  const list=progExtras(e).filter(x=>x!==p).concat(on?[p]:[]);
+  try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {extra:list}); toast(on? PROGS[p].short+' added for this student.' : PROGS[p].short+' removed for this student.'); }
+  catch(err){ toast('Could not change the programme: '+err.code+(err.code==='permission-denied'?' (the second-programme rules may not be live yet)':'')); }
 };
 window.toggleCourse = async (uid,cid,pause)=>{
   if(pause && !confirm('Pause '+cdef(cid).title+' for this student? Their other unit standards stay open.')) return;
@@ -6588,7 +6610,7 @@ window.tsSignInducts = async ()=>{
 /* Induction attendance register for every student, printed or saved as PDF (Student monitor). */
 window.printInductReg = async ()=>{
   toast('Putting the induction register together…');
-  const list=S.enrol.filter(e=>!isOwnWork(e) && (!STAFF_PROG || progOf(e)===STAFF_PROG)).slice().sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email)));
+  const list=S.enrol.filter(e=>!isOwnWork(e) && onStaffProg(e)).slice().sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email)));
   const g=async (c,k)=>{ try{ const x=await getDoc(doc(db,c,k)); return x.exists()?x.data():{}; }catch(err){ return {}; } };
   const rows=await Promise.all(list.map(async e=>{ const [u,L,A]=await Promise.all([g('users',e.uid), g('poeL',poeKey('prog',e.uid)), g('poeA',poeKey('prog',e.uid))]);
     return {e, u, l:(L.f||{}).induct||{}, a:(A.f||{}).inductA||{}}; }));
@@ -6614,7 +6636,7 @@ window.printInductReg = async ()=>{
    and each learner's register (one line per day) for a month. Each learner confirms their own month
    online (poeL/prog_<uid>.att.<YYYY-MM>), and the facilitator signs once for all learners
    (poeA/prog_<uid>.att.<YYYY-MM>). Months can be signed once they are over. */
-function attStudents(){ return S.enrol.filter(e=>!isOwnWork(e) && (!STAFF_PROG || progOf(e)===STAFF_PROG)).slice().sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email))); }
+function attStudents(){ return S.enrol.filter(e=>!isOwnWork(e) && onStaffProg(e)).slice().sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email))); }
 function attModName(cid, mid){
   if(cid==='ev') return 'Evidence file'+(mid&&mid!=='file'? ' ('+usNum(mid.replace(/^US/i,''))+')' : '');
   if(!mid || mid==='_') return usNum(cid)+' (unit standard page)';

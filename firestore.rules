@@ -94,9 +94,18 @@ service cloud.firestore {
         || (p == 'DGSG2' && cid in ['us335797', 'us8478d', 'us8440d', 'us8460d'])
         || (p == 'PH' && cid in ['us12day']);
     }
+    // A second programme for one login (18 Dec 2026): staff may set enrol.extra, a list of programme keys.
+    // Keep the same as progExtras()/allowedFor() in LWECCourses.html.
+    function extraAllows(l, cid) {
+      return ('SAQA71549' in l && progAllows('SAQA71549', cid)) || ('NSG2' in l && progAllows('NSG2', cid))
+        || ('NSG4' in l && progAllows('NSG4', cid)) || ('CSG2' in l && progAllows('CSG2', cid))
+        || ('CSG4' in l && progAllows('CSG4', cid)) || ('NVC' in l && progAllows('NVC', cid))
+        || ('DGSG4' in l && progAllows('DGSG4', cid)) || ('DGSG2' in l && progAllows('DGSG2', cid))
+        || ('PH' in l && progAllows('PH', cid));
+    }
     function enrolledIn(cid) {
       return progActive() && progEnrol().data.get('paused', {}).get(cid, false) != true
-        && progAllows(progEnrol().data.get('prog', 'SAQA71549'), cid);
+        && (progAllows(progEnrol().data.get('prog', 'SAQA71549'), cid) || extraAllows(progEnrol().data.get('extra', []), cid));
     }
     // "Choose one" modules (e.g. module 5: choose your province): a student opens only
     // the option they chose, kept in choice/<courseId>_<uid>.
