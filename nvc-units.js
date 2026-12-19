@@ -379,7 +379,7 @@ export const UNITS_NVC = {
    [
     "PM-03 Business plan for a hunting outfitting business",
     "PM03-IAC0101, KM03-IAC0101, KM03-IAC0102, KM03-IAC0203, KM02-IAC0202",
-    "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks); The financial section includes costs, prices and a correct break-even in hunter days; The plan is presented clearly and questions are answered with confidence"
+    "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks), built on the Workplace Phase evidence (stages 1 to 7); The financial section includes real prices, a correct break-even in hunter days, a hunt budget and a year cash plan, and the marketing pack (brochure, season price list, specials flyer) matches the calculator; The plan is presented clearly and questions are answered with confidence"
    ],
    [
     "Knowledge, ethics and professional conduct",
@@ -394,15 +394,16 @@ export const UNITS_NVC = {
     "brief": [
      "PM-01: your completed self-assessment form and your business idea presentation.",
      "PM-02: your costing and pricing (calculator printout or workings), your income and expenditure statement, ledger accounts and trial balance.",
-     "PM-03: your completed business plan.",
+     "PM-03: your completed business plan, built on your Workplace Phase evidence.",
      "Black out any real client's personal details."
     ]
    },
    "U-WB": {
-    "title": "PM-01 to PM-03 project guides: completed tasks with evidence",
+    "title": "Workplace Phase evidence (Module 8) and PM-01 to PM-03 project tasks",
     "brief": [
      "Every task in the PM-01, PM-02 and PM-03 project guides, completed and signed by your mentor or facilitator.",
-     "Upload the completed guides (Word or PDF) and the evidence they ask for."
+     "Module 8 Workplace Phase: upload each stage (outfitter interview, real prices, calculator Steps 6, 7 and 8, brochure, season price list, hunting specials flyer, outfitter days record, business plan) and the signed Workplace Phase record.",
+     "Name each file with the stage and your name, for example Stage 6 Brochure - your name. Word, PDF, Excel or a clear photo of a page are all fine."
     ]
    },
    "A-OBS": {
@@ -426,7 +427,7 @@ export const PRAC_NVC = {
    "Show your assessor your self-assessment form and do the role-play.",
    "Present your business idea (PM-01).",
    "Explain your costing, daily rate and package price, your statement and your trial balance (PM-02).",
-   "Present your business plan and break-even (PM-03).",
+   "Present your business plan, break-even and marketing pack to the panel (PM-03 Workplace Phase).",
    "Oral questions and verbal feedback. You and your assessor sign the checklist on the assessor's phone.",
    "Within 24 hours: write your self-evaluation in the portal."
   ],
@@ -435,6 +436,7 @@ export const PRAC_NVC = {
    "Your pricing calculator printout or workings",
    "A calculator",
    "Your business plan (printed or on your phone)",
+   "Your marketing pack: brochure, season price list and hunting specials flyer",
    "Your LWEC learner ID"
   ],
   "safety": [
@@ -538,11 +540,11 @@ export const PRAC_NVC = {
      "KM02-IAC0202"
     ],
     "ticks": [
-     "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks)",
-     "The financial section includes costs, prices and a correct break-even in hunter days",
+     "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks), built on the Workplace Phase evidence (stages 1 to 7)",
+     "The financial section includes real prices, a correct break-even in hunter days, a hunt budget and a year cash plan; the brochure, season price list and specials flyer match the calculator",
      "The plan is presented clearly and questions are answered with confidence"
     ],
-    "prep": "Complete every section of the PM-03 business plan template for your own outfitting idea. Use your PM-02 prices for the finances. Practise presenting it in about 10 minutes."
+    "prep": "Finish all 9 stages of the Workplace Phase in the PM-03 guide. Complete every section of the business plan template for your own outfitting business, using your Workplace Phase prices, budgets and marketing pack. Practise presenting it in 15 minutes."
    },
    {
     "codes": [
