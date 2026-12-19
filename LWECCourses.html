@@ -2955,8 +2955,21 @@ function evGrouped(list, staff){
   return Object.keys(groups).sort().map(us=>'<h3>📂 '+esc(usLabel(us))+' <span class="sm">('+groups[us].length+')</span></h3>'
     +groups[us].sort((a,b)=>ms(b.at)-ms(a.at)).map(e=>evCard(e,staff)).join('')).join('');
 }
+// SAQA 71549 components (registered qualification document): staff see every unit standard grouped this way,
+// also those that have no online course yet, so earlier work can be uploaded for any of them.
+const US71549 = {
+  core:['335796','335794','246740','335801','335798','110009','255914','335795','335800'],
+  fund:['119472','119457','119467','119465','9015','7484','119462','119469','119471','7468','119459'],
+  elec:['335816','335815','335814','335802','335797','335799','119869','119877','262317','262320','262305','119870','335803','262246','8518']
+};
+const US_GROUPS = [['core','Core'],['fund','Fundamental'],['elec','Elective'],['other','Other programmes']];
+function usGroup(num){ num=String(num).replace(/^\D+/,'').toLowerCase(); return US_GROUPS.slice(0,3).map(g=>g[0]).find(k=>US71549[k].includes(num)) || 'other'; }
+function usSort(a,b){ return (parseInt(String(a).replace(/^\D+/,''))||0)-(parseInt(String(b).replace(/^\D+/,''))||0); }
 function usOptions(withOther, uid){ const e=isMentor&&!uid? null : enrolOf(uid||(me&&me.uid));
-  return US_LIST.filter(u=>!e || allowedFor(e, 'us'+u.id.replace(/^\D+/,'').toLowerCase())).map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
+  const list=US_LIST.filter(u=>!e || allowedFor(e, 'us'+u.id.replace(/^\D+/,'').toLowerCase()));
+  return US_GROUPS.map(([k,name])=>{ const g=list.filter(u=>usGroup(u.id)===k).sort((a,b)=>usSort(a.id,b.id));
+      return g.length? '<optgroup label="'+name+'">'+g.map(u=>'<option value="'+u.id+'">'+esc(u.label)+'</option>').join('')+'</optgroup>' : ''; }).join('')
+    +(withOther?'<option value="OTHER">Another unit standard (type the number)</option>':''); }
 function renderMyEvidence(){
   const sel=$('ev_us'), pg=[progOf(enrol)].concat(progExtras(enrol)).join('+');
   if(!sel.options.length || sel.dataset.p!==pg){ sel.innerHTML=usOptions(true); sel.dataset.p=pg; }
@@ -3358,6 +3371,20 @@ function renderClassGrid(rows){
     +'</table></div>';
 }
 
+// The student's unit standards table, grouped Core / Fundamental / Elective (then other programmes).
+// A 71549 student also gets a row for each 71549 unit standard without an online course, with an upload button.
+function stuUsRows(e, rowOf){
+  const all=courseIds(true), rows={};
+  all.forEach(c=>{ const r=rowOf(c); if(r) (rows[usGroup(c)]=rows[usGroup(c)]||[]).push([c,r]); });
+  if(allowedFor(e,'us335796')) US_GROUPS.slice(0,3).forEach(([k])=>US71549[k].forEach(n=>{ const c='us'+n;
+    if(all.includes(c) || !allowedFor(e,c)) return; const u=US_LIST.find(x=>x.id==='US'+n);
+    (rows[k]=rows[k]||[]).push([c,'<tr><td>'+usPill(c)+' '+esc(u? u.label.replace(/^US \d+:\s*(Fundamental:\s*)?/,'') : 'US '+n)+' <span class="sm">(no online course yet)</span></td><td class="sm">—</td><td class="sm">—</td>'
+      +'<td><button class="btn small ghost" onclick="uploadFor(\'US'+n+'\')">⬆️ Upload work</button></td></tr>']); }));
+  return US_GROUPS.map(([k,name])=>{ const g=(rows[k]||[]).sort((a,b)=>usSort(a[0],b[0]));
+    return g.length? '<tr><td colspan="4" style="background:#ece6d6;font-weight:700;">'+name+'</td></tr>'+g.map(x=>x[1]).join('') : ''; }).join('');
+}
+window.uploadFor = id=>{ const sel=$('su_us'), box=$('stuUpload'); if(!sel||!box) return; sel.value=id; box.scrollIntoView({behavior:'smooth', block:'start'}); };
+
 window.openStu = (uid, quiet)=>{
   const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
   const fresh=curStu!==uid || !quiet;
@@ -3369,12 +3396,12 @@ window.openStu = (uid, quiet)=>{
     +(ag? '📜 learner agreement signed '+fmtDT(ag.at)+' as “'+esc(ag.name)+'”' : '<b style="color:var(--danger)">learner agreement not signed yet</b>')+'</p>'
     +'<div class="statgrid"><div class="stat"><b>'+x.done+'/'+NMODS+'</b><span>'+esc(course.code)+' modules competent</span></div><div class="stat"><b>'+fmtDur(x.allSec)+'</b><span>total time (all unit standards)</span></div><div class="stat"><b>'+x.sess.length+'</b><span>sessions (90 days)</span></div><div class="stat"><b>'+(x.online?'Now':esc(ago(x.lastSeen)))+'</b><span>last on</span></div></div>'
     +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Practical</th><th>Access</th></tr>'
-    +courseIds(true).map(c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
+    +stuUsRows(e, c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
       if(!allowedFor(e,c) && !y.done && !y.cur) return '';
       return '<tr'+(c===CID?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')
         +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td>'+pracCell(uid,c)+'<td>'
         +(off?'<span class="pill bad">Paused</span> ':'<span class="pill ok">Open</span> ')
-        +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; }).join('')
+        +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; })
     +'</table></div>'
     +extraLine(e)
     +facLine(e)
