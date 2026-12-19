@@ -3,7 +3,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { planReminders, buildEmail } = require('../remind');
-const { COLLEGE_BREAKS, offReason, daysOutsideBreaks } = require('../offdays');
+const { COLLEGE_BREAKS, offReason, daysOutsideBreaks, reminderOffReason, reminderIdleDays } = require('../offdays');
 
 // The college breaks must be the same as the portal's (poe-workplace.js).
 const pw = fs.readFileSync(path.join(__dirname, '..', '..', 'poe-workplace.js'), 'utf8');
@@ -21,6 +21,36 @@ assert.match(offReason('2026-12-10'), /holiday/);                      // studen
 assert.strictEqual(offReason('2027-02-15'), '');                       // students back
 const H = 3600000, D = 24 * H, at = s => Date.parse(s);
 assert.strictEqual(daysOutsideBreaks(at('2026-11-25T08:00:00Z'), at('2027-02-17T07:00:00Z')), 6);   // 26-29 Nov + 15, 16 Feb
+
+// Reminder calendar (Zeriah, 19 Dec 2026): reminders in the student holiday, but never 24 Dec - 3 Jan.
+assert.strictEqual(reminderOffReason('2026-12-21'), '');                // Monday, student holiday: reminders go out
+assert.strictEqual(reminderOffReason('2026-12-23'), '');
+assert.match(reminderOffReason('2026-12-24'), /24 December to 3 January/);
+assert.match(reminderOffReason('2026-12-31'), /24 December to 3 January/);
+assert.match(reminderOffReason('2027-01-01'), /24 December to 3 January/);
+assert.strictEqual(reminderOffReason('2027-01-04'), '');                // Monday after the pause
+assert.strictEqual(reminderOffReason('2026-12-16'), 'public holiday');
+assert.strictEqual(reminderOffReason('2026-12-19'), 'weekend');
+assert.match(reminderOffReason('2027-12-28'), /24 December/);          // every year
+assert.strictEqual(reminderIdleDays(at('2026-12-01T08:00:00Z'), at('2026-12-21T07:00:00Z')), 19);  // holiday days count
+assert.strictEqual(reminderIdleDays(at('2026-12-20T08:00:00Z'), at('2027-01-05T07:00:00Z')), 4);   // 21-23 Dec + 4 Jan
+{
+  // Quiet since 1 Dec: reminder 1 on Monday 21 Dec; on 28 Dec (pause) nothing; 12-Day PH only: never.
+  const en = [{ uid: 'h1', name: 'Hol Student', email: 'h@x.za', active: true, prog: 'NVC', at: at('2026-10-01T08:00:00Z') },
+    { uid: 'ph1', name: 'PH Student', email: 'p@x.za', active: true, prog: 'PH', at: at('2026-10-01T08:00:00Z') },
+    { uid: 'ph2', name: 'PH Plus', email: 'q@x.za', active: true, prog: 'PH', extra: ['NVC'], at: at('2026-10-01T08:00:00Z') }];
+  const pr = { us900026_h1: { lastSeen: at('2026-12-01T08:00:00Z') }, us12day_ph1: { lastSeen: at('2026-12-01T08:00:00Z') }, us12day_ph2: { lastSeen: at('2026-12-01T08:00:00Z') } };
+  const p1 = planReminders({ enrol: en, progress: pr, sessions: [], log: [] }, at('2026-12-21T07:00:00Z'));
+  assert.deepStrictEqual(p1.due.map(r => r.uid).sort(), ['h1', 'ph2']);
+  assert.strictEqual(p1.off, '');
+  const p2 = planReminders({ enrol: en, progress: pr, sessions: [], log: [] }, at('2026-12-28T07:00:00Z'));
+  assert.deepStrictEqual(p2.due, []);
+  assert.match(p2.off, /24 December/);
+  // Reminder 1 on 21 Dec: reminder 2 not before 4 Jan (7 rest days outside the pause = 22, 23 Dec + 4-8 Jan).
+  const lg = [{ id: 'a', uid: 'h1', kind: 'auto', at: at('2026-12-21T07:00:00Z'), status: 'sent' }];
+  assert.deepStrictEqual(planReminders({ enrol: [en[0]], progress: pr, sessions: [], log: lg }, at('2027-01-07T07:00:00Z')).due, []);
+  assert.deepStrictEqual(planReminders({ enrol: [en[0]], progress: pr, sessions: [], log: lg }, at('2027-01-08T07:00:00Z')).due.map(r => r.step), [2]);
+}
 
 // Planning. "now" = Wednesday 10 March 2027, 09:00 in South Africa.
 const now = at('2027-03-10T07:00:00Z');
@@ -70,17 +100,22 @@ const called = planReminders(Object.assign({}, data, { log: data.log.concat([{ i
 assert.deepStrictEqual(called.flagged.map(r => r.uid), []);
 assert.deepStrictEqual(p.returns.map(r => r.id), ['L4']);
 
-// Nothing is sent on a weekend, a public holiday or during the student holiday.
+// Nothing is sent on a weekend, a public holiday or from 24 December to 3 January.
 assert.strictEqual(planReminders(data, at('2027-03-13T07:00:00Z')).due.length, 0);
 assert.strictEqual(planReminders(data, at('2027-03-22T07:00:00Z')).due.length, 0);
-const dec = planReminders(data, at('2026-12-09T07:00:00Z'));
+const dec = planReminders(data, at('2026-12-29T07:00:00Z'));
 assert.ok(dec.off && dec.due.length === 0);
-// Back from the holiday: someone last seen on 25 Nov is not reminded on 15 Feb, but is on 18 Feb.
+// The pause days do not count: last seen 22 Dec has 6 quiet days on Fri 8 Jan (23 Dec + 4-8 Jan), so the reminder goes on Mon 11 Jan.
 const hol = { enrol: [{ uid: 'h', name: 'Hol Iday', email: 'h@x.za', active: true, at: at('2026-11-01T08:00:00Z') }],
-  progress: { us335815_h: { lastSeen: at('2026-11-25T08:00:00Z'), current: { mid: 'm02', item: 'guide', at: at('2026-11-25T08:00:00Z') } } }, log: [] };
-assert.strictEqual(planReminders(hol, at('2027-02-15T07:00:00Z')).due.length, 0);
-assert.strictEqual(planReminders(hol, at('2027-02-17T07:00:00Z')).due.length, 0);
-assert.strictEqual(planReminders(hol, at('2027-02-18T07:00:00Z')).due.length, 1);
+  progress: { us335815_h: { lastSeen: at('2026-12-22T06:00:00Z'), current: { mid: 'm02', item: 'guide', at: at('2026-12-22T06:00:00Z') } } }, log: [] };
+assert.strictEqual(planReminders(hol, at('2027-01-04T07:00:00Z')).due.length, 0);
+assert.strictEqual(planReminders(hol, at('2027-01-08T07:00:00Z')).due.length, 0);
+assert.strictEqual(planReminders(hol, at('2027-01-11T07:00:00Z')).due.length, 1);
+// In the rest of the student holiday reminders do go out (Zeriah, 19 Dec 2026).
+const mid = { enrol: [{ uid: 'm', name: 'Mid Hol', email: 'm@x.za', active: true, at: at('2026-11-01T08:00:00Z') }],
+  progress: { us335815_m: { lastSeen: at('2026-11-25T08:00:00Z') } }, log: [] };
+assert.strictEqual(planReminders(mid, at('2026-12-21T07:00:00Z')).due.length, 1);
+assert.strictEqual(planReminders(mid, at('2027-02-02T07:00:00Z')).due.length, 1);
 
 // Emails.
 const e1 = buildEmail(dueBy.q1, 'auto');
