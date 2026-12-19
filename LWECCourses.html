@@ -362,6 +362,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <button data-tab="class" id="navClass" hidden>🏫 Teaching in class</button>
   <button data-tab="evidence" id="navEvidence" hidden>📁 My evidence file</button>
   <button data-tab="monitor" id="navMonitor" hidden>📊 Student monitor</button>
+  <button data-tab="bulk" id="navBulk" hidden>📦 Bulk upload</button>
   <button data-tab="marking" id="navMarking" hidden>✍️ Marking <span class="badge" id="markBadge" hidden></span></button>
   <button data-tab="tosign" id="navToSign" hidden>🖊️ To sign <span class="badge" id="signBadge" hidden></span></button>
   <button data-tab="duties" id="navDuties" hidden>👥 Who must do what <span class="badge" id="dutyBadge" hidden></span></button>
@@ -527,6 +528,19 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card" id="stuSupport" hidden></div>
   <div class="card" id="stuPoe" hidden></div>
   <div class="card" id="stuUpload" hidden></div>
+</section>
+
+<!-- ================= STAFF: BULK UPLOAD ================= -->
+<!-- One folder of assessment documents, each filed under the right student and unit standard (Zeriah, 19 Dec 2026). -->
+<section id="tab-bulk" hidden>
+  <div class="card">
+    <h2>📦 Bulk upload to evidence files</h2>
+    <p class="note">Choose one folder (or a set of files) of assessment documents. The portal reads each file name, finds the <b>student</b> and the <b>unit standard</b> in it, and shows you where every file will go before anything is uploaded. Name files like <i>Assessment_Report_Jaysen_Turpin_US_335814.docx</i> or <i>Feedback_Session_Jaysen_Turpin_US_335814.docx</i>: the student's first name and surname, and the unit standard number. A folder named after the student also works. Files are marked <b>added by the assessor</b> and <b>accepted for PoE</b>, exactly like <b>Upload work for</b> on the Student monitor. Files up to 500 MB each.</p>
+    <div class="row"><div><label>Folder</label><input type="file" id="bu_dir" webkitdirectory directory multiple onchange="bulkScan()"></div><div><label>…or files</label><input type="file" id="bu_files" multiple onchange="bulkScan()"></div></div>
+  </div>
+  <div class="card" id="bu_prev" hidden></div>
+  <div class="card" id="bu_notes" hidden></div>
+  <div class="card" id="bu_go" hidden></div>
 </section>
 
 <!-- ================= STAFF: MARKING ================= -->
@@ -1129,7 +1143,7 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','class','evidence','monitor','marking','tosign','codes','setup','review','staffres','free','duties'];
+const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','free','duties'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -1141,6 +1155,7 @@ function showTab(t){
   $('staffBar').hidden=!(isMentor && (t==='monitor'||t==='setup'));
   if(isMentor && (t==='monitor'||t==='setup')) fillStaffCourses();
   if(isMentor && t==='monitor') renderMonitor();
+  if(isMentor && t==='bulk') renderBulk();
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
   if(t==='review') openReview();
@@ -2949,7 +2964,7 @@ function renderMyEvidence(){
 }
 async function putEvidence(uid, f, meta, onProg){
   const id=doc(collection(db,'evidence')).id;
-  const qual=progFor(uid);
+  const qual=meta.qual||progFor(uid);   // meta.qual: the bulk upload files for many unit standards at once
   const path='evidence/'+uid+'/'+qual+'/'+meta.us+'/'+id+'_'+safeName(f.name);
   const task=uploadBytesResumable(sref(storage,path), f, {contentType:evType(f)});
   await new Promise((res,rej)=>task.on('state_changed', t=>onProg(t.bytesTransferred,t.totalBytes), rej, res));
@@ -2986,7 +3001,7 @@ window.deleteEvidence = async id=>{
    ========================================================= */
 function startStaff(){
   $('navCourse').textContent='🏠 My overview';
-  $('nav').hidden=false; ['navMonitor','navMarking','navCodes'].forEach(i=>$(i).hidden=false);
+  $('nav').hidden=false; ['navMonitor','navBulk','navMarking','navCodes'].forEach(i=>$(i).hidden=false);
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
   $('navReview').hidden = mentorLevel!=='full';
@@ -4071,6 +4086,143 @@ window.staffUpload = async uid=>{
     toast('Added to the evidence file.');
   }catch(err){ console.warn(err); $('su_prog').innerHTML='<span style="color:var(--danger);font-weight:700;">⚠️ Stopped after '+n+' of '+ok.length+' files: '+esc(err.code||err.message)+'</span>'; }
   $('su_btn').disabled=false;
+};
+
+/* ---------- staff: bulk upload one folder into many students' evidence files (Zeriah, 19 Dec 2026) ----------
+   Each file name (or its folder) names the student and the unit standard, e.g.
+   Assessment_Report_Jaysen_Turpin_US_335814.docx. Steps: choose a folder -> check where every file goes
+   (change any student or unit standard by hand; files that match nobody are listed and left out) ->
+   optional note per student and unit standard -> confirm -> upload with putEvidence, as staffUpload does. */
+const BU={rows:[], notes:{}, stage:'pick', busy:false};
+const BU_SKIP=/^(\.|~\$|thumbs\.db$|desktop\.ini$)/i;
+function buNorm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+function buToks(s){ return buNorm(s).split(' ').filter(Boolean); }
+function buCid(usId){ return 'us'+String(usId).replace(/^\D+/,'').toLowerCase(); }
+function buKey(r){ return r.uid+'|'+r.us; }
+// The student whose whole name (at least first name and surname) is in the text. Several equally good = ambiguous.
+function buStudentIn(text){
+  const toks=new Set(buToks(text)); let best=[], top=0;
+  S.enrol.forEach(e=>{
+    const nt=[...new Set(buToks(e.name).filter(t=>t.length>1))]; if(!nt.length) return;
+    const n=nt.filter(t=>toks.has(t)).length; if(n<Math.min(2,nt.length)) return;
+    const sc=n*10+(n===nt.length?5:0);
+    if(sc>top){ top=sc; best=[e]; } else if(sc===top) best.push(e);
+  });
+  return best;
+}
+// The unit standard number in the text ("US_335814", "US 8478" or a bare 6-digit number), as a US_LIST id.
+// A number on more than one list entry (e.g. 335799 and its dangerous game version) goes to the one on the student's programme.
+function buUsIn(text, e){
+  const t=String(text||''), m=t.match(/US[\s_.-]*(\d{4,6})(?!\d)/i) || t.match(/(?:^|\D)(\d{6})(?!\d)/);
+  if(!m) return {us:''};
+  const c=US_LIST.filter(u=>u.id.replace(/\D/g,'')===m[1]);
+  if(!c.length) return {us:'', num:m[1]};
+  return {us:(c.find(u=>e && allowedFor(e, buCid(u.id))) || c[0]).id};
+}
+function buCheck(r){
+  r.warn=[]; r.ok=false;
+  if(r.bad){ r.warn.push(r.bad); return; }
+  if(!r.uid){ r.warn.push(r.amb? 'More than one student fits: choose the student' : 'No student found in the name: choose one or leave it out'); return; }
+  if(!r.us){ r.warn.push(r.num? 'US '+r.num+' is not in the portal\'s list: choose the unit standard' : 'No unit standard number in the name: choose one'); return; }
+  const e=S.enrol.find(x=>x.uid===r.uid);
+  if(e && !allowedFor(e, buCid(r.us))) r.warn.push('Not on this student\'s programme');
+  if(S.evidence && S.evidence.some(x=>x.uid===r.uid && x.us===r.us && x.name===r.f.name)) r.warn.push('Already in their evidence file (same file name)');
+  r.ok=true;
+}
+window.bulkScan = ()=>{
+  if(BU.busy) return;
+  const files=[...$('bu_dir').files, ...$('bu_files').files].filter(f=>!BU_SKIP.test(f.name));
+  BU.rows=files.map(f=>{
+    const path=f.webkitRelativePath||f.name, r={f, path};
+    if(!evType(f)) r.bad='Type not allowed (photos, PowerPoint, PDF, Word, Excel, video or audio only)';
+    else if(f.size>EV_MAX) r.bad='Larger than 500 MB';
+    let st=buStudentIn(f.name.replace(/\.[^.]+$/,'')); if(!st.length) st=buStudentIn(path);
+    if(st.length===1) r.uid=st[0].uid; else if(st.length>1) r.amb=true;
+    const e=r.uid? S.enrol.find(x=>x.uid===r.uid) : null;
+    let u=buUsIn(f.name, e); if(!u.us){ const u2=buUsIn(path, e); if(u2.us || !u.num) u=u2; }
+    r.us=u.us; r.num=u.num;
+    buCheck(r); r.on=r.ok && !r.warn.length;   // anything with a warning starts unticked: you tick it yourself
+    return r;
+  });
+  BU.stage='check'; renderBulk();
+};
+window.bulkSet = (i, k, v)=>{ const r=BU.rows[i]; if(!r||BU.busy) return; r[k]=v; if(k!=='on'){ r.amb=false; r.num=''; buCheck(r); r.on=r.ok; } if(!r.ok) r.on=false; renderBulk(); };
+window.bulkNote = (k, v)=>{ BU.notes[k]=v; };
+window.bulkStage = s=>{
+  if(BU.busy) return;
+  if(s==='confirm' && !BU.rows.some(r=>r.on && r.ok)){ toast('Tick at least one file to upload.'); return; }
+  BU.stage=s; renderBulk();
+};
+function buGroups(){
+  const g={}; BU.rows.forEach((r,i)=>{ if(!(r.on&&r.ok)) return; const k=buKey(r); (g[k]=g[k]||{uid:r.uid, us:r.us, rows:[]}).rows.push(i); });
+  const nm=uid=>{ const e=S.enrol.find(x=>x.uid===uid); return e? (e.name||e.email||'') : ''; };
+  return Object.keys(g).map(k=>Object.assign({k, name:nm(g[k].uid)}, g[k])).sort((a,b)=>a.name.localeCompare(b.name)||a.us.localeCompare(b.us));
+}
+function renderBulk(){
+  if(!$('tab-bulk')) return;
+  const prev=$('bu_prev'), notes=$('bu_notes'), go=$('bu_go');
+  if(BU.stage==='pick' || !BU.rows.length){
+    prev.hidden=notes.hidden=go.hidden=true;
+    if(BU.stage!=='pick'){ prev.hidden=false; prev.innerHTML='<p class="note">No files to upload in that folder.</p>'; }
+    return;
+  }
+  const lock=BU.stage!=='check', rows=BU.rows, ready=rows.filter(r=>r.on&&r.ok), unmatched=rows.filter(r=>!r.ok);
+  const stOpts=uid=>'<option value="">Choose the student…</option>'+S.enrol.map(e=>'<option value="'+esc(e.uid)+'"'+(e.uid===uid?' selected':'')+'>'+esc(e.name||e.email)+(e.active?'':' (paused)')+'</option>').join('');
+  const usOpts=us=>'<option value="">Choose the unit standard…</option>'+US_LIST.map(u=>'<option value="'+u.id+'"'+(u.id===us?' selected':'')+'>'+esc(u.label)+'</option>').join('');
+  const dis=lock?' disabled':'';
+  const row=(r,i)=>'<tr'+(r.on&&r.ok?'':' style="opacity:.75;"')+'>'
+    +'<td><input type="checkbox" style="width:auto;"'+(r.on&&r.ok?' checked':'')+(r.ok&&!lock?'':' disabled')+' onchange="bulkSet('+i+',\'on\',this.checked)"></td>'
+    +'<td><b>'+esc(r.f.name)+'</b><div class="sm">'+esc(fmtSize(r.f.size))+(r.path!==r.f.name?' · '+esc(r.path):'')+'</div></td>'
+    +'<td>'+(r.bad?'':'<select onchange="bulkSet('+i+',\'uid\',this.value)"'+dis+'>'+stOpts(r.uid)+'</select>')+'</td>'
+    +'<td>'+(r.bad?'':'<select onchange="bulkSet('+i+',\'us\',this.value)"'+dis+'>'+usOpts(r.us)+'</select>')+'</td>'
+    +'<td>'+(r.done?'<span class="pill ok">✔ Uploaded</span>':r.err?'<span class="pill bad">⚠️ '+esc(r.err)+'</span>':'')
+      +(r.ok&&!r.warn.length&&!r.done&&!r.err?'<span class="pill ok">Ready</span>':'')
+      +r.warn.map(w=>' <span class="pill '+(r.ok?'wait':'bad')+'">'+esc(w)+'</span>').join('')+'</td></tr>';
+  prev.hidden=false;
+  prev.innerHTML='<h2>🔍 Where each file will go</h2>'
+    +'<p class="note"><b>'+rows.length+'</b> file'+(rows.length===1?'':'s')+' found: <b>'+ready.length+'</b> ticked to upload'+(unmatched.length?', <b>'+unmatched.length+'</b> not matched (left out unless you choose the student and unit standard)':'')+'. Files with a yellow note start unticked: check them and tick them yourself.'+(S.evLoaded?'':' <i>Evidence files are still loading, so files already uploaded cannot be spotted yet.</i>')+'</p>'
+    +'<div class="tablewrap"><table class="t"><tr><th></th><th>File</th><th>Student</th><th>Unit standard</th><th>Check</th></tr>'
+    +rows.map((r,i)=>[r,i]).sort((a,b)=>(a[0].ok?1:0)-(b[0].ok?1:0)).map(([r,i])=>row(r,i)).join('')+'</table></div>';
+  const groups=buGroups();
+  notes.hidden=!groups.length;
+  notes.innerHTML='<h2>📝 Note for the PoE (optional)</h2><p class="note">One note per student and unit standard. It goes with each of their files below and the student can see it. Leave it empty for no note.</p>'
+    +groups.map(g=>'<label>'+esc(g.name)+' · '+esc(usLabel(g.us))+' <span class="sm">('+g.rows.length+' file'+(g.rows.length===1?'':'s')+')</span></label>'
+      +'<textarea maxlength="2000"'+dis+' oninput="bulkNote(\''+g.k+'\',this.value)" placeholder="e.g. Assessment report and feedback session, '+esc(usLabel(g.us).split(':')[0])+'.">'+esc(BU.notes[g.k]||'')+'</textarea>').join('');
+  go.hidden=false;
+  if(BU.stage==='check'){
+    go.innerHTML='<div class="btnrow"><button class="btn"'+(ready.length?'':' disabled')+' onclick="bulkStage(\'confirm\')">Next: check and confirm ('+ready.length+' file'+(ready.length===1?'':'s')+')</button></div>';
+  } else {
+    const total=ready.reduce((a,r)=>a+r.f.size,0), studs=new Set(groups.map(g=>g.uid)).size;
+    go.innerHTML='<h2>✅ Confirm the upload</h2>'
+      +'<p class="note">You are adding <b>'+ready.length+'</b> file'+(ready.length===1?'':'s')+' ('+esc(fmtSize(total))+') to the evidence files of <b>'+studs+'</b> student'+(studs===1?'':'s')+'. Uploaded files cannot be deleted from the portal. Keep this page open until it finishes.</p>'
+      +groups.map(g=>'<p style="margin:6px 0;"><b>'+esc(g.name)+'</b> · '+esc(usLabel(g.us))+'<br><span class="sm">'+g.rows.map(i=>esc(rows[i].f.name)).join('<br>')+(BU.notes[g.k]?'<br>Note: <i>'+esc(BU.notes[g.k])+'</i>':'')+'</span></p>').join('')
+      +(BU.stage==='confirm'
+        ? '<div class="btnrow"><button class="btn" onclick="bulkUpload()">⬆️ Yes, upload now</button><button class="btn ghost" onclick="bulkStage(\'check\')">Go back and change</button></div>'
+        : '<div class="btnrow"><span class="sm" id="bu_prog"></span>'+(BU.busy?'':'<button class="btn ghost" onclick="bulkReset()">Upload another folder</button>')+'</div>');
+  }
+}
+window.bulkReset = ()=>{ if(BU.busy) return; BU.rows=[]; BU.notes={}; BU.stage='pick'; $('bu_dir').value=''; $('bu_files').value=''; renderBulk(); };
+const buLeave=ev=>{ ev.preventDefault(); ev.returnValue=''; };
+window.bulkUpload = async ()=>{
+  if(BU.busy || BU.stage!=='confirm') return;
+  const todo=BU.rows.filter(r=>r.on&&r.ok); if(!todo.length) return;
+  const by=val('asName')||assessor().name||profile.name||'';
+  BU.busy=true; BU.stage='upload'; window.addEventListener('beforeunload', buLeave); renderBulk();
+  const total=todo.reduce((a,r)=>a+r.f.size,0); let done=0, n=0, fails=0;
+  for(const r of todo){
+    const e=S.enrol.find(x=>x.uid===r.uid)||{}, f=r.f;
+    try{
+      await putEvidence(r.uid, f, {us:r.us, qual:progIn(e, buCid(r.us)), title:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '), note:BU.notes[buKey(r)]||'', studentName:e.name||'',
+        byStaff:true, bulk:true, uploadedBy:me.uid, uploadedByName:by, sourcePath:(f.webkitRelativePath||'').slice(0,300),
+        review:{status:'accepted', comment:'Added by the assessor (bulk upload).', by, at:serverTimestamp()}},
+        (g,t)=>{ const p=$('bu_prog'); if(p) p.textContent='Uploading '+(n+1)+' of '+todo.length+' ('+Math.round((done+g)/total*100)+'% of everything). Keep this page open.'; });
+      r.done=true;
+    }catch(err){ console.warn(err); r.err='Failed: '+(err.code||err.message); fails++; }
+    done+=f.size; n++;
+  }
+  BU.busy=false; window.removeEventListener('beforeunload', buLeave); renderBulk();
+  const p=$('bu_prog'); if(p) p.innerHTML=fails? '<span style="color:var(--danger);font-weight:700;">⚠️ '+(n-fails)+' of '+n+' uploaded. '+fails+' failed: see the list above, then choose the folder again to retry them.</span>' : '✔ All '+n+' file'+(n===1?'':'s')+' added to the evidence files.';
+  toast(fails? fails+' file(s) failed to upload.' : 'Added to the evidence files.');
 };
 
 /* ---------- AI pre-marking (suggestions only; the assessor decides) ---------- */
