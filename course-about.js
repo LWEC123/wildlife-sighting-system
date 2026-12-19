@@ -19,7 +19,7 @@ export const COURSE_ABOUT = {
     "k": "PM",
     "name": "Practical modules (PM)",
     "hrs": "3 modules · 130 hours · 13 credits",
-    "text": "You use what you learnt to build your own hunting outfitting business, step by step, with real prices. Everything goes into My Business File. You spend time with Africa Expectation Safaris (AES), LWEC's own hunting outfitter, and at the end you present your business plan to a panel."
+    "text": "You use what you learnt to build your own hunting outfitting business, step by step, with real prices. Everything goes into My Business File. Module 8 is the Workplace Phase: you spend time with Africa Expectation Safaris (AES), LWEC's own hunting outfitter, make your marketing pack, and present your business plan to a panel."
    }
   ],
   "mods": {
@@ -92,8 +92,8 @@ export const COURSE_ABOUT = {
     "title": "Prepare a basic business plan",
     "h": 40,
     "cr": 4,
-    "covers": "Two outfitter days at AES: follow one hunt from booking to export. Write your 11-section business plan from My Business File. Present it to a panel for 15 minutes, then answer their questions for 10 minutes.",
-    "hand": "Outfitter days record, business plan and panel presentation; logbook; module test"
+    "covers": "The Workplace Phase: real prices, your season, hunt and year budgets, and a marketing pack (brochure, price list, specials flyer). Two outfitter days at AES. Present your business plan to a panel and take a call from an overseas client.",
+    "hand": "Workplace Phase evidence, marketing pack, business plan, panel and client call; logbook; module test"
    }
   },
   "final": {
