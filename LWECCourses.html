@@ -3946,7 +3946,7 @@ function renderSupport(e, x){
     let h='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2>📨 Learner support and communication</h2>'
       +'<span class="sm">Goes into the PoE PDF (section 2) for CATHSSETA.</span></div>'
       +'<p class="note">'+esc(e.name||e.email)+' was last on the portal <b>'+(x.lastSeen? esc(ago(x.lastSeen)) : 'never (not started yet)')+'</b>. '
-      +'The portal emails a friendly reminder after <b>7 quiet days</b> and a second one after <b>14</b>, at 09:00 on working days only (never on weekends, public holidays or during the student holiday). '
+      +'The portal emails a friendly reminder after <b>7 quiet days</b> and a second one after <b>14</b>, at 09:00 on working days only (never on weekends, public holidays or from 24 December to 3 January; the 24 Dec to 3 Jan days are not counted as quiet days). '
       +'If they are still away after both, send a personal reminder in your name from <b>Who must do what</b> (✉️ Send reminder: email or WhatsApp), or phone them.</p>'
       +'<div class="callout">Automatic reminder emails for this student: <b>'+(off?'OFF':'ON')+'</b> '
       +'<button class="btn small ghost" onclick="supAuto(\''+e.uid+'\','+(!off)+')">'+(off?'Switch on':'Switch off')+'</button>'
@@ -5486,7 +5486,7 @@ function dutyBlock(r, late){
   const why=r.warn&&DUTY_WHY[r.what]? ' <span class="sm">('+DUTY_WHY[r.what]+')</span>' : '';
   return '<details class="modset" style="margin:6px 0;"'+(late?' open':'')+'><summary style="cursor:pointer;">'+(late? esc(r.role)+' · ' : '')+'<b>'+esc(r.who)+'</b>: '+esc(r.what)+' <span class="pill '+(r.warn?'wait':'gold')+'">'+r.n+'</span>'
     +(r.oldest? ' <span class="sm">oldest '+r.oldest+' day'+(r.oldest===1?'':'s')+'</span>' : '')+(r.warn?' ⚠️'+why:'')
-    +(r.what===DUTY_QUIET && remHoliday()? '<div class="sm" style="margin-top:3px;">🏖️ Students are on holiday '+esc(remHoliday().text)+'. The portal sends no automatic reminder emails in the holiday, so a personal reminder from you is the only one they get.</div>' : '')+'</summary>'
+    +(r.what===DUTY_QUIET && remHoliday()? '<div class="sm" style="margin-top:3px;">🏖️ Students are on holiday '+esc(remHoliday().text)+'. The portal still sends its automatic reminder emails in the holiday, except from 24 December to 3 January. A personal reminder from you helps most.</div>' : '')+'</summary>'
     +'<div class="sm" style="margin:6px 0 0 14px;">'+r.items.slice().sort((a,b)=>b.d-a.d).slice(0,60).map(i=>{ const btn=dutyItemBtns(i, late);
       return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e8e0cd;"><span'+(i.uid?' style="cursor:pointer;text-decoration:underline dotted;" title="Open this student" onclick="dutyOpenStu(\''+i.uid+'\')"':'')+'>'+esc(i.t)+(i.d?' · '+i.d+' d':'')+'</span>'+(btn? '<span>'+btn+'</span>' : '')+'</div>'+(i.rem && REM.uid===i.uid && REM.late===late? remPanel(i.uid) : ''); }).join('')
     +(r.items.length>60?'<div>…</div>':'')+'</div></details>';
