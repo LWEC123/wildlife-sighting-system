@@ -5714,7 +5714,8 @@ function renderToSign(){
   if(miss.length && !MF_AUTO && !MF_BUSY){ MF_AUTO=true; setTimeout(()=>mfDraftAll(true), 500); }
   h+='<div class="btnrow" style="margin:0 0 10px;">'+(MF_BUSY? '<span class="sm">⏳ The AI is drafting feedback for completed modules. The drafts appear on this list as they are ready.</span>'
       : miss.length? '<button class="btn small ghost" onclick="mfDraftAll()">🤖 Draft feedback for '+miss.length+' completed module'+(miss.length>1?'s':'')+'</button>' : '')
-    +'<button class="btn small ghost" onclick="mfSummary()">📊 Module evaluations by learners</button></div>';
+    +'<button class="btn small ghost" onclick="mfSummary()">📊 Module evaluations by learners</button>'
+    +'<button class="btn small ghost" onclick="mfSummary(\'qc\')">🛠 Feedback change log</button></div>';
   const now=list.filter(x=>x.rows.length);
   h+= now.length? '' : '<p class="note">✔ Nothing is waiting for your signature right now.</p>';
   now.forEach(({e,rows})=>{
@@ -6098,14 +6099,15 @@ function mfRows(e){
   return rows;
 }
 // Staff: summary of all module evaluations (quality review and the site visit).
-window.mfSummary = async ()=>{
-  $('pfTitle').textContent='📊 Module evaluations by learners'; $('pfBody').innerHTML='<p class="note">Loading…</p>'; $('pfModal').hidden=false; PF=null;
+window.mfSummary = async (jump)=>{
+  $('pfTitle').textContent='📊 Module evaluations by learners and the change log'; $('pfBody').innerHTML='<p class="note">Loading…</p>'; $('pfModal').hidden=false; PF=null;
   let docs=[]; try{ const s=await getDocs(collection(db,'poeL')); docs=s.docs.map(d=>Object.assign({id:d.id}, d.data())); }catch(e){ $('pfBody').innerHTML='<p class="note">Could not load: '+esc(e.code||e.message)+'</p>'; return; }
   const F=formDef('modEval').fields, R=F.filter(f=>f.t==='rate'), by={}, csv=[['Unit standard','Module','Learner','Date',...R.map(f=>f.l),'Best','Improve']];
   docs.forEach(d=>{ const ev=((d.f||{}).modEval)||{}; const cid=d.cid||d.id.split('_')[0]; if(cid==='prog') return;
     Object.entries(ev).forEach(([m,r])=>{ if(!r||!r.sig||!r.v) return; (by[cid]=by[cid]||{}); (by[cid][m]=by[cid][m]||[]).push({uid:d.uid, r});
       const e=S.enrol.find(x=>x.uid===d.uid)||{};
       csv.push([cdef(cid).code, modTitle(m,cid), e.name||e.email||'', fmtD(r.sig.at), ...R.map(f=>r.v[f.k]||''), r.v.best||'', r.v.better||'']); }); });
+  await qcLoad(); window.__mfBy=by;
   const avg=a=>{ const n=a.map(Number).filter(x=>x>0); return n.length? (n.reduce((s,x)=>s+x,0)/n.length) : null; };
   const cell=x=>x==null? '—' : '<b style="color:'+(x>=4?'var(--ok)':x>=3?'var(--ink)':'var(--danger)')+'">'+x.toFixed(1)+'</b>';
   let h='<p class="note">Every module evaluation the learners have signed, averaged per module (1 Poor to 5 Excellent), with their comments. Use it for the quality review and show it at the CATHSSETA site visit. <b>'+(csv.length-1)+'</b> evaluations so far.</p>'
@@ -6113,20 +6115,101 @@ window.mfSummary = async ()=>{
   window.__mfCsv=csv;
   const cids=Object.keys(by).sort((a,b)=>cdef(a).order-cdef(b).order);
   if(!cids.length) h+='<p class="note">No module evaluations yet. Learners fill one in after each module is marked competent.</p>';
+  window.__mfCom=[];
   cids.forEach(c=>{
     const mids=Object.keys(by[c]).sort();
     h+='<h3>'+usPill(c)+' '+esc(cdef(c).title)+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>Learners</th>'+R.map((f,i)=>'<th title="'+esc(f.l)+'">Q'+(i+1)+'</th>').join('')+'</tr>'
       +mids.map(m=>{ const L=by[c][m]; return '<tr><td>'+esc(modTitle(m,c))+'</td><td>'+L.length+'</td>'+R.map(f=>'<td>'+cell(avg(L.map(x=>x.r.v[f.k])))+'</td>').join('')+'</tr>'; }).join('')+'</table></div>'
       +'<p class="sm">'+R.map((f,i)=>'Q'+(i+1)+' = '+esc(f.l)).join(' · ')+'</p>';
-    const com=[]; mids.forEach(m=>by[c][m].forEach(x=>{ const e=S.enrol.find(y=>y.uid===x.uid)||{}; ['best','better'].forEach(k=>{ if((x.r.v[k]||'').trim()) com.push('<div class="sm" style="margin:3px 0;"><b>'+esc(modTitle(m,c).split(':')[0])+'</b> · '+esc(e.name||'')+' · '+(k==='best'?'👍 Best: ':'🛠 Improve: ')+esc(x.r.v[k])+'</div>'); }); }));
+    const com=[]; mids.forEach(m=>by[c][m].forEach(x=>{ const e=S.enrol.find(y=>y.uid===x.uid)||{}; ['best','better'].forEach(k=>{ if((x.r.v[k]||'').trim()){ const ci=window.__mfCom.push({cid:c, mid:m, text:x.r.v[k]})-1; com.push('<div class="sm" style="margin:3px 0;"><b>'+esc(modTitle(m,c).split(':')[0])+'</b> · '+esc(e.name||'')+' · '+(k==='best'?'👍 Best: ':'🛠 Improve: ')+esc(x.r.v[k])+(k==='better'? ' <a href="#" onclick="qcFromComment('+ci+');return false;">➕ log a change</a>' : '')+'</div>'); } }); }));
     if(com.length) h+='<details class="modset"><summary>Comments ('+com.length+')</summary>'+com.join('')+'</details>';
   });
+  h+=qcHtml();
   $('pfBody').innerHTML=h;
+  if(jump==='qc'){ const el=$('qcTop'); if(el) el.scrollIntoView({block:'start'}); }
 };
 window.mfCsv = ()=>{
   const rows=window.__mfCsv||[]; const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')], {type:'text/csv'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='LWEC module evaluations '+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+};
+// ---------- Feedback change log, "you said, we did" (Zeriah, 19 Dec 2026) ----------
+// qmschange/<auto id>: kind 'open' = feedback raised + the planned action; kind 'done' (ref = the open id) = what was
+// changed, the new version and the date. Create only (QMS evidence), so closing adds a 'done' record.
+// Rules: rules-live/deploy-qmschange-rules.sh. See docs/feedback-change-log.md.
+const QC_SRC={learner:'Learner module evaluation', assessor:'Assessor feedback', moderator:'Moderator report', complaint:'Learner question or complaint', staff:'Staff or facilitator review', external:'QCTO, SETA or employer'};
+let QC=[], QC_ERR='';
+async function qcLoad(){ QC_ERR=''; try{ const s=await getDocs(collection(db,'qmschange')); QC=s.docs.map(d=>Object.assign({id:d.id}, d.data())); }catch(e){ QC=[]; QC_ERR=e.code||e.message||'error'; } }
+function qcToday(){ return new Date(Date.now()+2*3600e3).toISOString().slice(0,10); }   // SAST date
+function qcRows(){
+  const done={}; QC.filter(x=>x.kind==='done' && x.ref).forEach(x=>{ (done[x.ref]=done[x.ref]||[]).push(x); });
+  return QC.filter(x=>x.kind==='open').map(o=>Object.assign({}, o, {done:(done[o.id]||[]).sort((a,b)=>ms(a.at)-ms(b.at))}))
+    .sort((a,b)=>cdef(a.cid).order-cdef(b.cid).order || ms(b.at)-ms(a.at));
+}
+function qcD(w, at){ return w? new Date(w+'T12:00:00').toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}) : fmtD(at); }
+function qcModName(r){ return r.mid? modTitle(r.mid, r.cid) : 'Whole course'; }
+function qcHtml(){
+  let h='<h3 id="qcTop" style="margin-top:22px;">🛠 Feedback change log (you said, we did)</h3>'
+    +'<p class="note">Every change the college makes because of feedback: learner module evaluations, assessor and moderator reports, questions or complaints, and QCTO or SETA notes. Log it when you decide what to do, and mark it done when the change is made (say which document or version changed). Entries are kept for good and cannot be edited or deleted: it is quality (QMS) evidence for the QCTO and CATHSSETA site visits.</p>';
+  if(QC_ERR) return h+'<p class="callout">The change log could not load ('+esc(QC_ERR)+'). If this says "permission-denied", the change log rules are not switched on yet: see docs/feedback-change-log.md.</p>';
+  const R=qcRows(), open=R.filter(r=>!r.done.length).length;
+  h+='<div class="btnrow"><button class="btn small" onclick="qcForm()">➕ Log feedback and the action</button>'+(R.length? '<button class="btn small ghost" onclick="qcCsv()">⬇️ Download the change log (spreadsheet)</button>' : '')+'</div><div id="qcFormBox"></div>';
+  if(!R.length) return h+'<p class="note">Nothing logged yet.</p>';
+  h+='<p class="sm"><b>'+R.length+'</b> logged · <b>'+(R.length-open)+'</b> done · <b style="color:'+(open?'var(--danger)':'var(--ok)')+'">'+open+'</b> still open</p>';
+  const by={}; R.forEach(r=>{ (by[r.cid]=by[r.cid]||[]).push(r); });
+  Object.keys(by).forEach(c=>{
+    h+='<h4 style="margin:12px 0 4px;">'+usPill(c)+' '+esc(cdef(c).title)+'</h4><div class="tablewrap"><table class="t"><tr><th>Raised</th><th>Module</th><th>From</th><th>What was raised</th><th>Planned action</th><th>Done</th></tr>'
+      +by[c].map(r=>'<tr><td>'+esc(qcD(r.when,r.at))+'<div class="sm">'+esc(r.by||'')+'</div></td><td>'+esc(qcModName(r))+'</td><td>'+esc(QC_SRC[r.src]||r.src||'')+'</td><td>'+esc(r.raised||'')+'</td><td>'+esc(r.action||'')+'</td><td>'
+        +(r.done.length? r.done.map(d=>'✔ <b>'+esc(qcD(d.when,d.at))+'</b> '+esc(d.action||'')+(d.version? '<div class="sm">Changed: '+esc(d.version)+'</div>' : '')+'<div class="sm">'+esc(d.by||'')+'</div>').join('<hr style="border:0;border-top:1px solid #ece6d6;">')
+          : '<span style="color:var(--danger);">Open</span><div class="btnrow"><button class="btn small ghost" onclick="qcDoneForm(\''+r.id+'\')">✔ Mark done</button></div>')
+        +'</td></tr>').join('')+'</table></div>';
+  });
+  return h;
+}
+function qcSel(id, opts, v){ return '<select id="'+id+'">'+opts.map(([k,l])=>'<option value="'+esc(k)+'"'+(k===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'; }
+window.qcMods = ()=>{ const c=$('qc_cid').value, el=$('qc_mid'); if(!el) return; el.innerHTML=[['','Whole course'], ...setupMids(c).map(m=>[m, modTitle(m,c)])].map(([k,l])=>'<option value="'+esc(k)+'">'+esc(l)+'</option>').join(''); };
+window.qcForm = (pre)=>{
+  pre=pre||{}; const cids=courseIds(true), c=pre.cid||(cids.includes('us900026')? 'us900026' : cids[0]);
+  $('qcFormBox').innerHTML='<div class="callout"><b>Log feedback and the action</b>'
+    +'<label>Course</label>'+qcSel('qc_cid', cids.map(x=>[x, cdef(x).title]), c).replace('<select','<select onchange="qcMods()"')
+    +'<label>Module</label><select id="qc_mid"></select>'
+    +'<label>Where the feedback came from</label>'+qcSel('qc_src', Object.entries(QC_SRC), pre.src||'learner')
+    +'<label>What was raised (in a few words)</label><textarea id="qc_raised" maxlength="2000">'+esc(pre.text||'')+'</textarea>'
+    +'<label>What the college will do</label><textarea id="qc_action" maxlength="2000" placeholder="e.g. Add a worked example of a hunt quote to the KM-04 guide."></textarea>'
+    +'<label>Date raised</label><input id="qc_when" type="date" value="'+qcToday()+'">'
+    +'<div class="btnrow"><button class="btn small" onclick="qcSave()">💾 Save to the change log</button><button class="btn small ghost" onclick="document.getElementById(\'qcFormBox\').innerHTML=\'\'">Cancel</button></div></div>';
+  qcMods(); if(pre.mid) $('qc_mid').value=pre.mid; $('qcFormBox').scrollIntoView({block:'center'});
+};
+window.qcFromComment = (i)=>{ const x=(window.__mfCom||[])[i]; if(!x) return; const t=$('qcTop'); if(t) t.scrollIntoView(); qcForm({cid:x.cid, mid:x.mid, src:'learner', text:x.text}); };
+window.qcSave = async ()=>{
+  const raised=$('qc_raised').value.trim(), action=$('qc_action').value.trim();
+  if(!raised){ toast('Say what was raised.'); return; }
+  try{ await addDoc(collection(db,'qmschange'), {kind:'open', cid:$('qc_cid').value, mid:$('qc_mid').value, src:$('qc_src').value, raised, action, when:$('qc_when').value||qcToday(), by:profile.name||me.email||'', byUid:me.uid, role:ROLE_LABEL[staffRole]||'Staff', at:serverTimestamp()}); }
+  catch(e){ toast('Could not save: '+(e.code||e.message)); return; }
+  toast('Saved to the change log.'); mfSummary('qc');
+};
+window.qcDoneForm = (id)=>{
+  const r=qcRows().find(x=>x.id===id); if(!r) return;
+  $('qcFormBox').innerHTML='<div class="callout"><b>Mark done:</b> '+esc(cdef(r.cid).title)+' · '+esc(qcModName(r))+'<div class="sm">Raised: '+esc(r.raised)+'</div>'
+    +'<label>What was changed</label><textarea id="qd_action" maxlength="2000">'+esc(r.action||'')+'</textarea>'
+    +'<label>Document or version that changed (optional)</label><input id="qd_version" maxlength="200" placeholder="e.g. KM-04 Learner Guide v2.2 on the portal">'
+    +'<label>Date done</label><input id="qd_when" type="date" value="'+qcToday()+'">'
+    +'<div class="btnrow"><button class="btn small" onclick="qcDone(\''+id+'\')">✔ Save as done</button><button class="btn small ghost" onclick="document.getElementById(\'qcFormBox\').innerHTML=\'\'">Cancel</button></div></div>';
+  $('qcFormBox').scrollIntoView({block:'center'});
+};
+window.qcDone = async (id)=>{
+  const r=qcRows().find(x=>x.id===id), action=$('qd_action').value.trim(); if(!r) return;
+  if(!action){ toast('Say what was changed.'); return; }
+  try{ await addDoc(collection(db,'qmschange'), {kind:'done', ref:id, cid:r.cid, mid:r.mid||'', action, version:$('qd_version').value.trim(), when:$('qd_when').value||qcToday(), by:profile.name||me.email||'', byUid:me.uid, role:ROLE_LABEL[staffRole]||'Staff', at:serverTimestamp()}); }
+  catch(e){ toast('Could not save: '+(e.code||e.message)); return; }
+  toast('Marked done.'); mfSummary('qc');
+};
+window.qcCsv = ()=>{
+  const rows=[['Course','Module','Date raised','From','What was raised','Planned action','Logged by','Status','Date done','What was changed','Document or version','Done by']];
+  qcRows().forEach(r=>{ const d=r.done[r.done.length-1]||{}; rows.push([cdef(r.cid).title, qcModName(r), r.when||fmtD(r.at), QC_SRC[r.src]||r.src||'', r.raised||'', r.action||'', r.by||'', r.done.length?'Done':'Open', d.when||'', d.action||'', d.version||'', d.by||'']); });
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')], {type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='LWEC feedback change log '+qcToday()+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
 };
 // PoE PDF: the feedback, the learner's answer and the evaluation on the module's page.
 function prMf(m, A, L, mk){
