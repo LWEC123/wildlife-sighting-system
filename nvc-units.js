@@ -379,7 +379,7 @@ export const UNITS_NVC = {
    [
     "PM-03 Business plan for a hunting outfitting business",
     "PM03-IAC0101, KM03-IAC0101, KM03-IAC0102, KM03-IAC0203, KM02-IAC0202",
-    "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks), built on the Workplace Phase evidence (stages 1 to 7); The financial section includes real prices, a correct break-even in hunter days, a hunt budget and a year cash plan, and the marketing pack (brochure, season price list, specials flyer) matches the calculator; The plan is presented clearly and questions are answered with confidence"
+    "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks), built on the Workplace Phase evidence (stages 1 to 8); The financial section includes real prices, a correct break-even in hunter days, a hunt budget and a year cash plan, and the marketing pack (brochure, season price list, specials flyer) matches the calculator; The plan is presented clearly and questions are answered with confidence"
    ],
    [
     "Knowledge, ethics and professional conduct",
@@ -402,7 +402,7 @@ export const UNITS_NVC = {
     "title": "Workplace Phase evidence (Module 8) and PM-01 to PM-03 project tasks",
     "brief": [
      "Every task in the PM-01, PM-02 and PM-03 project guides, completed and signed by your mentor or facilitator.",
-     "Module 8 Workplace Phase: upload each stage (outfitter interview, real prices, calculator Steps 6, 7 and 8, brochure, season price list, hunting specials flyer, outfitter days record, business plan) and the signed Workplace Phase record.",
+     "Module 8 Workplace Phase: upload each stage (outfitter interview, real prices, calculator Steps 6, 7 and 8, brochure, season price list, hunting specials flyer, outfitter days record, compliance and risk workbook, business plan) and the signed Workplace Phase record.",
      "Name each file with the stage and your name, for example Stage 6 Brochure - your name. Word, PDF, Excel or a clear photo of a page are all fine."
     ]
    },
@@ -540,11 +540,11 @@ export const PRAC_NVC = {
      "KM02-IAC0202"
     ],
     "ticks": [
-     "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks), built on the Workplace Phase evidence (stages 1 to 7)",
+     "All sections of the business plan format are completed (business, market and competitors, marketing, operations, legal and permits, finances, risks), built on the Workplace Phase evidence (stages 1 to 8)",
      "The financial section includes real prices, a correct break-even in hunter days, a hunt budget and a year cash plan; the brochure, season price list and specials flyer match the calculator",
      "The plan is presented clearly and questions are answered with confidence"
     ],
-    "prep": "Finish all 9 stages of the Workplace Phase in the PM-03 guide. Complete every section of the business plan template for your own outfitting business, using your Workplace Phase prices, budgets and marketing pack. Practise presenting it in 15 minutes."
+    "prep": "Finish all 10 stages of the Workplace Phase in the PM-03 guide. Complete every section of the business plan template for your own outfitting business, using your Workplace Phase prices, budgets and marketing pack. Practise presenting it in 15 minutes."
    },
    {
     "codes": [
