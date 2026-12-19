@@ -5325,6 +5325,28 @@ function ovCourseStats(cid){
   st.forEach(e=>{ const x=stuSummary(e,cid); done+=x.done; total+=x.mids.length; if(x.lastSeen && Date.now()-x.lastSeen<7*86400000) wk++; if(x.mids.length && x.done===x.mids.length) complete++; waiting+=x.waiting.length; });
   return {n:st.length, pct: total? Math.round(done/total*100) : 0, wk, complete, waiting};
 }
+/* Home box for the admin (Zeriah, 18 Dec 2026): one line per field mentor with the weekly sightings
+   summaries and logbook entries their students are waiting on. "Their students" opens Field records ›
+   Weekly with the Whose students drop-down already set to that mentor. */
+function ovMentorBox(q){
+  let h='<div class="card"><h2>🦁 Field mentors: work to sign</h2><p class="note">Wildlife sightings (weekly summaries) and Field Logbook entries waiting for each mentor. Tap <b>Show what is waiting</b> under a name for the list (student, what, how many days), or <b>Their students</b> to open that mentor\'s students on Field records › Weekly.</p>';
+  if(!q) return h+'<p class="note">Loading…</p></div>';
+  const fr=m=>'LWECFieldRecords.html?mentor='+encodeURIComponent(m)+'#weekly';
+  const rows=Object.values(q.mentors).map(m=>({key:m.uid, name:m.name||'Mentor', items:m.items}));
+  if(q.none&&q.none.length) rows.push({key:'none', name:'⚠️ No mentor chosen', items:q.none});
+  if(q.unmatched&&q.unmatched.length) rows.push({key:'?', name:'⚠️ Mentor name not matched', items:q.unmatched});
+  rows.sort((a,b)=>b.items.length-a.items.length || a.name.localeCompare(b.name));
+  const cell=x=>'<td style="text-align:center;">'+x+'</td>';
+  h+='<div style="overflow-x:auto;"><table class="pr" style="width:100%;font-size:.88rem;"><tr><th style="text-align:left;">Mentor</th><th>Weekly summaries</th><th>Logbook entries</th><th>Oldest waiting</th><th></th></tr>'
+    +rows.map(r=>{ const wk=r.items.filter(i=>i.type==='week').length, en=r.items.length-wk, old=r.items.length? Math.max(...r.items.map(i=>i.days)) : 0, late=old>=window.LWECSignQueue.REMIND_DAYS;
+      const list=r.items.length? '<details data-mkey="'+esc(r.key)+'" style="margin-top:2px;"><summary class="sm" style="cursor:pointer;">Show what is waiting ('+r.items.length+')</summary><ul class="sm" style="margin:4px 0 0 18px;padding:0;">'
+        +r.items.slice().sort((a,b)=>b.days-a.days).map(i=>'<li>'+esc(i.student)+' · '+esc(i.what)+' · waiting '+i.days+' day'+(i.days===1?'':'s')+(i.days>=window.LWECSignQueue.REMIND_DAYS?' ⚠️':'')+'</li>').join('')+'</ul></details>' : '';
+      return '<tr><td style="vertical-align:top;"><b>'+esc(r.name)+'</b>'+(me&&r.key===me.uid?' (you)':'')+list+'</td>'+cell(wk)+cell(en)+cell(r.items.length? old+' d'+(late?' ⚠️':'') : '–')
+        +'<td style="white-space:nowrap;"><a class="btn small ghost" href="'+esc(fr(r.key))+'" target="_blank" rel="noopener">🔭 Their students</a>'+(en?' <a class="btn small ghost" href="LWECFieldLogbook.html" target="_blank" rel="noopener">🦁 Logbook</a>':'')+'</td></tr>'; }).join('')
+    +'</table></div>'+(rows.length? '' : '<p class="note">✔ Nothing waiting for any mentor.</p>')
+    +'<p class="note" style="margin-top:6px;"><a href="'+esc(fr(''))+'" target="_blank" rel="noopener">See everyone\'s students on Field records › Weekly</a></p></div>';
+  return h;
+}
 function renderStaffOverview(){
   const box=$('staffOverview'); if(!box || !isMentor || $('tab-course').hidden) return;
   box.hidden=false;
@@ -5344,13 +5366,16 @@ function renderStaffOverview(){
     +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;">'
     +tiles.map(([ic,n,t,go,warn])=>'<div class="card" style="margin:0;cursor:pointer;border:1px solid '+(warn?'#e0a23a':'var(--sand-deep,#e8e0cd)')+';" onclick="'+go+'"><div style="font-size:1.7rem;font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+n+(warn?' ⚠️':'')+'</div><div class="sm">'+t+'</div></div>').join('')
     +'</div></div>';
+  if(!$('navDuties').hidden) h+=ovMentorBox(q);
   const ids=courseIds(true).filter(c=>c===PK || cdef(c).published!==false || S.enrol.some(e=>allowedFor(e,c)));
   h+='<div class="card"><h2>📘 Unit standards</h2><p class="note">Students on each unit standard (active), how far they are, who worked this week, and tests waiting. "View as student" shows the modules and material the way learners see them.</p>'
     +'<div style="overflow-x:auto;"><table class="pr" id="ovTable" style="width:100%;font-size:.88rem;"><tr><th style="text-align:left;">Unit standard</th><th>Students</th><th>Progress</th><th>Active this week</th><th>Complete</th><th>Tests waiting</th><th></th></tr>'
     +ids.map(c=>{ const x=ovCourseStats(c), d=cdef(c); return '<tr><td><b>'+esc(d.code||c)+'</b> '+esc(d.title||'')+(d.published===false?' <span class="pill">not published</span>':'')+'</td><td style="text-align:center;">'+x.n+'</td>'
       +'<td style="min-width:110px;"><div class="bar" style="height:8px;"><i style="width:'+x.pct+'%"></i></div><span class="sm">'+x.pct+'%</span></td><td style="text-align:center;">'+x.wk+'</td><td style="text-align:center;">'+x.complete+'</td><td style="text-align:center;">'+(x.waiting? '<b>'+x.waiting+'</b>':'0')+'</td>'
       +'<td style="white-space:nowrap;"><button class="btn small ghost" onclick="ovMonitor(\''+c+'\')">📊 Students</button> <button class="btn small secondary" onclick="ovPreview(\''+c+'\')">👁️ View as student</button></td></tr>'; }).join('')+'</table></div></div>';
+  const openM=[...box.querySelectorAll('details[data-mkey][open]')].map(d=>d.dataset.mkey);   // the minute refresh keeps opened mentor lists open
   box.innerHTML=h;
+  openM.forEach(k=>{ const d=box.querySelector('details[data-mkey="'+CSS.escape(k)+'"]'); if(d) d.open=true; });
 }
 window.ovMonitor = cid=>{ useCourse(cid); listenModules(); fillStaffCourses(); showTab('monitor'); };
 let OV_BACK=null;   // the unit standard the Student monitor showed before "View as student"

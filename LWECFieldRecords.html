@@ -934,7 +934,7 @@ $('wList').addEventListener('click', async e => {
 $('wStudent').addEventListener('input', renderWeekly);
 $('wOpen').addEventListener('change', renderWeekly);
 $('wMentor').addEventListener('input', renderWeekly);
-let studentsInfo = {}, staffInfo = [];
+let studentsInfo = {}, staffInfo = [], wantMentor = new URLSearchParams(location.search).get('mentor');
 // Which staff member a student's mentor field points to ('' = none chosen, '?' = typed name matches no staff account)
 function mentorOf(uid) {
   const Q = window.LWECSignQueue, txt = (studentsInfo[uid] || {}).mentor;
@@ -954,6 +954,9 @@ function fillMentorSel() {
     + (has[''] ? opt('', 'No mentor chosen' + n(''), 'students with no mentor').replace('value=""', 'value="none"') : '')
     + (has['?'] ? opt('?', 'Mentor name not matched' + n('?'), 'students whose mentor name matches no staff account') : '');
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'me';
+  // Opened from the Learning Portal home box (?mentor=<uid>, '' = everyone, none, ?): pick that mentor once
+  if (wantMentor && R.me && wantMentor === R.me.uid) wantMentor = 'me';
+  if (wantMentor != null && (wantMentor === '' || [...sel.options].some(o => o.value === wantMentor))) { sel.value = wantMentor; if (Object.keys(studentsInfo).length) wantMentor = null; }
 }
 async function loadPeople() {
   try {
