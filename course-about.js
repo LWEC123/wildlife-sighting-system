@@ -11,13 +11,13 @@ export const COURSE_ABOUT = {
   "parts": [
    {
     "k": "KM",
-    "name": "Part 1: Knowledge modules (KM)",
+    "name": "Knowledge modules (KM)",
     "hrs": "5 modules · 190 hours · 19 credits",
     "text": "You read the learner guide, watch the presentation and the video, and write the module test. You learn how a small business works, with hunting outfitter examples such as Mopane Ridge Hunting Safaris."
    },
    {
     "k": "PM",
-    "name": "Part 2: Practical modules (PM)",
+    "name": "Practical modules (PM)",
     "hrs": "3 modules · 130 hours · 13 credits",
     "text": "You use what you learnt to build your own hunting outfitting business, step by step, with real prices. Everything goes into My Business File. You spend time with Africa Expectation Safaris (AES), LWEC's own hunting outfitter, and at the end you present your business plan to a panel."
    }
