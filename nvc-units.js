@@ -402,7 +402,7 @@ export const UNITS_NVC = {
     "title": "Workplace Phase evidence (Module 8) and PM-01 to PM-03 project tasks",
     "brief": [
      "Every task in the PM-01, PM-02 and PM-03 project guides, completed and signed by your mentor or facilitator.",
-     "Module 8 Workplace Phase: upload each stage (outfitter interview, real prices, calculator Steps 6, 7 and 8, brochure, season price list, hunting specials flyer, outfitter days record, compliance and risk workbook, business plan) and the signed Workplace Phase record.",
+     "Module 8 Workplace Phase: upload each stage (outfitter interview, real prices, calculator Steps 6, 7 and 8, brochure, season price list, hunting specials flyer, marketing plan, outfitter days record, compliance and risk workbook, business plan) and the signed Workplace Phase record.",
      "Name each file with the stage and your name, for example Stage 6 Brochure - your name. Word, PDF, Excel or a clear photo of a page are all fine."
     ]
    },
