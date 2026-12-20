@@ -760,6 +760,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <p class="sm" style="margin-top:10px;">Or let them scan this code with their phone camera:</p><div id="shareQr"></div>
 </div></div></div>
 <div id="slips"></div>
+<div class="pmodal" id="ntModal" hidden style="z-index:330;"><div class="pbox" style="max-width:560px;"><div class="phead"><b>📣 A message from the college</b></div><div class="pbody"><div id="ntBody" style="font-size:1.05em;line-height:1.5;"></div><div class="btnrow" style="margin-top:14px;"><button class="btn" type="button" onclick="noticeRead()">OK, I have read it</button></div></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" title="Tap to close" onclick="this.classList.remove('show')"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1207,9 +1208,23 @@ function startStudent(){
     if(!enrol && pendingCode){ const c=pendingCode; pendingCode=null; await claim(c,'rg_err'); return; }
     if(CID && coursePaused(CID)){ toast('This unit standard has been paused by the college.'); backToList(); }
     renderCourse();
+    showNotice();
     if(enrol && enrol.active) startTracking(); else stopTracking();
   }, e=>{ console.warn('enrol',e); enrol=null; renderCourse(); }));
 }
+/* Pop-up message for one student (Zeriah, 20 Dec 2026). Staff write enrol.notice = {id, text, by, at} in the
+   Student monitor; the student sees it once per device until they tap "OK, I have read it". Students cannot
+   write their enrol doc, so "read" is kept on the device (localStorage); staff remove the message when done. */
+function showNotice(){
+  const n=enrol&&enrol.notice, m=$('ntModal'); if(!m) return;
+  if(!n || !n.text || !n.id){ m.hidden=true; return; }
+  let seen=''; try{ seen=localStorage.getItem('lwecNotice_'+me.uid)||''; }catch(e){}
+  if(seen===n.id) return;
+  $('ntBody').innerHTML=String(n.text).split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+esc(x)+'</p>').join('')
+    +(n.by?'<p class="sm" style="margin-top:10px;">From: '+esc(n.by)+(n.at?' · '+fmtD(n.at):'')+'</p>':'');
+  m.hidden=false;
+}
+window.noticeRead = ()=>{ const n=enrol&&enrol.notice; try{ if(n&&n.id) localStorage.setItem('lwecNotice_'+me.uid, n.id); }catch(e){} $('ntModal').hidden=true; };
 function syncResults(){
   courseIds().forEach(cid=>{
     if(resUnsubs[cid]) return;
@@ -3449,6 +3464,7 @@ window.openStu = (uid, quiet)=>{
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; })
     +'</table></div>'
     +extraLine(e)
+    +noticeLine(e)
     +facLine(e)
     +'<h3>'+esc(course.title)+': modules</h3>'+choiceLine(e,x)+'<div class="tablewrap"><table class="t"><tr><th>Module</th><th>Opened</th><th>Watched (real viewing time)</th><th>Test</th><th>Result</th></tr>'
     +x.mids.map(m=>{
@@ -3529,6 +3545,21 @@ function extraLine(e){
     +(can.length?' · <select id="xp-'+e.uid+'" aria-label="Add another programme"><option value="">Add another programme…</option>'+can.map(p=>'<option value="'+p+'">'+esc(PROGS[p].short)+'</option>').join('')+'</select> <button class="btn small secondary" onclick="setExtra(\''+e.uid+'\',$(\'xp-'+e.uid+'\').value,true)">Add</button>':'')
     +'</p>';
 }
+function noticeLine(e){
+  const n=e.notice||null, has=!!(n&&n.text);
+  return '<details style="margin-top:8px;"'+(has?' open':'')+'><summary class="note" style="cursor:pointer;">📣 Pop-up message for this student'+(has?': <b>showing</b> (saved '+esc(fmtD(n.at))+(n.by?' by '+esc(n.by):'')+')':': none')+'</summary>'
+    +'<p class="sm">Shows as a pop-up when the student next opens the portal, until they tap "OK, I have read it". Only this student sees it.</p>'
+    +'<textarea id="nt-'+e.uid+'" rows="5" style="width:100%;" placeholder="Hi …">'+esc(has?n.text:'')+'</textarea>'
+    +'<div class="btnrow"><button class="btn small secondary" onclick="setNotice(\''+e.uid+'\',true)">'+(has?'Save changes and show again':'Save and show to student')+'</button>'
+    +(has?' <button class="btn small ghost" onclick="setNotice(\''+e.uid+'\',false)">Remove message</button>':'')+'</div></details>';
+}
+window.setNotice = async (uid,on)=>{
+  const text=on?((($('nt-'+uid)||{}).value)||'').trim().slice(0,3000):'';
+  if(on && !text){ toast('Write the message first.'); return; }
+  const notice=on?{id:Date.now().toString(36), text, by:assessor().name||profile.name||'staff', at:Timestamp.now()}:null;
+  try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {notice}); toast(on?'Message saved. The student sees it next time they open the portal.':'Message removed.'); }
+  catch(err){ toast('Could not save the message: '+err.code); }
+};
 window.setExtra = async (uid,p,on)=>{
   const e=S.enrol.find(x=>x.uid===uid); if(!e || !p || !PROGS[p]){ toast('Choose a programme first.'); return; }
   if(!on && !confirm('Remove '+PROGS[p].short+' for this student? Their work there is kept; they just cannot open it until you add it again.')) return;
