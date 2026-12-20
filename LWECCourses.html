@@ -470,6 +470,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div id="poeBox"></div>
     <div id="attBox"></div>
     <div id="modList"></div>
+    <div id="phaseBox"></div>
   </div>
   <input type="file" id="poeFile" multiple hidden accept="image/*,.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx,.mp4,.mov,video/mp4,video/quicktime,audio/*" onchange="poeFileChosen(this)">
 </section>
@@ -1375,9 +1376,29 @@ function renderCourse(){
   }).join('');
   // keep a playing video alive: only re-render the list when nothing is playing
   renderStuPoe(); renderAttLearner();
+  { const h=phaseBox(); if($('phaseBox').innerHTML!==h) $('phaseBox').innerHTML=h; }
   if(!anyPlaying()) { flushVideo(); players={}; keepInputs('modList', ()=>{ $('modList').innerHTML=html; });
     if(openMid){ mountPlayer(openMid); if($('af-'+openMid) && !AF[CID+'/'+openMid]) loadForm(openMid); if($('ot-'+openMid)){ if(OT[CID+'/'+openMid]) drawTest(openMid); else loadTest(openMid); } } }
 }
+/* Workplace Phase box under the last module (Zeriah, 20 Dec 2026: a learner who had already passed Module 8
+   could not find the practical inside it). Not a numbered module, so the course stays "8 modules".
+   Shows once the module it follows is open; uploads go to the PoE slot, counted per file. */
+const PHASE={us900026:{after:'m08', slot:'U-WB', min:10, title:'🏕️ Practical NVC',
+  intro:'The last part of your course, after the 8 modules. You build your own outfitting business with real figures, spend two days at AES, and present your business plan to a panel. Every stage is compulsory. The full steps are in the Module 8 guide, where this part is called "The Workplace Phase".',
+  stages:['Talk to a working outfitter','Get real prices','Plan your season and one hunting special','Budget one hunt','Budget your year','Make your marketing pack','Two outfitter days at AES','Compliance and what can go wrong','Write your business plan','Panel presentation and client call']}};
+function phaseBox(){
+  const P=PHASE[CID]; if(!P || isMentor) return '';
+  const st=modStatus(P.after); if(st==='locked'||st==='soon'||st==='eval') return '';
+  const ev=(myEvidence||[]).filter(e=>e.slot===P.slot), redo=ev.filter(e=>e.review&&e.review.status==='redo').length, n=ev.length-redo, lk=!!PL.locked;
+  return '<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill '+(n>=P.min?'ok':'gold')+'">'+n+' of '+P.min+' uploaded</span></h2>'
+    +'<p>'+esc(P.intro)+'</p><ol style="margin:6px 0 10px 18px;">'+P.stages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+    +'<p class="sm">Upload at least one file per stage, named like <i>Stage 6 Brochure - your name</i>. Add your signed Workplace Phase record at the end.</p>'
+    +'<div class="btnrow">'+(lk?'':'<button class="btn" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\')">⬆️ Upload a stage</button>')
+    +'<button class="btn secondary" onclick="phaseGuide()">📘 Open the Module 8 guide</button>'+TODO_HELP+'</div>'
+    +(ev.length?'<div style="margin-top:8px;">'+ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' '+esc(e.name)+' · '+fmtD(e.at)+' '+evReviewPill(e)+(e.review&&e.review.comment?' <i>'+esc(e.review.comment)+'</i>':'')+'</div>').join('')+'</div>':'')
+    +'</div>';
+}
+window.phaseGuide = ()=>{ const P=PHASE[CID]; if(!P) return; if(openMid!==P.after) toggleMod(P.after); setTimeout(()=>{ const el=$('mod-'+P.after); if(el) el.scrollIntoView({behavior:'smooth'}); },300); };
 // Learner front page: the open next steps from every signed module feedback, soonest date first.
 let STEPS=[], STEPS_AT=0;
 async function stepsLoad(){
@@ -5864,6 +5885,7 @@ function renderPreview(){
     return '<div class="mod'+(i?' locked':'')+'"><div class="mh"><b>'+esc(modTitle(mid,cid))+'</b>'+(i? '<span class="pill lock">🔒 Opens after module '+i+'</span>' : '<span class="pill gold">Open</span>')+'</div>'
       +'<div class="mb">'+(ready? rows+'<p class="sm" style="margin-top:6px;">'+(ot? (mid===mids[mids.length-1]? '🎓 Final assessment: online test ('+(ot.vers||[]).length+' versions)' : '📝 Module quiz: online test ('+(ot.vers||[]).length+' versions)') : '📝 Test: answer sheet, answered on screen or handed in')+'</p>' : '<p class="note">Loading…</p>')+'</div></div>';
   }).join('');
+  if(PHASE[cid]){ const P=PHASE[cid]; h+='<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill lock">🔒 Shows once '+esc(modTitle(P.after,cid).split(':')[0])+' is open</span></h2><p>'+esc(P.intro)+'</p><ol style="margin:6px 0 0 18px;">'+P.stages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p class="sm">Students get ⬆️ Upload a stage, 📘 Open the Module 8 guide and ❓ How do I hand in? buttons here, and see their uploaded files.</p></div>'; }
   $('staffOverview').innerHTML=h;
 }
 setInterval(()=>{ if(isMentor && $('tab-course') && !$('tab-course').hidden && !OV_PREVIEW) renderStaffOverview(); }, 60000);
