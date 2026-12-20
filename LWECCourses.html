@@ -1384,15 +1384,39 @@ function renderCourse(){
    could not find the practical inside it). Not a numbered module, so the course stays "8 modules".
    Shows once the module it follows is open; uploads go to the PoE slot, counted per file. */
 const PHASE={us900026:{after:'m08', slot:'U-WB', min:10, title:'🏕️ Practical NVC',
-  intro:'The last part of your course, after the 8 modules. You build your own outfitting business with real figures, spend two days at AES, and present your business plan to a panel. Every stage is compulsory. The full steps are in the Module 8 guide, where this part is called "The Workplace Phase".',
-  stages:['Talk to a working outfitter','Get real prices','Plan your season and one hunting special','Budget one hunt','Budget your year','Make your marketing pack','Two outfitter days at AES','Compliance and what can go wrong','Write your business plan','Panel presentation and client call']}};
+  intro:'The last part of your course, after the 8 modules. You build your own outfitting business with real figures, spend two days at AES, and present your business plan to a panel. Every stage is compulsory. The full steps and forms are in the Module 8 guide, where this part is called "The Workplace Phase".',
+  // [stage name, what you do, what you upload, who helps or signs]
+  stages:[
+   ['Talk to a working outfitter','Ask your facilitator to set up a one-hour visit, phone or video call with a professional hunter. Ask the 8 questions in the guide and write down the answers. Then write at least 5 sentences: what did I hear that changes my business idea or my prices? (Already did this in Module 3? Talk to a different professional hunter and add two questions of your own.)','Your interview notes and your answer','Your facilitator arranges the call'],
+   ['Get real prices','Get 3 real supplier quotes for your biggest costs and 3 competitors\' prices. Type your own figures into Steps 1 to 5 of the Outfitter Pricing Calculator. Write down where every price comes from (name, date, how you got it). Prices must be less than 3 months old on the day you hand in.','Your quotes and competitor table, calculator Step 3 and one Step 5 quote for a 7-day hunt, and your 4 sentences','You do this yourself'],
+   ['Plan your season and one hunting special','Do the practice round in calculator Step 6 (skip it if you did it in Module 5). Then type your own season and design one special for your quiet months that passes all five rules.','Calculator Step 6 and your "My special" table','You do this yourself'],
+   ['Budget one hunt','Open calculator Step 7. Answer the questions, then budget one hunt for your own business: staff, food, water and drinks.','Calculator Step 7 for your own hunt and your answers','You do this yourself'],
+   ['Budget your year','Open calculator Step 8. Plan your marketing costs month by month, find your lowest cash month and how much you must save in the season.','Calculator Step 8 and your answers (a to e)','You do this yourself'],
+   ['Make your marketing pack','Make a brochure (1 to 2 pages), a season price list (1 page), a hunting specials flyer (1 page) and fill in the LWEC Marketing Plan worksheet. Use your own name, prices and photos (or credited photos), no AI pictures, and the same prices as in your calculator.','4 files: brochure, price list, specials flyer, marketing plan','You do this yourself'],
+   ['Two outfitter days at AES','Your facilitator gives you two dates at Africa Expectation Safaris. Follow one hunt from booking to export and fill in the table in the guide. You watch, ask and help: you do not hunt or handle firearms.','Your outfitter days record, signed by your host each day, and your 3 points','Your host at AES signs your record at the end of each day'],
+   ['Compliance and what can go wrong','Work through the Compliance and Risk Workbook (Tasks 1 to 4) and the Compliance Roadmap. Your facilitator gives you both.','The workbook with its record page','You do this yourself'],
+   ['Write your business plan','Use the 11-section business plan template. Build it from Stages 1 to 8.','Your business plan','You do this yourself'],
+   ['Panel presentation and client call','Present your plan to the panel for 15 minutes, answer questions for 10 minutes, then take a 10-minute call from an "overseas client" and write a follow-up email in 15 minutes. Bring your business file and marketing pack.','Your slides or pages. The panel and client call records are kept by your assessor','Panel: your facilitator, your assessor and, where possible, a working outfitter']]}};
 function phaseBox(){
   const P=PHASE[CID]; if(!P || isMentor) return '';
   const st=modStatus(P.after); if(st==='locked'||st==='soon'||st==='eval') return '';
   const ev=(myEvidence||[]).filter(e=>e.slot===P.slot), redo=ev.filter(e=>e.review&&e.review.status==='redo').length, n=ev.length-redo, lk=!!PL.locked;
+  const prac=((((PA||{}).f||{}).plan||{}).v||{}).prac||'';
+  let due=''; if(/^\d{4}-\d{2}-\d{2}$/.test(prac)){ const d=new Date(prac+'T12:00:00'); d.setDate(d.getDate()-14); due=d.toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'}); }
+  const pd=prac? (/^\d{4}-\d{2}-\d{2}$/.test(prac)? new Date(prac+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : prac) : '';
+  const when='<div class="sm" style="background:#fbf6e9;border-radius:8px;padding:8px 10px;margin:6px 0 10px;"><b>📅 When</b><ul style="margin:4px 0 0 18px;padding:0;">'
+    +'<li>Do the stages <b>in order, 1 to 10</b>. Each stage uses what you did in the one before.</li>'
+    +'<li>Upload each stage <b>as soon as it is done</b>. Don\'t wait to upload everything at the end.</li>'
+    +(pd? '<li>Your panel: <b>'+esc(pd)+'</b>.'+(due? ' Upload Stages 1 to 9 by <b>'+esc(due)+'</b> (2 weeks before), so your assessor can check them in time.' : ' Upload Stages 1 to 9 at least 2 weeks before it.')+'</li>'
+         : '<li>Your assessor sets your panel date. Upload Stages 1 to 9 at least <b>2 weeks before</b> your panel.</li>')
+    +'<li>Stages 1 and 7 need dates from your facilitator: ask for them <b>now</b>, so they are ready when you get there.</li></ul></div>';
+  const stg='<div style="margin:0 0 10px;">'+P.stages.map((x,i)=>'<details style="border:1px solid #e6dcc4;border-radius:8px;padding:6px 10px;margin:4px 0;"><summary style="cursor:pointer;"><b>Stage '+(i+1)+': '+esc(x[0])+'</b></summary>'
+    +'<div class="sm" style="margin:6px 0 2px;"><p style="margin:2px 0;"><b>What you do:</b> '+esc(x[1])+'</p><p style="margin:2px 0;"><b>What you upload:</b> '+esc(x[2])+'</p><p style="margin:2px 0;"><b>Who helps or signs:</b> '+esc(x[3])+'</p></div></details>').join('')+'</div>';
   return '<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill '+(n>=P.min?'ok':'gold')+'">'+n+' of '+P.min+' uploaded</span></h2>'
-    +'<p>'+esc(P.intro)+'</p><ol style="margin:6px 0 10px 18px;">'+P.stages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
-    +'<p class="sm">Upload at least one file per stage, named like <i>Stage 6 Brochure - your name</i>. Add your signed Workplace Phase record at the end.</p>'
+    +'<p>'+esc(P.intro)+'</p>'+when
+    +'<p class="sm" style="margin:0 0 4px;">Tap a stage to see what to do:</p>'+stg
+    +'<div class="sm" style="margin:0 0 10px;"><b>📤 How to hand in:</b> tap <b>⬆️ Upload a stage</b> below and choose your file (Word, PDF or a clear photo). Name each file with the stage and your name, for example <i>Stage 6 Brochure - Thabo M</i>. Your files appear below this box. Keep the paper copies in your business file for the panel.<br>'
+    +'<b>✅ Who checks:</b> your facilitator initials each stage on your Workplace Phase record, and your assessor marks it Competent or Not yet competent. If a file says <i>Redo</i>, read the comment, fix it and upload it again. At the end, upload the record signed by you.</div>'
     +'<div class="btnrow">'+(lk?'':'<button class="btn" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\')">⬆️ Upload a stage</button>')
     +'<button class="btn secondary" onclick="phaseGuide()">📘 Open the Module 8 guide</button>'+TODO_HELP+'</div>'
     +(ev.length?'<div style="margin-top:8px;">'+ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' '+esc(e.name)+' · '+fmtD(e.at)+' '+evReviewPill(e)+(e.review&&e.review.comment?' <i>'+esc(e.review.comment)+'</i>':'')+'</div>').join('')+'</div>':'')
@@ -5885,7 +5909,7 @@ function renderPreview(){
     return '<div class="mod'+(i?' locked':'')+'"><div class="mh"><b>'+esc(modTitle(mid,cid))+'</b>'+(i? '<span class="pill lock">🔒 Opens after module '+i+'</span>' : '<span class="pill gold">Open</span>')+'</div>'
       +'<div class="mb">'+(ready? rows+'<p class="sm" style="margin-top:6px;">'+(ot? (mid===mids[mids.length-1]? '🎓 Final assessment: online test ('+(ot.vers||[]).length+' versions)' : '📝 Module quiz: online test ('+(ot.vers||[]).length+' versions)') : '📝 Test: answer sheet, answered on screen or handed in')+'</p>' : '<p class="note">Loading…</p>')+'</div></div>';
   }).join('');
-  if(PHASE[cid]){ const P=PHASE[cid]; h+='<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill lock">🔒 Shows once '+esc(modTitle(P.after,cid).split(':')[0])+' is open</span></h2><p>'+esc(P.intro)+'</p><ol style="margin:6px 0 0 18px;">'+P.stages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p class="sm">Students get ⬆️ Upload a stage, 📘 Open the Module 8 guide and ❓ How do I hand in? buttons here, and see their uploaded files.</p></div>'; }
+  if(PHASE[cid]){ const P=PHASE[cid]; h+='<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill lock">🔒 Shows once '+esc(modTitle(P.after,cid).split(':')[0])+' is open</span></h2><p>'+esc(P.intro)+'</p><ol style="margin:6px 0 0 18px;">'+P.stages.map(x=>'<li>'+esc(x[0])+'</li>').join('')+'</ol><p class="sm">Students can tap each stage to see what to do, what to upload and who signs, plus when to hand in (2 weeks before their panel date). They get ⬆️ Upload a stage, 📘 Open the Module 8 guide and ❓ How do I hand in? buttons here, and see their uploaded files.</p></div>'; }
   $('staffOverview').innerHTML=h;
 }
 setInterval(()=>{ if(isMentor && $('tab-course') && !$('tab-course').hidden && !OV_PREVIEW) renderStaffOverview(); }, 60000);
