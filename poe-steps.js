@@ -40,7 +40,32 @@ const B12 = [
 
 const BIOME = [W, BIO_SIGN, LOG_DAY, T];
 
+/* New Venture Creation (QCTO 900026, course us900026, code SP900026), 20 Dec 2026: practical modules
+   M3 (PM-01), M5 (PM-02) and M8 (PM-03, Workplace Phase). Learner wording, no tourism steps. */
+const NVC_PM01 = {t:'up', slot:'U-PLAN', mod:true, min:1, ico:'🧭', what:'Upload your PM-01 work',
+  how:'Your self-assessment form, your 3 business ideas with pros and cons, and your role-play notes. Word, PDF or clear photos.', when:'Before the Module 3 test'};
+const NVC_PM02 = {t:'up', slot:'U-PLAN', mod:true, min:1, ico:'🧮', what:'Upload your PM-02 work',
+  how:'Calculator printouts (your prices), client tasks, income and expenditure statement, ledger accounts and trial balance. Word, PDF, Excel or clear photos.', when:'Before the Module 5 test'};
+const NVC_WP = {t:'up', slot:'U-WB', min:10, ico:'🏕️', what:'Upload your Workplace Phase evidence, stage by stage',
+  how:'At least one file per stage (10 stages), named like "Stage 6 Brochure - your name". Add the signed Workplace Phase record at the end.', when:'As you finish each stage, before your panel'};
+const NVC_END = [
+  {t:'items', ids:['L-PREP'], ico:'📘', what:'Read your personal practical guide and sign', how:'It shows what the panel will tick, what YOU must practise most and what to bring. Read it, prepare, then sign.', when:'At least a week before your panel'},
+  {t:'third', ids:['X-MENTOR'], ico:'🧑‍💼', what:'Get your host outfitter\'s report', how:'Press Get link and send it to your host at AES (or your mentor). They fill it in on their phone.', when:'After your outfitter days'},
+  {t:'wait', ids:['A-OBS'], ico:'👀', what:'Panel presentation and client call', how:'You present your business plan and take a call from an "overseas client". Your assessor ticks the checklist on their phone; you sign afterwards.', when:'On your panel day'},
+  {t:'items', ids:['L-REFL'], ico:'💭', what:'Say how your practical projects went', how:'What went well, what to do better. Fill in and sign.', when:'After your panel'},
+  {t:'items', ids:['L-DECL'], ico:'✋', what:'Sign: "This is my own work"', how:'Declaration of authenticity. Press the button and sign.', when:'Before the Module 8 test'},
+  Object.assign({}, T, {what:'Do the Module 8 test and hand it in', when:'After your panel'}),
+  {t:'wait', ids:['A-ORAL'], ico:'📞', what:'Answer your assessor\'s questions', how:'Your assessor phones you or meets you and asks a few questions.', when:'After the Module 8 test'},
+  {t:'items', ids:['L-EVAL'], ico:'🗳️', what:'Tell us what you thought of the course', how:'A short form. Fill in and sign.', when:'At the end'},
+  {t:'items', ids:['L-ACK'], ico:'🏁', what:'Read your result and sign', how:'Your assessor sends your result and feedback.', when:'When your assessor sends it'}
+];
+
 export const POE_STEPS = {
+  SP900026: {
+    m01: [START, PLAN, W, T],
+    m02: [W, T], m03: [W, NVC_PM01, T], m04: [W, T], m05: [W, NVC_PM02, T], m06: [W, T], m07: [W, T],
+    m08: [W, NVC_WP].concat(NVC_END)
+  },
   US335815: {
     m01: [START, PLAN, W, BIO_SIGN, LOG_DAY, T],
     m02: BIOME, m03: BIOME, m04: BIOME, m05: BIOME, m06: BIOME, m07: BIOME, m08: BIOME, m09: BIOME,

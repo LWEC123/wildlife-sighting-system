@@ -761,6 +761,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <p class="sm" style="margin-top:10px;">Or let them scan this code with their phone camera:</p><div id="shareQr"></div>
 </div></div></div>
 <div id="slips"></div>
+<div class="pmodal" id="hiModal" hidden onclick="if(event.target===this)this.hidden=true"><div class="pbox" style="max-width:640px;"><div class="phead"><b>❓ How do I hand in my proof?</b><button class="btn small" onclick="hideEl('hiModal')">✕ Close</button></div><div class="pbody" id="hiBody"></div></div></div>
 <div class="pmodal" id="ntModal" hidden style="z-index:330;"><div class="pbox" style="max-width:560px;"><div class="phead"><b>📣 A message from the college</b></div><div class="pbody"><div id="ntBody" style="font-size:1.05em;line-height:1.5;"></div><div class="btnrow" style="margin-top:14px;"><button class="btn" type="button" onclick="noticeRead()">OK, I have read it</button></div></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" title="Tap to close" onclick="this.classList.remove('show')"></div>
 
@@ -1574,7 +1575,31 @@ const HELP_BTN='<div class="btnrow" style="margin-top:4px;"><a class="btn small 
    Shows the student WHAT to do for their PoE in this module, HOW (a few words) and WHEN, with a
    tick that comes from what the portal already stores (watch time, test status, uploads, signed
    forms, feedback links). It saves nothing of its own. */
-const TODO_HELP='<a class="btn small ghost" href="help/poe-checklist.jpg" target="_blank" rel="noopener">❓ How does this work? (picture guide)</a>';
+const TODO_HELP='<button type="button" class="btn small" onclick="openHandIn()">❓ How do I hand in? (step by step)</button>';
+/* "How do I hand in?" (Zeriah, 20 Dec 2026: clear click-by-click steps for EVERY course). Pictures are the real
+   portal look (help/hand-in/*.png, made by hand-in-guide/build/shots.py); the "what and when" table is built
+   from this course's own to-do steps, so every course gets its own list without extra files. */
+function handInHTML(){
+  const pic=(f,alt)=>'<img src="help/hand-in/'+f+'" alt="'+esc(alt)+'" loading="lazy" style="display:block;width:100%;max-width:420px;margin:6px 0 4px;border:1px solid #e8e0cd;border-radius:10px;">';
+  const step=(n,t,txt,img)=>'<div style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;"><div class="todo-n" style="flex:0 0 34px;">'+n+'</div><div style="flex:1;"><b style="font-size:1.05rem;">'+t+'</b><div>'+txt+'</div>'+(img||'')+'</div></div>';
+  let h='<p>Your proof goes into your <b>Portfolio of Evidence (PoE)</b>. You hand it in on the portal: from your phone or a computer.</p>'
+    +'<h3>Upload a file or a photo</h3>'
+    +step(1,'Open your course and the module','The <b>✅ My to-do list</b> is at the top of every module. Do the steps from top to bottom.',pic('1_todo_list.png','The to-do list at the top of a module'))
+    +step(2,'Find the step with ⬆️ Upload','Read the grey line under it: it says exactly what to hand in. The ⏰ black label says when.',pic('2_press_upload.png','A step with the Upload button'))
+    +step(3,'Press ⬆️ Upload','On a phone, choose <b>Camera</b> to take a photo of your page, or <b>Files / Gallery</b> to pick a Word, PDF, Excel or photo. You may pick more than one file. Up to 500 MB each.')
+    +step(4,'Wait for "Uploaded"','Keep the page open until you see the green message. Use Wi-Fi for big files and videos.',pic('3_uploaded.png','Uploading and Uploaded messages'))
+    +step(5,'Check that it is there','The step now shows how many files you uploaded, and the file appears in your Portfolio of Evidence. Your assessor then marks it <b>✔ Accepted for PoE</b>, or <b>✎ Needs correction</b> with a note: fix it and press ⬆️ Upload again.',pic('4_done.png','A finished step and the assessor\'s answer'))
+    +'<h3>The same Upload button in My Portfolio of Evidence</h3>'
+    +step('a','Open 🗂️ My Portfolio of Evidence','It is on your course page. Every item has <b>What to hand in</b>: tap it to read the instructions. Then press <b>⬆️ Upload</b>.',pic('5_poe_item.png','An upload item in My Portfolio of Evidence'))
+    +step('b','Links for your mentor (or tourists)','Press <b>Get link</b>, then send it by WhatsApp or email. They fill it in on their phone and sign with a finger. No login needed.',pic('6_get_link.png','The Get link button'))
+    +'<div class="note" style="margin:10px 0;"><b>Name your files</b> with what it is and your name, for example <i>Module 5 Costing - Thabo M.pdf</i> or <i>Stage 6 Brochure - Thabo M.pdf</i>. Photos must be sharp and the whole page must show. Black out clients\' personal details.</div>';
+  const bases=[...new Set(MIDS.map(baseOf))], rows=[];
+  bases.forEach(b=>{ const mid=MIDS.find(m=>baseOf(m)===b); const st=todoSteps(mid).filter(s=>s.t!=='watch');
+    if(st.length) rows.push('<tr><td style="white-space:nowrap;vertical-align:top;"><b>'+esc(modTitle(mid).split(':')[0])+'</b></td><td>'+st.map(s=>s.ico+' '+esc(s.what)+' <span class="todo-w">⏰ '+esc(s.when)+'</span>').join('<br>')+'</td></tr>'); });
+  if(rows.length) h+='<h3>What to hand in, and when: '+esc(course.title||'')+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>What (from your to-do lists)</th></tr>'+rows.join('')+'</table></div>';
+  return h+'<p class="sm" style="margin-top:10px;">✔ green = done. ⏳ hourglass = your assessor does this: just wait. Stuck? Ask your facilitator or email limpopowt@gmail.com.</p>';
+}
+window.openHandIn = ()=>{ $('hiBody').innerHTML=handInHTML(); $('hiModal').hidden=false; $('hiBody').scrollTop=0; };
 function todoSteps(mid){
   if(POE_STEPS[course.code]) return POE_STEPS[course.code][baseOf(mid)]||[];
   const pu=poeUnit(); if(!pu) return [];
@@ -5545,6 +5570,7 @@ function renderStuPoe(){
   let h='<details class="card" id="poeDet"'+(window.__poeOpen?' open':'')+' ontoggle="window.__poeOpen=this.open"><summary style="cursor:pointer;"><h2 style="display:inline;">🗂️ My Portfolio of Evidence</h2> <span class="pill gold">'+done+' of '+need.length+' done</span></summary>'
     +'<p class="note" style="margin-top:8px;">Everything for your PoE is done here online: you fill in and sign your forms, upload your tasks, and send a link to your mentor and your tourists. Your assessor signs their part online too. '
     +(locked?'<b>Your assessor has closed this PoE: it can no longer be changed.</b>':'')+'</p>'
+    +'<div class="btnrow">'+TODO_HELP+'</div>'
     +'<div class="bar"><i style="width:'+Math.round(done/Math.max(1,need.length)*100)+'%"></i></div>';
   POE_SECTIONS.forEach(([n,t])=>{
     const rows=its.map((it,i)=>[it,sts[i]]).filter(([it])=>it.sec===n); if(!rows.length) return;
