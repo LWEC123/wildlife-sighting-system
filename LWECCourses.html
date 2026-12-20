@@ -463,6 +463,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
       <div id="mfCall"></div>
     </div>
+    <div id="aboutBox"></div>
     <div id="extrasBox"></div>
     <div id="poeBox"></div>
     <div id="attBox"></div>
@@ -774,6 +775,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems, DIS_PROOF } from "./poe-defs.js";
 import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
+import { COURSE_ABOUT } from "./course-about.js";
 import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays, COLLEGE_BREAKS } from "./poe-workplace.js";
@@ -1320,6 +1322,7 @@ function renderCourse(){
   $('cProgTxt').textContent=done+' of '+NMODS+' modules competent'+(done===NMODS?' · unit standard complete 🎉':'');
   $('cProgBar').style.width=Math.round(done/NMODS*100)+'%';
   keepInputs('mfCall', ()=>{ $('mfCall').innerHTML=mfCallout(); });
+  { const h=aboutBox(CID, done===0); if($('aboutBox').innerHTML!==h) $('aboutBox').innerHTML=h; }
   { const h=extrasBox(); if($('extrasBox').innerHTML!==h) $('extrasBox').innerHTML=h; }
   const html=MIDS.map(mid=>{
     const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval' && st!=='soon';
@@ -1694,6 +1697,26 @@ function owKey(x){ const s=srcOf(x.v); return ((s&&s.path)||'').split('/').pop()
 function owState(x){ const o=(progress&&progress.ow&&progress.ow[owKey(x)])||{}; return {p:+o.p||0, n:+o.n||0, r:+o.r||0}; }
 // passes:N (16 Dec 2026): the student may go through a one-way file N times (each page once per
 // read-through), then it closes. progress.ow[key].r = read-throughs finished.
+/* "What this course is about" (Zeriah, 19 Dec 2026: a student asked what the 2nd part of New Venture Creation
+   is). One plain-words block per module from course-about.js, plus the picture course map. Open while no module
+   is competent yet, folded after that. Shown to students and in the staff "as a student sees it" preview. */
+function aboutBox(cid, open){
+  const a=COURSE_ABOUT[cid]; if(!a) return '';
+  const col={KM:['#1f5e3b','#e8f1ea'], PM:['#9a6b12','#fbf1dc']};
+  const parts=(a.parts||[]).map(p=>'<div style="flex:1 1 240px;background:'+col[p.k][1]+';border-left:5px solid '+col[p.k][0]+';border-radius:8px;padding:8px 10px;">'
+    +'<b style="color:'+col[p.k][0]+';">'+esc(p.name)+'</b><div class="sm"><b>'+esc(p.hrs)+'</b></div><p class="sm" style="margin:4px 0 0;">'+esc(p.text)+'</p></div>').join('');
+  const mods=midsOf(cid).map(mid=>{ const m=(a.mods||{})[mid]; if(!m) return ''; const c=col[m.k]||col.KM;
+    return '<div style="border-left:5px solid '+c[0]+';background:'+c[1]+';border-radius:8px;padding:8px 10px;margin-top:8px;">'
+      +'<b style="color:var(--green-deep);">Module '+parseInt(mid.slice(1),10)+' ('+esc(m.code)+'): '+esc(m.title)+'</b>'
+      +' <span class="pill" style="background:#fff;color:'+c[0]+';">'+(m.k==='PM'?'Practical':'Knowledge')+' · '+m.h+' hours · '+m.cr+' credits</span>'
+      +'<p class="sm" style="margin:4px 0 0;">'+esc(m.covers)+'</p><p class="sm" style="margin:3px 0 0;"><b>You hand in:</b> '+esc(m.hand)+'</p></div>'; }).join('');
+  return '<details class="card" id="aboutDet"'+(open?' open':'')+'><summary style="cursor:pointer;"><h3 style="display:inline;margin:0;">📖 '+esc(a.title)+'</h3></summary>'
+    +(a.intro||[]).map(t=>'<p class="sm" style="margin:8px 0 0;">'+esc(t)+'</p>').join('')
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">'+parts+'</div>'+mods
+    +(a.final? '<div style="background:var(--green-deep);color:#fff;border-radius:8px;padding:8px 10px;margin-top:8px;" class="sm"><b>🎓 '+esc(a.final.title)+':</b> '+esc(a.final.text)+'</div>' : '')
+    +(a.map? '<p class="sm" style="margin:10px 0 4px;"><b>🗺️ Course map</b> (tap the picture to see it bigger)</p><a href="'+esc(a.map)+'" target="_blank" rel="noopener"><img src="'+esc(a.map)+'" alt="'+esc(a.mapAlt||'Course map')+'" loading="lazy" style="width:100%;max-width:900px;border:1px solid #e3ddcc;border-radius:8px;"></a>' : '')
+    +'</details>';
+}
 function extrasBox(){
   const ex=extrasOf(course); if(!ex.length) return '';
   return '<div class="card"><h3 style="margin-top:0;">📚 Revision and extra files ('+ex.length+')</h3><p class="sm">For the whole course, not one module. Open them as often as you like, except files marked <b>one way</b>.</p>'
@@ -5656,7 +5679,8 @@ function renderPreview(){
   if(!ready) setTimeout(()=>{ if(OV_PREVIEW===cid) renderStaffOverview(); }, 700);
   let h='<div class="card"><div class="btnrow" style="margin:0 0 8px;"><button class="btn small ghost" onclick="ovClosePreview()">← Back to my overview</button></div>'
     +'<h2>👁️ '+esc(d.title||cid)+' <span class="pill gold">as a student sees it</span></h2>'
-    +'<p class="note">Preview only: nothing you open here is recorded as student progress. Students see the modules in this order; each opens once the one before is marked competent. Module 1 is open from the start.</p></div>';
+    +'<p class="note">Preview only: nothing you open here is recorded as student progress. Students see the modules in this order; each opens once the one before is marked competent. Module 1 is open from the start.</p></div>'
+    +aboutBox(cid, false);
   h+=mids.map((mid,i)=>{
     const m=(S.modules||{})[mid]||{}, ot=otOf(m);
     const rows=ITEMS.map(it=>{ const sr=srcOf(m[it.k]); return '<div class="item" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e8e0cd;"><span>'+esc(it.label)+'</span>'
