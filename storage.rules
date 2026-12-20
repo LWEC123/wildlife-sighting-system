@@ -125,6 +125,26 @@ service firebase.storage {
       allow delete: if false;
     }
 
+    // Control room documents (🎛️ Control room): ctrldocs/<key>.pdf and .docx.
+    // Read: full staff with control == true and no scope. Write: the college admin.
+    function ctrlOk() {
+      return signedIn() && firestore.exists(/databases/(default)/documents/mentors/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)).data.get('level', 'full') == 'full'
+        && firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)).data.get('control', false) == true
+        && !('scope' in firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)).data);
+    }
+    match /ctrldocs/{file} {
+      allow read: if ctrlOk();
+      allow write: if ctrlOk()
+        && (request.auth.token.email == 'limpopowt@gmail.com'
+            || firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)).data.get('admin', false) == true)
+        && file.matches('[a-z0-9-]{2,40}[.](pdf|docx)')
+        && (request.resource == null
+            || (request.resource.size < 60 * 1024 * 1024
+                && (request.resource.contentType == 'application/pdf'
+                    || request.resource.contentType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')));
+    }
+
     match /{all=**} {
       allow read, write: if false;
     }

@@ -40,6 +40,8 @@ does nothing the second time.
   staff records with `records: true`; the script sets that on Zeriah's, D.P.J. Steyn's and C.S. Wessels's staff logins.
 - `deploy-ctrlroom-rules.sh` + `ctrlroom-firestore.part`: 🎛️ Control room tab (ctrlroom/), the college handbook. Readable only by
   full staff records with `control: true` and no `scope`; the script sets that on Zeriah's, Pieter Steyn's and Craig Wessels's logins.
+- `deploy-ctrldocs-rules.sh` + `ctrldocs-*.part`: the PDF/Word files behind the Control room handbook's buttons (ctrldocs/ in Firestore and
+  Storage). Same readers as the Control room; only the college admin uploads. Run after `deploy-ctrlroom-rules.sh`.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 
