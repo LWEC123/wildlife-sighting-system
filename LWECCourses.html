@@ -2222,6 +2222,10 @@ function keepInputs(box, draw){
    attempts/<cid>_<uid>_<mid>_<n>   one per sitting: version, start, hand-in time
    answers/<cid>_<uid>_<mid>_<n>_<q> one per answer, can't be changed once saved
    Attempt 1 is version A; after "not yet competent" the next attempt uses the next version (B…).
+   A module may set otest.use, the versions in use in attempt order (e.g. ['C','B'], 20 Dec 2026):
+   attempt 1 then gets C and a resit B. Older versions stay stored, so attempts already written
+   are always shown and marked against the paper they were written on. The first version's
+   tests doc has first:true (the rules let a first attempt use only that one).
    ========================================================= */
 const OT={};          // student: cid/mid -> state
 const TD={};          // student: an answer being typed or picked, kept across re-draws
@@ -2243,6 +2247,8 @@ function partOf(q){ return q.type==='WRITTEN'? 'written' : 'multiple-choice'; }
 function resitPart(mk, att){ return mk && mk.outcome==='NYC' && mk.att===att-1 && (mk.redo||[]).length===1 && mk.keep ? mk.redo[0] : null; }
 function onlyPart(paper, part){ return part? Object.assign({}, paper, {questions:(paper.questions||[]).filter(q=>partOf(q)===part)}) : paper; }
 function otOf(m){ const o=(m||{}).otest; return o && (o.vers||[]).length? o : null; }
+// Versions in use, in attempt order: attempt n gets useOf(ot)[(n-1) % length].
+function useOf(ot){ const u=((ot||{}).use||[]).filter(v=>(ot.vers||[]).includes(v)); return u.length? u : ((ot||{}).vers||['A']); }
 function attKey(cid,uid,mid,n){ return cid+'_'+uid+'_'+mid+'_'+n; }
 function tsMs(t){ return ms(t) || 0; }
 function timeLeft(st){ if(!st.paper || !st.paper.time || !st.attempt) return null; const s=tsMs(st.attempt.startedAt); if(!s) return null; return s + st.paper.time*60000 - (Date.now() + (st.skew||0)); }
@@ -2257,7 +2263,7 @@ async function loadTest(mid, force){
     const qs=await getDocs(query(collection(db,'attempts'), where('uid','==',me.uid), where('cid','==',CID), where('mid','==',mid)));
     const atts=qs.docs.map(d=>d.data()).sort((a,b)=>a.att-b.att), last=atts[atts.length-1];
     const mk=(results.marks||{})[mid];
-    if(!last){ Object.assign(st,{phase:'start', nextAtt:1, ver:'A'}); }
+    if(!last){ Object.assign(st,{phase:'start', nextAtt:1, ver:useOf(ot)[0]}); }
     else if(!last.submittedAt){
       st.attempt=last; st.att=last.att; st.ver=last.ver; st.skew=skewOf(attKey(CID,me.uid,mid,last.att));
       const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+last.ver)); st.only=last.only||resitPart(mk,last.att); st.paper=onlyPart(ps.data(),st.only);
@@ -2267,7 +2273,7 @@ async function loadTest(mid, force){
       const left=timeLeft(st);
       if((left!=null && left<=0) || Object.keys(st.answers).length>=st.paper.questions.length){ st.busy=false; await saveDraftThenHandIn(mid); return; }
     } else if(mk && mk.att===last.att && mk.outcome==='NYC'){
-      Object.assign(st,{phase:'start', nextAtt:last.att+1, ver: ot.vers[last.att % ot.vers.length], only:resitPart(mk,last.att+1), keep:mk.keep||null});
+      Object.assign(st,{phase:'start', nextAtt:last.att+1, ver: useOf(ot)[last.att % useOf(ot).length], only:resitPart(mk,last.att+1), keep:mk.keep||null});
     } else { st.phase='handed'; st.attempt=last; }
   }catch(e){ console.warn('test',e); st.phase='error'; st.err=e.code||e.message; }
   st.busy=false; drawTest(mid);
@@ -2523,13 +2529,31 @@ function parseTest(txt, fname){
 async function saveTest(cid, mid, t){
   const prev=prevMid(cid, mid), opt=mid.length>3 && !allOpts(cid)? mid[3] : '';
   const id=cid+'_'+mid+'_'+t.ver;
-  const b=writeBatch(db);
-  b.set(doc(db,'tests',id), {cid, mid, ver:t.ver, prev, opt, time:t.time||0, pass:t.pass||0, questions:t.questions, updatedAt:serverTimestamp()});
+  const b=writeBatch(db), cur=otOf(S.modules[mid]);
+  // first: is this the version attempt 1 gets (see useOf)? Kept when a version is imported again.
+  const first= cur? useOf(cur)[0]===t.ver : t.ver==='A';
+  b.set(doc(db,'tests',id), {cid, mid, ver:t.ver, prev, opt, first, time:t.time||0, pass:t.pass||0, questions:t.questions, updatedAt:serverTimestamp()});
   b.set(doc(db,'testkeys',id), {cid, mid, ver:t.ver, keys:t.keys, updatedAt:serverTimestamp()});
   const vers=[...new Set([...(otOf(S.modules[mid])||{vers:[]}).vers, t.ver])].sort();
   b.set(doc(db,'courses',cid,'modules',mid), {otest:{vers, time:t.time||0}}, {merge:true});
   await b.commit();
 }
+// Staff: choose which stored versions are given, in attempt order (e.g. "C, B"). Marks the first one's
+// tests doc first:true and the others first:false, so the rules allow a first attempt only on that one.
+window.saveTestUse = async (mid)=>{
+  const ot=otOf(S.modules[mid]), out=$('otus-'+mid); if(!ot) return;
+  const use=[...new Set(($('otuse-'+mid).value||'').toUpperCase().split(/[^A-J]+/).filter(Boolean))];
+  const bad=use.filter(v=>!ot.vers.includes(v));
+  if(!use.length || bad.length){ out.textContent='⚠️ '+(bad.length? 'Not imported: '+bad.join(', ') : 'Type at least one version, e.g. C, B'); return; }
+  try{
+    const b=writeBatch(db);
+    ot.vers.forEach(v=>b.set(doc(db,'tests',CID+'_'+mid+'_'+v), {first: v===use[0]}, {merge:true}));
+    b.set(doc(db,'courses',CID,'modules',mid), {otest:{use}}, {merge:true});
+    await b.commit();
+    S.modules[mid]=Object.assign({}, S.modules[mid], {otest:Object.assign({}, ot, {use})});
+    out.textContent='✔ Saved: attempt 1 gets version '+use[0]+(use.length>1? ', resits '+use.slice(1).join(', ') : '');
+  }catch(e){ out.textContent='⚠️ Could not save ('+(e.code||e.message)+')'; }
+};
 window.importTests = async (inp, mid)=>{
   const files=[...inp.files]; inp.value=''; const out=$('ots-'+mid); const msgs=[];
   for(const f of files){
@@ -5013,6 +5037,7 @@ function renderSetup(){
         +'<div class="sm" id="up-'+m+'-'+it.k+'">'+fieldHint(it.k, d[it.k])+'</div>').join('')
       +'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px;"><input type="checkbox" id="st-'+m+'-classOpen" style="width:auto;"'+(d.classOpen?' checked':'')+'> 🏫 <b>Taught in class:</b> the test is open now, students need not watch the video first</label>'
       +'<label>📝 Online test ('+(baseOf(m)===midsOf(CID).slice(-1)[0]?'final assessment':'module quiz')+')</label><div class="sm" id="ots-'+m+'">'+(otOf(d)? 'Versions '+otOf(d).vers.join(', ')+(otOf(d).time?' · '+otOf(d).time+' min':' · no time limit') : 'None yet')+'</div>'
+      +(otOf(d)&&otOf(d).vers.length>1? '<div class="sm" style="margin-top:4px;">Versions in use, in order (first = attempt 1, then resits): <input id="otuse-'+m+'" value="'+esc(useOf(otOf(d)).join(', '))+'" style="width:110px;display:inline-block;"> <button class="btn small ghost" type="button" onclick="saveTestUse(\''+m+'\')">Save order</button> <span class="sm" id="otus-'+m+'"></span><br><span class="note">Leave out an old version to stop giving it. Its stored paper stays, so attempts already written still show and mark correctly.</span></div>' : '')
       +'<div class="btnrow" style="margin-top:4px;"><label class="btn small ghost" style="margin:0;cursor:pointer;">Import test file(s) (.txt)<input type="file" accept=".txt" multiple hidden onchange="importTests(this,\''+m+'\')"></label><button class="btn small ghost" type="button" onclick="previewTest(\''+m+'\')">👁 Preview with answers</button></div>'
       +'<label>🎞️ Step-by-step videos (optional)</label><div class="sm" id="sts-'+m+'">'+stepsHint(d)+'</div>'
       +'<div class="btnrow" style="margin-top:4px;"><label class="btn small ghost" style="margin:0;cursor:pointer;">⬆️ Upload step videos (pick them all)<input type="file" accept="video/*" multiple hidden onchange="uploadSteps(this,\''+m+'\')"></label>'
@@ -5214,7 +5239,7 @@ async function bulkRun(files, auto, relOf){
     for(const x of otests){
       const t=parseTest(await x.f.text(), x.f.name);
       if(t.errors.length){ msgs.push('⚠️ '+esc(x.f.name)+': '+t.errors.slice(0,3).map(esc).join('; ')); continue; }
-      try{ await saveTest(CID, x.m, t); S.modules[x.m]=Object.assign({}, S.modules[x.m]||{}, {otest:{vers:[...new Set([...((otOf(S.modules[x.m])||{}).vers||[]), t.ver])].sort(), time:t.time||0}}); okT++; }
+      try{ await saveTest(CID, x.m, t); S.modules[x.m]=Object.assign({}, S.modules[x.m]||{}, {otest:Object.assign({}, (S.modules[x.m]||{}).otest||{}, {vers:[...new Set([...((otOf(S.modules[x.m])||{}).vers||[]), t.ver])].sort(), time:t.time||0})}); okT++; }
       catch(e){ msgs.push('⚠️ '+esc(x.f.name)+': '+esc(e.code||e.message)); }
     }
     say(last+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):''), true);
