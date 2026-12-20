@@ -372,6 +372,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <button data-tab="review" id="navReview" hidden>🆕 New material <span class="badge" id="rvBadge" hidden></span></button>
   <button data-tab="staffres" id="navStaffRes" hidden>📚 Staff resources</button>
   <button data-tab="records" id="navRecords" hidden>🔒 Results register</button>
+  <button data-tab="control" id="navControl" hidden>🎛️ Control room</button>
   <button data-tab="free" id="navFree" hidden>🎓 Free courses</button>
 </nav>
 
@@ -698,6 +699,24 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div class="tablewrap" id="frCountries"></div>
   </div>
 </section>
+<!-- ================= STAFF: CONTROL ROOM (Zeriah, 20 Dec 2026) ================= -->
+<section id="tab-control" hidden>
+  <div class="card">
+    <h2>🎛️ LWEC Control room</h2>
+    <p class="note">For LWEC staff only. Only Zeriah Wessels, D.P.J. (Pieter) Steyn and C.S. (Craig) Wessels can open this page. The handbook below is kept in the portal's locked database, not in the page code, so nobody else can read it.</p>
+    <div id="crDoors" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;"></div>
+  </div>
+  <div class="card">
+    <h2>📖 The handbook</h2>
+    <div id="crBody"><p class="note">Loading…</p></div>
+  </div>
+  <div class="card" id="crAdmin" hidden>
+    <h2>⬆️ Put in a new version of the handbook</h2>
+    <p class="note">Choose the handbook as an <b>.html</b> file (for example <i>LWEC Control Room.html</i>). The newest version shows above; older versions stay listed below (nothing is ever deleted).</p>
+    <div class="btnrow"><label class="btn" style="margin:0;cursor:pointer;">📄 Choose the .html file<input type="file" id="crPick" hidden accept=".html,.htm,text/html" onchange="crUpload(this)"></label><span class="sm" id="crProg"></span></div>
+    <div class="tablewrap" id="crVers" style="margin-top:10px;"></div>
+  </div>
+</section>
 <!-- ================= STAFF: STAFF RESOURCES ================= -->
 <section id="tab-records" hidden>
   <div class="card">
@@ -1021,6 +1040,7 @@ function trackable(v){ const s=srcOf(v); if(!s) return false; if(isVideoExt(extO
 
 /* ================= state ================= */
 let me=null, profile={}, isMentor=false, mentorLevel=null, staffRole='facilitator', staffAdmin=false, staffIsStudent=false, staffRecords=false;
+let staffControl=false;   // 🎛️ Control room: mentors/<uid>.control === true and not a limited (scope) login
 let courses={};                         // cid -> course doc
 let CID=null, course={}, MIDS=[], NMODS=0;   // the course being looked at
 let enrol=null, agreed=null, resultsBy={}, results={passed:{},marks:{}}, progress={mods:{}};
@@ -1152,6 +1172,8 @@ onAuthStateChanged(auth, async user=>{
   staffAdmin=!!(m.exists() && m.data().admin===true);
   // Results register (🔒 tab): only staff records with records: true (rules-live/deploy-records-rules.sh).
   staffRecords=!!(m.exists() && m.data().records===true);
+  // Control room (🎛️ tab, 20 Dec 2026): only records with control: true (rules-live/deploy-ctrlroom-rules.sh); never a limited (scope) login.
+  staffControl=!!(m.exists() && m.data().control===true && !('scope' in m.data()));
   if(isMentor && profile.role!=='mentor') updateDoc(doc(db,'users',user.uid), {role:'mentor', mlevel:mentorLevel}).catch(()=>{});
   $('whoName').textContent=(profile.name||user.email||'')+(isMentor?' · staff':'');
   listenCourses();
@@ -1168,7 +1190,7 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','free','duties'];
+const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','control','free','duties'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -1184,6 +1206,7 @@ function showTab(t){
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
   if(t==='records') openRecords();
+  if(t==='control') openControl();
   if(t==='review') openReview();
   if(t==='tosign') renderToSign();
   if(t==='duties') renderDuties();
@@ -3127,6 +3150,7 @@ function startStaff(){
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
   $('navRecords').hidden = !(mentorLevel==='full' && staffRecords);
+  $('navControl').hidden = !(mentorLevel==='full' && staffControl);
   $('navReview').hidden = mentorLevel!=='full';
   $('navFree').hidden = mentorLevel!=='full';
   $('navClass').hidden = mentorLevel!=='full';
@@ -3694,6 +3718,75 @@ window.recUpload = async inp=>{
   }
   $('rrProg').textContent='✔ '+done+' file'+(done===1?'':'s')+' added'+(failed.length?'. Not added: '+failed.join('; '):'');
   if(done) $('rrTitle').value='';
+};
+/* ---------- 🎛️ Control room (Zeriah, 20 Dec 2026) ----------
+   A staff-only tab: quick doors to the staff pages, and the LWEC Control Room handbook (doors, WordPress and
+   student-app recipes, house rules, paperwork shelf, RPL programme, drive sort-out, registration numbers).
+   The page code is public (GitHub Pages), so the handbook is NOT in this file: it lives in Firestore
+   ctrlroom/<auto> {title, html, size, at, by, byUid}, readable only by full staff with control: true and no scope
+   (rules-live/ctrlroom-firestore.part). The college admin adds versions; nothing is changed or deleted. */
+const CR={docs:[], ready:false, err:'', shown:''};
+function openControl(){
+  if(!(isMentor && staffControl)) return;
+  renderCrDoors();
+  $('crAdmin').hidden=!isCourseAdmin();
+  if(!CR.ready){
+    CR.ready=true;
+    const u=onSnapshot(collection(db,'ctrlroom'), s=>{ CR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); CR.docs.sort((a,b)=>ms(b.at)-ms(a.at)); CR.err=''; renderControl(); },
+      e=>{ console.warn('ctrlroom',e); CR.err=e.code||e.message; renderControl(); });
+    unsubs.push(()=>{ try{u();}catch(e){} CR.ready=false; CR.docs=[]; CR.shown=''; });
+  }
+  renderControl();
+}
+function renderCrDoors(){
+  const D=[['navMonitor','📊','Student monitor','Who is working, progress per unit standard',"showTab('monitor')"],
+    ['navMarking','✍️','Marking','Tests and answer sheets waiting',"showTab('marking')"],
+    ['navToSign','🖊️','To sign','PoE forms waiting for your signature',"showTab('tosign')"],
+    ['navDuties','👥','Who must do what','Work waiting, by role and person',"showTab('duties')"],
+    ['navRecords','🔒','Results register','What each learner has completed',"showTab('records')"],
+    ['navStaffRes','📚','Staff resources','Memos, guides and assessor files',"showTab('staffres')"],
+    ['navReview','🆕','New material','Sign off and release new modules',"showTab('review')"],
+    ['navSetup','🛠️','Course setup','Courses, modules and uploads',"showTab('setup')"],
+    ['navCodes','🔑','Access codes','Codes for new students',"showTab('codes')"],
+    ['','🦁','Field logbook','Sign students\' field entries',"window.open('LWECFieldLogbook.html','_blank')"],
+    ['','🔭','Field records','Sightings and weekly summaries',"window.open('LWECFieldRecords.html','_blank')"]];
+  $('crDoors').innerHTML=D.filter(d=>!d[0] || ($(d[0]) && !$(d[0]).hidden)).map(([,ic,t,w,go])=>
+    '<div class="card" style="margin:0;cursor:pointer;border:1px solid var(--sand-deep,#e8e0cd);" onclick="'+go+'"><div style="font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+esc(t)+'</div><div class="sm">'+esc(w)+'</div></div>').join('');
+}
+function renderControl(){
+  const box=$('crBody'); if(!box) return;
+  if(CR.err){ box.innerHTML='<p class="note">Could not load the handbook ('+esc(CR.err)+'). The Control room access rules may not be published yet (rules-live/deploy-ctrlroom-rules.sh).</p>'; return; }
+  const v=CR.docs[0];
+  if(!v){ box.innerHTML='<p class="note">No handbook put in yet.'+(isCourseAdmin()?' Use <b>Put in a new version</b> below.':'')+'</p>'; CR.shown=''; }
+  else if(CR.shown!==v.id+'|'+ms(v.at)){   // again once the server time of a new version arrives
+    CR.shown=v.id+'|'+ms(v.at);
+    box.innerHTML='<p class="sm">'+esc(v.title||'Handbook')+' · put in '+esc(recWhen(v.at))+(v.by?' by '+esc(v.by):'')+' · <a href="#" onclick="crPopOut();return false;">open in a new window</a></p>'
+      +'<iframe id="crFrame" title="LWEC Control Room handbook" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:70vh;border:1px solid #e8e0cd;border-radius:10px;background:#fff;"></iframe>';
+    // No scripts run inside the handbook (no allow-scripts); every link opens in a new tab.
+    const f=$('crFrame'); f.onload=()=>{ try{ const h=f.contentDocument.documentElement.scrollHeight; if(h) f.style.height=(h+20)+'px'; }catch(e){} };
+    f.srcdoc=crHtml(v.html||'');
+  }
+  const vb=$('crVers');
+  if(vb) vb.innerHTML= CR.docs.length? '<table><tr><th>Version</th><th>Put in</th><th>By</th></tr>'+CR.docs.map((d,i)=>'<tr><td>'+(i===0?'<b>'+esc(d.title||'')+'</b> <span class="sm">(shown)</span>':esc(d.title||''))+'</td><td>'+esc(recWhen(d.at))+'</td><td>'+esc(d.by||'')+'</td></tr>').join('')+'</table>' : '';
+}
+function crHtml(h){ const b='<base target="_blank">'; return /<head[^>]*>/i.test(h)? h.replace(/<head[^>]*>/i, m=>m+b) : b+h; }
+window.crPopOut = ()=>{
+  const v=CR.docs[0]; if(!v) return;
+  const u=URL.createObjectURL(new Blob([crHtml(v.html||'')],{type:'text/html'}));
+  window.open(u,'_blank','noopener'); setTimeout(()=>URL.revokeObjectURL(u), 60000);
+};
+window.crUpload = async inp=>{
+  const f=inp.files[0]; inp.value=''; if(!f) return;
+  if(!(isMentor && staffControl && isCourseAdmin())){ toast('Only the college admin can put in a new handbook.'); return; }
+  if(!/\.html?$/i.test(f.name)){ toast('Choose an .html file.'); return; }
+  if(f.size>850000){ toast('That file is too big (over 850 KB).'); return; }
+  $('crProg').textContent='Saving '+f.name+'…';
+  try{
+    const html=await f.text();
+    const t=(html.match(/<title[^>]*>([^<]*)<\/title>/i)||[])[1];
+    await addDoc(collection(db,'ctrlroom'), {title:(t||f.name.replace(/\.[^.]+$/,'')).trim().slice(0,200), html, size:html.length, at:serverTimestamp(), by:profile.name||me.email||'', byUid:me.uid});
+    $('crProg').textContent='✔ Saved. The new version shows above.';
+  }catch(e){ console.warn(e); $('crProg').textContent='Not saved: '+(e.code||e.message); }
 };
 const CONF_ROLES=['assessor','moderator'];
 function isConfStaff(){ return isMentor && CONF_ROLES.includes(staffRole) && !staffIsStudent; }
