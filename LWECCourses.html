@@ -3864,7 +3864,16 @@ function renderControl(){
     box.innerHTML='<p class="sm">'+esc(v.title||'Handbook')+' · put in '+esc(recWhen(v.at))+(v.by?' by '+esc(v.by):'')+' · <a href="#" onclick="crPopOut();return false;">open in a new window</a></p>'
       +'<iframe id="crFrame" title="LWEC Control Room handbook" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:70vh;border:1px solid #e8e0cd;border-radius:10px;background:#fff;"></iframe>';
     // No scripts run inside the handbook (no allow-scripts); every link opens in a new tab.
-    const f=$('crFrame'); f.onload=()=>{ try{ const h=f.contentDocument.documentElement.scrollHeight; if(h) f.style.height=(h+20)+'px'; }catch(e){} };
+    // The frame grows with the handbook (also when a section is opened or closed), and its in-page links
+    // ("#dates" etc.) scroll the portal page, since the frame itself never scrolls.
+    const f=$('crFrame'); f.onload=()=>{ try{
+      const d=f.contentDocument, fit=()=>{ const r=d.documentElement.getBoundingClientRect(); f.style.height=(Math.ceil(r.height)+20)+'px'; };
+      fit(); new ResizeObserver(fit).observe(d.body); d.addEventListener('toggle', fit, true);
+      d.addEventListener('click', e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault();
+        const t=d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if(!t) return;
+        if(t.tagName==='DETAILS') t.open=true;
+        window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY+t.getBoundingClientRect().top-70, behavior:'smooth'}); });
+    }catch(e){} };
     f.srcdoc=crHtml(v.html||'');
   }
   const vb=$('crVers');
