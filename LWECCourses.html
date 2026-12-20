@@ -713,11 +713,18 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card">
     <h2>🎛️ LWEC Control room</h2>
     <p class="note">For LWEC staff only. Only Zeriah Wessels, D.P.J. (Pieter) Steyn and C.S. (Craig) Wessels can open this page. The handbook below is kept in the portal's locked database, not in the page code, so nobody else can read it.</p>
+    <div class="progrow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;"><b style="color:var(--green-deep);">Programme:</b><select id="crProgSel" onchange="crPickProg(this.value)" title="The doors and the handbook's Go there buttons open on this programme"></select><span class="sm" id="crProgNote"></span></div>
     <div id="crDoors" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;"></div>
   </div>
   <div class="card">
     <h2>📖 The handbook</h2>
     <div id="crBody"><p class="note">Loading…</p></div>
+  </div>
+  <div class="card" id="cdAdmin" hidden>
+    <h2>📄 Documents behind the handbook's buttons</h2>
+    <p class="note">Each document the handbook names can have a PDF and a Word file. Staff open or download them from the handbook; nobody else can. <b>Replace</b> puts in a newer file (the old one is overwritten). To put in many at once, choose a folder whose files are named like the <i>code</i> column (e.g. <i>rpl-policy.pdf</i>, <i>rpl-policy.docx</i>).</p>
+    <div class="btnrow"><label class="btn" style="margin:0;cursor:pointer;">📂 Upload a folder of documents<input type="file" id="cdPick" webkitdirectory multiple hidden onchange="cdUploadMany(this)"></label><span class="sm" id="cdProg"></span></div>
+    <div class="tablewrap" id="cdList" style="margin-top:10px;"></div>
   </div>
   <div class="card" id="crAdmin" hidden>
     <h2>⬆️ Put in a new version of the handbook</h2>
@@ -3835,9 +3842,11 @@ function openControl(){
     CR.ready=true;
     const u=onSnapshot(collection(db,'ctrlroom'), s=>{ CR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); CR.docs.sort((a,b)=>ms(b.at)-ms(a.at)); CR.err=''; renderControl(); },
       e=>{ console.warn('ctrlroom',e); CR.err=e.code||e.message; renderControl(); });
-    unsubs.push(()=>{ try{u();}catch(e){} CR.ready=false; CR.docs=[]; CR.shown=''; });
+    const u2=onSnapshot(collection(db,'ctrldocs'), s=>{ CD.files={}; s.docs.forEach(d=>CD.files[d.id]=d.data()); CD.err=''; cdFill(); renderCdAdmin(); },
+      e=>{ console.warn('ctrldocs',e); CD.err=e.code||e.message; cdFill(); renderCdAdmin(); });
+    unsubs.push(()=>{ try{u();u2();}catch(e){} CR.ready=false; CR.docs=[]; CR.shown=''; CD.files={}; });
   }
-  renderControl();
+  renderControl(); renderCdAdmin();
 }
 function renderCrDoors(){
   const D=[['navMonitor','📊','Student monitor','Who is working, progress per unit standard',"showTab('monitor')"],
@@ -3851,8 +3860,43 @@ function renderCrDoors(){
     ['navCodes','🔑','Access codes','Codes for new students',"showTab('codes')"],
     ['','🦁','Field logbook','Sign students\' field entries',"window.open('LWECFieldLogbook.html','_blank')"],
     ['','🔭','Field records','Sightings and weekly summaries',"window.open('LWECFieldRecords.html','_blank')"]];
+  renderCrProg();
   $('crDoors').innerHTML=D.filter(d=>!d[0] || ($(d[0]) && !$(d[0]).hidden)).map(([,ic,t,w,go])=>
     '<div class="card" style="margin:0;cursor:pointer;border:1px solid var(--sand-deep,#e8e0cd);" onclick="'+go+'"><div style="font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+esc(t)+'</div><div class="sm">'+esc(w)+'</div></div>').join('');
+}
+// Programme picker (Zeriah, 20 Dec 2026: "how will we be able to go to the applicable program?"). It is the same
+// remembered choice as the Programme box on the Student monitor and Course setup, so a door or a Go there button
+// opens those pages already on that programme.
+function renderCrProg(){
+  const sel=$('crProgSel'); if(!sel) return;
+  sel.innerHTML='<option value="">All programmes</option>'+Object.keys(PROGS).map(p=>'<option value="'+p+'"'+(p===STAFF_PROG?' selected':'')+'>'+esc(PROGS[p].short)+'</option>').join('');
+  const ids=STAFF_PROG? courseIds(true).filter(c=>progAllows(STAFF_PROG,c)) : [];
+  $('crProgNote').textContent= STAFF_PROG
+    ? (ids.length? 'Unit standards: '+ids.map(c=>c==='us12day'?'12-Day course':usNum(c)).join(', ')+'. ' : '')+'Student monitor, Who must do what and Course setup open on this programme.'
+    : 'Choose one to open the pages on that programme only.';
+}
+window.crPickProg = p=>{ pickStaffProg(p); renderCrProg(); };
+// Handbook "Go there" buttons: <a href="#crgo:<page>">. Portal pages open here; the Field logbook and
+// Field records open in a new tab (LWECFieldLogbook.html#tab=<tab> opens that tab).
+const CR_GO={monitor:'monitor', students:'monitor', marking:'marking', tosign:'tosign', duties:'duties', records:'records', staffres:'staffres',
+  review:'review', setup:'setup', bulk:'bulk', codes:'codes', class:'class', free:'free', evidence:'evidence', course:'course'};
+function crGo(t){
+  if(t.startsWith('logbook:')){ window.open('LWECFieldLogbook.html#tab='+encodeURIComponent(t.slice(8)),'_blank'); return; }
+  if(t==='fieldrecords'){ window.open('LWECFieldRecords.html','_blank'); return; }
+  const tab=CR_GO[t], b=tab && document.querySelector('button[id^="nav"][data-tab="'+tab+'"]');
+  if(!b || b.hidden){ toast('That page is not open to this login.'); return; }
+  showTab(tab);
+  if(t==='students'){ try{ pickStaffCourse('__all'); }catch(e){} }
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(STAFF_PROG && (tab==='monitor'||tab==='setup'||tab==='duties')) toast('Showing '+progLabel()+'. Change it in the Programme box.');
+}
+// Handbook "Open folder" buttons: <a href="#crfolder:<path>">. They open File Explorer through the lwec-folder: link that the
+// one-time setup ("Install LWEC folder buttons.bat") adds to that Windows computer. Without the setup nothing opens,
+// so the path is also copied, ready to paste into File Explorer.
+function crFolder(p){
+  try{ navigator.clipboard.writeText(p).catch(()=>{}); }catch(e){}
+  location.href='lwec-folder:'+encodeURIComponent(p);
+  toast('Opening the folder… If nothing opens, this computer needs the one-time setup. The path is copied: paste it into File Explorer.');
 }
 function renderControl(){
   const box=$('crBody'); if(!box) return;
@@ -3870,9 +3914,15 @@ function renderControl(){
       const d=f.contentDocument, fit=()=>{ const r=d.documentElement.getBoundingClientRect(); f.style.height=(Math.ceil(r.height)+20)+'px'; };
       fit(); new ResizeObserver(fit).observe(d.body); d.addEventListener('toggle', fit, true);
       d.addEventListener('click', e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault();
+        const h=a.getAttribute('href');
+        if(h.startsWith('#crdoc:')){ const [,k,x,act]=h.split(':'); cdOpen(k,x,act==='dl'); return; }
+        if(h.startsWith('#crcopy:')){ cdCopy(decodeURIComponent(h.slice(8))); return; }
+        if(h.startsWith('#crgo:')){ crGo(decodeURIComponent(h.slice(6))); return; }
+        if(h.startsWith('#crfolder:')){ crFolder(decodeURIComponent(h.slice(10))); return; }
         const t=d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if(!t) return;
         if(t.tagName==='DETAILS') t.open=true;
         window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY+t.getBoundingClientRect().top-70, behavior:'smooth'}); });
+      cdFill();
     }catch(e){} };
     f.srcdoc=crHtml(v.html||'');
   }
@@ -3884,6 +3934,90 @@ window.crPopOut = ()=>{
   const v=CR.docs[0]; if(!v) return;
   const u=URL.createObjectURL(new Blob([crHtml(v.html||'')],{type:'text/html'}));
   window.open(u,'_blank','noopener'); setTimeout(()=>URL.revokeObjectURL(u), 60000);
+};
+/* ---------- Control room documents (Zeriah, 20 Dec 2026) ----------
+   The handbook marks each document with <span data-doc="key"></span>; the portal fills in PDF / Word buttons
+   for the files that are in storage (ctrldocs/<key>.pdf|.docx, listed in Firestore ctrldocs/<key>). Folders that
+   hold learners' personal files are never copied here: the handbook gives a "Copy folder path" button instead
+   (<a href="#crcopy:<path>">). Only Control room staff can read the files; only the college admin uploads. */
+const CR_DOCS=[
+  ['gen-brochure','General Information Brochure','Handouts'], ['brochure-2027','LWEC Brochure 2027','Handouts'],
+  ['app-form','Student Application Form 2027','Handouts'], ['app-form-fillable','Student Application Form 2027 (fillable PDF)','Handouts'],
+  ['training-info','Training Information 2027','Handouts'], ['cost-layout','Course Cost Layout 2027','Handouts'],
+  ['release','Release of Liability','Handouts'], ['enrol-confirm','Enrolment Confirmation (template)','Handouts'],
+  ['apps-student','Field apps: Student guide','Handouts'], ['apps-mentor','Field apps: Mentor guide (staff only)','Handouts'],
+  ['rpl-policy','RPL Policy and Procedure v2','RPL 58930'], ['rpl-matrix','RPL Master Assessment Matrix v2','RPL 58930'],
+  ['rpl-learner-guide','RPL Learner Guide 2026/27','RPL 58930'], ['rpl-tool','RPL Assessment Tool (consolidated 2026)','RPL 58930'],
+  ['rpl-portfolio','Learner Portfolio Standard','RPL 58930'], ['rpl-verification','SAQA 58930 CATHSSETA Verification Guide','RPL 58930'],
+  ['rpl-date-memo','Date Methodology Memo','RPL 58930'], ['rpl-pac','Annexure PAC: Prior Assessed Learning','RPL 58930'],
+  ['rpl-briefing','Pre-assessment briefing','RPL 58930'], ['rpl-registration','CATHSSETA Learner Registration Form (blank)','RPL 58930'],
+  ['rpl-signature','Learner Signature and Initials Specimen (blank)','RPL 58930']];
+const CD={files:{}, err:''};
+const CD_CT={pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+const cdTitle=k=>((CR_DOCS.find(d=>d[0]===k)||[])[1])||k;
+function cdFill(){
+  const f=$('crFrame'), d=f&&f.contentDocument; if(!d) return;
+  d.querySelectorAll('[data-doc]').forEach(el=>{
+    const k=el.dataset.doc, r=CD.files[k]||{};
+    const b=(x,act,label,tip)=>'<a href="#crdoc:'+k+':'+x+':'+act+'" class="dl" title="'+tip+'">'+label+'</a>';
+    let h='';
+    if(r.pdf) h+=b('pdf','open','📄 PDF','Open the PDF')+b('pdf','dl','⬇','Download the PDF');
+    if(r.docx) h+=b('docx','dl','📝 Word','Download the Word file');
+    el.innerHTML= h || '<span class="nodoc">'+(CD.err? 'files not available' : 'not uploaded yet')+'</span>';
+  });
+}
+async function cdOpen(k, x, download){
+  const r=(CD.files[k]||{})[x]; if(!r){ toast('That file is not uploaded yet.'); return; }
+  const path='ctrldocs/'+k+'.'+x, name=cdTitle(k).replace(/[\\/:*?"<>|]+/g,'').trim()+'.'+x;
+  const w= !download && x==='pdf'? window.open('','_blank') : null;
+  try{
+    toast(download? 'Downloading…' : 'Opening…');
+    if(MEM[path]){ URL.revokeObjectURL(MEM[path]); delete MEM[path]; }   // always the newest version
+    const u=await getMedia(path, null, true);
+    if(w){ w.location=u; return; }
+    const a=document.createElement('a'); a.href=u; a.download=name; a.click();
+  }catch(e){ if(w) w.close(); toast('Could not open the file ('+(e.code||e.message)+').'); }
+}
+async function cdCopy(t){
+  try{ await navigator.clipboard.writeText(t); toast('Folder path copied. Paste it into the File Explorer address bar.'); }
+  catch(e){ prompt('Copy this folder path:', t); }
+}
+function renderCdAdmin(){
+  const card=$('cdAdmin'); if(!card) return;
+  card.hidden=!(isMentor && staffControl && isCourseAdmin()); if(card.hidden) return;
+  if(CD.err){ $('cdList').innerHTML='<p class="note">Could not load the document list ('+esc(CD.err)+'). The rules may not be published yet (rules-live/deploy-ctrldocs-rules.sh).</p>'; return; }
+  const cell=(k,x)=>{ const r=(CD.files[k]||{})[x];
+    return (r? '✔ <span class="sm">'+esc(recWhen(r.at))+'</span> ' : '<span class="sm">—</span> ')
+      +'<label class="btn small ghost" style="margin:0;cursor:pointer;">'+(r?'Replace':'Add')+'<input type="file" hidden accept=".'+x+'" onchange="cdUploadOne(this,\''+k+'\',\''+x+'\')"></label>'; };
+  let g='';
+  $('cdList').innerHTML='<table><tr><th>Document</th><th>Code</th><th>PDF</th><th>Word</th></tr>'+CR_DOCS.map(([k,t,grp])=>
+    (grp!==g? (g=grp, '<tr><td colspan="4"><b>'+esc(grp)+'</b></td></tr>') : '')
+    +'<tr><td>'+esc(t)+'</td><td><code>'+k+'</code></td><td>'+cell(k,'pdf')+'</td><td>'+cell(k,'docx')+'</td></tr>').join('')+'</table>';
+}
+async function cdPut(f, k, x){
+  await new Promise((res,rej)=>{ const t=uploadBytesResumable(sref(storage,'ctrldocs/'+k+'.'+x), f, {contentType:CD_CT[x]}); t.on('state_changed',null,rej,res); });
+  await setDoc(doc(db,'ctrldocs',k), {[x]:{name:f.name, size:f.size, at:serverTimestamp(), by:profile.name||me.email||''}}, {merge:true});
+}
+window.cdUploadOne = async (inp, k, x)=>{
+  const f=inp.files[0]; inp.value=''; if(!f) return;
+  if(!isCourseAdmin()){ toast('Only the college admin can put in documents.'); return; }
+  if(!f.name.toLowerCase().endsWith('.'+x)){ toast('Choose a .'+x+' file.'); return; }
+  if(f.size>60*1024*1024){ toast('That file is over 60 MB.'); return; }
+  $('cdProg').textContent='Uploading '+f.name+'…';
+  try{ await cdPut(f,k,x); $('cdProg').textContent='✔ '+cdTitle(k)+' ('+x.toUpperCase()+') put in.'; }
+  catch(e){ console.warn(e); $('cdProg').textContent='Not put in: '+(e.code||e.message); }
+};
+window.cdUploadMany = async inp=>{
+  const files=[...inp.files]; inp.value=''; if(!files.length) return;
+  if(!isCourseAdmin()){ toast('Only the college admin can put in documents.'); return; }
+  const keys=CR_DOCS.map(d=>d[0]); let done=0; const skipped=[], failed=[];
+  for(const f of files){
+    const m=f.name.toLowerCase().match(/^([a-z0-9-]+)\.(pdf|docx)$/);
+    if(!m || !keys.includes(m[1])){ skipped.push(f.name); continue; }
+    $('cdProg').textContent='Uploading '+(done+1)+': '+f.name;
+    try{ await cdPut(f,m[1],m[2]); done++; }catch(e){ console.warn(e); failed.push(f.name+' ('+(e.code||e.message)+')'); }
+  }
+  $('cdProg').textContent='✔ '+done+' file'+(done===1?'':'s')+' put in'+(failed.length? '. Failed: '+failed.join('; ') : '')+(skipped.length? '. Skipped (name not a document code): '+skipped.join(', ') : '');
 };
 window.crUpload = async inp=>{
   const f=inp.files[0]; inp.value=''; if(!f) return;
