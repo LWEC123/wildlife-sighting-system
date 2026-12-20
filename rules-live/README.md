@@ -34,6 +34,8 @@ does nothing the second time.
   comments on sightings; weekly: weekly sightings summaries signed by a mentor). Run after `deploy-fieldrec-rules.sh`.
 - `deploy-feedback-rules.sh` + `feedback-firestore.part`: student suggestions and corrections (feedback), sent from
   the app or Field records and answered by staff on Field records › 💬 Suggestions. Run after `deploy-fieldrec2-rules.sh`.
+- `deploy-records-rules.sh` + `records-*.part`: 🔒 Results register tab (privrecs, privviews, records/ folder), readable only by
+  staff records with `records: true`; the script sets that on Zeriah's, D.P.J. Steyn's and C.S. Wessels's staff logins.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 
