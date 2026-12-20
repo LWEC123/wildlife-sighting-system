@@ -49,6 +49,14 @@ nav{display:flex; overflow-x:auto; background:var(--green); position:sticky; top
 nav button{flex:0 0 auto; background:none; border:none; color:#dfe9e0; padding:12px 16px; font-size:.9rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap;}
 nav button.active{color:#fff; border-bottom-color:var(--gold); background:rgba(255,255,255,.06);}
 nav button .badge{background:var(--gold); color:var(--green-deep); border-radius:999px; padding:0 7px; font-size:.72rem; font-weight:700; margin-left:5px;}
+/* Staff menu in groups (Zeriah, 20 Dec 2026): each group button opens a drop-down of its pages. */
+nav button.ngrp .car{font-size:.7rem; opacity:.8; margin-left:4px;}
+nav button.ngrp.open{background:rgba(255,255,255,.12);}
+.ndrop{position:fixed; z-index:60; background:#fff; border:1px solid #e3ddcc; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.18); padding:6px; min-width:230px;}
+.ndrop button{display:flex; width:100%; align-items:center; gap:6px; background:none; border:none; border-radius:8px; padding:10px 12px; font-size:.92rem; color:var(--green-deep,#1e3a2a); cursor:pointer; text-align:left; white-space:nowrap;}
+.ndrop button:hover{background:#f4efe4;}
+.ndrop button.active{background:#ede6d2; font-weight:700;}
+.ndrop button .badge{background:var(--gold); color:var(--green-deep); border-radius:999px; padding:0 7px; font-size:.72rem; font-weight:700; margin-left:auto;}
 main{max-width:980px; margin:0 auto; padding:16px 12px 90px;}
 .card{background:var(--card); border-radius:12px; box-shadow:0 2px 10px rgba(30,58,42,.10); padding:18px 16px; margin-bottom:16px;}
 .card h2{color:var(--green-deep); font-size:1.15rem; margin-bottom:10px;}
@@ -1192,12 +1200,59 @@ function listenCourses(){
 /* ================= tabs ================= */
 const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','control','free','duties'];
 $('nav').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.grp){ navToggle(b); return; }
+  showTab(b.dataset.tab);
 });
+/* ---------- Staff menu in groups (Zeriah, 20 Dec 2026) ----------
+   Too many staff buttons in one row, so staff get five: My overview + four groups that each open a
+   drop-down. The page buttons themselves are unchanged (same ids, same hidden rules, same badges); they are
+   only moved into the drop-downs. A group shows only if one of its pages is open to that login, and its
+   badge adds up the badges inside. Students keep the old menu (this only runs for staff). */
+const NAV_GROUPS=[
+  ['students','👥 Students',['navMonitor','navDuties','navCodes','navClass']],
+  ['assess','✍️ Assessment',['navMarking','navToSign','navRecords']],
+  ['courses','📘 Courses',['navSetup','navReview','navBulk','navFree']],
+  ['staff','🎛️ Staff',['navControl','navStaffRes']]];
+let NAV_GROUPED=false;
+function groupStaffNav(){
+  if(NAV_GROUPED) return; NAV_GROUPED=true;
+  const nav=$('nav');
+  NAV_GROUPS.forEach(([k,label,ids])=>{
+    const g=document.createElement('button'); g.className='ngrp'; g.dataset.grp=k; g.id='ngrp-'+k; g.type='button';
+    g.innerHTML=label+'<span class="badge" hidden></span><span class="car">▾</span>';
+    const d=document.createElement('div'); d.className='ndrop'; d.id='ndrop-'+k; d.hidden=true;
+    ids.forEach(id=>{ const b=$(id); if(b) d.appendChild(b); });
+    nav.appendChild(g); document.body.appendChild(d);
+    d.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; navClose(); showTab(b.dataset.tab); });
+    new MutationObserver(navSync).observe(d, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['hidden','class']});
+  });
+  navSync();
+}
+function navSync(){
+  NAV_GROUPS.forEach(([k])=>{
+    const g=$('ngrp-'+k), d=$('ndrop-'+k); if(!g||!d) return;
+    const vis=[...d.children].filter(b=>!b.hidden);
+    g.hidden=!vis.length;
+    const n=vis.reduce((t,b)=>{ const x=b.querySelector('.badge'); return t+(x&&!x.hidden? (parseInt(x.textContent,10)||0) : 0); }, 0);
+    const gb=g.querySelector('.badge'); gb.hidden=!n; gb.textContent=n;
+    g.classList.toggle('active', vis.some(b=>b.classList.contains('active')));
+  });
+}
+function navClose(){ document.querySelectorAll('.ndrop').forEach(d=>d.hidden=true); document.querySelectorAll('nav .ngrp').forEach(g=>g.classList.remove('open')); }
+function navToggle(g){
+  const d=$('ndrop-'+g.dataset.grp), was=!d.hidden; navClose(); if(was) return;
+  const r=g.getBoundingClientRect(); d.hidden=false;
+  d.style.top=(r.bottom+4)+'px'; d.style.left=Math.max(8, Math.min(r.left, window.innerWidth-d.offsetWidth-8))+'px';
+  g.classList.add('open');
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.ndrop') && !e.target.closest('nav .ngrp')) navClose(); });
+window.addEventListener('resize', navClose); window.addEventListener('scroll', navClose, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') navClose(); });
 // The home-page boxes call showTab from onclick="…", which runs outside this module: make it reachable (13 Dec 2026).
 window.showTab = t=>showTab(t);
 function showTab(t){
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
+  document.querySelectorAll('#nav button[data-tab], .ndrop button').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
   TABS.forEach(x=>{ $('tab-'+x).hidden=(x!==t); });
   $('staffBar').hidden=!(isMentor && (t==='monitor'||t==='setup'));
   if(isMentor && (t==='monitor'||t==='setup')) fillStaffCourses();
@@ -3154,6 +3209,7 @@ function startStaff(){
   $('navReview').hidden = mentorLevel!=='full';
   $('navFree').hidden = mentorLevel!=='full';
   $('navClass').hidden = mentorLevel!=='full';
+  groupStaffNav();
   startToSign(); startReview();
   useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
   showTab('monitor');
