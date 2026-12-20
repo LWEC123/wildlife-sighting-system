@@ -713,6 +713,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card">
     <h2>🎛️ LWEC Control room</h2>
     <p class="note">For LWEC staff only. Only Zeriah Wessels, D.P.J. (Pieter) Steyn and C.S. (Craig) Wessels can open this page. The handbook below is kept in the portal's locked database, not in the page code, so nobody else can read it.</p>
+    <div class="progrow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;"><b style="color:var(--green-deep);">Programme:</b><select id="crProgSel" onchange="crPickProg(this.value)" title="The doors and the handbook's Go there buttons open on this programme"></select><span class="sm" id="crProgNote"></span></div>
     <div id="crDoors" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;"></div>
   </div>
   <div class="card">
@@ -3859,8 +3860,43 @@ function renderCrDoors(){
     ['navCodes','🔑','Access codes','Codes for new students',"showTab('codes')"],
     ['','🦁','Field logbook','Sign students\' field entries',"window.open('LWECFieldLogbook.html','_blank')"],
     ['','🔭','Field records','Sightings and weekly summaries',"window.open('LWECFieldRecords.html','_blank')"]];
+  renderCrProg();
   $('crDoors').innerHTML=D.filter(d=>!d[0] || ($(d[0]) && !$(d[0]).hidden)).map(([,ic,t,w,go])=>
     '<div class="card" style="margin:0;cursor:pointer;border:1px solid var(--sand-deep,#e8e0cd);" onclick="'+go+'"><div style="font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+esc(t)+'</div><div class="sm">'+esc(w)+'</div></div>').join('');
+}
+// Programme picker (Zeriah, 20 Dec 2026: "how will we be able to go to the applicable program?"). It is the same
+// remembered choice as the Programme box on the Student monitor and Course setup, so a door or a Go there button
+// opens those pages already on that programme.
+function renderCrProg(){
+  const sel=$('crProgSel'); if(!sel) return;
+  sel.innerHTML='<option value="">All programmes</option>'+Object.keys(PROGS).map(p=>'<option value="'+p+'"'+(p===STAFF_PROG?' selected':'')+'>'+esc(PROGS[p].short)+'</option>').join('');
+  const ids=STAFF_PROG? courseIds(true).filter(c=>progAllows(STAFF_PROG,c)) : [];
+  $('crProgNote').textContent= STAFF_PROG
+    ? (ids.length? 'Unit standards: '+ids.map(c=>c==='us12day'?'12-Day course':usNum(c)).join(', ')+'. ' : '')+'Student monitor, Who must do what and Course setup open on this programme.'
+    : 'Choose one to open the pages on that programme only.';
+}
+window.crPickProg = p=>{ pickStaffProg(p); renderCrProg(); };
+// Handbook "Go there" buttons: <a href="#crgo:<page>">. Portal pages open here; the Field logbook and
+// Field records open in a new tab (LWECFieldLogbook.html#tab=<tab> opens that tab).
+const CR_GO={monitor:'monitor', students:'monitor', marking:'marking', tosign:'tosign', duties:'duties', records:'records', staffres:'staffres',
+  review:'review', setup:'setup', bulk:'bulk', codes:'codes', class:'class', free:'free', evidence:'evidence', course:'course'};
+function crGo(t){
+  if(t.startsWith('logbook:')){ window.open('LWECFieldLogbook.html#tab='+encodeURIComponent(t.slice(8)),'_blank'); return; }
+  if(t==='fieldrecords'){ window.open('LWECFieldRecords.html','_blank'); return; }
+  const tab=CR_GO[t], b=tab && document.querySelector('button[id^="nav"][data-tab="'+tab+'"]');
+  if(!b || b.hidden){ toast('That page is not open to this login.'); return; }
+  showTab(tab);
+  if(t==='students'){ try{ pickStaffCourse('__all'); }catch(e){} }
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(STAFF_PROG && (tab==='monitor'||tab==='setup'||tab==='duties')) toast('Showing '+progLabel()+'. Change it in the Programme box.');
+}
+// Handbook "Open folder" buttons: <a href="#crfolder:<path>">. They open File Explorer through the lwec-folder: link that the
+// one-time setup ("Install LWEC folder buttons.bat") adds to that Windows computer. Without the setup nothing opens,
+// so the path is also copied, ready to paste into File Explorer.
+function crFolder(p){
+  try{ navigator.clipboard.writeText(p).catch(()=>{}); }catch(e){}
+  location.href='lwec-folder:'+encodeURIComponent(p);
+  toast('Opening the folder… If nothing opens, this computer needs the one-time setup. The path is copied: paste it into File Explorer.');
 }
 function renderControl(){
   const box=$('crBody'); if(!box) return;
@@ -3881,6 +3917,8 @@ function renderControl(){
         const h=a.getAttribute('href');
         if(h.startsWith('#crdoc:')){ const [,k,x,act]=h.split(':'); cdOpen(k,x,act==='dl'); return; }
         if(h.startsWith('#crcopy:')){ cdCopy(decodeURIComponent(h.slice(8))); return; }
+        if(h.startsWith('#crgo:')){ crGo(decodeURIComponent(h.slice(6))); return; }
+        if(h.startsWith('#crfolder:')){ crFolder(decodeURIComponent(h.slice(10))); return; }
         const t=d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if(!t) return;
         if(t.tagName==='DETAILS') t.open=true;
         window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY+t.getBoundingClientRect().top-70, behavior:'smooth'}); });
