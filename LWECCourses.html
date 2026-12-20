@@ -85,6 +85,7 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .pill.wait{background:#fdf3dd; color:#8a6116;}
 .pill.bad{background:#fbeae7; color:var(--danger);}
 .pill.lock{background:var(--green-deep); color:var(--gold);}
+.rpsug{display:block; width:100%; margin-top:4px; font-size:.74rem; color:var(--muted);}
 .pill.live{background:#7ec98f; color:#0f3a1d;}
 .statgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:8px;}
 .stat{background:var(--sand); border-radius:10px; padding:12px; text-align:center;}
@@ -6582,6 +6583,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(F==='plan') wplaceView(ro);
   if((fd.fields||[]).some(f=>f.up)) disSetup(uid, ro);
   if(F==='lpaA' && isMentor) await lpaSetup(uid, rec.v||{}, ro);
+  if(F==='rep' && staffUid && isMentor && !ro){ repSugAll(); repAssist(uid); }
   ifRefresh();
   if(F==='inductA' && isMentor && !ro){ const lv=((((SP.LP||{}).f||{}).induct||{}).v)||{};
     if(!inductNoQ(lv.q) && $('pf-qa')) $('pf-qa').insertAdjacentHTML('afterend','<div class="btnrow"><button type="button" class="btn small ghost" id="inductAiBtn" onclick="inductDraft()">🤖 Draft the answers with AI</button></div><p class="sm">The learner sees your signed answer on the portal (their induction form).</p>'); }
@@ -7776,18 +7778,99 @@ function logFill(){ document.querySelectorAll('[data-logc]').forEach(async el=>{
 function readLog(){ return {res:$('lg-r').value, comment:$('lg-c').value.trim(), snap:(PF&&PF.logSnap)||null}; }
 function repHtml(v, ro){
   const u=poeUnit(), ctx=SP.ctx||stuCtx(); v=v||{}; const it=v.items||{}, d=ro?' disabled':'';
-  const rows=u.items.filter(x=>!['A-REP','L-ACK','A-MOD','L-EVAL','L-APPEAL'].includes(x.id));
+  const rows=repRows(u), sug=!ro && isMentor;
   return '<p class="note">Judge every piece of evidence. The status column shows what the portal has on record. One NYC means the unit standard is Not Yet Competent.</p>'
+    +(sug?'<div class="callout" id="rpAiLine" style="margin:6px 0;">💬 Each comment box has a <b>Suggested comments</b> list. Pick one, then change the words if you need to.</div>':'')
     +'<div class="tablewrap"><table class="t"><tr><th>Evidence</th><th>On record</th><th>Judgement</th><th>Comment</th></tr>'
     +rows.map(x=>{ const st=itemStatus(x,ctx), cur=(it[x.id]||{}).r || (st.s==='done'?'C':st.s==='na'?'N/A':'');
-      return '<tr><td>'+esc(x.title)+'</td><td>'+stPill(st)+'</td><td><select id="rp-r-'+x.id+'" style="width:auto;"'+d+'><option value=""></option>'+['C','NYC','N/A'].map(o=>'<option'+(cur===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input id="rp-c-'+x.id+'" value="'+esc((it[x.id]||{}).c||'')+'"'+d+'></td></tr>'; }).join('')
+      return '<tr><td>'+esc(x.title)+'</td><td>'+stPill(st)+'</td><td><select id="rp-r-'+x.id+'" style="width:auto;"'+d+(sug?' onchange="repSugRow(\''+x.id+'\')"':'')+'><option value=""></option>'+['C','NYC','N/A'].map(o=>'<option'+(cur===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input id="rp-c-'+x.id+'" value="'+esc((it[x.id]||{}).c||'')+'"'+d+'>'+(sug?'<select id="rp-s-'+x.id+'" class="rpsug" onchange="repSugPick(this,\'rp-c-'+x.id+'\')"></select>':'')+'</td></tr>'; }).join('')
     +'</table></div>'
-    +'<label>What the learner did well (specific, with evidence)</label><textarea id="rp-good"'+d+'>'+esc(v.good||'')+'</textarea>'
-    +'<label>Criteria not yet met, and why</label><textarea id="rp-nyc"'+d+'>'+esc(v.nyc||'')+'</textarea>'
-    +'<label>Action plan and re-assessment date (if NYC)</label><textarea id="rp-act"'+d+'>'+esc(v.act||'')+'</textarea>'
+    +'<label>What the learner did well (specific, with evidence)</label><textarea id="rp-good"'+d+'>'+esc(v.good||'')+'</textarea>'+(sug?'<select id="rp-s-good" class="rpsug" onchange="repSugPick(this,\'rp-good\')"></select>':'')
+    +'<label>Criteria not yet met, and why</label><textarea id="rp-nyc"'+d+'>'+esc(v.nyc||'')+'</textarea>'+(sug?'<select id="rp-s-nyc" class="rpsug" onchange="repSugPick(this,\'rp-nyc\')"></select>':'')
+    +'<label>Action plan and re-assessment date (if NYC)</label><textarea id="rp-act"'+d+'>'+esc(v.act||'')+'</textarea>'+(sug?'<select id="rp-s-act" class="rpsug" onchange="repSugPick(this,\'rp-act\')"></select>':'')
     +'<div class="row"><div><label>Date of the assessment decision</label><input type="date" id="rp-date" value="'+esc(v.date||new Date().toISOString().slice(0,10))+'"'+d+'></div>'
     +'<div><label>Overall outcome for '+esc(u.code.replace('US','US '))+'</label><select id="rp-out"'+d+'><option value=""></option>'+['Competent','Not yet competent'].map(o=>'<option'+(v.outcome===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div></div>';
 }
+/* Suggested comments on the assessor report (Zeriah, 20 Dec 2026: "a dropdown list of suggested comments
+   to the students, after the dedicated assistant 'looked' into the specific student results").
+   Every comment box gets a "Suggested comments" list. Standard comments that fit what the portal has on
+   record show at once. When the report opens, the assistant (Cloud Function repCommentSuggest, Claude)
+   reads this learner's record (evidence on record, judgements, module tests, oral, observation, logbook;
+   no name or ID number) and adds comments written for this learner at the top of each list. Picking one
+   puts it in the box, where the assessor can change it; nothing is saved until the assessor saves or signs. */
+const REP_SKIP=['A-REP','L-ACK','A-MOD','L-EVAL','L-APPEAL'];
+function repRows(u){ return u.items.filter(x=>!REP_SKIP.includes(x.id)); }
+let REPAI=null;   // {uid, rows:{id:[...]}, good:[], nyc:[], act:[]} from the assistant, for the learner on screen
+function repStd(x, st, j){
+  const t=st.t||'';
+  if(j==='N/A' || st.s==='na') return [x.id==='L-APPEAL'||/appeal/i.test(x.title)? 'No appeal lodged; not applicable.' : 'Not applicable to this learner.', 'Not required for this learner on this programme.'];
+  if(j==='NYC' || (!j && st.s!=='done')){
+    const miss= st.s==='todo'? 'Not on record yet ('+t+').' : 'Not complete yet ('+t+').';
+    return [miss+' Required before a competent decision.',
+      x.kind==='upload'? 'Evidence still to be uploaded and accepted. Learner to upload a clear, complete copy.' :
+      x.kind==='third'? 'Third-party report(s) still outstanding. Learner to send the link to the mentor or guests.' :
+      x.kind==='assessor'? 'Still to be completed and signed by the assessor.' : 'Learner still to complete and sign this online.',
+      'Not yet competent: evidence is not sufficient yet. See the action plan below.'];
+  }
+  const on= /^Signed /.test(t)? t+'.' : t? 'On record: '+t+'.' : 'On record.';
+  if(x.kind==='upload') return ['Uploaded evidence checked and accepted. Authentic, legible and complete.', on+' Valid and sufficient.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+  if(x.kind==='third') return [on+' Third-party evidence confirms the learner\'s performance.', 'Feedback received is positive and supports a competent decision.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+  if(x.id==='T-FORM'||x.id==='T-SUMM') return [on+' Competent against the memo.', 'All test outcomes met; marked and signed by the assessor.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+  return [on+' Complete and correct.', 'Complete, signed and dated. Meets the requirement.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+}
+function repStdText(k, u, ctx){
+  const rows=repRows(u).map(x=>({x, st:itemStatus(x,ctx), j:($('rp-r-'+x.id)||{}).value||''}));
+  const bad=rows.filter(r=>r.j==='NYC' || (!r.j && r.st.s!=='done' && r.st.s!=='na')), done=rows.filter(r=>r.st.s==='done');
+  const p=(ctx.res&&ctx.res.passed)||{}, nm=ctx.mids.filter(m=>p[m]===true).length, list=a=>a.map(r=>r.x.title.replace(/\s*\(.*\)$/,'')).join('; ');
+  if(k==='good') return [
+    (nm? 'Found competent in '+nm+' of '+ctx.mids.length+' module tests. ' : '')+done.length+' of '+rows.length+' pieces of evidence are complete and on record.',
+    'The learner completed and signed the required forms on time and the evidence is authentic and well organised.',
+    'The learner showed a sound understanding of the outcomes in the tests, oral questions and practical work.'];
+  if(k==='nyc') return bad.length? ['Not yet met: '+list(bad)+'. These are still missing or incomplete on the portal.', 'The evidence for '+list(bad)+' is not sufficient yet, so a competent decision cannot be made.'] : ['None. All criteria are met.', 'All evidence is valid, authentic, current and sufficient; no criteria outstanding.'];
+  return bad.length? ['Learner to complete: '+list(bad)+'. Re-assessment on [date to be agreed].', 'Assessor and learner to agree a support session, then re-assess the outstanding evidence within 14 days.'] : ['No action plan needed: competent.', 'Not applicable: the learner was found competent.'];
+}
+function repSugFill(sel, ai, std, cur){
+  if(!sel) return;
+  const o=s=>'<option value="'+esc(s)+'">'+esc(s.length>110? s.slice(0,107)+'…' : s)+'</option>';
+  sel.innerHTML='<option value="">💬 Suggested comments…</option>'
+    +(ai&&ai.length? '<optgroup label="🤖 Assistant (looked at this learner\'s results)">'+ai.map(o).join('')+'</optgroup>' : '')
+    +'<optgroup label="Standard comments">'+std.map(o).join('')+'</optgroup>';
+  if(cur!==undefined) sel.value='';
+}
+window.repSugRow = id=>{ const u=poeUnit(), ctx=SP.ctx||stuCtx(), x=u.items.find(y=>y.id===id); if(!x) return;
+  const ai=REPAI&&REPAI.uid===SP.uid? REPAI.rows[id] : null;
+  repSugFill($('rp-s-'+id), ai, repStd(x, itemStatus(x,ctx), $('rp-r-'+id).value));
+  ['good','nyc','act'].forEach(k=>repSugFill($('rp-s-'+k), REPAI&&REPAI.uid===SP.uid? REPAI[k] : null, repStdText(k,u,ctx))); };
+function repSugAll(){ const u=poeUnit(), ctx=SP.ctx||stuCtx(), mine=REPAI&&REPAI.uid===SP.uid? REPAI : null;
+  repRows(u).forEach(x=>{ const r=$('rp-r-'+x.id); if(r) repSugFill($('rp-s-'+x.id), mine&&mine.rows[x.id], repStd(x, itemStatus(x,ctx), r.value)); });
+  ['good','nyc','act'].forEach(k=>repSugFill($('rp-s-'+k), mine&&mine[k], repStdText(k,u,ctx))); }
+window.repSugPick = (sel, target)=>{ const v=sel.value, el=$(target); if(!v||!el) return;
+  if(el.tagName==='TEXTAREA' && el.value.trim() && el.value.trim()!==v) el.value=el.value.trim()+'\n'+v; else el.value=v;
+  if(el.tagName==='TEXTAREA') wiGrow(el); sel.value=''; el.focus(); };
+// The record the assistant reads: evidence rows, judgements, module tests, oral, observation, logbook. No name or ID.
+function repAiInput(){
+  const u=poeUnit(), ctx=SP.ctx, A=(ctx.A.f||{}), mk=(ctx.res&&ctx.res.marks)||{}, p=(ctx.res&&ctx.res.passed)||{};
+  const rows=repRows(u).map(x=>({id:x.id, title:x.title, status:itemStatus(x,ctx).t, j:($('rp-r-'+x.id)||{}).value||''}));
+  const mods=ctx.mids.map(m=>{ const k=mk[m]||{}; return {name:modTitle(m), outcome: p[m]===true? 'Competent' : k.outcome==='NYC'? 'Not yet competent' : '', marks: k.max? k.total+' / '+k.max : '', good:k.good||'', fix:k.fix||''}; });
+  const ov=(A.oral||{}).v||{}, orows=ov.rows||[];
+  const oral= orows.length? orows.length+' oral questions asked; '+orows.filter(r=>r.r==='C').length+' answered competently'+(orows.some(r=>r.r==='NYC')? '; not yet competent on: '+orows.filter(r=>r.r==='NYC').map(r=>(r.c||'')+' '+String(r.q||'').slice(0,80)).join(' / ') : '')+'.' : '';
+  const obv=(A.obs||{}).v||{}, obs= obv.outcome||obv.comment? 'Outcome: '+(obv.outcome||'not given')+'. '+(obv.comment||'') : '';
+  const lv=(A.log||{}).v||{}, s=lv.snap||{}, log= lv.res||s.guided!=null? 'Requirement met: '+(lv.res||'not decided')+'. '+(s.guided!=null? s.guided+' mentor-signed guided activities, '+s.hours+' hours. ' : '')+(lv.comment||'') : '';
+  return {unit:u.code+' '+(u.title||''), rows, mods, oral, obs, log};
+}
+async function repAssist(uid){
+  const line=$('rpAiLine'); if(!line || !SP.ctx) return;
+  if(REPAI && REPAI.uid===uid){ line.innerHTML='🤖 The assistant has looked at '+esc(SP.name)+'\'s results. Its comments are at the top of each <b>Suggested comments</b> list. <a href="#" onclick="repAssistAgain();return false;">Look again</a>'; return; }
+  line.innerHTML='⏳ The assistant is looking at '+esc(SP.name)+'\'s results… (about 30 seconds). The standard comments are in the lists already.';
+  try{
+    const r=await httpsCallable(fns,'repCommentSuggest',{timeout:175000})(repAiInput()), d=r.data||{};
+    REPAI={uid, rows:d.rows||{}, good:d.good||[], nyc:d.nyc||[], act:d.act||[]};
+    if(SP.uid!==uid || !$('rpAiLine')) return;
+    repSugAll(); repAssist(uid);
+  }catch(err){ console.warn('repCommentSuggest', err); if(!$('rpAiLine')) return;
+    $('rpAiLine').innerHTML= /not-found|internal|unavailable/i.test(err.code||'')? '💬 The assistant is not switched on yet, so the lists show standard comments that fit what is on record. Pick one, then change the words if you need to.' : '💬 The assistant could not look at the results ('+esc(err.code||err.message)+'). The lists show standard comments. <a href="#" onclick="repAssistAgain();return false;">Try again</a>'; }
+}
+window.repAssistAgain = ()=>{ REPAI=null; repAssist(SP.uid); };
 function readRep(){ const u=poeUnit(), items={}; u.items.forEach(x=>{ const r=$('rp-r-'+x.id); if(r) items[x.id]={r:r.value, c:$('rp-c-'+x.id).value.trim()}; });
   return {items, good:$('rp-good').value.trim(), nyc:$('rp-nyc').value.trim(), act:$('rp-act').value.trim(), date:$('rp-date').value, outcome:$('rp-out').value}; }
 function reviewSnap(uid){
