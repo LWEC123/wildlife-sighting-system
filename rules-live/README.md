@@ -38,6 +38,8 @@ does nothing the second time.
   the app or Field records and answered by staff on Field records › 💬 Suggestions. Run after `deploy-fieldrec2-rules.sh`.
 - `deploy-records-rules.sh` + `records-*.part`: 🔒 Results register tab (privrecs, privviews, records/ folder), readable only by
   staff records with `records: true`; the script sets that on Zeriah's, D.P.J. Steyn's and C.S. Wessels's staff logins.
+- `deploy-ctrlroom-rules.sh` + `ctrlroom-firestore.part`: 🎛️ Control room tab (ctrlroom/), the college handbook. Readable only by
+  full staff records with `control: true` and no `scope`; the script sets that on Zeriah's, Pieter Steyn's and Craig Wessels's logins.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 

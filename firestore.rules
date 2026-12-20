@@ -603,5 +603,35 @@ service cloud.firestore {
       allow read: if recStaff();
       allow update, delete: if false;
     }
+
+    // ---------- Control room (🎛️ Control room tab, 20 Dec 2026) ----------
+    // The college's computers-department handbook (doors, recipes, house rules, RPL, drives).
+    // The portal page code is public, so the handbook is NOT in the code: it is kept here.
+    // Only full staff whose mentors/<uid> record has control == true (set by
+    // rules-live/deploy-ctrlroom-rules.sh for Zeriah, D.P.J. Steyn and C.S. Wessels) and
+    // that are not a limited (scope) login may open it. Only the college admin adds versions.
+    // ctrlroom/<auto> {title, html, size, at, by, byUid}. Never changed or deleted: the
+    // newest version is shown, older ones stay listed.
+    function ctrlStaff() {
+      return isFullMentor()
+        && get(/databases/$(database)/documents/mentors/$(request.auth.uid)).data.get('control', false) == true
+        && !('scope' in get(/databases/$(database)/documents/mentors/$(request.auth.uid)).data);
+    }
+    function ctrlAdmin() {
+      return ctrlStaff()
+        && (request.auth.token.email == 'limpopowt@gmail.com'
+            || get(/databases/$(database)/documents/mentors/$(request.auth.uid)).data.get('admin', false) == true);
+    }
+    match /ctrlroom/{id} {
+      allow read: if ctrlStaff();
+      allow create: if ctrlAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'html', 'size', 'at', 'by', 'byUid'])
+        && request.resource.data.html is string
+        && request.resource.data.html.size() < 900000
+        && request.resource.data.title is string
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
   }
 }
