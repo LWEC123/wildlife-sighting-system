@@ -573,5 +573,33 @@ service cloud.firestore {
         && request.resource.data.answer.size() <= 2000;
       allow delete: if isFullMentor();
     }
+
+    // ---------- Results register (🔒 Results register tab) ----------
+    // Only staff whose mentors/<uid> record has records == true (set by
+    // rules-live/deploy-records-rules.sh for Zeriah, D.P.J. Steyn and C.S. Wessels).
+    // privrecs/<id> {title, name, path, kind, size, at, by, byUid, hidden?}. Never deleted;
+    // a file can be hidden (hidden: true) or replaced by a newer upload.
+    function recStaff() {
+      return isFullMentor()
+        && get(/databases/$(database)/documents/mentors/$(request.auth.uid)).data.get('records', false) == true;
+    }
+    match /privrecs/{id} {
+      allow read: if recStaff();
+      allow create, update: if recStaff()
+        && request.resource.data.keys().hasOnly(['title', 'name', 'path', 'kind', 'size', 'at', 'by', 'byUid', 'hidden'])
+        && request.resource.data.path.matches('records/[^/]+')
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if false;
+    }
+    // privviews/<auto>: who opened which register file, when. Written once, never changed.
+    match /privviews/{id} {
+      allow create: if recStaff()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'title', 'path', 'at']);
+      allow read: if recStaff();
+      allow update, delete: if false;
+    }
   }
 }

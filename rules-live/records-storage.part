@@ -1,0 +1,15 @@
+    // Results register files: only staff with mentors/<uid>.records == true.
+    function recOk() {
+      return signedIn() && firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)) != null
+        && firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)).data.get('level', 'full') == 'full'
+        && firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)).data.get('records', false) == true;
+    }
+    match /records/{file} {
+      allow read: if recOk();
+      allow create, update: if recOk()
+        && request.resource.size < 50 * 1024 * 1024
+        && (request.resource.contentType == 'application/pdf'
+            || request.resource.contentType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            || request.resource.contentType == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      allow delete: if false;
+    }

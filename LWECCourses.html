@@ -370,6 +370,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <button data-tab="setup" id="navSetup" hidden>🛠️ Course setup</button>
   <button data-tab="review" id="navReview" hidden>🆕 New material <span class="badge" id="rvBadge" hidden></span></button>
   <button data-tab="staffres" id="navStaffRes" hidden>📚 Staff resources</button>
+  <button data-tab="records" id="navRecords" hidden>🔒 Results register</button>
   <button data-tab="free" id="navFree" hidden>🎓 Free courses</button>
 </nav>
 
@@ -696,6 +697,23 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   </div>
 </section>
 <!-- ================= STAFF: STAFF RESOURCES ================= -->
+<section id="tab-records" hidden>
+  <div class="card">
+    <h2>🔒 Results register</h2>
+    <p class="note">What each learner has completed, unit standard by unit standard. Only Zeriah Wessels, D.P.J. (Pieter) Steyn and C.S. (Craig) Wessels can open this page; nobody else sees it. Every time a file is opened it is recorded below.</p>
+    <div id="rrBody"></div>
+  </div>
+  <div class="card">
+    <h2>⬆️ Add a new version of the register</h2>
+    <p class="note">PDF, Word or Excel. The newest version shows at the top; older versions stay listed (nothing is ever deleted).</p>
+    <div class="row"><div><label>Title</label><input id="rrTitle" placeholder="e.g. SAQA 71549 Results per learner 19 Dec 2026"></div></div>
+    <div class="btnrow"><label class="btn" style="margin:0;cursor:pointer;">📄 Choose file(s)<input type="file" id="rrPick" multiple hidden accept=".pdf,.docx,.xlsx" onchange="recUpload(this)"></label><span class="sm" id="rrProg"></span></div>
+  </div>
+  <div class="card">
+    <h2>🧾 Who opened what</h2>
+    <div class="tablewrap" id="rrLog"></div>
+  </div>
+</section>
 <section id="tab-staffres" hidden>
   <div class="card">
     <h2>📚 Staff resources</h2>
@@ -997,7 +1015,7 @@ function ytId(u){ const m=String(u).match(/(?:v=|youtu\.be\/|embed\/|shorts\/|li
 function trackable(v){ const s=srcOf(v); if(!s) return false; if(isVideoExt(extOf(v))) return true; return s.kind==='url' && isYouTube(s.url) && !!ytId(s.url); }
 
 /* ================= state ================= */
-let me=null, profile={}, isMentor=false, mentorLevel=null, staffRole='facilitator', staffAdmin=false, staffIsStudent=false;
+let me=null, profile={}, isMentor=false, mentorLevel=null, staffRole='facilitator', staffAdmin=false, staffIsStudent=false, staffRecords=false;
 let courses={};                         // cid -> course doc
 let CID=null, course={}, MIDS=[], NMODS=0;   // the course being looked at
 let enrol=null, agreed=null, resultsBy={}, results={passed:{},marks:{}}, progress={mods:{}};
@@ -1127,6 +1145,8 @@ onAuthStateChanged(auth, async user=>{
   // database rules check the same field). No role = facilitator.
   staffRole=(m.exists() && m.data().role)||'facilitator';
   staffAdmin=!!(m.exists() && m.data().admin===true);
+  // Results register (🔒 tab): only staff records with records: true (rules-live/deploy-records-rules.sh).
+  staffRecords=!!(m.exists() && m.data().records===true);
   if(isMentor && profile.role!=='mentor') updateDoc(doc(db,'users',user.uid), {role:'mentor', mlevel:mentorLevel}).catch(()=>{});
   $('whoName').textContent=(profile.name||user.email||'')+(isMentor?' · staff':'');
   listenCourses();
@@ -1143,7 +1163,7 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','free','duties'];
+const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','free','duties'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
 });
@@ -1158,6 +1178,7 @@ function showTab(t){
   if(isMentor && t==='bulk') renderBulk();
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
+  if(t==='records') openRecords();
   if(t==='review') openReview();
   if(t==='tosign') renderToSign();
   if(t==='duties') renderDuties();
@@ -3017,6 +3038,7 @@ function startStaff(){
   $('nav').hidden=false; ['navMonitor','navBulk','navMarking','navCodes'].forEach(i=>$(i).hidden=false);
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
+  $('navRecords').hidden = !(mentorLevel==='full' && staffRecords);
   $('navReview').hidden = mentorLevel!=='full';
   $('navFree').hidden = mentorLevel!=='full';
   $('navClass').hidden = mentorLevel!=='full';
@@ -3506,6 +3528,69 @@ window.toggleCourse = async (uid,cid,pause)=>{
    Data: staffdocs/<cid>_<tier>_<slug> {cid, tier, title, name, path, size, at, by}
          staffviews/<auto> {uid, name, email, cid, tier, title, path, at}  (never changed or deleted)
    The AI pre-marking memos stay in the locked memos/ folder; these are separate view copies. */
+/* ---------- RESULTS REGISTER (🔒) ----------
+   Zeriah (20 Dec 2026): the results register on the portal, viewable only by her, D.P.J. (Pieter)
+   Steyn and C.S. (Craig) Wessels. Access = mentors/<uid>.records === true, set only by
+   rules-live/deploy-records-rules.sh (the database and storage rules check the same field).
+   Data: privrecs/<auto> {title, name, path, kind, size, at, by, byUid, hidden?}; files in records/.
+         privviews/<auto> {uid, name, email, title, path, at}  (who opened what; never changed) */
+const RR={docs:[], log:[], ready:false, err:''};
+function openRecords(){
+  if(!(isMentor && staffRecords)) return;
+  if(!RR.ready){
+    RR.ready=true;
+    const u1=onSnapshot(collection(db,'privrecs'), s=>{ RR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); RR.docs.sort((a,b)=>ms(b.at)-ms(a.at)); renderRecords(); }, e=>{ console.warn('privrecs',e); RR.err=e.code||e.message; renderRecords(); });
+    const u2=onSnapshot(query(collection(db,'privviews'), orderBy('at','desc'), limit(300)), s=>{ RR.log=s.docs.map(d=>d.data()); renderRecLog(); }, e=>console.warn('privviews',e));
+    unsubs.push(()=>{ try{u1();u2();}catch(e){} RR.ready=false; RR.docs=[]; RR.log=[]; });
+  }
+  renderRecords();
+}
+const REC_KIND={pdf:'PDF', docx:'Word', xlsx:'Excel'};
+function recWhen(t){ const d=t&&t.toDate? t.toDate() : null; return d? d.toLocaleString('en-ZA',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : ''; }
+function renderRecords(){
+  const box=$('rrBody'); if(!box) return;
+  if(RR.err){ box.innerHTML='<p class="note">Could not load the register ('+esc(RR.err)+'). The access rules may not be published yet.</p>'; return; }
+  const list=RR.docs.filter(d=>!d.hidden);
+  if(!list.length){ box.innerHTML='<p class="note">No register uploaded yet.</p>'; return; }
+  box.innerHTML='<div class="tablewrap"><table><tr><th>Register</th><th>Type</th><th>Added</th><th>By</th><th></th></tr>'+list.map((d,i)=>
+    '<tr><td>'+(i===0?'<b>'+esc(d.title)+'</b> <span class="sm">(newest)</span>':esc(d.title))+'</td><td>'+esc(REC_KIND[d.kind]||d.kind||'')+'</td><td>'+esc(recWhen(d.at))+'</td><td>'+esc(d.by||'')+'</td>'
+    +'<td><button class="btn small" onclick="recOpen(\''+d.id+'\')">Open</button></td></tr>').join('')+'</table></div>';
+}
+function renderRecLog(){
+  const box=$('rrLog'); if(!box) return;
+  box.innerHTML= RR.log.length? '<table><tr><th>When</th><th>Who</th><th>File</th></tr>'+RR.log.map(l=>'<tr><td>'+esc(recWhen(l.at))+'</td><td>'+esc(l.name||l.email||'')+'</td><td>'+esc(l.title||'')+'</td></tr>').join('')+'</table>' : '<p class="note">Nobody has opened a file yet.</p>';
+}
+window.recOpen = async id=>{
+  const d=RR.docs.find(x=>x.id===id); if(!d) return;
+  const w=window.open('','_blank');
+  try{
+    const url=await getDownloadURL(sref(storage,d.path));
+    addDoc(collection(db,'privviews'), {uid:me.uid, name:profile.name||'', email:me.email||'', title:d.title||d.name||'', path:d.path, at:serverTimestamp()}).catch(e=>console.warn('privviews',e));
+    if(w) w.location=url; else location.href=url;
+  }catch(e){ if(w) w.close(); toast('Could not open the file ('+(e.code||e.message)+').'); }
+};
+window.recUpload = async inp=>{
+  if(!(isMentor && staffRecords)){ toast('Only the three register holders can add files.'); return; }
+  const files=[...inp.files]; inp.value=''; if(!files.length) return;
+  const CT={pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+  const by=profile.name||me.email||'';
+  let done=0; const failed=[];
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(!CT[ext]){ failed.push(f.name+' (PDF, Word or Excel only)'); continue; }
+    if(f.size>50*1024*1024){ failed.push(f.name+' (over 50 MB)'); continue; }
+    $('rrProg').textContent='Uploading '+(done+1)+' of '+files.length+': '+f.name;
+    const path='records/'+Date.now()+'_'+f.name.replace(/[^\w.\- ]+/g,'_');
+    const title=($('rrTitle').value.trim()||f.name.replace(/\.[^.]+$/,''))+(files.length>1?' ('+REC_KIND[ext]+')':'');
+    try{
+      await new Promise((res,rej)=>{ const task=uploadBytesResumable(sref(storage,path), f, {contentType:CT[ext]}); task.on('state_changed',null,rej,res); });
+      await addDoc(collection(db,'privrecs'), {title, name:f.name, path, kind:ext, size:f.size, at:serverTimestamp(), by, byUid:me.uid});
+      done++;
+    }catch(e){ console.warn(e); failed.push(f.name+' ('+(e.code||e.message)+')'); }
+  }
+  $('rrProg').textContent='✔ '+done+' file'+(done===1?'':'s')+' added'+(failed.length?'. Not added: '+failed.join('; '):'');
+  if(done) $('rrTitle').value='';
+};
 const CONF_ROLES=['assessor','moderator'];
 function isConfStaff(){ return isMentor && CONF_ROLES.includes(staffRole) && !staffIsStudent; }
 const SR={docs:[], log:[], cid:null, mods:{}, ready:false};
