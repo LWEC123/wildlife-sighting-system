@@ -3840,7 +3840,7 @@ function openControl(){
   $('crAdmin').hidden=!isCourseAdmin();
   if(!CR.ready){
     CR.ready=true;
-    const u=onSnapshot(collection(db,'ctrlroom'), s=>{ CR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); CR.docs.sort((a,b)=>ms(b.at)-ms(a.at)); CR.err=''; renderControl(); },
+    const u=onSnapshot(collection(db,'ctrlroom'), s=>{ CR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); CR.docs.sort((a,b)=>ms(b.at)-ms(a.at)); CR.err=''; renderControl(); renderCdAdmin(); },
       e=>{ console.warn('ctrlroom',e); CR.err=e.code||e.message; renderControl(); });
     const u2=onSnapshot(collection(db,'ctrldocs'), s=>{ CD.files={}; s.docs.forEach(d=>CD.files[d.id]=d.data()); CD.err=''; cdFill(); renderCdAdmin(); },
       e=>{ console.warn('ctrldocs',e); CD.err=e.code||e.message; cdFill(); renderCdAdmin(); });
@@ -3875,7 +3875,7 @@ function renderCrProg(){
     ? (ids.length? 'Unit standards: '+ids.map(c=>c==='us12day'?'12-Day course':usNum(c)).join(', ')+'. ' : '')+'Student monitor, Who must do what and Course setup open on this programme.'
     : 'Choose one to open the pages on that programme only.';
 }
-window.crPickProg = p=>{ pickStaffProg(p); renderCrProg(); };
+window.crPickProg = p=>{ pickStaffProg(p); renderCrProg(); crProgFold(); };
 // Handbook "Go there" buttons: <a href="#crgo:<page>">. Portal pages open here; the Field logbook and
 // Field records open in a new tab (LWECFieldLogbook.html#tab=<tab> opens that tab).
 const CR_GO={monitor:'monitor', students:'monitor', marking:'marking', tosign:'tosign', duties:'duties', records:'records', staffres:'staffres',
@@ -3954,7 +3954,29 @@ const CR_DOCS=[
   ['rpl-signature','Learner Signature and Initials Specimen (blank)','RPL 58930']];
 const CD={files:{}, err:''};
 const CD_CT={pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
-const cdTitle=k=>((CR_DOCS.find(d=>d[0]===k)||[])[1])||k;
+// Documents can also be named in the handbook itself (Zeriah, 20 Dec 2026: a section per programme):
+// <span data-doc="nsg2-strategy" data-title="Programme Strategy" data-group="Nature Site Guide L2" data-prog="NSG2">.
+// Those join this list without a portal update. data-prog (a PROGS key, or several separated by spaces)
+// ties a handbook section to the Programme box: with a programme chosen, other programmes' sections fold away.
+let CR_HB_DOCS=[], CR_HB_SRC='';
+function docList(){
+  const v=CR.docs[0], h=(v&&v.html)||'';
+  if(h!==CR_HB_SRC){
+    CR_HB_SRC=h; CR_HB_DOCS=[];
+    try{ new DOMParser().parseFromString(h,'text/html').querySelectorAll('[data-doc][data-title]').forEach(el=>{
+      const k=el.dataset.doc; if(/^[a-z0-9-]{2,40}$/.test(k) && !CR_DOCS.some(d=>d[0]===k) && !CR_HB_DOCS.some(d=>d[0]===k))
+        CR_HB_DOCS.push([k, el.dataset.title, el.dataset.group||'Other documents']); }); }catch(e){ console.warn('handbook docs',e); }
+  }
+  return CR_DOCS.concat(CR_HB_DOCS);
+}
+const cdTitle=k=>((docList().find(d=>d[0]===k)||[])[1])||k;
+function crProgFold(){
+  const f=$('crFrame'), d=f&&f.contentDocument; if(!d) return;
+  d.querySelectorAll('[data-prog]').forEach(el=>{
+    const on=!STAFF_PROG || el.dataset.prog.split(/\s+/).includes(STAFF_PROG);
+    el.style.display= on? '' : 'none';
+  });
+}
 function cdFill(){
   const f=$('crFrame'), d=f&&f.contentDocument; if(!d) return;
   d.querySelectorAll('[data-doc]').forEach(el=>{
@@ -3965,10 +3987,12 @@ function cdFill(){
     if(r.docx) h+=b('docx','dl','📝 Word','Download the Word file');
     el.innerHTML= h || '<span class="nodoc">'+(CD.err? 'files not available' : 'not uploaded yet')+'</span>';
   });
+  crProgFold();
 }
+window.cdOpen = (...a)=>cdOpen(...a);
 async function cdOpen(k, x, download){
   const r=(CD.files[k]||{})[x]; if(!r){ toast('That file is not uploaded yet.'); return; }
-  const path='ctrldocs/'+k+'.'+x, name=cdTitle(k).replace(/[\\/:*?"<>|]+/g,'').trim()+'.'+x;
+  const dd=docList().find(d=>d[0]===k), path='ctrldocs/'+k+'.'+x, name=((dd && CR_HB_DOCS.includes(dd)? dd[2]+' - ' : '')+cdTitle(k)).replace(/[\\/:*?"<>|]+/g,'').trim()+'.'+x;
   const w= !download && x==='pdf'? window.open('','_blank') : null;
   try{
     toast(download? 'Downloading…' : 'Opening…');
@@ -3986,11 +4010,15 @@ function renderCdAdmin(){
   const card=$('cdAdmin'); if(!card) return;
   card.hidden=!(isMentor && staffControl && isCourseAdmin()); if(card.hidden) return;
   if(CD.err){ $('cdList').innerHTML='<p class="note">Could not load the document list ('+esc(CD.err)+'). The rules may not be published yet (rules-live/deploy-ctrldocs-rules.sh).</p>'; return; }
+  // Open / Download beside Replace (Zeriah, 20 Dec 2026), so files can be fetched straight from this list.
   const cell=(k,x)=>{ const r=(CD.files[k]||{})[x];
-    return (r? '✔ <span class="sm">'+esc(recWhen(r.at))+'</span> ' : '<span class="sm">—</span> ')
+    return (r? '✔ <span class="sm">'+esc(recWhen(r.at))+'</span> '
+        +(x==='pdf'? '<button class="btn small ghost" onclick="cdOpen(\''+k+'\',\'pdf\',false)" title="Open the PDF">Open</button> ' : '')
+        +'<button class="btn small ghost" onclick="cdOpen(\''+k+'\',\''+x+'\',true)" title="Download">⬇</button> '
+      : '<span class="sm">—</span> ')
       +'<label class="btn small ghost" style="margin:0;cursor:pointer;">'+(r?'Replace':'Add')+'<input type="file" hidden accept=".'+x+'" onchange="cdUploadOne(this,\''+k+'\',\''+x+'\')"></label>'; };
   let g='';
-  $('cdList').innerHTML='<table><tr><th>Document</th><th>Code</th><th>PDF</th><th>Word</th></tr>'+CR_DOCS.map(([k,t,grp])=>
+  $('cdList').innerHTML='<table><tr><th>Document</th><th>Code</th><th>PDF</th><th>Word</th></tr>'+docList().map(([k,t,grp])=>
     (grp!==g? (g=grp, '<tr><td colspan="4"><b>'+esc(grp)+'</b></td></tr>') : '')
     +'<tr><td>'+esc(t)+'</td><td><code>'+k+'</code></td><td>'+cell(k,'pdf')+'</td><td>'+cell(k,'docx')+'</td></tr>').join('')+'</table>';
 }
@@ -4010,7 +4038,7 @@ window.cdUploadOne = async (inp, k, x)=>{
 window.cdUploadMany = async inp=>{
   const files=[...inp.files]; inp.value=''; if(!files.length) return;
   if(!isCourseAdmin()){ toast('Only the college admin can put in documents.'); return; }
-  const keys=CR_DOCS.map(d=>d[0]); let done=0; const skipped=[], failed=[];
+  const keys=docList().map(d=>d[0]); let done=0; const skipped=[], failed=[];
   for(const f of files){
     const m=f.name.toLowerCase().match(/^([a-z0-9-]+)\.(pdf|docx)$/);
     if(!m || !keys.includes(m[1])){ skipped.push(f.name); continue; }
