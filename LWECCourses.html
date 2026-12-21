@@ -624,7 +624,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm">Tick this when every student must study every option (e.g. all nine provinces, 5A to 5I). Each option opens once the one before it is competent. After ticking, click <b>Save course</b> and then upload the course folder again, so the online tests follow the new order. You can still record each student's practical province in the Student monitor.</p>
     </details>
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load outcome descriptions (Tag_Key.txt)<input type="file" accept=".txt" hidden onchange="importTagKey(this)"></label><span class="sm" id="tagNote"></span></div>
-    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt or Oral_Questions_with_Memo.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. With the memo file, the model answer shows under each question on the assessor's phone (staff only, never in the learner's record).</span></div>
+    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt or Oral_Questions_with_Memo.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 8px;"><input type="checkbox" id="setOralOpen" style="width:auto;" onchange="setOralOpen(this)"> Learners may answer these on the portal any time</label><span class="sm" id="oralNote">For the PoE oral questioning record. With the memo file, the model answer shows under each question on the assessor's phone (staff only, never in the learner's record).</span></div>
     <div id="setMods" style="margin-top:12px;"></div>
     <div class="btnrow"><button class="btn" id="setSave" onclick="saveSetup()">Save course</button><span class="sm" id="setNote"></span></div>
   </div>
@@ -1815,6 +1815,9 @@ function todoState(s, mid, st, ctx){
   const sts=its.map(it=>itemStatus(it,ctx)), d=sts.filter(x=>x.s==='done'||x.s==='na').length;
   if(d===its.length) return {s:'done', t:its.length>1? 'All '+its.length+' done' : sts[0].t};
   if(its.length>1) return {s:d?'part':'todo', t:d+' of '+its.length+' done'};
+  if(s.t==='wait' && s.ids.includes('A-ORAL')){ const ol=(ctx.L.f||{}).oralL;
+    if(ol&&ol.sig) return {s:'part', t:'Your answers are handed in. Your assessor will still ask you a few questions.'};
+    if(olQs(ctx.A).length) return {s:'todo', t:ol&&ol.v? 'Saved, not signed yet' : 'Answer the questions here on the portal'}; }
   return s.t==='wait'? {s:'wait', t:'Your assessor does this'} : sts[0];
 }
 function todoBtns(s, mid, st, ctx, locked){
@@ -1824,7 +1827,7 @@ function todoBtns(s, mid, st, ctx, locked){
   if(s.t==='watch'||s.t==='test') return '<span class="sm">⬇️ Below</span>';
   if(s.t==='log') return '<a class="btn small secondary" href="LWECFieldLogbook.html" target="_blank" rel="noopener">📒 Open Field Logbook</a>';
   if(s.t==='up') return locked? '' : '<button class="btn small" onclick="poePickFile(\''+s.slot+'\',\''+mid+'\')">⬆️ Upload</button>';
-  if(s.t==='wait') return '';
+  if(s.t==='wait') return s.ids.includes('A-ORAL')? olBtn(locked) : '';
   return s.ids.map((id,i)=>{ const it=ctx.u.items.find(x=>x.id===id); if(!it) return ''; const st2=itemStatus(it,ctx), b=stuItemBtns(it, st2, locked);
     return (s.labels||[])[i] && b? b.replace(/>[^<]+</, '>'+(st2.s==='done'?'✔ ':'✍️ ')+esc(s.labels[i])+'<') : b; }).join(' ');
 }
@@ -3331,6 +3334,7 @@ async function putEvidence(uid, f, meta, onProg){
   await new Promise((res,rej)=>task.on('state_changed', t=>onProg(t.bytesTransferred,t.totalBytes), rej, res));
   const url=await getDownloadURL(task.snapshot.ref);
   await setDoc(doc(db,'evidence',id), Object.assign({uid, name:f.name, qual, path, url, type:evType(f), size:f.size, at:serverTimestamp()}, meta));
+  return {id, path, url, name:f.name, type:evType(f)};
 }
 window.uploadEvidence = async ()=>{
   let us=$('ev_us').value;
@@ -6135,6 +6139,7 @@ function stuItemBtns(it, st, locked){
     if(F==='self'||fd.who==='learner'){ if(st.s==='wait') return ''; return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\')">'+(st.s==='done'?'View or change':(F==='appeal'?'Lodge an appeal':'Fill in and sign'))+'</button>'; }
   }
   if(F==='review'){ const rv=Object.keys(((PA.f||{}).review||{}).items||{}).filter(id=>!(((PL.f||{}).revAck||{})[id]||{}).sig); return rv.map(id=>'<button class="btn small" onclick="openPoeForm(\'revAck\',\''+id+'\')">Sign review</button>').join(''); }
+  if(F==='oral' && !(((PA.f||{}).oral||{}).sig)) return olBtn(locked);
   if(it.kind==='assessor'){ const o=(fd.scope==='prog'?PAP:PA).f||{}; return o[F]&&o[F].sig? '<button class="btn small ghost" onclick="openPoeForm(\''+F+'\')">View</button>' : ''; }
   if(it.kind==='upload') return '<button class="btn small" onclick="poePickFile(\''+it.id+'\')">⬆️ Upload</button>';
   if(it.kind==='third') return '<button class="btn small" onclick="newFbLink(\''+it.ftype+'\')">'+(MYFB.some(f=>f.type===it.ftype)?'Share link':'Get link')+'</button>';
@@ -7114,6 +7119,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
+  else if(fd.special==='oralL') h+=olHtml(rec.v, ro, staffUid);
   else if(fd.special==='prep') h+=prepHtml(rec, ro);
   else if(fd.special==='log') h+=await logHtml(rec.v, ro, uid);
   else if(fd.special==='rep') h+=repHtml(rec.v, ro);
@@ -7884,7 +7890,7 @@ function disCheck(F, v){
 window.savePoeForm = async sign=>{
   if(!PF) return; const {F, sub, uid, cid, fd}=PF;
   let v;
-  if(fd.special==='self') v=readSelf(); else if(fd.special==='obs') v=readObs(); else if(fd.special==='oral') v=readOral();
+  if(fd.special==='self') v=readSelf(); else if(fd.special==='obs') v=readObs(); else if(fd.special==='oral') v=readOral(); else if(fd.special==='oralL') v=readOl();
   else if(fd.special==='prep') v=prepSnap(uid);
   else if(fd.special==='log') v=readLog(); else if(fd.special==='rep') v=readRep(); else v=readFields('pf-', fd.fields||[]);
   if(F==='admin' && PF.adm) Object.assign(v, adminExtra(v));
@@ -7898,6 +7904,7 @@ window.savePoeForm = async sign=>{
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
     const dm=disCheck(F, v); if(dm){ toast(dm); return; }
     if(fd.special==='rep' && !v.outcome){ toast('Choose the overall outcome.'); return; }
+    if(fd.special==='oralL' && !(v.ans||[]).some(a=>a.t||(a.f||[]).length)){ toast('Answer at least one question first.'); return; }
     if(fd.special==='rep' && v.outcome==='Competent' && isMentor){ const og=openGaps(S.res[cid+'_'+uid]||{}, S.prog[cid+'_'+uid]||{});
       if(og.length){ toast('Close the learner\'s gap plan first ('+og.length+' open: '+og.map(g=>g.t).join(', ')+'). Student monitor › the learner › Outcomes, or confirm them in the oral.'); return; } }
     if(fd.special==='obs'){ const m=obsCheck(v); if(m){ toast(m); return; } if(pracUnit() && !v.lsig && !confirm('The learner has not signed on your phone yet. Sign without the learner\'s signature?')) return; }
@@ -8248,6 +8255,7 @@ async function setupPracNote(cid){
   const el=$('oralNote'); if(!el) return; const q=await oralLoad(cid); if(cid!==CID) return;
   const w=pracWarn(cdef(cid).code, cid), n=q.length, m=q.some(x=>x.m);
   el.innerHTML=(n? '✔ '+n+' oral questions loaded'+(m?' with the memo (staff only).':'.') : 'No oral questions loaded yet.')+(w? ' <b style="color:#a8271b;">⚠️ '+esc(w)+'</b>' : '');
+  const cb=$('setOralOpen'); if(cb){ cb.checked=!!cdef(cid).oralOpen; cb.disabled=!n; }
 }
 async function oralLoad(cid){ if(!ORALQ[cid]){ try{ const s=await getDoc(doc(db,'testkeys','oral_'+cid)); ORALQ[cid]=s.exists()?(s.data().qs||[]):[]; }catch(e){ ORALQ[cid]=[]; } } return ORALQ[cid]; }
 
@@ -8262,10 +8270,11 @@ async function oralHtml(v, ro){
     og.forEach(t=>{ if(!rows.some(r=>oralCodes(r.c).includes(t))) rows.push({c:t, q:'Gap plan: explain to me, with an example from your own business or work: '+gapWords(t), a:'', r:''}); });
     const fw=oralWeak(); if(fw.size||og.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>og.has(c))?2:oralCodes(r.c).some(c=>fw.has(c))?1:0})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
   }
-  PF && (PF.oralN=rows.length, PF.oralFiles=(v.files||[]).slice());
+  PF && (PF.oralN=rows.length, PF.oralFiles=(v.files||[]).slice(), PF.orLF={}, rows.forEach((r,i)=>{ if(r.lf) PF.orLF[i]=r.lf; }));
   const codes=u.outcomes.map(o=>o[0]).concat(['Authenticity']);
   return (ORALQ[CID]&&ORALQ[CID].length&&!ORALQ[CID].some(q=>q.m)&&!ro? '<div class="callout">⚠️ These oral questions have no memo yet. Load Oral_Questions_with_Memo.txt from the Assessor CONF folder in <b>Course setup → Load oral questions</b>.</div>' : '')
     +(ORALQ[CID]&&!ORALQ[CID].length&&!ro? '<div class="callout">Tip: load the oral questions once in <b>Course setup → Load oral questions</b> (file Oral_Questions.txt in the Assessor CONF folder) and they appear here ready to ask.</div>' : '')
+    +oralPortalBar(ro)
     +oralWrittenBar(ro)
     +'<div id="oralRows">'+rows.map((r,i)=>oralRow(i,r,ro,codes)).join('')+'</div>'
     +(ro?'':'<button class="btn small ghost" onclick="addOralRow()">+ Add a question</button>');
@@ -8276,9 +8285,121 @@ function oralRow(i,r,ro,codes){
     +'<div><label>Question asked</label><input id="or-q-'+i+'" value="'+esc(r.q||'')+'"'+d+'></div></div>'
     +oralMemo(r)
     +'<label>What the learner answered</label><textarea id="or-a-'+i+'" style="min-height:60px;"'+d+'>'+esc(r.a||'')+'</textarea>'
-    +'<div class="row" style="align-items:flex-end;"><div style="flex:0 1 200px;"><label>Answer given</label><select id="or-s-'+i+'" style="width:auto;" data-f="'+esc(r.f||'')+'"'+d+'>'+['Spoken','Written'].map(o=>'<option'+((r.s||'Spoken')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'
-    +'<div class="sm" id="or-sf-'+i+'" style="padding-bottom:8px;">'+(r.s==='Written'&&r.f? 'From: '+esc(r.f) : '')+'</div></div>'
+    +'<div class="row" style="align-items:flex-end;"><div style="flex:0 1 200px;"><label>Answer given</label><select id="or-s-'+i+'" style="width:auto;" data-f="'+esc(r.f||'')+'"'+d+'>'+['Spoken','Written','Voice'].map(o=>'<option'+((r.s||'Spoken')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'
+    +'<div class="sm" id="or-sf-'+i+'" style="padding-bottom:8px;">'+orSfHtml(r)+'</div></div>'
     +'<label>Judgement</label><select id="or-r-'+i+'" style="width:auto;"'+d+'><option value=""></option>'+['C','NYC','Not asked'].map(o=>'<option'+(r.r===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>';
+}
+/* ---------- The learner answers the oral questions on the portal (Zeriah, 21 Dec 2026) ----------
+   "Could these questions be asked in the modules, where a student could upload a voice answer or a written
+   document, whenever, but in Hamzah's case during the practical assessment work." For every course:
+   courses/<cid>.oralOpen + oralQs (questions only, never the memo): every learner may answer any time.
+   poeA/<cid>_<uid>.f.oralAsk {open, qs, at, by}: the assessor sends the questions to one learner now, or
+   holds them back (this wins over the course switch). The learner's answers: poeL f.oralL.v.ans
+   [{c, q, t (typed), f:[{id,name,path,type}] (voice recordings and files, in the evidence file, kind 'orala')}],
+   signed by the learner. The assessor fills the oral record from them and still asks 2 or 3 questions live. */
+const oralPublic=qs=>(qs||[]).filter(x=>x&&x.q).map(x=>({c:x.code||x.c||'', q:x.q}));
+window.setOralOpen = async cb=>{
+  const on=cb.checked, qs=on? oralPublic(await oralLoad(CID)) : [];
+  if(on && !qs.length){ cb.checked=false; toast('Load the oral questions first.'); return; }
+  try{ await setDoc(doc(db,'courses',CID), {oralOpen:on, oralQs:qs}, {merge:true}); toast(on? 'Learners on this course can now answer the oral questions on the portal (questions only, never the memo).' : 'Closed: learners no longer see the oral questions on the portal (answers already given stay).'); }
+  catch(e){ cb.checked=!on; toast('Could not save: '+e.code); }
+};
+// The questions this learner may answer now ([] = none).
+function olQs(A, cid){
+  const ask=((A||{}).f||{}).oralAsk;
+  if(ask && ask.open===false) return [];
+  if(ask && ask.open && (ask.qs||[]).length) return ask.qs;
+  const d=cdef(cid||CID); return d.oralOpen? (d.oralQs||[]) : [];
+}
+function olBtn(locked){
+  const done=!!((PL.f||{}).oralL||{}).sig, has=((PL.f||{}).oralL||{}).v;
+  if(!olQs(PA).length && !has) return '';
+  if(locked) return has? '<button class="btn small ghost" onclick="openPoeForm(\'oralL\')">View my answers</button>' : '';
+  return '<button class="btn small'+(done?' ghost':'')+'" onclick="openPoeForm(\'oralL\')">'+(done?'✔ My answers':'🗣️ Answer the questions')+'</button>';
+}
+function olHtml(v, ro, staffUid){
+  v=v||{}; const A=staffUid? SP.A : PA, saved=v.ans||[];
+  let qs=olQs(A, PF.cid); if(!qs.length) qs=saved.map(a=>({c:a.c, q:a.q}));
+  const byQ=q=>saved.find(a=>a.q===q.q)||{};
+  PF.olQ=qs; PF.olF=qs.map(q=>(byQ(q).f||[]).slice());
+  if(!qs.length) return '<p class="note">Your assessor has not sent you any questions yet.</p>';
+  return qs.map((q,i)=>'<div class="sub-entry"><p style="margin:0 0 6px;"><b>Question '+(i+1)+'.</b> '+esc(q.q)+'</p>'
+    +'<label>My answer</label><textarea id="ol-t-'+i+'" style="min-height:80px;"'+(ro?' disabled':'')+'>'+esc(byQ(q).t||'')+'</textarea>'
+    +'<div id="ol-f-'+i+'">'+olFiles(i, ro)+'</div>'
+    +(ro?'':'<div class="btnrow">'+micBtn('ol-t-'+i)+'<button type="button" class="btn small secondary" id="ol-r-'+i+'" onclick="olRec('+i+')">🎙️ Record a voice answer</button>'
+      +'<label class="btn small secondary" style="margin:0;cursor:pointer;">📎 Upload a file<input type="file" hidden accept=".docx,.doc,.pdf,image/*,audio/*" onchange="olUp('+i+',this)"></label><span class="sm" id="ol-p-'+i+'"></span></div>')
+    +'</div>').join('');
+}
+function olFiles(i, ro){
+  const fl=(PF.olF||[])[i]||[]; if(!fl.length) return '';
+  return '<div class="sm" style="margin:4px 0;">'+fl.map((f,k)=>(/^audio\//.test(f.type||'')?'🎙️ ':'📎 ')+'<a href="#" onclick="oralOpenFile(\''+esc(f.path)+'\');return false;">'+esc(f.name)+'</a>'+(ro?'':' <a href="#" class="sm" onclick="olDrop('+i+','+k+');return false;">remove</a>')).join(' · ')+'</div>';
+}
+window.olDrop = (i,k)=>{ PF.olF[i].splice(k,1); $('ol-f-'+i).innerHTML=olFiles(i,false); toast('Removed from your answer. Save to keep the change.'); };
+async function olPut(i, f){
+  const q=PF.olQ[i], us=cdef(PF.cid||CID).code;
+  $('ol-p-'+i).textContent='Uploading…';
+  try{
+    const r=await putEvidence(me.uid, f, {us, cid:PF.cid||CID, kind:'orala', qi:i, title:'Oral question '+(i+1)+': my answer', note:q.q, studentName:(enrol&&enrol.name)||profile.name||''},
+      (g,t)=>{ $('ol-p-'+i).textContent='Uploading '+Math.round(g/t*100)+'%… keep this page open.'; });
+    PF.olF[i].push({id:r.id, name:r.name, path:r.path, type:r.type});
+    $('ol-f-'+i).innerHTML=olFiles(i,false); $('ol-p-'+i).textContent='✔ Added. Press Save and sign when you are done.';
+  }catch(e){ console.warn(e); $('ol-p-'+i).textContent='Not uploaded ('+(e.code||e.message)+'). Try again.'; }
+}
+window.olUp = (i, inp)=>{ const f=inp.files[0]; inp.value=''; if(!f) return; if(!evType(f)){ toast('Only Word, PDF, photos or voice notes.'); return; } if(f.size>EV_MAX){ toast('That file is too large.'); return; } olPut(i, f); };
+let OLREC=null;
+window.olRec = async i=>{
+  const b=$('ol-r-'+i);
+  if(OLREC && OLREC.i===i){ OLREC.r.stop(); return; }
+  if(OLREC){ toast('Stop the other recording first.'); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast('This browser cannot record. Record a voice note on your phone and upload it with 📎 Upload a file.'); return; }
+  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ toast('Allow the microphone to record your answer.'); return; }
+  const r=new MediaRecorder(st), parts=[]; OLREC={i, r};
+  r.ondataavailable=e=>{ if(e.data && e.data.size) parts.push(e.data); };
+  r.onstop=()=>{ st.getTracks().forEach(t=>t.stop()); OLREC=null; b.textContent='🎙️ Record a voice answer'; b.classList.remove('danger');
+    const type=(r.mimeType||'audio/webm').split(';')[0], ext=/mp4|m4a/.test(type)? 'm4a' : /ogg/.test(type)? 'ogg' : 'webm';
+    const blob=new Blob(parts, {type}); if(!blob.size){ toast('Nothing was recorded.'); return; }
+    olPut(i, new File([blob], 'Oral question '+(i+1)+' voice answer.'+ext, {type})); };
+  r.start(); b.textContent='⏹ Stop recording'; b.classList.add('danger'); $('ol-p-'+i).textContent='Recording… speak now, then press Stop.';
+};
+function readOl(){ return {ans:(PF.olQ||[]).map((q,i)=>({c:q.c||'', q:q.q, t:(($('ol-t-'+i)||{}).value||'').trim(), f:(PF.olF[i]||[])})).filter(a=>a.t||a.f.length)}; }
+
+// Staff, on the oral record: send or hold the questions, and fill the record from the learner's answers.
+function oralPortalBar(ro){
+  if(ro || !isMentor || !PF || !PF.uid) return '';
+  const ask=((SP.A||{}).f||{}).oralAsk, cOpen=!!cdef(PF.cid||CID).oralOpen, ol=((SP.L||{}).f||{}).oralL;
+  const now= ask&&ask.open===false? 'Held back: the learner does not see the questions.' : ask&&ask.open? 'Sent to the learner '+fmtD(ask.at)+(ask.by?' by '+esc(ask.by):'')+' ('+(ask.qs||[]).length+' questions).' : cOpen? 'Open to every learner on this course (Course setup).' : 'Not open to the learner.';
+  const got= ol&&ol.v&&(ol.v.ans||[]).length? '<b>The learner answered '+ol.v.ans.length+' question'+(ol.v.ans.length>1?'s':'')+' on the portal'+(ol.sig?', signed '+fmtD(ol.sig.at):' (not signed yet)')+'.</b> ' : '';
+  return '<div class="callout" style="margin:6px 0 10px;"><b>Learner answers on the portal:</b> '+now+' '+got
+    +'<div class="btnrow" style="margin-top:6px;"><button class="btn small secondary" onclick="oralSend(true)">📨 Send these questions to the learner now</button>'
+    +(ask&&ask.open || cOpen? '<button class="btn small ghost" onclick="oralSend(false)">⏸ Hold back</button>' : '')
+    +(got? '<button class="btn small secondary" onclick="oralFillPortal()">💬 Fill from the learner\'s portal answers</button>' : '')
+    +'<span class="sm" id="orSendP"></span></div><p class="sm" style="margin:4px 0 0;">The learner sees the questions only, never the memo. Still ask 2 or 3 questions live and mark those <i>Spoken</i>.</p></div>';
+}
+window.oralSend = async open=>{
+  const qs=[]; for(let i=0;i<(PF.oralN||0);i++){ const q=$('or-q-'+i); if(q && q.value.trim()) qs.push({c:$('or-c-'+i).value.trim(), q:q.value.trim()}); }
+  if(open && !qs.length){ toast('There are no questions to send.'); return; }
+  const by=val('asName')||assessor().name||profile.name||'';
+  try{ await setDoc(doc(db,'poeA',poeKey(PF.cid||CID, PF.uid)), {uid:PF.uid, cid:PF.cid||CID, f:{oralAsk:{open, qs:open?qs:[], at:serverTimestamp(), by}}}, {merge:true});
+    $('orSendP').textContent= open? '✔ Sent: the learner sees '+qs.length+' questions under the oral step of their to-do list and in their PoE.' : '✔ Held back: the learner no longer sees the questions.';
+    staffPoeLoad(PF.uid); }
+  catch(e){ toast('Could not save: '+e.code); }
+};
+window.oralFillPortal = ()=>{
+  const ans=((((SP.L||{}).f||{}).oralL||{}).v||{}).ans||[]; let filled=0, kept=0, added=0;
+  const lab='Learner\'s portal answers'+((((SP.L||{}).f||{}).oralL||{}).sig? ' ('+fmtD(SP.L.f.oralL.sig.at)+')' : '');
+  ans.forEach(a=>{
+    let i=-1; for(let k=0;k<(PF.oralN||0);k++){ const q=$('or-q-'+k); if(q && q.value.trim()===a.q){ i=k; break; } }
+    if(i<0){ i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{c:a.c, q:a.q},false)); added++; }
+    const ta=$('or-a-'+i), fl=a.f||[], voice=fl.some(f=>/^audio\//.test(f.type||'')), txt=a.t||(fl.length? '(Answer in the attached '+(voice?'voice recording':'file')+': listen or read, then write the main points here.)' : '');
+    if(ta.value.trim() && ta.value.trim()!==txt){ kept++; return; }
+    ta.value=txt; $('or-s-'+i).value= voice && !a.t? 'Voice' : 'Written'; $('or-s-'+i).dataset.f=lab; PF.orLF[i]=fl;
+    $('or-sf-'+i).innerHTML=orSfHtml({s:$('or-s-'+i).value, f:lab, lf:fl}); filled++;
+  });
+  $('orSendP').textContent='✔ '+filled+' answers filled'+(added?' ('+added+' questions added)':'')+(kept?' · '+kept+' already typed, left as they were':'')+'. Listen to or read each one, choose C/NYC, ask 2 or 3 live, then save.';
+};
+function orSfHtml(r){
+  if(!r || r.s==='Spoken' || !r.f) return '';
+  return 'From: '+esc(r.f)+((r.lf||[]).length? ' · '+r.lf.map(f=>(/^audio\//.test(f.type||'')?'🎙️ ':'📎 ')+'<a href="#" onclick="oralOpenFile(\''+esc(f.path)+'\');return false;">'+esc(f.name)+'</a>').join(' · ') : '');
 }
 function oralCodes(c){ return String(c||'').split(/[,;]/).map(normTag).filter(Boolean); }
 function oralWeak(){ try{ const f=isMentor? pracFocus(pracCtxOf(PF&&PF.uid)) : null; return new Set(f? Object.keys(f.weak) : []); }catch(e){ return new Set(); } }
@@ -8371,7 +8492,7 @@ async function oralFillFrom(blob, label){
 }
 window.addOralRow = ()=>{ const i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{},false)); };
 function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value};
-    const sv=$('or-s-'+i); if(sv){ r.s=sv.value; if(r.s==='Written' && sv.dataset.f) r.f=sv.dataset.f; }
+    const sv=$('or-s-'+i); if(sv){ r.s=sv.value; if(r.s!=='Spoken' && sv.dataset.f) r.f=sv.dataset.f; if(r.s!=='Spoken' && PF.orLF && PF.orLF[i] && PF.orLF[i].length) r.lf=PF.orLF[i]; }
     if(r.q||r.a) rows.push(r); } const out={rows}; if(PF.oralFiles&&PF.oralFiles.length) out.files=PF.oralFiles; return out; }
 async function logEntries(uid){ try{ const s=await getDocs(query(collection(db,'entries'), where('uid','==',uid))); return s.docs.map(d=>d.data()); }catch(e){ console.warn('entries',e); return null; } }
 function isGuided(e){ return (e.kind==='day' && /Guest-facing/i.test(e.type||'')) || (e.kind==='walk' && /lead/i.test(e.role||'')); }
@@ -8724,7 +8845,7 @@ window.importOral = async input=>{
   const f=input.files[0]; if(!f) return;
   const qs=(await f.text()).split(/\r?\n/).filter(l=>l.trim() && !l.startsWith('#') && l.includes('|')).map(l=>{ const p=l.split('|').map(x=>x.trim()); const o={code:p[0], q:p[1]||''}; if(p.length>2 && p.slice(2).join(' | ')) o.m=p.slice(2).join(' | '); return o; });
   if(!qs.length){ toast('No questions found in that file.'); return; }
-  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code+(qs.some(q=>q.m)?' (with the memo, staff only)':''); toast('Oral questions loaded (staff only).'); }
+  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; if(cdef(CID).oralOpen) await setDoc(doc(db,'courses',CID), {oralQs:oralPublic(qs)}, {merge:true}); $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code+(qs.some(q=>q.m)?' (with the memo, staff only)':''); toast('Oral questions loaded (staff only).'); }
   catch(e){ toast('Could not load: '+e.code); }
   input.value='';
 };
@@ -8853,7 +8974,9 @@ window.printPoE = async uid=>{
   if(U){
     let b=prForm('decl', L.decl);
     const ov=(A.oral||{}).v;
-    b+='<h3>Oral questioning record</h3>'+(ov&&ov.rows&&ov.rows.length? '<table class="pr"><tr><th>Outcome</th><th>Question</th><th>Learner\'s answer</th><th>Given</th><th>C/NYC</th></tr>'+ov.rows.map(q=>'<tr><td>'+esc(q.c)+'</td><td>'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+esc(q.a)+'</td><td>'+esc(q.s||'Spoken')+(q.s==='Written'&&q.f?'<br><span class="prnote">'+esc(q.f)+'</span>':'')+'</td><td>'+esc(q.r)+'</td></tr>').join('')+'</table>'+(ov.files&&ov.files.length?'<p class="prnote">Written answers attached: '+ov.files.map(f=>esc(f.name)).join(', ')+'</p>':'')+sigHtml(A.oral.sig,'NOT SIGNED') : '<p class="prnote">No oral questioning recorded.</p>');
+    b+='<h3>Oral questioning record</h3>'+(ov&&ov.rows&&ov.rows.length? '<table class="pr"><tr><th>Outcome</th><th>Question</th><th>Learner\'s answer</th><th>Given</th><th>C/NYC</th></tr>'+ov.rows.map(q=>'<tr><td>'+esc(q.c)+'</td><td>'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+esc(q.a)+'</td><td>'+esc(q.s||'Spoken')+(q.s&&q.s!=='Spoken'&&q.f?'<br><span class="prnote">'+esc(q.f)+((q.lf||[]).length?': '+q.lf.map(f=>esc(f.name)).join(', '):'')+'</span>':'')+'</td><td>'+esc(q.r)+'</td></tr>').join('')+'</table>'+(ov.files&&ov.files.length?'<p class="prnote">Written answers attached: '+ov.files.map(f=>esc(f.name)).join(', ')+'</p>':'')+sigHtml(A.oral.sig,'NOT SIGNED') : '<p class="prnote">No oral questioning recorded.</p>');
+    const olv=((L.oralL||{}).v||{}).ans||[];
+    if(olv.length) b+='<h3>Oral questions: the learner\'s own answers on the portal</h3><table class="pr"><tr><th>Question</th><th>Learner\'s answer</th><th>Voice or file</th></tr>'+olv.map(a=>'<tr><td>'+esc(a.q)+'</td><td style="white-space:pre-wrap;">'+esc(a.t||'')+'</td><td>'+(a.f||[]).map(f=>esc(f.name)).join('<br>')+'</td></tr>').join('')+'</table><p class="prnote">The recordings and files are in the learner\'s evidence file.</p>'+sigHtml(L.oralL.sig,'NOT SIGNED');
     const ups=U.items.filter(it=>it.kind==='upload');
     b+='<h3>Tasks handed in (uploaded)</h3><table class="pr"><tr><th>Task</th><th>Outcomes</th><th>Files</th><th>Assessor</th></tr>'+ups.map(it=>{ const ev=ctx.ev.filter(v=>v.slot===it.id);
       return '<tr><td><b>'+esc(it.title)+'</b></td><td>'+esc((it.codes||[]).join(', '))+'</td><td>'+(ev.map(v=>esc(v.name)+' ('+fmtD(v.at)+')').join('<br>')||'—')+'</td><td>'+(ev.map(v=>v.review&&v.review.status==='accepted'?'Accepted, '+esc(v.review.by||'')+' '+fmtD(v.review.at)+(v.review.comment?': '+esc(v.review.comment):''):v.review&&v.review.status==='redo'?'Needs correction: '+esc(v.review.comment||''):'Not reviewed').join('<br>')||'')+'</td></tr>'; }).join('')+'</table>';
