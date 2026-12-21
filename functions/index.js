@@ -162,7 +162,7 @@ exports.modFeedbackOnResult = onDocumentWritten(Object.assign({ document: 'resul
   for (const mid of modfb.newlyDone(before, after)) await modfb.draftOne(fbDeps(), cid, uid, mid);
 });
 exports.modFeedbackDraft = onCall(FB_OPTS, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid, (req.data || {}).all ? '' : (req.data || {}).cid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { cid, uid, mid, all } = req.data || {};
   if (all) return modfb.draftMissing(fbDeps());
   if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
@@ -171,7 +171,7 @@ exports.modFeedbackDraft = onCall(FB_OPTS, async req => {
 
 // The learner's questions on the module feedback: the AI drafts the assessor's written answer (nothing stored).
 exports.ackReplyDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid, (req.data || {}).cid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { cid, uid, mid } = req.data || {};
   if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
   const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 170 * 1000 });
@@ -214,9 +214,19 @@ async function isFullMentor(uid) {
   const m = await db.doc('mentors/' + uid).get();
   return m.exists && (m.data().level || 'full') === 'full';
 }
+// Staff course scope (20 Dec 2026): a staff record with a 'scope' list (e.g. Johann Roos: ['us12day']) may use the
+// helpers only for those courses, and never the ones that work across all students (reminders, free courses, "draft
+// all"). cid omitted = needs full staff. Same limit as the database rules (rules-live/scope-firestore.part).
+async function staffFor(uid, cid) {
+  const m = await db.doc('mentors/' + uid).get();
+  if (!m.exists || (m.data().level || 'full') !== 'full') return false;
+  const scope = m.data().scope;
+  if (!Array.isArray(scope)) return true;
+  return !!cid && scope.includes(cid);
+}
 
 exports.premarkNow = onCall(OPTS, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid, (req.data || {}).cid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { cid, uid, mid } = req.data || {};
   if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
   const r = await premark(deps(), cid, uid, mid, { force: true });
@@ -440,7 +450,7 @@ exports.studentReminders = onSchedule({ schedule: '0 9 * * *', timeZone: 'Africa
 });
 
 exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { uid, preview } = req.data || {};
   const note = String((req.data || {}).note || '').trim().slice(0, 1500);
   if (!/^[A-Za-z0-9]+$/.test(uid || '')) throw new HttpsError('invalid-argument', 'Bad student.');
@@ -467,7 +477,7 @@ exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 6
 const personal = require('./personal');
 const { saDay, inBreak } = require('./offdays');
 exports.personalReminderDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120, memory: '512MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   const d = req.data || {};
   // This morning's draft, when there is one (not for "Write again" or another language).
   if (!d.fresh && d.lang !== 'af' && /^[A-Za-z0-9]+$/.test(d.uid || '')) {
@@ -506,7 +516,7 @@ exports.morningReminderDrafts = onSchedule({ schedule: '30 6 * * 1-5', timeZone:
   console.log('morning reminder drafts', JSON.stringify(await runMorningDrafts(Date.now(), f => personal.draftPersonal(client, f))));
 });
 exports.sendPersonalReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   const d = req.data || {}, uid = d.uid;
   if (!/^[A-Za-z0-9]+$/.test(uid || '')) throw new HttpsError('invalid-argument', 'Bad student.');
   const text = String(d.text || '').trim();
@@ -531,7 +541,7 @@ exports.sendPersonalReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSe
 // (wordpress/lwec-helper.php, action free-courses) for each course's students, progress and
 // certificates. Nothing is stored in Firestore; the website stays the only record.
 exports.freeCourses = onCall({ timeoutSeconds: 60, memory: '256MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   try {
     const r = await makeWp()('free-courses', {});
     return { at: r.at || Math.floor(Date.now() / 1000), courses: Array.isArray(r.courses) ? r.courses : [] };

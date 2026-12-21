@@ -1057,6 +1057,15 @@ function trackable(v){ const s=srcOf(v); if(!s) return false; if(isVideoExt(extO
 
 /* ================= state ================= */
 let me=null, profile={}, isMentor=false, mentorLevel=null, staffRole='facilitator', staffAdmin=false, staffIsStudent=false, staffRecords=false;
+/* Staff course scope (Zeriah, 20 Dec 2026): a staff record with scope = ['us12day'] and progs = ['PH'] (set by
+   rules-live/deploy-scope-rules.sh) is a LIMITED staff login: it may only assess those courses and see students on
+   those programmes (first use: Johann Roos, 12-Day Professional Hunter only). null = full staff (Zeriah, Craig, Pieter).
+   The database rules enforce the same limit; this only keeps the screens to what such a login is allowed to read. */
+let staffScope=null, staffProgs=[];
+function scoped(){ return isMentor && Array.isArray(staffScope); }
+function inStaffScope(cid){ return !scoped() || staffScope.includes(cid); }
+// Firestore 'in' takes at most 30 values; a scope is one or two courses.
+function scopeQ(c){ return query(collection(db,c), where('cid','in',staffScope.slice(0,30))); }
 let staffControl=false;   // 🎛️ Control room: mentors/<uid>.control === true and not a limited (scope) login
 let courses={};                         // cid -> course doc
 let CID=null, course={}, MIDS=[], NMODS=0;   // the course being looked at
@@ -1102,7 +1111,7 @@ function isSlot(mid, cid){ const ch=choiceOf(cid||CID); return !!ch && mid===ch.
 function optName(mid, cid){ const ch=choiceOf(cid||CID); if(!ch || mid.length<4) return ''; return (ch.options||[])[LETTERS.indexOf(mid[3])]||''; }
 let myChoice={};   // student: cid -> option letter
 function useCourse(cid){ CID=cid; course=cdef(cid); MIDS= isMentor? midsOf(cid) : stuMids(cid, myChoice[cid]); NMODS=MIDS.length; }
-function courseIds(all){ return [...new Set([PK, ...Object.keys(courses)])].filter(c=>(all || cdef(c).published!==false) && (isMentor || allowedFor(enrol, c))).sort((a,b)=>cdef(a).order-cdef(b).order || a.localeCompare(b)); }
+function courseIds(all){ return [...new Set([PK, ...Object.keys(courses)])].filter(c=>(all || cdef(c).published!==false) && (isMentor || allowedFor(enrol, c)) && inStaffScope(c)).sort((a,b)=>cdef(a).order-cdef(b).order || a.localeCompare(b)); }
 function modTitle(mid, cid){
   cid=cid||CID; const c=cdef(cid), n=parseInt(mid.slice(1,3),10);
   if(mid.length>3){ const o=optName(mid,cid), t=(c.otitles||{})[mid]; return 'Module '+n+': '+(o||'Option '+mid[3].toUpperCase())+(t&&t!==o? ' · '+t : ''); }
@@ -1189,6 +1198,9 @@ onAuthStateChanged(auth, async user=>{
   staffAdmin=!!(m.exists() && m.data().admin===true);
   // Results register (🔒 tab): only staff records with records: true (rules-live/deploy-records-rules.sh).
   staffRecords=!!(m.exists() && m.data().records===true);
+  staffScope=(m.exists() && Array.isArray(m.data().scope))? m.data().scope.filter(c=>typeof c==='string') : null;
+  staffProgs=(m.exists() && Array.isArray(m.data().progs))? m.data().progs.filter(p=>PROGS[p]) : [];
+  if(staffScope){ staffRecords=false; staffAdmin=false; }
   // Control room (🎛️ tab, 20 Dec 2026): only records with control: true (rules-live/deploy-ctrlroom-rules.sh); never a limited (scope) login.
   staffControl=!!(m.exists() && m.data().control===true && !('scope' in m.data()));
   if(isMentor && profile.role!=='mentor') updateDoc(doc(db,'users',user.uid), {role:'mentor', mlevel:mentorLevel}).catch(()=>{});
@@ -3375,6 +3387,7 @@ function startStaff(){
   $('navFree').hidden = mentorLevel!=='full';
   $('navClass').hidden = mentorLevel!=='full';
   groupStaffNav();
+  if(scoped()){ startScopedStaff(); return; }
   startToSign(); startReview();
   useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
   showTab('monitor');
@@ -3400,6 +3413,39 @@ function startStaff(){
   monTimer=setInterval(()=>{ if(!$('tab-monitor').hidden) renderMonitor(); }, 30000);
 }
 let monTimer=null;
+// A limited staff login (staffScope, 20 Dec 2026): only its own courses and the students on its programmes.
+// No access codes, bulk upload, course setup, new material, free courses, class teaching, results register,
+// Who must do what or reminders; every list is asked for with the course (or programme) so the rules allow it.
+function startScopedStaff(){
+  ['navBulk','navCodes','navSetup','navReview','navFree','navClass','navRecords','navDuties'].forEach(i=>$(i).hidden=true);
+  STAFF_PROG= staffProgs[0] || '';
+  DUTY.field={mentors:{},unmatched:[],all:[]}; DUTY.at=Date.now();
+  startToSign();
+  useCourse(staffScope[0] || PK); fillStaffCourses(); listenModules();
+  showTab('monitor');
+  const a=assessor(); $('asName').value=a.name; $('asReg').value=a.reg;
+  const w=(name, q, fn)=>unsubs.push(onSnapshot(q, fn, e=>console.warn(name,e)));
+  const byId=(o, s)=>{ s.docs.forEach(d=>o[d.id]=d.data()); return o; };
+  const agreeUnsubs={};
+  if(staffProgs.length) w('enrol', query(collection(db,'enrol'), where('cid','==',PK), where('prog','in',staffProgs.slice(0,30))), s=>{
+    S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+    // The learner agreement is read one student at a time (the rules allow only students on this login's programmes).
+    S.enrol.forEach(e=>{ if(e.uid && !agreeUnsubs[e.uid]){ agreeUnsubs[e.uid]=1;
+      unsubs.push(onSnapshot(doc(db,'agree',e.uid), d=>{ if(d.exists()) S.agree[e.uid]=d.data(); else delete S.agree[e.uid]; renderMonitor(); }, err=>console.warn('agree',err))); } });
+    renderMonitor(); renderToSign();
+  });
+  else { S.enrol=[]; }
+  w('progress', scopeQ('progress'), s=>{ S.prog=byId({}, s); renderMonitor(); renderMarking(); });
+  w('results', scopeQ('results'), s=>{ S.res=byId({}, s); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
+  w('choice', scopeQ('choice'), s=>{ S.choice=byId({}, s); renderMonitor(); renderMarking(); renderToSign(); });
+  w('evidence', scopeQ('evidence'), s=>{ S.evidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.evLoaded=true; renderMonitor(); renderMarking(); backfillEvReviews(); });
+  w('premarks', scopeQ('premarks'), s=>{ S.pre=byId({}, s); renderMarking(); renderMonitor(); });
+  w('memos', scopeQ('memos'), s=>{ S.memos=byId({}, s); renderMemos(); });
+  S.sessions=[]; S.invites=[]; S.clog=[];
+  if(location.hash.startsWith('#marking')){ MARK_JUMP=location.hash.slice(9); showTab('marking'); }
+  unsubs.push(()=>clearInterval(monTimer));
+  monTimer=setInterval(()=>{ if(!$('tab-monitor').hidden) renderMonitor(); }, 30000);
+}
 // "All students" on the Student monitor (Zeriah, 30 Nov 2026): lists every student on every
 // programme with their progress on each of their unit standards. Optional, NOT the default:
 // Zeriah (30 Nov 2026) wants the monitor to open on a unit standard with the outcome grid, as before.
@@ -3425,6 +3471,7 @@ function fitProgCourse(){
 }
 function firstProgFit(){ if(PROG_FITTED || !CID || !Object.keys(courses).length) return; PROG_FITTED=true; fitProgCourse(); }
 window.pickStaffProg = p=>{
+  if(scoped() && !staffProgs.includes(p)){ fillStaffCourses(); return; }
   if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Change the programme when it has finished.'); fillStaffCourses(); return; }
   STAFF_PROG=PROGS[p]? p : ''; try{ localStorage.setItem('lwec_staff_prog', STAFF_PROG); }catch(e){}
   fitProgCourse(); fillStaffCourses(); renderMonitor();
@@ -3432,7 +3479,7 @@ window.pickStaffProg = p=>{
 function fillStaffCourses(){
   const sel=$('stCourse'), all=monAll(), ids=progCourses(courseIds(true));
   if(CID && !all && !ids.includes(CID)) ids.unshift(CID);
-  $('stProg').innerHTML='<option value="">● All programmes</option>'+Object.keys(PROGS).map(p=>'<option value="'+p+'"'+(p===STAFF_PROG?' selected':'')+'>● '+esc(PROGS[p].short)+'</option>').join('');
+  $('stProg').innerHTML=(scoped()? '' : '<option value="">● All programmes</option>')+Object.keys(PROGS).filter(p=>!scoped() || staffProgs.includes(p)).map(p=>'<option value="'+p+'"'+(p===STAFF_PROG?' selected':'')+'>● '+esc(PROGS[p].short)+'</option>').join('');
   $('stProg').disabled=BULK_BUSY;
   sel.innerHTML=(!$('tab-monitor').hidden? '<option value="__all"'+(all?' selected':'')+' style="color:'+ALL_COLOUR+';font-weight:700;">● '+(STAFF_PROG? 'All students on this programme ('+esc(progLabel())+')' : 'All students (every programme and unit standard)')+'</option>' : '')
     +ids.map(c=>'<option value="'+c+'"'+(c===CID&&!all?' selected':'')+' style="color:'+usColour(c)+';font-weight:700;">● '+esc(cdef(c).title)+(cdef(c).published===false?' (hidden from students)':'')+'</option>').join('');
@@ -4237,9 +4284,10 @@ async function openStaffRes(){
     SR.ready=true;
     try{ const e=await getDoc(doc(db,'enrol',PK+'_'+me.uid)); staffIsStudent=e.exists(); }catch(e){ staffIsStudent=false; }
     if(!staffIsStudent){
-      const q= isConfStaff()? collection(db,'staffdocs') : query(collection(db,'staffdocs'), where('tier','==','fac'));
+      let q= isConfStaff()? collection(db,'staffdocs') : query(collection(db,'staffdocs'), where('tier','==','fac'));
+      if(scoped()) q=query(q, where('cid','in',staffScope.slice(0,30)));
       srUnsubs.push(onSnapshot(q, s=>{ SR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderStaffRes(); renderRvBody(); }, e=>{ console.warn('staffdocs',e); SR.err=e.code||e.message; renderStaffRes(); }));
-      if(isConfStaff()) srUnsubs.push(onSnapshot(query(collection(db,'staffviews'), orderBy('at','desc'), limit(500)), s=>{ SR.log=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderStaffLog(); }, e=>console.warn('staffviews',e)));
+      if(isConfStaff() && !scoped()) srUnsubs.push(onSnapshot(query(collection(db,'staffviews'), orderBy('at','desc'), limit(500)), s=>{ SR.log=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderStaffLog(); }, e=>console.warn('staffviews',e)));
       unsubs.push(()=>{ srUnsubs.forEach(u=>{try{u();}catch(e){}}); srUnsubs=[]; SR.ready=false; SR.docs=[]; SR.log=[]; SR.mods={}; });
     }
   }
@@ -5544,7 +5592,7 @@ window.printSlips = ()=>{
 // moderators just work on existing unit standards). Admin = the college owner's login, or
 // mentors/<uid>.admin === true set in Firebase.
 const ADMIN_EMAILS=['limpopowt@gmail.com'];
-function isCourseAdmin(){ return mentorLevel==='full' && (ADMIN_EMAILS.includes(((me&&me.email)||'').toLowerCase()) || staffAdmin); }
+function isCourseAdmin(){ return mentorLevel==='full' && !scoped() && (ADMIN_EMAILS.includes(((me&&me.email)||'').toLowerCase()) || staffAdmin); }
 let setupDirty=false;
 $('tab-setup').addEventListener('input', e=>{ if(e.target.closest('#setMods')||e.target.closest('#choiceBox')||e.target.id==='setTitle'||e.target.id==='setN') setupDirty=true; });
 function nuFill(){
@@ -6158,10 +6206,10 @@ let TS={A:{}, L:{}, D:null, ready:0};
 function tsRoles(){ const a=assessor(); return {ass: staffRole==='assessor' || !!a.reg, mod: staffRole==='moderator' || !!a.mreg}; }
 function startToSign(){
   const r=tsRoles(); $('navToSign').hidden=!(r.ass||r.mod); if(!(r.ass||r.mod)) return;
-  const w=(c,k)=>unsubs.push(onSnapshot(collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); renderToSign(); }, e=>console.warn('tosign '+c,e)));
+  const w=(c,k)=>unsubs.push(onSnapshot(scoped()? scopeQ(c) : collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); renderToSign(); }, e=>console.warn('tosign '+c,e)));
   w('poeA','A'); w('poeL','L');
   // module feedback drafts (staff only); before the rules for modfb/ are published this just stays empty
-  unsubs.push(onSnapshot(collection(db,'modfb'), s=>{ TS.D={}; s.docs.forEach(d=>TS.D[d.id]=d.data()); renderToSign(); }, e=>{ console.warn('modfb',e); TS.D=TS.D||{}; }));
+  unsubs.push(onSnapshot(scoped()? scopeQ('modfb') : collection(db,'modfb'), s=>{ TS.D={}; s.docs.forEach(d=>TS.D[d.id]=d.data()); renderToSign(); }, e=>{ console.warn('modfb',e); TS.D=TS.D||{}; }));
 }
 // Did the signed-in person assess this learner on this unit standard (marks or the report)?
 function tsAssessedBy(uid, cid, A){
@@ -6317,6 +6365,7 @@ const inBreak=d=>{ const k=brKey(d); return COLLEGE_BREAKS.some(b=>k>=b[0] && k<
 // Whole days since t, leaving out days in a college break (students on holiday are not "quiet").
 function quietDays(t){ const all=dDays(t); let n=0; const d=new Date(); d.setHours(12,0,0,0); for(let i=0;i<all;i++){ if(!inBreak(d)) n++; d.setDate(d.getDate()-1); } return n; }
 async function dutyLoadField(){
+  if(scoped()){ DUTY.field=DUTY.field||{mentors:{},unmatched:[],all:[]}; DUTY.at=Date.now(); return; }
   if(DUTY.loading || (DUTY.field && Date.now()-DUTY.at<120000) || !window.LWECSignQueue) return;
   DUTY.loading=true;
   try{

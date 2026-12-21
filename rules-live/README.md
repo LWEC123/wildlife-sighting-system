@@ -38,6 +38,12 @@ does nothing the second time.
   the app or Field records and answered by staff on Field records › 💬 Suggestions. Run after `deploy-fieldrec2-rules.sh`.
 - `deploy-records-rules.sh` + `records-*.part`: 🔒 Results register tab (privrecs, privviews, records/ folder), readable only by
   staff records with `records: true`; the script sets that on Zeriah's, D.P.J. Steyn's and C.S. Wessels's staff logins.
+- `deploy-scope-rules.sh` + `scope-*.part`: limited staff logins (20 Dec 2026). A staff record with `scope` (course ids)
+  and `progs` (programme keys) may only assess those courses and see students on those programmes; every other staff
+  rule refuses it. The script sets `scope: ['us12day']`, `progs: ['PH']` on Johann Roos's staff login (12-Day PH only)
+  and updates the server helpers. No `scope` = full staff. To lift it: delete `scope` on the record in the Firebase console.
+  Run from /tmp: `cd /tmp && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-scope-rules.sh`
+  Rules test: `functions/test/scope-rules-check.mjs` (instructions at the top).
 - `deploy-ctrlroom-rules.sh` + `ctrlroom-firestore.part`: 🎛️ Control room tab (ctrlroom/), the college handbook. Readable only by
   full staff records with `control: true` and no `scope`; the script sets that on Zeriah's, Pieter Steyn's and Craig Wessels's logins.
 - `deploy-ctrldocs-rules.sh` + `ctrldocs-*.part`: the PDF/Word files behind the Control room handbook's buttons (ctrldocs/ in Firestore and
