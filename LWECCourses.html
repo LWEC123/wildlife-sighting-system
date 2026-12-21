@@ -8094,10 +8094,11 @@ async function oralHtml(v, ro){
     // the learner's focus areas first (from their marked tests and self-assessment)
     const fw=oralWeak(); if(fw.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>fw.has(c))})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
   }
-  PF && (PF.oralN=rows.length);
+  PF && (PF.oralN=rows.length, PF.oralFiles=(v.files||[]).slice());
   const codes=u.outcomes.map(o=>o[0]).concat(['Authenticity']);
   return (ORALQ[CID]&&ORALQ[CID].length&&!ORALQ[CID].some(q=>q.m)&&!ro? '<div class="callout">⚠️ These oral questions have no memo yet. Load Oral_Questions_with_Memo.txt from the Assessor CONF folder in <b>Course setup → Load oral questions</b>.</div>' : '')
     +(ORALQ[CID]&&!ORALQ[CID].length&&!ro? '<div class="callout">Tip: load the oral questions once in <b>Course setup → Load oral questions</b> (file Oral_Questions.txt in the Assessor CONF folder) and they appear here ready to ask.</div>' : '')
+    +oralWrittenBar(ro)
     +'<div id="oralRows">'+rows.map((r,i)=>oralRow(i,r,ro,codes)).join('')+'</div>'
     +(ro?'':'<button class="btn small ghost" onclick="addOralRow()">+ Add a question</button>');
 }
@@ -8107,6 +8108,8 @@ function oralRow(i,r,ro,codes){
     +'<div><label>Question asked</label><input id="or-q-'+i+'" value="'+esc(r.q||'')+'"'+d+'></div></div>'
     +oralMemo(r)
     +'<label>What the learner answered</label><textarea id="or-a-'+i+'" style="min-height:60px;"'+d+'>'+esc(r.a||'')+'</textarea>'
+    +'<div class="row" style="align-items:flex-end;"><div style="flex:0 1 200px;"><label>Answer given</label><select id="or-s-'+i+'" style="width:auto;" data-f="'+esc(r.f||'')+'"'+d+'>'+['Spoken','Written'].map(o=>'<option'+((r.s||'Spoken')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'
+    +'<div class="sm" id="or-sf-'+i+'" style="padding-bottom:8px;">'+(r.s==='Written'&&r.f? 'From: '+esc(r.f) : '')+'</div></div>'
     +'<label>Judgement</label><select id="or-r-'+i+'" style="width:auto;"'+d+'><option value=""></option>'+['C','NYC','Not asked'].map(o=>'<option'+(r.r===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>';
 }
 function oralCodes(c){ return String(c||'').split(/[,;]/).map(normTag).filter(Boolean); }
@@ -8118,8 +8121,89 @@ function oralMemo(r){
   return (foc? '<div class="sm" style="margin-top:4px;">⭐ Focus area for this learner ('+esc(oralCodes(r.c).filter(c=>fw.has(c)).join(', '))+')</div>' : '')
     +(q&&q.m? '<details style="margin-top:4px;"><summary class="sm"><b>Memo: what a competent answer contains</b> (staff only)</summary><div class="sm" style="white-space:pre-wrap;padding:4px 0;">'+esc(q.m)+'</div></details>' : '');
 }
+/* Written answers on the oral record (Zeriah, 21 Dec 2026: Hamzah Docrat typed his oral answers in Word).
+   📎 Attach written answers: the file goes into the learner's evidence file (kind 'oralw', added by the
+   assessor) and is listed on the record (v.files). 📄 Fill from written answers: reads a Word file (attached
+   here or uploaded by the learner) and puts each answer under its question, marked "Written" with the file
+   name (row.s / row.f). Each row says whether the answer was spoken or written, also in the printed PoE. */
+function oralWrittenBar(ro){
+  const fl=(PF&&PF.oralFiles)||[];
+  const list=fl.length? '<div class="sm" style="margin:4px 0;">Written answers attached: '+fl.map(f=>'<a href="#" onclick="oralOpenFile(\''+esc(f.path)+'\');return false;">'+esc(f.name)+'</a> ('+esc(f.at||'')+')').join(', ')+'</div>' : '';
+  if(ro) return list;
+  return '<div class="callout" style="margin:6px 0 10px;"><b>Did the learner write the answers (e.g. in Word)?</b> Attach the file, then let the portal fill in each answer under its question. Such answers are marked <i>Written</i>. Still ask 2 or 3 questions live to confirm the work is the learner\'s own, and mark those <i>Spoken</i>.'
+    +list+'<div class="btnrow" style="margin-top:6px;"><label class="btn small secondary" style="margin:0;cursor:pointer;">📎 Attach written answers<input type="file" id="orAttach" hidden accept=".docx,.pdf,.doc,image/*" onchange="oralAttach(this)"></label>'
+    +'<button class="btn small secondary" onclick="oralFillPick()">📄 Fill from written answers</button><span class="sm" id="orProg"></span></div><div id="orPickBox"></div></div>';
+}
+window.oralOpenFile = async path=>{ try{ window.open(await getDownloadURL(sref(storage,path)),'_blank'); }catch(e){ toast('Could not open the file.'); } };
+window.oralAttach = async inp=>{
+  const f=inp.files[0]; inp.value=''; if(!f||!PF) return;
+  if(!evType(f)){ toast('This kind of file cannot be uploaded.'); return; }
+  const uid=PF.uid, e=enrolOf(uid)||{}, by=val('asName')||assessor().name||profile.name||'';
+  $('orProg').textContent='Uploading '+f.name+'…';
+  try{
+    const id=doc(collection(db,'evidence')).id, qual=progFor(uid), us=cdef(PF.cid||CID).code;
+    const path='evidence/'+uid+'/'+qual+'/'+us+'/'+id+'_'+safeName(f.name);
+    await new Promise((res,rej)=>{ const t=uploadBytesResumable(sref(storage,path), f, {contentType:evType(f)}); t.on('state_changed',null,rej,res); });
+    const url=await getDownloadURL(sref(storage,path));
+    await setDoc(doc(db,'evidence',id), {uid, name:f.name, qual, path, url, type:evType(f), size:f.size, at:serverTimestamp(),
+      us, cid:PF.cid||CID, kind:'oralw', title:'Oral questions: answers written by the learner', note:'Attached by the assessor on the oral questioning record.', studentName:e.name||'',
+      byStaff:true, uploadedBy:me.uid, uploadedByName:by, review:{status:'accepted', comment:'Written answers to the oral questions, attached by the assessor.', by, at:serverTimestamp()}});
+    PF.oralFiles=(PF.oralFiles||[]).concat([{id, name:f.name, path, at:new Date().toLocaleDateString('en-ZA')}]);
+    $('orProg').textContent='✔ '+f.name+' attached. Save the record to keep the link.';
+    if(/\.docx$/i.test(f.name)) oralFillFrom(f, f.name);
+  }catch(err){ console.warn(err); $('orProg').textContent='Not uploaded ('+(err.code||err.message)+').'; }
+};
+// Word files the learner (or the assessor) uploaded for this unit standard.
+function oralDocs(){
+  const uid=PF&&PF.uid, us=cdef(PF.cid||CID).code;
+  return (S.evidence||[]).filter(v=>v.uid===uid && /\.docx$/i.test(v.name||'') && (v.cid===(PF.cid||CID) || v.us===us)).sort((a,b)=>ms(b.at)-ms(a.at));
+}
+window.oralFillPick = ()=>{
+  const list=oralDocs(), box=$('orPickBox');
+  if(!list.length){ box.innerHTML='<p class="sm">No Word (.docx) files from this learner for this unit standard yet. Use 📎 Attach written answers.</p>'; return; }
+  box.innerHTML='<p class="sm" style="margin-top:6px;">Choose the file with the answers:</p>'+list.map(v=>'<div><button class="btn small ghost" onclick="oralFillEv(\''+v.id+'\')">'+esc(v.name)+'</button> <span class="sm">'+esc((v.title||'')+' · '+fmtD(v.at))+'</span></div>').join('');
+};
+window.oralFillEv = async id=>{
+  const v=(S.evidence||[]).find(x=>x.id===id); if(!v) return;
+  $('orProg').textContent='Reading '+v.name+'…';
+  try{ const u=await getMedia(v.path); await oralFillFrom(await (await fetch(u)).blob(), v.name+' ('+fmtD(v.at)+')'); }
+  catch(e){ console.warn(e); $('orProg').textContent='Could not read '+v.name+'.'; }
+};
+// All paragraph texts of a Word file, in order (tables included, typed content controls included).
+async function docxParas(blob){
+  const xml=await zipText(blob,'word/document.xml'), d=new DOMParser().parseFromString(xml,'application/xml');
+  return [...d.getElementsByTagNameNS(WNS,'p')].map(p=>{ let t=''; (function walk(n){ for(const c of n.childNodes){ if(c.nodeType!==1) continue; const l=c.localName;
+    if(l==='t') t+=c.textContent; else if(l==='tab') t+=' '; else if(l==='br') t+='\n'; else walk(c); } })(p); return t.replace(/\u00a0/g,' ').trim(); }).filter(Boolean);
+}
+const orWords=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2);
+function orSim(a,b){ const A=new Set(orWords(a)), B=orWords(b); if(!A.size||!B.length) return 0; return B.filter(w=>A.has(w)).length/Math.max(A.size, 1); }
+// Finds each question in the file (by its wording, else by its number) and takes the text up to the next question.
+function oralMatch(paras, qs){
+  const at=qs.map(q=>{ let best=-1, bs=0; paras.forEach((p,j)=>{ const s=orSim(q,p); if(s>bs){ bs=s; best=j; } }); return bs>=0.6? best : -1; });
+  if(at.filter(x=>x>=0).length<Math.min(2,qs.length)){   // by numbering: "1.", "Q1", "Question 1:"
+    const num=paras.map(p=>{ const m=p.match(/^(?:q(?:uestion)?\s*)?(\d{1,2})\s*[.):\-]/i); return m? +m[1] : 0; });
+    qs.forEach((q,i)=>{ if(at[i]<0){ const j=num.indexOf(i+1); if(j>=0) at[i]=j; } });
+  }
+  const anchors=new Set(at.filter(x=>x>=0));
+  return at.map(j=>{ if(j<0) return ''; const out=[]; for(let k=j+1;k<paras.length && !anchors.has(k);k++){ if(/^(?:q(?:uestion)?\s*)?\d{1,2}\s*[.):\-]/i.test(paras[k]) && orSim(paras[k], qs.join(' '))>0.3) break; out.push(paras[k]); }
+    return out.join('\n').replace(/^(answer|antwoord)\s*[:\-]\s*/i,'').trim(); });
+}
+async function oralFillFrom(blob, label){
+  try{
+    const paras=await docxParas(blob), n=PF.oralN||0, idx=[], qs=[];
+    for(let i=0;i<n;i++){ if($('or-q-'+i)){ idx.push(i); qs.push($('or-q-'+i).value); } }
+    const ans=oralMatch(paras, qs); let filled=0, kept=0;
+    idx.forEach((i,k)=>{ const a=ans[k]; if(!a) return; const ta=$('or-a-'+i);
+      if(ta.value.trim() && ta.value.trim()!==a){ kept++; return; }
+      ta.value=a; $('or-s-'+i).value='Written'; $('or-s-'+i).dataset.f=label; $('or-sf-'+i).textContent='From: '+label; filled++; });
+    $('orProg').textContent='✔ '+filled+' of '+idx.length+' answers filled from '+label+(kept?' · '+kept+' already typed, left as they were':'')+(filled<idx.length-kept?' · the rest could not be matched, please type them':'')+'. Check them, choose C/NYC and save.';
+    $('orPickBox').innerHTML='';
+  }catch(e){ console.warn(e); $('orProg').textContent='Could not read the Word file ('+e.message+').'; }
+}
 window.addOralRow = ()=>{ const i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{},false)); };
-function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value}; if(r.q||r.a) rows.push(r); } return {rows}; }
+function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value};
+    const sv=$('or-s-'+i); if(sv){ r.s=sv.value; if(r.s==='Written' && sv.dataset.f) r.f=sv.dataset.f; }
+    if(r.q||r.a) rows.push(r); } const out={rows}; if(PF.oralFiles&&PF.oralFiles.length) out.files=PF.oralFiles; return out; }
 async function logEntries(uid){ try{ const s=await getDocs(query(collection(db,'entries'), where('uid','==',uid))); return s.docs.map(d=>d.data()); }catch(e){ console.warn('entries',e); return null; } }
 function isGuided(e){ return (e.kind==='day' && /Guest-facing/i.test(e.type||'')) || (e.kind==='walk' && /lead/i.test(e.role||'')); }
 function logCount(list){
@@ -8353,7 +8437,7 @@ function repAiInput(){
   const rows=repRows(u).map(x=>({id:x.id, title:x.title, status:itemStatus(x,ctx).t, j:($('rp-r-'+x.id)||{}).value||''}));
   const mods=ctx.mids.map(m=>{ const k=mk[m]||{}; return {name:modTitle(m), outcome: p[m]===true? 'Competent' : k.outcome==='NYC'? 'Not yet competent' : '', marks: k.max? k.total+' / '+k.max : '', good:k.good||'', fix:k.fix||''}; });
   const ov=(A.oral||{}).v||{}, orows=ov.rows||[];
-  const oral= orows.length? orows.length+' oral questions asked; '+orows.filter(r=>r.r==='C').length+' answered competently'+(orows.some(r=>r.r==='NYC')? '; not yet competent on: '+orows.filter(r=>r.r==='NYC').map(r=>(r.c||'')+' '+String(r.q||'').slice(0,80)).join(' / ') : '')+'.' : '';
+  const oral= orows.length? orows.length+' oral questions asked'+(orows.some(r=>r.s==='Written')? ' ('+orows.filter(r=>r.s==='Written').length+' answered in writing)' : '')+'; '+orows.filter(r=>r.r==='C').length+' answered competently'+(orows.some(r=>r.r==='NYC')? '; not yet competent on: '+orows.filter(r=>r.r==='NYC').map(r=>(r.c||'')+' '+String(r.q||'').slice(0,80)).join(' / ') : '')+'.' : '';
   const obv=(A.obs||{}).v||{}, obs= obv.outcome||obv.comment? 'Outcome: '+(obv.outcome||'not given')+'. '+(obv.comment||'') : '';
   const lv=(A.log||{}).v||{}, s=lv.snap||{}, log= lv.res||s.guided!=null? 'Requirement met: '+(lv.res||'not decided')+'. '+(s.guided!=null? s.guided+' mentor-signed guided activities, '+s.hours+' hours. ' : '')+(lv.comment||'') : '';
   return {unit:u.code+' '+(u.title||''), rows, mods, oral, obs, log};
@@ -8600,7 +8684,7 @@ window.printPoE = async uid=>{
   if(U){
     let b=prForm('decl', L.decl);
     const ov=(A.oral||{}).v;
-    b+='<h3>Oral questioning record</h3>'+(ov&&ov.rows&&ov.rows.length? '<table class="pr"><tr><th>Outcome</th><th>Question</th><th>Learner\'s answer</th><th>C/NYC</th></tr>'+ov.rows.map(q=>'<tr><td>'+esc(q.c)+'</td><td>'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+esc(q.a)+'</td><td>'+esc(q.r)+'</td></tr>').join('')+'</table>'+sigHtml(A.oral.sig,'NOT SIGNED') : '<p class="prnote">No oral questioning recorded.</p>');
+    b+='<h3>Oral questioning record</h3>'+(ov&&ov.rows&&ov.rows.length? '<table class="pr"><tr><th>Outcome</th><th>Question</th><th>Learner\'s answer</th><th>Given</th><th>C/NYC</th></tr>'+ov.rows.map(q=>'<tr><td>'+esc(q.c)+'</td><td>'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+esc(q.a)+'</td><td>'+esc(q.s||'Spoken')+(q.s==='Written'&&q.f?'<br><span class="prnote">'+esc(q.f)+'</span>':'')+'</td><td>'+esc(q.r)+'</td></tr>').join('')+'</table>'+(ov.files&&ov.files.length?'<p class="prnote">Written answers attached: '+ov.files.map(f=>esc(f.name)).join(', ')+'</p>':'')+sigHtml(A.oral.sig,'NOT SIGNED') : '<p class="prnote">No oral questioning recorded.</p>');
     const ups=U.items.filter(it=>it.kind==='upload');
     b+='<h3>Tasks handed in (uploaded)</h3><table class="pr"><tr><th>Task</th><th>Outcomes</th><th>Files</th><th>Assessor</th></tr>'+ups.map(it=>{ const ev=ctx.ev.filter(v=>v.slot===it.id);
       return '<tr><td><b>'+esc(it.title)+'</b></td><td>'+esc((it.codes||[]).join(', '))+'</td><td>'+(ev.map(v=>esc(v.name)+' ('+fmtD(v.at)+')').join('<br>')||'—')+'</td><td>'+(ev.map(v=>v.review&&v.review.status==='accepted'?'Accepted, '+esc(v.review.by||'')+' '+fmtD(v.review.at)+(v.review.comment?': '+esc(v.review.comment):''):v.review&&v.review.status==='redo'?'Needs correction: '+esc(v.review.comment||''):'Not reviewed').join('<br>')||'')+'</td></tr>'; }).join('')+'</table>';
