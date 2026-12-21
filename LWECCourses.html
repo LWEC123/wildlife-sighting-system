@@ -1549,8 +1549,73 @@ function phaseBox(){
     +'<div class="btnrow">'+(lk?'':'<button class="btn" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\')">⬆️ Upload a stage</button>')
     +'<button class="btn secondary" onclick="phaseGuide()">📘 Open the Module 8 guide</button>'+TODO_HELP+'</div>'
     +(ev.length?'<div style="margin-top:8px;">'+ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' '+esc(e.name)+' · '+fmtD(e.at)+' '+evReviewPill(e)+(e.review&&e.review.comment?' <i>'+esc(e.review.comment)+'</i>':'')+'</div>').join('')+'</div>':'')
+    +'<div style="margin-top:14px;border-top:1px solid #e6dcc4;padding-top:10px;"><h3 style="margin:0 0 4px;">📓 My pricing journal</h3>'
+    +'<p class="sm" style="margin:0 0 6px;">After each stage you upload, write a short entry: what you changed, what you now understand, and what still confuses you. Your assessor answers your questions here. Your journal shows how your business grows, and it goes into your PoE.</p>'
+    +'<div class="btnrow">'+(lk?'':'<button class="btn" onclick="pjOpen()">✍️ Add a journal entry</button>')+'<a class="btn secondary" href="'+PJ_QA+'" target="_blank" rel="noopener">❓ Questions other students asked</a></div>'
+    +pjHTML((PL.f||{}).pj, (PA.f||{}).pjAns, false)+'</div>'
     +'</div>';
 }
+/* ---------- Pricing journal (Practical NVC): learner entries in poeL f.pj, staff answers in poeA f.pjAns ---------- */
+const PJ_QA='help/nvc/pricing-questions.html';
+const PJ_CONF=['','1 · I am lost','2 · I understand a little','3 · I understand most of it','4 · I am confident','5 · I could explain it to someone else'];
+// Sentence starters: the learner picks one, it goes into the box, and they finish it in their own words.
+const PJ_START={
+  ch:['I raised my daily rate from R… to R…, because …','I lowered my price for … because …','I changed my fixed costs: I added … because …','I found a better price for … from … (supplier), so …','My special price is now R…, because the calculator showed …','I took … out of (or put … into) my package, because …','I did not change anything yet, because …'],
+  ln:['I now understand that the floor price means …','I now see why a special only has to cover …','I learned that the landowner gets … of the trophy fee, so I keep …','I now understand the difference between fixed costs and daily costs: …','I learned that VAT is added to … but not to …','I now know why I must save money in the season: …','The outfitter / competitor prices showed me that …'],
+  q:['I still don\'t understand why …','I am not sure how to work out …','Which number in the calculator should I use for …?','How do other outfitters decide …?','Is it a problem if my price is higher (or lower) than my competitors\', because …?','My calculator shows LOSS (or MARGINAL) for … and I don\'t know how to fix it.','What should I include in my package for …?']
+};
+window.pjStart = (k,sel)=>{ const t=$('pj-'+k); if(!t||!sel.value) return; t.value=(t.value.trim()? t.value.trim()+'\n' : '')+sel.value; sel.value=''; t.focus(); const i=t.value.indexOf('…'); if(i>=0) t.setSelectionRange(i,i+1); };
+const pjStartSel=k=>'<select onchange="pjStart(\''+k+'\',this)" style="width:100%;margin:4px 0 2px;font-size:.9em;"><option value="">💡 Not sure how to say it? Pick a sentence to start with…</option>'+PJ_START[k].map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select>';
+const randF=v=>(v===''||v==null||isNaN(+v))?'—':'R'+Math.round(+v).toLocaleString('en-ZA').replace(/,/g,' ');
+function pjList(pj){ return Object.entries(pj||{}).map(([id,x])=>Object.assign({id},x)).filter(x=>x&&x.st).sort((a,b)=>ms(a.at)-ms(b.at)); }
+function pjHTML(pj, ans, staff){
+  const L=pjList(pj); ans=ans||{};
+  if(!L.length) return '<p class="sm" style="margin:6px 0 0;"><i>'+(staff?'No journal entries yet.':'No entries yet. Add your first one after your first upload.')+'</i></p>';
+  const P=PHASE.us900026, stn=n=>'Stage '+n+(P&&P.stages[n-1]?': '+P.stages[n-1][0]:'');
+  const tl='<p class="sm" style="margin:8px 0 2px;"><b>How my business is growing</b></p><table class="t" style="margin:0 0 8px;font-size:.9em;"><tr><th>Date</th><th>Stage</th><th>My daily rate (1x1)</th><th>My floor price</th><th>Confidence</th></tr>'
+    +L.map(x=>'<tr><td>'+fmtD(x.at)+'</td><td>'+x.st+'</td><td>'+randF(x.rate)+'</td><td>'+randF(x.floor)+'</td><td>'+(x.conf?'<span title="'+esc(PJ_CONF[x.conf]||'')+'">'+'●'.repeat(x.conf)+'<span style="opacity:.25;">'+'●'.repeat(5-x.conf)+'</span></span>':'—')+'</td></tr>').join('')+'</table>';
+  const open=L.filter(x=>(x.q||'').trim() && !(ans[x.id]&&ans[x.id].t)).length;
+  const ent=L.slice().reverse().map(x=>{ const a=ans[x.id]||{};
+    return '<div style="border:1px solid #e6dcc4;border-radius:8px;padding:8px 10px;margin:6px 0;background:#fffdf8;"><div class="sm"><b>'+esc(stn(x.st))+'</b> · '+fmtD(x.at)+(x.conf?' · confidence '+x.conf+' of 5':'')+'</div>'
+      +(x.ch?'<p class="sm" style="margin:4px 0;white-space:pre-wrap;"><b>What I changed and why:</b> '+esc(x.ch)+'</p>':'')
+      +(x.ln?'<p class="sm" style="margin:4px 0;white-space:pre-wrap;"><b>What I understand now:</b> '+esc(x.ln)+'</p>':'')
+      +(x.q?'<p class="sm" style="margin:4px 0;white-space:pre-wrap;"><b>What still confuses me:</b> '+esc(x.q)+'</p>':'')
+      +(a.t?'<div class="sm" style="margin:6px 0 0;padding:6px 8px;background:#eef6ee;border-radius:6px;white-space:pre-wrap;"><b>Answer from '+esc(a.by||'your assessor')+'</b> · '+fmtD(a.at)+'<br>'+esc(a.t)+'</div>'
+        : x.q? (staff? '<textarea id="pja-'+x.id+'" rows="3" style="width:100%;margin-top:6px;" placeholder="Your answer to the learner…"></textarea><div class="btnrow"><button class="btn small" onclick="pjAnswer(\''+x.id+'\')">Save answer</button></div>' : '<p class="sm" style="margin:4px 0;"><i>Waiting for an answer from your assessor.</i></p>') : '')
+      +'</div>'; }).join('');
+  return (staff&&open?'<p class="sm" style="margin:4px 0;"><span class="pill gold">'+open+' question'+(open>1?'s':'')+' waiting for an answer</span></p>':'')+tl+ent;
+}
+window.pjOpen = ()=>{
+  const P=PHASE[CID]; if(!P) return;
+  $('pfTitle').textContent='📓 My pricing journal: new entry';
+  $('pfBody').innerHTML='<label class="sm"><b>Which stage did you just finish or upload?</b></label><select id="pj-st" style="width:100%;margin:4px 0 10px;">'+P.stages.map((x,i)=>'<option value="'+(i+1)+'">Stage '+(i+1)+': '+esc(x[0])+'</option>').join('')+'</select>'
+    +'<label class="sm"><b>What did I change since last time, and why?</b></label>'+pjStartSel('ch')+'<textarea id="pj-ch" rows="3" style="width:100%;margin:2px 0 10px;"></textarea>'
+    +'<label class="sm"><b>What do I understand now that I didn\'t before?</b></label>'+pjStartSel('ln')+'<textarea id="pj-ln" rows="3" style="width:100%;margin:2px 0 10px;"></textarea>'
+    +'<label class="sm"><b>What still confuses me? (your question for your assessor)</b></label>'+pjStartSel('q')+'<textarea id="pj-q" rows="3" style="width:100%;margin:2px 0 10px;" placeholder="Leave empty if nothing confuses you right now."></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;"><label class="sm" style="flex:1 1 160px;"><b>My daily rate 1x1 now (R)</b><input id="pj-rate" type="number" min="0" step="1" style="width:100%;" placeholder="calculator tab 3"></label>'
+    +'<label class="sm" style="flex:1 1 160px;"><b>My floor price now (R)</b><input id="pj-floor" type="number" min="0" step="1" style="width:100%;" placeholder="tab 6 or 12, if you have one"></label></div>'
+    +'<label class="sm" style="display:block;margin-top:10px;"><b>How confident am I about my prices?</b></label><select id="pj-conf" style="width:100%;margin:4px 0 10px;">'+PJ_CONF.map((t,i)=>i?'<option value="'+i+'"'+(i===3?' selected':'')+'>'+esc(t)+'</option>':'').join('')+'</select>'
+    +'<div class="btnrow"><button class="btn" onclick="pjSave()">Save entry</button><button class="btn ghost" onclick="closePoeForm()">Cancel</button></div>';
+  $('pfModal').hidden=false;
+};
+window.pjSave = async ()=>{
+  const v=k=>((($('pj-'+k)||{}).value)||'').trim();
+  const e={st:+v('st'), ch:v('ch').slice(0,2000), ln:v('ln').slice(0,2000), q:v('q').slice(0,2000), conf:+v('conf')||0, rate:v('rate')===''?null:+v('rate'), floor:v('floor')===''?null:+v('floor'), at:Timestamp.now()};
+  if(!e.ch && !e.ln && !e.q){ toast('Write at least one answer first.'); return; }
+  if([e.ch,e.ln,e.q].some(t=>t.includes('…'))){ toast('Finish your sentence: replace the … with your own words.'); return; }
+  const id='j'+Date.now().toString(36);
+  try{ await setDoc(doc(db,'poeL',poeKey(CID,me.uid)), {uid:me.uid, cid:CID, f:{pj:{[id]:e}}}, {mergeFields:['uid','cid','f.pj.'+id]});
+    PL.f=PL.f||{}; PL.f.pj=Object.assign({}, PL.f.pj||{}, {[id]:e}); closePoeForm(); $('phaseBox').innerHTML=phaseBox();
+    toast(e.q?'Saved. Your assessor will answer your question here.':'Saved in your journal.'); }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); }
+};
+window.pjAnswer = async id=>{
+  const t=((($('pja-'+id)||{}).value)||'').trim().slice(0,3000); if(!t){ toast('Write the answer first.'); return; }
+  const a={t, by:assessor().name||profile.name||'Your assessor', at:Timestamp.now()};
+  try{ await setDoc(doc(db,'poeA',poeKey(CID,SP.uid)), {uid:SP.uid, cid:CID, f:{pjAns:{[id]:a}}}, {mergeFields:['uid','cid','f.pjAns.'+id]}); toast('Answer saved. The learner sees it in their journal.'); staffPoeLoad(SP.uid); }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); }
+};
+
 window.phaseGuide = ()=>{ const P=PHASE[CID]; if(!P) return; if(openMid!==P.after) toggleMod(P.after); setTimeout(()=>{ const el=$('mod-'+P.after); if(el) el.scrollIntoView({behavior:'smooth'}); },300); };
 // Learner front page: the open next steps from every signed module feedback, soonest date first.
 let STEPS=[], STEPS_AT=0;
@@ -8831,6 +8896,9 @@ function renderStaffPoe(){
     +'<button class="btn small ghost" onclick="hideEl(\'stuPoe\')">Close</button></div></div>'
     +'<p class="note">'+done+' of '+need.length+' items done. ✍️ the learner signs online · 🧑‍🏫 you sign online · ⬆️ learner uploads · 🔗 mentor or tourists through a link · 💻 the portal records it.</p>'
     +'<div class="bar"><i style="width:'+Math.round(done/Math.max(1,need.length)*100)+'%"></i></div>';
+  if(PHASE[CID]) h+='<details'+(pjList((SP.L.f||{}).pj).some(x=>(x.q||'').trim()&&!(((SP.A.f||{}).pjAns||{})[x.id]||{}).t)?' open':'')+' style="margin:10px 0;border:2px solid var(--gold-deep);border-radius:10px;padding:8px 12px;"><summary style="cursor:pointer;"><b>📓 Pricing journal (Practical NVC)</b> · '+pjList((SP.L.f||{}).pj).length+' entries</summary>'
+    +'<p class="sm">The learner writes an entry after each stage. Answer open questions below: the learner sees your answer in their journal. Common questions go on the <a href="'+PJ_QA+'" target="_blank" rel="noopener">questions page</a>.</p>'
+    +pjHTML((SP.L.f||{}).pj, (SP.A.f||{}).pjAns, true)+'</details>';
   POE_SECTIONS.forEach(([n,t])=>{
     const rows=u.items.filter(x=>x.sec===n); if(!rows.length) return;
     h+='<h3>'+n+'. '+esc(t)+'</h3>';
@@ -9039,6 +9107,7 @@ window.printPoE = async uid=>{
       +'<p style="font-size:9.5pt;margin-top:2mm;"><b>Overall comment:</b> '+esc(ob.comment||'')+'<br><b>Practical outcome:</b> '+esc(ob.outcome||'')+'</p>'+sigHtml(A.obs.sig,'NOT SIGNED'); }
     else c5+='<p class="prnote">Not observed yet.</p>';
     h+=prPage('5. Integrated final practical', sub, c5);
+    if(PHASE[CID] && pjList(L.pj).length) h+=prPage('5. Practical NVC: pricing journal', sub, pjHTML(L.pj, A.pjAns, false).replace(/<p class="sm" style="margin:4px 0;"><i>Waiting for an answer from your assessor.<\/i><\/p>/g,'<p class="prnote">Not answered yet.</p>'));
     const lg=(A.log||{}).v, ent=await logEntries(uid);
     h+=prPage('5. Workplace logbook', sub, logPoeHtml(U, ent, ctx)
       +'<h3>Assessor review</h3>'+(lg? '<p style="font-size:9.5pt;">Requirement met: <b>'+esc(lg.res||'')+'</b>. '+esc(lg.comment||'')+'</p>'+sigHtml(A.log.sig,'NOT SIGNED') : '<p class="prnote">Not reviewed yet.</p>'));
