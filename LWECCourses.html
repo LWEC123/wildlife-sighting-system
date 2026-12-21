@@ -143,7 +143,7 @@ table.t tr.click:hover td{background:#fbf8f0;}
   table.qa td:first-child{font-weight:800; color:var(--green-deep);} table.qa td:first-child::before{content:'Question ';}
   table.qa td:nth-child(2){font-weight:600;}
   table.qa td:nth-child(3)::before{content:'Answer: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
-  table.qa.mk td:nth-child(4)::before{content:'Memo / AI: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
+  table.qa.mk td:nth-child(4)::before{content:'Memo / pre-mark: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
   table.qa.oc td:nth-child(4)::before{content:'Outcomes: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
   table.qa td:nth-child(4):empty{display:none;}
   table.qa td:nth-child(5)::before{content:'Mark: '; font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;}
@@ -561,7 +561,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <section id="tab-marking" hidden>
   <div class="card">
     <h2>✍️ Tests waiting to be marked</h2>
-    <p class="note">Marking a test <b>competent</b> opens the next module for that student. <b>Not yet competent</b> lets them try again. Mark against your assessor memo. When the AI has pre-marked a test (🤖), click <b>Confirm the AI result</b> (or <b>Confirm all</b>) to accept its marks and feedback as your decision, or change anything first. Nothing counts until you confirm. Memos you give the AI go into a locked folder that no browser can open. Every mark is kept, with the student's answers, for their PoE pack.</p>
+    <p class="note">Marking a test <b>competent</b> opens the next module for that student. <b>Not yet competent</b> lets them try again. Mark against your assessor memo. When a test has been pre-marked (📝), click <b>Confirm the pre-mark</b> (or <b>Confirm all</b>) to accept its marks and feedback as your decision, or change anything first. Nothing counts until you confirm. Memos you upload for pre-marking go into a locked folder that no browser can open. Every mark is kept, with the student's answers, for their PoE pack.</p>
     <div class="row">
       <div><label>Assessor name (as on your registration)</label><input id="asName" onchange="saveAssessor()"></div>
       <div><label>Assessor registration number</label><input id="asReg" onchange="saveAssessor()"></div>
@@ -572,9 +572,9 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div id="markList"></div>
   <div id="recentMarks"></div>
   <details class="card" id="memoCard">
-    <summary><b>🤖 Memos for AI pre-marking</b> <span class="sm">(answer sheets)</span></summary>
-    <p class="note" style="margin-top:8px;">When a student hands in a test, the AI reads their work and the memo, and suggests marks, comments and Competent or Not yet competent. You get an email, then you check it here and confirm. Nothing counts until you click Competent or Not yet competent.</p>
-    <p class="note"><b>Online tests</b> already use the memo lines you imported with the test. <b>Answer sheets</b> (Word, PDF, photos) need the assessor memo: choose the memo files from <i>05 Answers › Assessor CONF</i> (e.g. <i>M01_Culture_and_Heritage_Memo.docx</i>). They go into a locked folder: no browser can open them again, not even yours; only the marking server reads them. If a module has no memo here, the AI uses the online-test memo for that module when there is one.</p>
+    <summary><b>📝 Memos for pre-marking</b> <span class="sm">(answer sheets)</span></summary>
+    <p class="note" style="margin-top:8px;">When a student hands in a test, the marking helper reads their work and the memo, and suggests marks, comments and Competent or Not yet competent. You get an email, then you check it here and confirm. Nothing counts until you click Competent or Not yet competent.</p>
+    <p class="note"><b>Online tests</b> already use the memo lines you imported with the test. <b>Answer sheets</b> (Word, PDF, photos) need the assessor memo: choose the memo files from <i>05 Answers › Assessor CONF</i> (e.g. <i>M01_Culture_and_Heritage_Memo.docx</i>). They go into a locked folder: no browser can open them again, not even yours; only the marking server reads them. If a module has no memo here, the marking helper uses the online-test memo for that module when there is one.</p>
     <div class="row"><div><label>Unit standard</label><select id="memoCid" onchange="renderMemos()"></select></div>
       <div><label>Memo files (.docx or .pdf, named M01…, M02…)</label><input type="file" id="memoFiles" multiple accept=".docx,.pdf,.txt"></div></div>
     <div class="btnrow"><button class="btn small" id="memoBtn" onclick="uploadMemos()">⬆️ Upload memos</button><span class="sm" id="memoProg"></span></div>
@@ -678,7 +678,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <p class="note">Everything that waits for a staff member, by role and by person, oldest first, so you can see where the process is stuck. ⚠️ = waiting longer than it should. It updates by itself. The same overview is in your daily email.</p>
     <details style="margin-top:8px;"><summary style="cursor:pointer;"><b>What each role does</b></summary>
       <div class="sm" style="margin-top:6px; line-height:1.5;">
-        <p><b>🧑‍🏫 Facilitator</b> (set per student on the Student monitor): keeps their students moving. Checks who has gone quiet (7+ days) and sends each a personal reminder from <b>Who must do what</b> (✉️ Send reminder: the AI writes an email or WhatsApp from the student's progress, you check it and send it). It is kept in the Learner support log. Phone only if they still do not answer.</p>
+        <p><b>🧑‍🏫 Facilitator</b> (set per student on the Student monitor): keeps their students moving. Checks who has gone quiet (7+ days) and sends each a personal reminder from <b>Who must do what</b> (✉️ Send reminder: a draft email or WhatsApp is written from the student's progress, you check it and send it). It is kept in the Learner support log. Phone only if they still do not answer.</p>
         <p><b>✍️ Assessor</b> (CATHSSETA-registered): marks handed-in tests (✍️ Marking), accepts or returns uploaded evidence, signs the PoE forms on 🖊️ To sign (assessment plan, induction, module feedback, observations, final report). Should be done within 3 working days, because a test waiting to be marked stops the student from opening the next module.</p>
         <p><b>🔎 Moderator</b> (CATHSSETA-registered, not the assessor of that student): moderates and signs each unit standard once the assessor's final report is signed.</p>
         <p><b>🦁 Field mentor</b> (the name the student typed as "mentor"): checks and signs Field Logbook entries and the weekly wildlife-sightings summaries. Emailed when something new waits, reminded every 3 days.</p>
@@ -996,8 +996,7 @@ const AGREE_TEXT = [
   '4. Watermark. I understand that the college name is shown on everything I view, and that the college records what I open, so any copy can be identified as LWEC material.',
   '5. My own work. The answers and evidence I hand in are my own work.',
   '6. Records. I agree that the college records my sign-ins, the time I spend, what I watch and what I hand in, to confirm my learning for my Portfolio of Evidence and for CATHSSETA. The college keeps this information safely and uses it only for my training and accreditation (POPIA).',
-  '7. Marking. My assessor marks my tests and makes every decision on whether I am competent. To help with this, the college uses an AI tool (Claude, made by Anthropic) that reads the answers and answer sheets I hand in and suggests marks to my assessor. My work may be processed outside South Africa for this; Anthropic does not use it to train its AI and keeps it only for a limited time. The college uses it only for marking my work (POPIA).',
-  '8. Breaking this agreement. If I break this agreement, the college may stop my access, and may take further action to protect its copyright.'
+  '7. Breaking this agreement. If I break this agreement, the college may stop my access, and may take further action to protect its copyright.'
 ];
 
 /* ================= helpers ================= */
@@ -1414,7 +1413,7 @@ function renderCourse(){
   $('claimCard').hidden=!!enrol; $('pausedCard').hidden=!(enrol && !enrol.active);
   $('agreeCard').hidden=!(active && agreed===false);
   if(active && agreed===false){ const h=agreeText().map(p=>'<p>'+esc(p)+'</p>').join(''); if($('agreeText').innerHTML!==h) $('agreeText').innerHTML=h; }
-  $('aiLine').textContent='🤖 Your assessor marks every test. An AI tool (Claude, by Anthropic) reads your hand-ins first and suggests marks to help your assessor; your assessor makes every decision.';
+  $('aiLine').textContent='✔ Your LWEC assessor marks every test and makes every decision.';
   if(active && agreed===false && !$('ag_name').value) $('ag_name').value=enrol.name||profile.name||'';
   $('nav').hidden=!ready;
   $('courseList').hidden=!(ready && !CID);
@@ -1892,7 +1891,7 @@ function feedbackBox(mk){
   if(comp && mk.changed && !old){ const i=f.indexOf('Mark reviewed by '); if(i>0){ old=f.slice(0,i).trim(); f=f.slice(i); } }
   if(!comp) old='';
   if(!g && !f && !imp.length) return '';
-  return '<div class="sub-entry" style="margin-top:8px;"><b>📋 Assessor feedback</b> <span class="sm">'+esc(mk.by||'')+(mk.at?' · '+fmtD(mk.at):'')+'</span>'
+  return '<div class="sub-entry" style="margin-top:8px;"><b>📋 Assessor feedback</b> <span class="sm">Reviewed by LWEC Assessment Team'+(mk.by?' · '+esc(mk.by):'')+(mk.at?' · '+fmtD(mk.at):'')+'</span>'
     +(g?'<p class="note" style="margin-top:6px;"><b style="color:var(--ok)">✔ Done well:</b></p>'+(()=>{ const b=fbBullets(g); return b.length>1? '<ul class="fbgood">'+b.map(x=>'<li>'+esc(fbPlain(x))+'</li>').join('')+'</ul>' : '<div class="answer">'+esc(g)+'</div>'; })():'')
     +(f? (comp? '<p class="note" style="margin-top:6px;"><b>✎ Note from your assessor:</b></p>' : '<p class="note" style="margin-top:6px;"><b style="color:var(--danger)">✎ Needs correction:</b></p>')+fixView(f):'')
     +(old? '<details class="sm" style="margin-top:6px;"><summary>Earlier feedback (replaced when your mark was reviewed; nothing to redo)</summary><div class="answer" style="opacity:.75;">'+esc(old)+'</div></details>':'')
@@ -2924,7 +2923,7 @@ async function fillMark(c, uid, m, att){
       +(d.only? 'Resit of the <b>'+d.only+'</b> part only: just these '+d.paper.questions.length+' questions were asked. The '+(d.only==='written'?'multiple-choice':'written')+' mark is kept from attempt '+(att-1)+(kp?' (<b>'+kp.s+' / '+kp.max+'</b>)':'')+'.' : 'All the answers below are from this attempt.')+'</div>';
     const pmA=((S.prog[c+'_'+uid]||{}).mods||{})[m]||{}, pA=preFor(c,uid,m,pmA), AIQ={};
     if(pA.status==='done' && pA.result) (pA.result.questions||[]).forEach(q=>AIQ[q.n]=q);
-    const aiCell=n=>{ const q=AIQ[n]; return q? '<div class="aic">🤖 <b>AI: '+q.mark+' / '+q.max+'</b> · '+esc(q.comment||'')+(AI_CONF[q.confidence||'low']||'')+'</div>' : ''; };
+    const aiCell=n=>{ const q=AIQ[n]; return q? '<div class="aic">📝 <b>Pre-mark: '+q.mark+' / '+q.max+'</b> · '+esc(q.comment||'')+(AI_CONF[q.confidence||'low']||'')+'</div>' : ''; };
     // An attempt with no answers at all (e.g. handed in by the timer long after it was started) is not a real attempt (13 Dec 2026).
     const nAns=Object.keys(d.answers||{}).length;
     const ended=testEnded(d), etip=endedTip(ended); window.ENDED=window.ENDED||{}; window.ENDED[id]=ended;
@@ -2935,7 +2934,7 @@ async function fillMark(c, uid, m, att){
       +'<div class="row" style="margin-top:6px;"><div><select id="vdr-'+id+'"><option>Opened by the system, the student did not write it</option><option>Started by mistake or twice</option><option>Technical problem during the test</option><option>Other</option></select></div><div><input id="vdn-'+id+'" maxlength="300" placeholder="Short note (optional)"></div></div>'
       +'<div class="btnrow"><button class="btn small" onclick="voidAttempt(\''+c+'\',\''+uid+'\',\''+m+'\','+att+')">🚫 Void: not a real attempt</button></div></div>';
     keepInputs('mk-'+id, ()=>{ $('mk-'+id).innerHTML=attHead+emptyNote+endNote+'<p class="sm">Online test, version <b>'+esc(d.ver)+'</b> (attempt '+att+') · started '+fmtDT(d.attempt.startedAt)+' · handed in '+fmtDT(d.attempt.submittedAt)+(dur>0?' · took '+fmtDur(dur/1000):'')+(d.paper.time?' of '+d.paper.time+' min allowed':'')+(over?' <span class="pill bad">over time</span>':'')+'</p>'
-      +'<div class="tablewrap"><table class="t qa mk"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo'+(Object.keys(AIQ).length?' / 🤖 AI':'')+'</th><th>Mark</th></tr>'
+      +'<div class="tablewrap"><table class="t qa mk"><tr><th>#</th><th>Question</th><th>Student\'s answer</th><th>Answer / memo'+(Object.keys(AIQ).length?' / 📝 Pre-mark':'')+'</th><th>Mark</th></tr>'
       +d.paper.questions.map(q=>{ const a=d.answers[q.n], k=d.keys[q.n]||{}, au=autoScore(q,k,a);
         const shown= a==null? '<i class="sm">not answered</i>' : q.type==='MC'? esc(a)+') '+esc(q.options[LETTERS.indexOf(a)]||'') : '<span style="white-space:pre-wrap">'+esc(a)+'</span>';
         const key= q.type==='MC'? esc(k.answer||'')+') '+esc(q.options[LETTERS.indexOf(k.answer)]||'') : q.type==='TF'? esc(k.answer||'') : '';
@@ -2952,7 +2951,7 @@ async function fillMark(c, uid, m, att){
 function oldSheetsNote(c,uid,m,started){
   const t=tsMs(started); if(!t) return '';
   const old=(S.evidence||[]).filter(v=>v.uid===uid && v.kind==='sheet' && v.mid===m && v.cid===c && ms(v.at) && ms(v.at)<t);
-  return old.length? '<p class="note" style="margin-top:6px;">⚠️ <b>'+old.map(v=>esc(v.name)).join(', ')+'</b> '+(old.length>1?'were':'was')+' uploaded before this attempt started ('+esc(fmtDT(started))+'). '+(old.length>1?'They belong':'It belongs')+' to an earlier attempt or the PowerPoint visual test, so the question numbers may not match this test. The AI does not use '+(old.length>1?'them':'it')+'.</p>' : '';
+  return old.length? '<p class="note" style="margin-top:6px;">⚠️ <b>'+old.map(v=>esc(v.name)).join(', ')+'</b> '+(old.length>1?'were':'was')+' uploaded before this attempt started ('+esc(fmtDT(started))+'). '+(old.length>1?'They belong':'It belongs')+' to an earlier attempt or the PowerPoint visual test, so the question numbers may not match this test. The pre-mark does not use '+(old.length>1?'them':'it')+'.</p>' : '';
 }
 window.sumMark = id=>{
   // A resit of one part: the total includes the part kept from the attempt before, as the student's result does.
@@ -2970,7 +2969,7 @@ window.sumMark = id=>{
   if(nb){ let ai={}; try{ ai=JSON.parse(($('aiq-'+id)||{dataset:{}}).dataset.ai||'{}'); }catch(e){}
     const n=i=>i.id.slice(('sc-'+id+'-').length), withAi=t+todo.reduce((a,i)=>a+(+ai[n(i)]||0),0), haveAi=todo.some(i=>ai[n(i)]!=null);
     nb.innerHTML= todo.length? '⚠️ <b>'+todo.length+' question'+(todo.length>1?'s are':' is')+' not marked yet</b> ('+todo.reduce((a,i)=>a+(+i.max||0),0)+' marks), so this is the total so far.'
-      +(haveAi? ' With the AI\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "1. Put the AI marks in the boxes" to fill them in.' : '') : ''; }
+      +(haveAi? ' With the pre-mark\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "1. Put the pre-marks in the boxes" to fill them in.' : '') : ''; }
   renderImprove(id);
   // A part with empty mark boxes is not "below 70%" yet: it is not marked yet.
   const pe=$('parts-'+id); if(pe){ const x=testParts(id), open=w=>todo.some(i=>(i.dataset.w==='1')===w);
@@ -3575,7 +3574,7 @@ function renderMonitor(){
     [S.enrol.filter(e=>e.active && onStaffProg(e)).length,'students with access'+(STAFF_PROG?' ('+esc(progLabel())+')':'')],[online,'online now'],[active7,'active this week'],[waitProg,STAFF_PROG?'tests to mark (this programme)':'tests to mark (all unit standards)'],[finished,'finished '+esc(course.code||'')]
   ].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
   const aiReady=courseIds(true).reduce((a,c)=>a+S.enrol.reduce((b,e)=>{ if(!allowedFor(e,c)) return b; const x=stuSummary(e,c); return b+x.waiting.filter(m=>preFor(c,e.uid,m,(x.p.mods||{})[m]).status==='done').length; },0),0);
-  $('markBadge').hidden=!waiting; $('markBadge').textContent=waiting; $('markBadge').title=waiting+' to mark'+(aiReady?', '+aiReady+' pre-marked by AI and ready to check':'');
+  $('markBadge').hidden=!waiting; $('markBadge').textContent=waiting; $('markBadge').title=waiting+' to mark'+(aiReady?', '+aiReady+' pre-marked and ready to check':'');
   if(!rows.length){ $('classGrid').hidden=true; $('hardQs').hidden=true; $('monTable').innerHTML=S.enrol.length? '<tr><td class="note">No student on '+(STAFF_PROG? esc(progLabel())+' is on '+esc(course.code||'this unit standard') : 'a programme that includes '+esc(course.code||'this unit standard'))+'.</td></tr>' : '<tr><td class="note">No students yet. Create access codes under <b>Access codes</b> and give each student theirs.</td></tr>'; return; }
   $('monTable').innerHTML='<tr><th>Student</th><th>Last on</th><th>Busy with ('+esc(course.code||'')+')</th><th>Progress ('+esc(course.code||'')+')</th><th title="Time on the whole qualification, all unit standards">This week (all courses)</th><th>Time on '+esc(course.code||'')+'</th><th title="Visits to the portal in the last 90 days with at least a minute of use, all unit standards">Sessions (all, 90 days)</th></tr>'
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
@@ -3627,7 +3626,7 @@ window.showOutcome=(uid,t,edit)=>{
   const canEdit=isMentor && !staffIsStudent && !isOwnWork(e);
   const aiNote=(m,n)=>{ const q=((((S.pre||{})[CID+'_'+uid+'_'+m]||{}).result||{}).questions||[]).find(y=>String(y.n)===String(n)); return q&&q.comment? q.comment : ''; };
   const row=(m,q,hl,ed)=>'<tr'+(hl?' style="background:#fff4e0;"':'')+'><td>'+q.n+'</td><td style="white-space:pre-wrap;">'+esc(q.q||'')+'</td><td style="white-space:pre-wrap;">'+(q.a==null?'<i>(not answered)</i>':esc(q.a))
-    +(aiNote(m,q.n)?'<div class="sm" style="margin-top:4px;">🤖 '+esc(aiNote(m,q.n))+'</div>':'')
+    +(aiNote(m,q.n)?'<div class="sm" style="margin-top:4px;">📝 '+esc(aiNote(m,q.n))+'</div>':'')
     +(q.note&&!ed?'<div class="sm" style="margin-top:4px;">✎ '+esc(q.note)+'</div>':'')
     +(ed?'<input id="ocn-'+q.n+'" placeholder="Comment on this answer (optional)" value="'+esc(q.note||'')+'" style="margin-top:6px;width:100%;">':'')+'</td><td>'+esc((q.tags||[]).join(', '))+'</td>'
     +'<td style="white-space:nowrap;">'+(q.s==null && q.paper? '<i class="sm">marked on paper</i> / '+q.max : ed?'<input id="ocs-'+q.n+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.s+'" style="width:64px;" oninput="ocLive()"> / '+q.max
@@ -4616,7 +4615,7 @@ window.loadFree = async force=>{
   if(FR.loading || (FR.data && !force)) { renderFree(); return; }
   FR.loading=true; FR.err=''; $('frSum').innerHTML='<p class="note">Loading from the college website…</p>';
   try{ const r=await httpsCallable(fns,'freeCourses',{timeout:60000})({}); FR.data=r.data; }
-  catch(e){ console.warn('freeCourses',e); FR.err=(e.code==='functions/not-found'||e.code==='not-found')? 'The Free courses link to the website is not switched on yet. Tell Claude in the project chat.' : 'Could not read the college website: '+(e.message||e.code)+'. Click Refresh to try again.'; }
+  catch(e){ console.warn('freeCourses',e); FR.err=(e.code==='functions/not-found'||e.code==='not-found')? 'The Free courses link to the website is not switched on yet. Tell the portal administrator.' : 'Could not read the college website: '+(e.message||e.code)+'. Click Refresh to try again.'; }
   FR.loading=false;
   const sel=$('frCourse'), keep=sel.value||'all', csel=$('frCountry'), ckeep=csel.value||'all';
   if(FR.data){
@@ -4977,39 +4976,39 @@ window.bulkUpload = async ()=>{
 // Same hand-in when the times are within 2 minutes: a test handed in by the timer can be saved twice
 // a moment apart, and the AI result was then wrongly called "for an earlier hand-in" (13 Dec 2026).
 function preFor(c,uid,m,pm){ const p=S.pre[c+'_'+uid+'_'+m]; if(!p) return {status:'none'}; if(pm && Math.abs((+p.forSub||0)-ms(pm.submittedAt))>120000) return Object.assign({},p,{status:'old'}); return p; }
-const AI_REC={C:'<span class="pill ok">AI suggests: Competent</span>', NYC:'<span class="pill bad">AI suggests: Not yet competent</span>', UNSURE:'<span class="pill wait">AI is unsure: check carefully</span>'};
+const AI_REC={C:'<span class="pill ok">Pre-mark suggests: Competent</span>', NYC:'<span class="pill bad">Pre-mark suggests: Not yet competent</span>', UNSURE:'<span class="pill wait">Pre-mark unsure: check carefully</span>'};
 const AI_CONF={high:'', medium:' <span class="pill wait">check</span>', low:' <span class="pill bad">check carefully</span>'};
 function aiBox(c,uid,m,pm,id){
-  const p=preFor(c,uid,m,pm), again='<button class="btn small ghost" onclick="runPremark(\''+c+'\',\''+uid+'\',\''+m+'\')">🔄 Run AI pre-mark'+(p.status==='none'?'':' again')+'</button>';
-  const head='<p class="note" style="margin-top:8px;"><b>🤖 AI pre-mark</b> <span class="sm">(a suggestion only: you make the decision)</span></p>';
+  const p=preFor(c,uid,m,pm), again='<button class="btn small ghost" onclick="runPremark(\''+c+'\',\''+uid+'\',\''+m+'\')">🔄 Run pre-mark'+(p.status==='none'?'':' again')+'</button>';
+  const head='<p class="note" style="margin-top:8px;"><b>📝 Pre-mark</b> <span class="sm">(a suggestion only: you make the decision)</span></p>';
   if(p.status==='not-needed') return '';
-  if(p.status==='none' || p.status==='old') return head+'<p class="sm">'+(p.status==='old'? 'The AI result is for an earlier hand-in.' : 'Not pre-marked yet.')+'</p><div class="btnrow">'+again+'</div>';
-  if(p.status==='running') return head+'<p class="sm">⏳ The AI is reading the work and the memo (usually 1 to 3 minutes)…</p>';
-  if(p.status==='no-consent') return head+'<p class="sm">This hand-in was skipped under the old opt-in. Click below to let the AI pre-mark it now.</p><div class="btnrow">'+again+'</div>';
-  if(p.status==='no-memo') return head+'<p class="sm">There is no memo for this module yet. Upload it under <b>Memos for AI pre-marking</b> at the bottom of this page, then run it.</p><div class="btnrow">'+again+'</div>';
-  if(p.status==='nothing-to-read') return head+'<p class="sm">The AI found nothing it could read. '+(p.warnings||[]).map(esc).join(' ')+'</p><div class="btnrow">'+again+'</div>';
-  if(p.status==='error') return head+'<p class="sm" style="color:var(--danger)">The AI could not pre-mark this: '+esc(p.error||'')+'</p><div class="btnrow">'+again+'</div>';
+  if(p.status==='none' || p.status==='old') return head+'<p class="sm">'+(p.status==='old'? 'The pre-mark is for an earlier hand-in.' : 'Not pre-marked yet.')+'</p><div class="btnrow">'+again+'</div>';
+  if(p.status==='running') return head+'<p class="sm">⏳ Pre-marking: reading the work and the memo (usually 1 to 3 minutes)…</p>';
+  if(p.status==='no-consent') return head+'<p class="sm">This hand-in was skipped under the old opt-in. Click below to pre-mark it now.</p><div class="btnrow">'+again+'</div>';
+  if(p.status==='no-memo') return head+'<p class="sm">There is no memo for this module yet. Upload it under <b>Memos for pre-marking</b> at the bottom of this page, then run it.</p><div class="btnrow">'+again+'</div>';
+  if(p.status==='nothing-to-read') return head+'<p class="sm">The pre-mark found nothing it could read. '+(p.warnings||[]).map(esc).join(' ')+'</p><div class="btnrow">'+again+'</div>';
+  if(p.status==='error') return head+'<p class="sm" style="color:var(--danger)">This could not be pre-marked: '+esc(p.error||'')+'</p><div class="btnrow">'+again+'</div>';
   const r=p.result||{questions:[]}, sheet=!pm.testAtt;
   // Online test: no second table. The AI's mark and comment sit under each answer in the table above, and
   // this box only sums up (Zeriah, 13 Dec 2026: two tables with two totals were confusing).
   if(!sheet) return '<div class="aisum" id="aiq-'+id+'" data-ai="'+esc(JSON.stringify(Object.fromEntries(r.questions.map(q=>[q.n, +q.mark||0]))))+'" data-t="'+(+r.total||0)+'" data-m="'+(+r.max_total||0)+'">'
-      +'<b>🤖 AI pre-mark</b> <span class="sm">(a suggestion only: you make the decision)</span><br>'
-      +'The AI marked the <b>written</b> questions: <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>. Its mark and comment are under each answer above. <span id="aiw-'+id+'"></span> <span id="aip-'+id+'">'+(AI_REC[r.recommendation]||'')+'</span>'
-      +((r.notes||(p.warnings||[]).length)? '<details class="sm" style="margin-top:4px;"><summary>The AI\'s notes</summary>'+(r.notes?'<p>⚠️ '+esc(r.notes)+'</p>':'')+((p.warnings||[]).length?'<p>⚠️ '+p.warnings.map(esc).join('<br>⚠️ ')+'</p>':'')+'</details>' : '')
-      +'<div class="btnrow"><button class="btn small secondary" onclick="useAIMarks(\''+c+'\',\''+uid+'\',\''+m+'\')">1. Put the AI marks in the boxes</button>'
-      +'<button class="btn small secondary" onclick="useAIFeedback(\''+c+'\',\''+uid+'\',\''+m+'\')">2. Copy the AI feedback into the boxes</button>'
-      +(aiCanConfirm(p,pm)? '<button class="btn small" onclick="confirmAI(\''+c+'\',\''+uid+'\',\''+m+'\')">✔ Or do both and confirm the AI result</button>' : '')+again+'</div>'
-      +'<p class="sm">Agree with the AI? Click <b>Confirm the AI result</b>. Otherwise change any mark or feedback, then click <b>Competent</b> or <b>Not yet competent</b> at the bottom.</p></div>';
-  return head+'<div class="tablewrap"><table class="t"><tr><th>#</th><th>What the student wrote</th><th>AI comment</th><th>'+(sheet?'Your mark':'AI mark')+'</th></tr>'
+      +'<b>📝 Pre-mark</b> <span class="sm">(a suggestion only: you make the decision)</span><br>'
+      +'Pre-mark of the <b>written</b> questions: <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>. Its mark and comment are under each answer above. <span id="aiw-'+id+'"></span> <span id="aip-'+id+'">'+(AI_REC[r.recommendation]||'')+'</span>'
+      +((r.notes||(p.warnings||[]).length)? '<details class="sm" style="margin-top:4px;"><summary>Pre-mark notes</summary>'+(r.notes?'<p>⚠️ '+esc(r.notes)+'</p>':'')+((p.warnings||[]).length?'<p>⚠️ '+p.warnings.map(esc).join('<br>⚠️ ')+'</p>':'')+'</details>' : '')
+      +'<div class="btnrow"><button class="btn small secondary" onclick="useAIMarks(\''+c+'\',\''+uid+'\',\''+m+'\')">1. Put the pre-marks in the boxes</button>'
+      +'<button class="btn small secondary" onclick="useAIFeedback(\''+c+'\',\''+uid+'\',\''+m+'\')">2. Copy the suggested feedback into the boxes</button>'
+      +(aiCanConfirm(p,pm)? '<button class="btn small" onclick="confirmAI(\''+c+'\',\''+uid+'\',\''+m+'\')">✔ Or do both and confirm the pre-mark</button>' : '')+again+'</div>'
+      +'<p class="sm">Agree with the pre-mark? Click <b>Confirm the pre-mark</b>. Otherwise change any mark or feedback, then click <b>Competent</b> or <b>Not yet competent</b> at the bottom.</p></div>';
+  return head+'<div class="tablewrap"><table class="t"><tr><th>#</th><th>What the student wrote</th><th>Pre-mark comment</th><th>'+(sheet?'Your mark':'Pre-mark')+'</th></tr>'
     +r.questions.map(q=>'<tr><td>'+q.n+'</td><td class="sm" style="white-space:pre-wrap;max-width:280px;">'+esc(q.student_answer||'')+'</td><td class="sm">'+esc(q.comment||'')+AI_CONF[q.confidence||'low']+'</td>'
       +'<td style="white-space:nowrap;">'+(sheet? '<input id="sc-'+id+'-'+q.n+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.mark+'" style="width:70px;" oninput="sumMark(\''+id+'\')"> / '+q.max : q.mark+' / '+q.max)+'</td></tr>').join('')
     +'</table></div>'
-    +'<p class="note" style="margin-top:6px;" id="aiq-'+id+'" data-ai="'+esc(JSON.stringify(Object.fromEntries(r.questions.map(q=>[q.n, +q.mark||0]))))+'">'+(sheet?'AI total':'AI total for the <b>written</b> questions only')+': <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>'+(sheet?' · your total: <b id="tot-'+id+'"></b>':'')+' · version '+esc(r.version||'?')+' '+(AI_REC[r.recommendation]||'')+'</p>'
+    +'<p class="note" style="margin-top:6px;" id="aiq-'+id+'" data-ai="'+esc(JSON.stringify(Object.fromEntries(r.questions.map(q=>[q.n, +q.mark||0]))))+'">'+(sheet?'Pre-mark total':'Pre-mark total for the <b>written</b> questions only')+': <b>'+r.total+' / '+r.max_total+' ('+r.percent+'%)</b>'+(sheet?' · your total: <b id="tot-'+id+'"></b>':'')+' · version '+esc(r.version||'?')+' '+(AI_REC[r.recommendation]||'')+'</p>'
     +(r.notes?'<p class="sm">⚠️ '+esc(r.notes)+'</p>':'')+((p.warnings||[]).length?'<p class="sm">⚠️ '+p.warnings.map(esc).join('<br>⚠️ ')+'</p>':'')
-    +(aiCanConfirm(p,pm)? '<div class="btnrow"><button class="btn small" onclick="confirmAI(\''+c+'\',\''+uid+'\',\''+m+'\')">✔ Confirm the AI result'+(sheet? ': '+(r.recommendation==='C'?'Competent':'Not yet competent') : '')+'</button></div>' : '')
-    +'<div class="btnrow">'+(sheet?'':'<button class="btn small secondary" onclick="useAIMarks(\''+c+'\',\''+uid+'\',\''+m+'\')">Use the AI marks for the written questions</button>')
-    +'<button class="btn small secondary" onclick="useAIFeedback(\''+c+'\',\''+uid+'\',\''+m+'\')">✍️ Copy the AI feedback into the boxes</button>'+again+'</div>'
-    +'<p class="sm">Read '+esc((p.files||[]).join(', '))+' against '+esc(p.memo||'the memo')+' · '+fmtDT(p.at)+'. If you agree, click <b>Confirm the AI result</b>. Otherwise change the marks or feedback and click <b>Competent</b> or <b>Not yet competent</b>.</p>';
+    +(aiCanConfirm(p,pm)? '<div class="btnrow"><button class="btn small" onclick="confirmAI(\''+c+'\',\''+uid+'\',\''+m+'\')">✔ Confirm the pre-mark'+(sheet? ': '+(r.recommendation==='C'?'Competent':'Not yet competent') : '')+'</button></div>' : '')
+    +'<div class="btnrow">'+(sheet?'':'<button class="btn small secondary" onclick="useAIMarks(\''+c+'\',\''+uid+'\',\''+m+'\')">Use the pre-marks for the written questions</button>')
+    +'<button class="btn small secondary" onclick="useAIFeedback(\''+c+'\',\''+uid+'\',\''+m+'\')">✍️ Copy the suggested feedback into the boxes</button>'+again+'</div>'
+    +'<p class="sm">Read '+esc((p.files||[]).join(', '))+' against '+esc(p.memo||'the memo')+' · '+fmtDT(p.at)+'. If you agree, click <b>Confirm the pre-mark</b>. Otherwise change the marks or feedback and click <b>Competent</b> or <b>Not yet competent</b>.</p>';
 }
 // One-click sign-off: the assessor accepts the AI's marks, feedback and recommendation as their own decision.
 function aiCanConfirm(p,pm){ return p && p.status==='done' && p.result && (pm.testAtt || ['C','NYC'].includes(p.result.recommendation)); }
@@ -5041,22 +5040,22 @@ let MARK_ITEMS=[];
 function confirmAllRunning(){ return !!($('aiAllBtn') && $('aiAllBtn').disabled); }
 window.confirmAllAI = async ()=>{
   const list=aiBulkItems(MARK_ITEMS);
-  if(!list.length){ toast('No AI results to confirm right now.'); return; }
-  if(!confirm('Confirm the AI result for '+list.length+' test'+(list.length>1?'s':'')+' as your own assessor decision?')) return;
+  if(!list.length){ toast('No pre-marks to confirm right now.'); return; }
+  if(!confirm('Confirm the pre-mark for '+list.length+' test'+(list.length>1?'s':'')+' as your own assessor decision?')) return;
   $('aiAllBtn').disabled=true; let ok=0;
   for(const {e,c,m} of list){ if(await confirmAIOne(c,e.uid,m,true)) ok++; }
   toast('Confirmed '+ok+' of '+list.length+'. Check the rest yourself. Wrong? Undo under Recently marked (10 minutes).');
   if($('aiAllBtn')) $('aiAllBtn').disabled=false;
 };
 window.runPremark = async (c,uid,m)=>{
-  toast('The AI is pre-marking it. This takes 1 to 3 minutes; you can carry on.');
-  try{ const r=await httpsCallable(fns,'premarkNow',{timeout:560000})({cid:c, uid, mid:m}); if(r.data && r.data.status!=='done') toast('AI pre-mark: '+r.data.status.replace(/-/g,' ')+'.'); }
-  catch(e){ console.warn(e); toast('AI pre-mark could not run ('+(e.code||e.message)+').'); }
+  toast('Pre-marking it now. This takes 1 to 3 minutes; you can carry on.');
+  try{ const r=await httpsCallable(fns,'premarkNow',{timeout:560000})({cid:c, uid, mid:m}); if(r.data && r.data.status!=='done') toast('Pre-mark: '+r.data.status.replace(/-/g,' ')+'.'); }
+  catch(e){ console.warn(e); toast('Pre-mark could not run ('+(e.code||e.message)+').'); }
 };
 window.useAIMarks = (c,uid,m)=>{
   const id=c+'-'+uid+'-'+m, p=S.pre[c+'_'+uid+'_'+m]; if(!p||!p.result) return;
   p.result.questions.forEach(q=>{ const el=$('sc-'+id+'-'+q.n); if(el && el.dataset.w!=='0'){ el.value=Math.min(+el.max||q.mark,q.mark); window.MV[el.id]=el.value; } });
-  sumMark(id); toast('AI marks filled in. Check them before you confirm.');
+  sumMark(id); toast('Pre-marks filled in. Check them before you confirm.');
 };
 window.useAIFeedback = (c,uid,m)=>{
   const id=c+'-'+uid+'-'+m, p=S.pre[c+'_'+uid+'_'+m]; if(!p||!p.result) return;
@@ -5072,7 +5071,7 @@ function renderMemos(){
   const c=sel.value, mids=[...midsOf(c)];
   Object.keys(S.memos).forEach(k=>{ const d=S.memos[k]; if(d.cid===c && !mids.includes(d.mid)) mids.push(d.mid); });
   mids.sort();
-  $('memoList').innerHTML='<table class="t"><tr><th>Module</th><th>Memo for AI</th></tr>'+mids.map(m=>{ const d=S.memos[c+'_'+m];
+  $('memoList').innerHTML='<table class="t"><tr><th>Module</th><th>Memo for pre-marking</th></tr>'+mids.map(m=>{ const d=S.memos[c+'_'+m];
     return '<tr><td>'+esc(m.toUpperCase())+'</td><td>'+(d? '✔ '+esc(d.name)+' <span class="sm">· '+fmtDT(d.at)+'</span>' : '<span class="sm">none (uses the online-test memo if there is one)</span>')+'</td></tr>'; }).join('')+'</table>';
 }
 window.uploadMemos = async ()=>{
@@ -5102,7 +5101,7 @@ function reassessDefault(){ const d=new Date(); let n=0; while(n<3){ d.setDate(d
 function longDay(iso){ return iso? new Date(iso+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : ''; }
 // Overriding the AI (Zeriah, 13 Dec 2026): when the assessor's decision differs from the AI's suggestion,
 // they choose why. The reason is saved with the mark (rec.ai.override) and printed in the PoE.
-const OVR_REASONS=['The AI missed or misread an answer','The answer is correct in the student\'s own words','The answer is on the answer sheet or on paper','System problem (e.g. an empty or duplicate attempt)','Practical or oral evidence shows competence','Other'];
+const OVR_REASONS=['The pre-mark missed or misread an answer','The answer is correct in the student\'s own words','The answer is on the answer sheet or on paper','System problem (e.g. an empty or duplicate attempt)','Practical or oral evidence shows competence','Other'];
 const AI_WORD={C:'Competent', NYC:'Not yet competent'};
 // The AI marks only the written questions of an online test. Its suggestion must follow the same rule as the
 // portal: BOTH parts at the pass mark. When the multiple-choice part is below it, the AI's "Competent" becomes
@@ -5114,8 +5113,8 @@ function aiEff(id, rec){
 }
 function ovrHead(id, rec){
   const e=aiEff(id, rec);
-  return e.why? '🤖 The AI marked the written answers as <b>Competent</b>, but '+e.why+'. Both parts must reach it, so the AI suggests <b>Not yet competent</b>. Click <b>Not yet competent</b>: no reason is needed.'
-    : '🤖 The AI suggests <b>'+AI_WORD[e.rec]+'</b>. If your decision is different, choose why (saved in the PoE):';
+  return e.why? '📝 The pre-mark gave the written answers <b>Competent</b>, but '+e.why+'. Both parts must reach it, so the pre-mark suggests <b>Not yet competent</b>. Click <b>Not yet competent</b>: no reason is needed.'
+    : '📝 The pre-mark suggests <b>'+AI_WORD[e.rec]+'</b>. If your decision is different, choose why (saved in the PoE):';
 }
 window.updOvr = id=>{ const l=$('ovrl-'+id); if(!l) return; const rec=l.dataset.rec, e=aiEff(id, rec);
   l.innerHTML=ovrHead(id, rec); const w=$('ovrw-'+id); if(w) w.hidden=!!e.why;
@@ -5134,10 +5133,10 @@ window.markOpen = uid=>{ if($('tab-marking').hidden) showTab('marking'); MARK_SE
 function markNext(it, ai){
   const {e,c,m,pm}=it, p=preFor(c,e.uid,m,pm), w=(p.warnings||[]).length;
   if(isOwnWork(e)) return ['bad','Your own work: another assessor must mark it'];
-  if(ai.has(e.uid+'|'+c+'|'+m)) return ['ok','🤖 The AI has marked it. Check its marks, then confirm or change them'];
-  if(p.status==='running') return ['wait','🤖 The AI is marking it now (1 to 3 minutes)'];
-  if(p.status==='done' && p.result) return ['wait','🤖 The AI marked it but '+(w?'found something to check':'is not sure')+'. Check each answer, then decide'];
-  return ['wait','✍️ Mark it yourself: the AI has not marked it'];
+  if(ai.has(e.uid+'|'+c+'|'+m)) return ['ok','📝 Pre-marked. Check the marks, then confirm or change them'];
+  if(p.status==='running') return ['wait','📝 Pre-marking now (1 to 3 minutes)'];
+  if(p.status==='done' && p.result) return ['wait','📝 Pre-marked, but '+(w?'something needs checking':'the pre-mark is not sure')+'. Check each answer, then decide'];
+  return ['wait','✍️ Mark it yourself: no pre-mark'];
 }
 function markWho(items){
   const by={};
@@ -5146,7 +5145,7 @@ function markWho(items){
   const rows=Object.values(by).map(g=>{ const old=Math.min(...g.list.map(it=>ms(it.pm.submittedAt)||now));
     return Object.assign(g,{old, days:Math.floor((now-old)/864e5)}); }).sort((a,b)=>a.old-b.old);
   return '<div class="card"><h3 style="margin-top:0;">Students with tests to mark</h3>'
-    +'<ol class="mksteps"><li><b>Click a student\'s name.</b> Only their tests open.</li><li><b>Check each answer.</b> The memo and the 🤖 AI\'s mark are next to it. Type your mark in the box, or click <i>Put the AI marks in the boxes</i>.</li><li><b>Decide.</b> Click <i>Competent</i> or <i>Not yet competent</i> at the bottom (or <i>Confirm the AI result</i> if you agree with the AI).</li></ol>'
+    +'<ol class="mksteps"><li><b>Click a student\'s name.</b> Only their tests open.</li><li><b>Check each answer.</b> The memo and the 📝 pre-mark are next to it. Type your mark in the box, or click <i>Put the pre-marks in the boxes</i>.</li><li><b>Decide.</b> Click <i>Competent</i> or <i>Not yet competent</i> at the bottom (or <i>Confirm the pre-mark</i> if you agree with it).</li></ol>'
     +'<input id="mkFind" placeholder="🔍 Find a student" oninput="markFind()" style="max-width:280px;margin-bottom:8px;">'
     +'<div id="mkWho">'+rows.map(g=>{ const late=g.days>=3;
       return '<button class="mkwho" data-n="'+esc((g.e.name||g.e.email||'').toLowerCase())+'" onclick="markOpen(\''+g.e.uid+'\')">'
@@ -5169,7 +5168,7 @@ function renderMarking(){
   const find=($('mkFind')||{}).value||'';
   const shown= MARK_SEL? items.filter(it=>it.e.uid===MARK_SEL) : [];
   const nAI=aiBulkItems(items).length;
-  $('aiAll').innerHTML= nAI? '<div class="card"><p class="note">🤖 The AI has pre-marked <b>'+nAI+'</b> test'+(nAI>1?'s':'')+' with no problems found. You can accept all of its results as your decision in one click, or check them one by one below. Tests the AI was unsure about stay for you to check.</p><div class="btnrow"><button class="btn" id="aiAllBtn" onclick="confirmAllAI()">✔ Confirm all '+nAI+' AI results</button></div></div>' : '';
+  $('aiAll').innerHTML= nAI? '<div class="card"><p class="note">📝 <b>'+nAI+'</b> test'+(nAI>1?'s':'')+' pre-marked with no problems found. You can accept all of its results as your decision in one click, or check them one by one below. Tests where the pre-mark was unsure stay for you to check.</p><div class="btnrow"><button class="btn" id="aiAllBtn" onclick="confirmAllAI()">✔ Confirm all '+nAI+' pre-marks</button></div></div>' : '';
   keepInputs('markList', ()=>{ $('markList').innerHTML = !items.length? '<div class="card"><p class="note">Nothing to mark right now. 🎉</p></div>'
     : !MARK_SEL? markWho(items)
     : '<div class="card mksel"><button class="btn small ghost" onclick="markOpen(\'\')">← All students</button> <b>'+esc(shown[0].e.name||shown[0].e.email)+'</b> <span class="pill gold">'+shown.length+' test'+(shown.length>1?'s':'')+' to mark</span></div>'
@@ -5295,7 +5294,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     if(eff.why){ ai.aiRec=r.recommendation; ai.recWhy='Both parts must reach the pass mark: '+eff.why+'.'; }
     const ovr= eff.why? '' : (($('ovr-'+id)||{}).value||''), ovn= eff.why? '' : ((($('ovn-'+id)||{}).value)||'').trim();
     if(!opts.viaAI && AI_WORD[eff.rec] && outcome!==eff.rec){
-      if(!ovr){ toast('Your decision ('+AI_WORD[outcome]+') differs from the AI\'s ('+AI_WORD[eff.rec]+'). Choose why in the box just above the buttons.'); if($('ovr-'+id)){ $('ovr-'+id).focus(); $('ovr-'+id).scrollIntoView({block:'center'}); } return; }
+      if(!ovr){ toast('Your decision ('+AI_WORD[outcome]+') differs from the pre-mark ('+AI_WORD[eff.rec]+'). Choose why in the box just above the buttons.'); if($('ovr-'+id)){ $('ovr-'+id).focus(); $('ovr-'+id).scrollIntoView({block:'center'}); } return; }
       if(ovr==='Other' && !ovn){ toast('Write a short note for "Other".'); $('ovn-'+id).focus(); return; }
     }
     if(ovr) ai.override={reason:ovr, note:ovn};
@@ -5330,7 +5329,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     const evs=S.evidence.filter(v=>v.uid===uid && v.mid===m && (!v.cid || v.cid===c) && v.kind==='sheet' && !(v.review&&v.review.status) && ms(v.at)<=subMs+60000);
     await Promise.all(evs.map(v=>updateDoc(doc(db,'evidence',v.id), {review:{status:'accepted', comment:'Assessed with the '+modTitle(m,c)+' test: '+(outcome==='C'?'competent':'not yet competent'), by:as.name, reg:as.reg, at:serverTimestamp(), withTest:true}}).catch(e=>console.warn('evidence review',e))));
     if(!opts.quiet) toast((outcome==='C'?'Marked competent. The next module is open for the student.':'Marked not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
-    else if(opts.viaAI && !confirmAllRunning()) toast((outcome==='C'?'AI result confirmed: competent. The next module is open.':'AI result confirmed: not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
+    else if(opts.viaAI && !confirmAllRunning()) toast((outcome==='C'?'Pre-mark confirmed: competent. The next module is open.':'Pre-mark confirmed: not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
     return true;
   }catch(e){ toast('Could not save the mark: '+e.code); return false; }
 };
@@ -5371,7 +5370,7 @@ window.voidAttempt = async (c,uid,m,att)=>{
       and the student sees a short note that the result is being checked again.
    5. Only the assessor who marked it, or the college admin, can undo or reopen. */
 const UNDO_MS=10*60000;
-const REOPEN_REASONS=['Confirmed by mistake (wrong student or test)','AI marks need correcting','Wrong competence decision','Feedback needs changing','Moderator asked for re-marking','Student appeal','Other'];
+const REOPEN_REASONS=['Confirmed by mistake (wrong student or test)','Pre-marks need correcting','Wrong competence decision','Feedback needs changing','Moderator asked for re-marking','Student appeal','Other'];
 const RO_OPEN=new Set();   // reopen forms the assessor has open
 let RECENT_T=null;
 function lastReopen(hs){ const l=(hs||[])[(hs||[]).length-1]; return l && l.reopen? l.reopen : null; }
@@ -5475,7 +5474,7 @@ function renderRecent(){
       const left=markMine(mk)? undoLeft(mk) : 0, f=RO_OPEN.has(id), nx=(S.res[c+'_'+e.uid]||{}).passed&&(S.res[c+'_'+e.uid].passed[m]===true)? nextAfter(c,e,m) : [];
       return '<div class="sub-entry" id="rr-'+id+'" style="margin-top:8px;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">'
         +'<span><b>'+esc(e.name||e.email)+'</b> · '+esc(cdef(c).code||c)+' · '+esc(modTitle(m,c))+' <span class="pill '+(mk.outcome==='C'?'ok':'bad')+'">'+outWord(mk.outcome)+'</span>'
-        +'<br><span class="sm">by '+esc(mk.by||'?')+' · '+fmtDT(mk.at)+(mk.ai&&mk.ai.oneClick?' · 🤖 AI result confirmed':'')+(mk.prior?' · paper result':'')+'</span></span>'
+        +'<br><span class="sm">by '+esc(mk.by||'?')+' · '+fmtDT(mk.at)+(mk.ai&&mk.ai.oneClick?' · 📝 pre-mark confirmed':'')+(mk.prior?' · paper result':'')+'</span></span>'
         +'<span class="btnrow" style="margin-top:0;">'+(left? '<button class="btn small" onclick="undoMark(\''+c+'\',\''+e.uid+'\',\''+m+'\')">↩️ Undo ('+Math.ceil(left/60000)+' min left)</button>' : '')
         +(f? '' : '<button class="btn small ghost" onclick="reopenForm(\''+id+'\',true)">Reopen marking…</button>')+'</span></div>'
         +(f? '<div style="margin-top:8px;"><label>Why are you reopening it?</label><select id="ror-'+id+'" onchange="roReason(\''+id+'\')"><option value="">Choose a reason…</option>'+REOPEN_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>'
@@ -5785,7 +5784,7 @@ async function bulkRun(files, auto, relOf){
     }catch(e){ console.warn(e); failed=x.f.name+': '+(e.code||e.message); break; }
   }
   if(failed){
-    say('<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to Claude, or click Save course to keep what uploaded.</span>', true);
+    say('<span style="color:var(--danger);font-weight:700;">⚠️ Upload stopped at '+esc(failed)+'. '+ok+' of '+plan.length+' files uploaded. Nothing was saved yet: send a screenshot of this message to the portal administrator, or click Save course to keep what uploaded.</span>', true);
     return false;
   }
   say('✔ '+ok+' files uploaded to '+usNum(cid)+'. Saving the course…');
@@ -6505,7 +6504,7 @@ const waNum=p=>{ let n=String(p||'').replace(/[^\d+]/g,''); if(n.startsWith('+')
 window.remOpen = async (uid, late)=>{
   const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
   if(REM.uid===uid && REM.late===late && !REM.busy){ REM={}; renderDuties(true); return; }   // a second click closes it
-  REM={uid, late, lang:REM.lang||'en', ch:'email', busy:'The AI is writing a personal reminder from '+(e.name||'the student').split(/\s+/)[0]+'\'s progress…', phone:e.phone||''};
+  REM={uid, late, lang:REM.lang||'en', ch:'email', busy:'Writing a personal reminder from '+(e.name||'the student').split(/\s+/)[0]+'\'s progress…', phone:e.phone||''};
   renderDuties(true);
   if(!REM.phone){   // a number from the learnership agreement or the profile, when there is one
     try{ const a=await getDoc(doc(db,'poeA',poeKey('prog',uid))); const v=((((a.data()||{}).f||{}).lpaA||{}).v)||{}; if(v.phone && REM.uid===uid) REM.phone=v.phone; }catch(err){}
@@ -6518,8 +6517,8 @@ async function remDraft(uid, fresh){
   const f=remFacts(e); let r;
   try{ const x=await httpsCallable(fns,'personalReminderDraft',{timeout:120000})(Object.assign({uid, fresh:!!fresh}, f));
     r={subject:x.data.subject, email:x.data.email, wa:x.data.whatsapp, model:x.data.model,
-      msg:x.data.aiError? 'The AI could not be reached, so this is the standard wording. Change anything you like.' : x.data.ready? '📝 Drafted by the AI this morning'+(typeof x.data.ready==='number'? ' at '+new Date(x.data.ready).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'}) : '')+'. Check it, change anything you like, then send. (🔄 Write again for a new one.)' : ''}; }
-  catch(err){ console.warn('reminder draft', err); r=Object.assign(remTemplate(f), {msg:'The AI writer is not switched on yet, so this is the standard wording. Change anything you like.'}); }
+      msg:x.data.aiError? 'The drafting helper could not be reached, so this is the standard wording. Change anything you like.' : x.data.ready? '📝 Draft prepared this morning'+(typeof x.data.ready==='number'? ' at '+new Date(x.data.ready).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'}) : '')+'. Check it, change anything you like, then send. (🔄 Write again for a new one.)' : ''}; }
+  catch(err){ console.warn('reminder draft', err); r=Object.assign(remTemplate(f), {msg:'The drafting helper is not switched on yet, so this is the standard wording. Change anything you like.'}); }
   if(REM.uid!==uid) return;
   Object.assign(REM, r, {busy:''}); renderDuties(true);
 }
@@ -6539,7 +6538,7 @@ function remPanel(uid){
   if(REM.busy) return h+'<p class="note">⏳ '+esc(REM.busy)+'</p></div>';
   if(REM.msg) h+='<div class="sm" style="color:#8a5a00;margin:4px 0;">'+esc(REM.msg)+'</div>';
   h+='<div class="btnrow" style="margin:6px 0;"><button class="btn small '+(REM.ch==='email'?'':'ghost')+'" onclick="remCh(\'email\')">✉️ Email</button><button class="btn small '+(REM.ch==='wa'?'':'ghost')+'" onclick="remCh(\'wa\')">💬 WhatsApp</button>'
-    +'<button class="btn small ghost" onclick="remAgain()" title="Let the AI write it again">🔄 Write again</button></div>';
+    +'<button class="btn small ghost" onclick="remAgain()" title="Write a new draft">🔄 Write again</button></div>';
   if(REM.ch==='email'){
     h+=e.email? '<div class="sm">To: '+esc(e.email)+' · from the college address, signed in the facilitator\'s name. A green "Open the LWEC Learning Portal" button is added.</div>'
       +'<label>Subject</label><input value="'+esc(REM.subject||'')+'" oninput="remSet(\'subject\',this.value)" maxlength="120">'
@@ -6617,8 +6616,8 @@ function renderToSign(){
   // Module feedback: AI drafts for completed modules that have none yet (the backfill runs once by itself)
   const miss=roles.ass? mfMissing() : [];
   if(miss.length && !MF_AUTO && !MF_BUSY){ MF_AUTO=true; setTimeout(()=>mfDraftAll(true), 500); }
-  h+='<div class="btnrow" style="margin:0 0 10px;">'+(MF_BUSY? '<span class="sm">⏳ The AI is drafting feedback for completed modules. The drafts appear on this list as they are ready.</span>'
-      : miss.length? '<button class="btn small ghost" onclick="mfDraftAll()">🤖 Draft feedback for '+miss.length+' completed module'+(miss.length>1?'s':'')+'</button>' : '')
+  h+='<div class="btnrow" style="margin:0 0 10px;">'+(MF_BUSY? '<span class="sm">⏳ Drafting feedback for completed modules. The drafts appear on this list as they are ready.</span>'
+      : miss.length? '<button class="btn small ghost" onclick="mfDraftAll()">📝 Draft feedback for '+miss.length+' completed module'+(miss.length>1?'s':'')+'</button>' : '')
     +'<button class="btn small ghost" onclick="mfSummary()">📊 Module evaluations by learners</button></div>';
   const now=list.filter(x=>x.rows.length);
   h+= now.length? '' : '<p class="note">✔ Nothing is waiting for your signature right now.</p>';
@@ -6710,10 +6709,10 @@ function ackPtsHtml(fb, v, ro){
 function ackAnsHtml(fb, staff){ const a=(fb||{}).ans; if(!a || !a.text) return '';
   return '<div class="callout" style="margin-top:8px;"><b>'+(staff?'Your written answer to the learner':'Your assessor\'s written answer')+'</b><div style="white-space:pre-wrap;margin-top:4px;">'+esc(a.text)+'</div><div class="sm">'+esc(a.by||'')+' · '+esc(fmtDT(a.at))+'</div></div>'; }
 window.ackAiDraft = async (uid, mid)=>{
-  const el=$('ackAns'); if(!el) return; if(el.value.trim() && !confirm('Replace what is in the box with an AI draft?')) return;
-  toast('🤖 The AI is drafting your answer (under a minute)…');
+  const el=$('ackAns'); if(!el) return; if(el.value.trim() && !confirm('Replace what is in the box with a new draft?')) return;
+  toast('📝 Drafting your answer (under a minute)…');
   try{ const r=await httpsCallable(fns,'ackReplyDraft',{timeout:180000})({cid:CID, uid, mid}); el.value=(r.data||{}).text||''; el.dispatchEvent(new Event('input',{bubbles:true})); toast('Draft ready: read it, change anything, then save.'); }
-  catch(e){ toast(/not-found|internal.*not found/i.test(e.code+' '+e.message)? 'The AI answer is not switched on yet (the college must deploy ackReplyDraft).' : 'The AI could not draft it: '+(e.message||e.code)); }
+  catch(e){ toast(/not-found|internal.*not found/i.test(e.code+' '+e.message)? 'Draft answers are not switched on yet (the college must deploy ackReplyDraft).' : 'The draft could not be made: '+(e.message||e.code)); }
 };
 window.ackAnswer = async (uid, mid)=>{
   const t=($('ackAns')||{}).value||''; if(!t.trim()){ toast('Write your answer first.'); return; }
@@ -6923,10 +6922,10 @@ async function mfDraft(cid, uid, mid){
   const k=cid+'_'+uid+'_'+mid; if(TS.D && TS.D[k]) return TS.D[k];
   try{ const s=await getDoc(doc(db,'modfb',k)); return s.exists()? s.data() : null; }catch(e){ return null; }
 }
-const MF_SRC={ai:'🤖 Drafted by the AI from the marked test and your marking comments. Read it, change anything, then sign.',
-  prior:'📋 This module was recorded as competent before the online portal, so there was no test for the AI to read. The draft is a short standard text: add your own feedback, then sign.',
+const MF_SRC={ai:'📝 Draft prepared from the marked test and your marking comments. Read it, change anything, then sign.',
+  prior:'📋 This module was recorded as competent before the online portal, so there was no test to draft from. The draft is a short standard text: add your own feedback, then sign.',
   plain:'📋 Filled in from your own marking comments. Check it, then sign.',
-  error:'⚠️ The AI could not draft this one, so your marking comments are filled in. You can try the AI again or write it yourself.'};
+  error:'⚠️ No draft could be made for this one, so your marking comments are filled in. You can try again or write it yourself.'};
 let PF_BYWHY='';
 async function mfStaffHtml(uid, mid, rec, ro){
   const mk=((S.res[CID+'_'+uid]||{}).marks||{})[mid];
@@ -6937,17 +6936,17 @@ async function mfStaffHtml(uid, mid, rec, ro){
     if(!v){ v=Object.assign({how:formDef('modFb').fields.find(f=>f.k==='how').o[0]}, (d&&d.result)||{}); }
     if(v.how && fbHow(v.how)!==v.how) v=Object.assign({}, v, {how:fbHow(v.how)});
     if(!v.by){ const a=fbAutoBy(CID, mk, rec.sig&&ms(rec.sig.at)||null); v=Object.assign({}, v, {by:a.by}); PF_BYWHY='📅 The "Complete the next steps by" date was filled in automatically: '+a.why+' Change it if you like.'; } else PF_BYWHY='';
-    h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ The AI is drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No AI draft yet. Write the feedback yourself, or click "Draft with AI".')
+    h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ Drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No draft yet. Write the feedback yourself, or click "Make a draft".')
       +(rec.v? '<br><span class="sm">These boxes show what you saved earlier.</span>' : '')
-      +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn ghost small" onclick="mfRedraft(\''+CID+'\',\''+uid+'\',\''+mid+'\')">🤖 '+(d?'Draft with AI again':'Draft with AI')+'</button></div></div>';
+      +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn ghost small" onclick="mfRedraft(\''+CID+'\',\''+uid+'\',\''+mid+'\')">📝 '+(d?'Make a new draft':'Make a draft')+'</button></div></div>';
   }
   return h+fieldsHtml('pf-', formDef('modFb').fields, v||{}, ro)
     +(!ro && PF_BYWHY? '<p class="sm" style="margin:4px 0 0;">'+esc(PF_BYWHY)+'</p>' : '')
     +'<details class="modset" open style="margin-top:10px;"><summary><b>👁 What the learner will see</b> <span class="sm">(updates as you type; put each point on its own line, and write SECTION-6 to link section 6 of the guide)</span></summary><div id="fbPrev"></div></details>';
 }
 window.mfRedraft = async (cid, uid, mid)=>{
-  if(!confirm('Ask the AI for a new draft of this feedback? The boxes are replaced with the new draft (nothing is saved until you click Save).')) return;
-  toast('The AI is drafting the feedback (about a minute)…');
+  if(!confirm('Make a new draft of this feedback? The boxes are replaced with the new draft (nothing is saved until you click Save).')) return;
+  toast('Drafting the feedback (about a minute)…');
   try{
     const r=await httpsCallable(fns,'modFeedbackDraft',{timeout:300000})({cid, uid, mid});
     if(r.data && r.data.status==='signed'){ toast('This feedback is already signed.'); return; }
@@ -6955,8 +6954,8 @@ window.mfRedraft = async (cid, uid, mid)=>{
     if(!d || !d.result){ toast('No draft came back: '+((r.data&&r.data.status)||'')); return; }
     if(TS.D) TS.D[cid+'_'+uid+'_'+mid]=d;
     if(PF && PF.F==='modFb' && PF.sub===mid && PF.uid===uid){ ['sum','good','develop','next'].forEach(k=>{ const el=$('pf-'+k); if(el) el.value=d.result[k]||''; }); fbPrevDraw(); }
-    toast(d.status==='error'? 'The AI could not draft it: '+(d.error||'') : 'New draft filled in. Check it, then Save and sign.');
-  }catch(e){ console.warn(e); toast('The AI draft failed: '+(e.code||e.message)); }
+    toast(d.status==='error'? 'The draft could not be made: '+(d.error||'') : 'New draft filled in. Check it, then Save and sign.');
+  }catch(e){ console.warn(e); toast('The draft failed: '+(e.code||e.message)); }
 };
 // Staff: every completed module without a draft, drafted on the server (the backfill).
 let MF_BUSY=false, MF_AUTO=false;
@@ -6976,8 +6975,8 @@ window.mfDraftAll = async quiet=>{
       const r=await httpsCallable(fns,'modFeedbackDraft',{timeout:560000})({all:true});
       if(!r.data || !r.data.left) break;
     }
-    if(!quiet) toast('AI drafts are ready on this list.');
-  }catch(e){ console.warn(e); if(!quiet) toast('The AI drafts failed: '+(e.code||e.message)); }
+    if(!quiet) toast('Drafts are ready on this list.');
+  }catch(e){ console.warn(e); if(!quiet) toast('The drafts failed: '+(e.code||e.message)); }
   MF_BUSY=false; renderToSign();
 };
 // Staff: To sign rows for module feedback.
@@ -6990,10 +6989,10 @@ function mfRows(e){
       const d=(TS.D||{})[c+'_'+e.uid+'_'+m];
       const why= A[m]&&A[m].v? 'You saved this feedback but have not signed it. The learner sees it only once you sign.'
         : !d? 'No draft yet. The learner gets written feedback on this module once you sign it.'
-        : d.status==='running'? '⏳ The AI is drafting it.'
-        : d.status==='error'? 'The AI could not draft it; your marking comments are filled in. Check and sign.'
+        : d.status==='running'? '⏳ Drafting it.'
+        : d.status==='error'? 'No draft could be made; your marking comments are filled in. Check and sign.'
         : d.source==='prior'? 'Module recorded as competent before the portal: add a few words of feedback and sign.'
-        : '🤖 AI draft ready from the marked test. Read it, change anything, then sign. The learner sees it only after you sign.';
+        : '📝 Draft ready from the marked test. Read it, change anything, then sign. The learner sees it only after you sign.';
       rows.push({cid:c, F:'modFb', sub:m, title:'Module feedback: '+modTitle(m,c), why});
     });
     const L=((TS.L[poeKey(c,e.uid)]||{}).f||{}).modAck||{};
@@ -7130,7 +7129,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(F==='modAck'){ const fb=(((Ad.f||{}).modFb)||{})[sub];
     if(!ro) h+='<div class="btnrow" style="margin-top:4px;">'+micBtn('pf-note')+'</div>';
     h+=ackAnsHtml(fb, !!staffUid);
-    if(staffUid && isMentor && rec.sig) h+='<div class="modset" style="margin-top:8px;"><b>✍️ '+(fb&&fb.ans?'Your written answer to the learner (you can change it)':'Answer the learner in writing')+'</b><p class="sm" style="margin:2px 0 6px;">Answer every question and every point marked Partly or No. The learner sees your answer on the portal, and it prints in the PoE with your name and the date.</p><textarea id="ackAns" class="fbta" style="min-height:90px;" oninput="wiGrow(this)">'+esc(((fb||{}).ans||{}).text||'')+'</textarea><div class="btnrow"><button type="button" class="btn small secondary" onclick="ackAiDraft(\''+uid+'\',\''+sub+'\')">🤖 Draft the answer with AI</button>'+micBtn('ackAns')+'</div><div class="btnrow"><button class="btn" onclick="ackAnswer(\''+uid+'\',\''+sub+'\')">Save the answer</button></div></div>'; }
+    if(staffUid && isMentor && rec.sig) h+='<div class="modset" style="margin-top:8px;"><b>✍️ '+(fb&&fb.ans?'Your written answer to the learner (you can change it)':'Answer the learner in writing')+'</b><p class="sm" style="margin:2px 0 6px;">Answer every question and every point marked Partly or No. The learner sees your answer on the portal, and it prints in the PoE with your name and the date.</p><textarea id="ackAns" class="fbta" style="min-height:90px;" oninput="wiGrow(this)">'+esc(((fb||{}).ans||{}).text||'')+'</textarea><div class="btnrow"><button type="button" class="btn small secondary" onclick="ackAiDraft(\''+uid+'\',\''+sub+'\')">📝 Draft the answer</button>'+micBtn('ackAns')+'</div><div class="btnrow"><button class="btn" onclick="ackAnswer(\''+uid+'\',\''+sub+'\')">Save the answer</button></div></div>'; }
   h+='<h3>Signature</h3>'+sigHtml(rec.sig, mine? 'Not signed yet' : (fd.who==='learner'?'The learner has not signed yet':'The assessor has not signed yet'));
   if(!ro) h+='<p class="sm" style="margin-top:6px;">'+esc(fd.sign||'')+'</p><div class="btnrow"><button class="btn" onclick="savePoeForm(true)">✍️ Save and sign</button><button class="btn ghost small" onclick="savePoeForm(false)">Save without signing</button></div>';
   // Staff opening a learner's form: "My response…" is the learner's, not the staff member's (Zeriah, 14 Dec 2026).
@@ -7148,7 +7147,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   else if(staffUid && isMentor && !ro && fd.who==='staff') sugAttach(F);
   ifRefresh();
   if(F==='inductA' && isMentor && !ro){ const lv=((((SP.LP||{}).f||{}).induct||{}).v)||{};
-    if(!inductNoQ(lv.q) && $('pf-qa')) $('pf-qa').insertAdjacentHTML('afterend','<div class="btnrow"><button type="button" class="btn small ghost" id="inductAiBtn" onclick="inductDraft()">🤖 Draft the answers with AI</button></div><p class="sm">The learner sees your signed answer on the portal (their induction form).</p>'); }
+    if(!inductNoQ(lv.q) && $('pf-qa')) $('pf-qa').insertAdjacentHTML('afterend','<div class="btnrow"><button type="button" class="btn small ghost" id="inductAiBtn" onclick="inductDraft()">📝 Draft the answers</button></div><p class="sm">The learner sees your signed answer on the portal (their induction form).</p>'); }
   if(F==='induct' && !staffUid){ const A=((PAP||{}).f||{}).inductA;
     if(A && A.sig && A.v && A.v.qa && A.v.qa!==NO_Q) $('pfBody').insertAdjacentHTML('beforeend','<div class="callout"><b>Your facilitator\'s answer to your questions</b><div style="white-space:pre-wrap;margin-top:4px;">'+esc(A.v.qa)+'</div><div class="sm">'+esc(A.v.fac||'')+(A.v.date?' · '+esc(A.v.date):'')+'</div></div>'); }
   if(F==='admin' && !ro && isMentor) adminSetup(uid, rec.v||{});
@@ -7530,13 +7529,13 @@ function inductAVals(lv, today){
 // from the induction points (functions/induct.js). The facilitator checks and changes them, then signs.
 window.inductDraft = async ()=>{
   const lv=((((SP.LP||{}).f||{}).induct||{}).v)||{}, box=$('pf-qa'), btn=$('inductAiBtn'); if(!box) return;
-  if(box.value.trim() && !confirm('Replace what is in the box with a new AI draft?')) return;
+  if(box.value.trim() && !confirm('Replace what is in the box with a new draft?')) return;
   btn.disabled=true; btn.textContent='⏳ Drafting… (about 20 seconds)';
   try{
     const r=await httpsCallable(fns,'inductAnswerDraft',{timeout:110000})({q:lv.q||'', points:formDef('induct').text.map(t=>progSub(t, progFor(PF.uid))), prog:progFor(PF.uid)||''});
     box.value=(r.data&&r.data.answer)||''; toast('Draft ready. Check and change it, then sign. The learner sees it on the portal.');
-  }catch(err){ console.warn(err); toast(/not-found|internal/i.test(err.code||'')? 'The AI helper is not switched on yet. Type the answer yourself.' : 'AI draft failed: '+(err.code||err.message)); }
-  btn.disabled=false; btn.textContent='🤖 Draft the answers again with AI';
+  }catch(err){ console.warn(err); toast(/not-found|internal/i.test(err.code||'')? 'The drafting helper is not switched on yet. Type the answer yourself.' : 'Draft failed: '+(err.code||err.message)); }
+  btn.disabled=false; btn.textContent='📝 Draft the answers again';
 };
 // To sign: countersign every induction that has no questions, with one signature (each learner still
 // gets their own signed inductA, so each line of the induction register stays complete).
@@ -8078,7 +8077,7 @@ function obsHtml(v, ro){
   PF.obt=P.rows.map((r,i)=>((v.rows||{})[i]||{}).t ? [...v.rows[i].t] : r.ticks.map(()=>'')); PF.obMan={}; PF.lsig=v.lsig||null;
   const d=ro?' disabled':'';
   let h='';
-  if(isMentor){ const w=pracWarn(u.code, u.cid); if(w) h+='<div class="callout">⚠️ '+esc(w)+' Ask Claude to build the tailored practical set for '+esc(u.code.replace('US','US '))+'.</div>'; }
+  if(isMentor){ const w=pracWarn(u.code, u.cid); if(w) h+='<div class="callout">⚠️ '+esc(w)+' Ask the portal administrator to build the tailored practical set for '+esc(u.code.replace('US','US '))+'.</div>'; }
   if(isMentor && f) h+='<details class="modset"'+(f.rows.length?' open':'')+'><summary><b>⭐ Focus for this learner</b>'+(f.rows.length?' ('+f.rows.length+' criteria)':'')+'</summary>'+focusHtml(f,true)+'</details>';
   h+='<details class="modset"><summary><b>⚖️ Decision rules</b></summary>'+pracRulesHtml()+'</details>';
   h+=fieldsHtml('pf-', fd.meta, v.meta, ro);
@@ -8092,7 +8091,7 @@ function obsHtml(v, ro){
   });
   const fb=v.fb||{};
   h+='<h3>Feedback to the learner</h3><p class="sm">Give it verbally now. Written feedback must have: '+PRAC_FEEDBACK.map(x=>esc(x[0].toLowerCase())).join(', ')+'.</p>'
-    +(ro?'':'<div class="btnrow"><button type="button" class="btn small secondary" onclick="obDraft()">📝 Draft the feedback from my ticks</button><button type="button" class="btn small ghost" onclick="obDraftAI()">✨ Improve the draft with AI</button></div>')
+    +(ro?'':'<div class="btnrow"><button type="button" class="btn small secondary" onclick="obDraft()">📝 Draft the feedback from my ticks</button><button type="button" class="btn small ghost" onclick="obDraftAI()">✨ Improve the draft wording</button></div>')
     +'<label>Strengths, with what you saw or heard</label><textarea id="ob-fg"'+d+' oninput="obLocal()">'+esc(fb.good||'')+'</textarea>'
     +'<label>Criteria not yet met (codes and the missing point)</label><textarea id="ob-fd"'+d+' oninput="obLocal()">'+esc(fb.dev||'')+'</textarea>'
     +'<label>Action plan</label><textarea id="ob-fn"'+d+' oninput="obLocal()">'+esc(fb.next||'')+'</textarea>'
@@ -8180,14 +8179,14 @@ window.obDraftAI = async ()=>{
   const {v, good, dev}=obCollect();
   if(!good.length && !dev.length){ toast('Tick the points first.'); return; }
   const f=pracFocus(pracCtxOf(PF.uid)), u=poeUnit();
-  toast('The AI is writing the feedback…');
+  toast('Writing the feedback…');
   try{
     const r=await httpsCallable(fns,'practicalFeedbackDraft',{timeout:180000})({cid:PF.cid, uid:PF.uid, code:u.code, title:u.title,
       good, dev, comment:v.comment, focus:(f&&f.rows||[]).map(x=>u.obs[x.i][0]), reBy:v.fb.reBy, meta:v.meta});
     const d=r.data||{}; if(!d.good){ throw new Error('empty'); }
     $('ob-fg').value=d.good; $('ob-fd').value=d.develop||(dev.length?'':'None: every criterion was met.'); $('ob-fn').value=d.next||'';
-    obLocal(); toast('AI draft ready. Read it, change anything, then sign. The AI never signs.');
-  }catch(e){ console.warn('practicalFeedbackDraft', e); obDraft(); toast('The AI is not switched on for this yet, so the draft comes from your ticks.'); }
+    obLocal(); toast('Draft ready. Read it, change anything, then sign it as your own.');
+  }catch(e){ console.warn('practicalFeedbackDraft', e); obDraft(); toast('The drafting helper is not switched on for this yet, so the draft comes from your ticks.'); }
 };
 // The learner signs on the assessor's phone: drawn signature only (never the assessor's saved ones).
 window.obLearnerSign = async ()=>{
@@ -8644,7 +8643,7 @@ function sugFill(sel, ai, std){
   const key=sel.dataset.key, o=s=>'<option value="'+esc(s)+'">'+esc(s.length>110? s.slice(0,107)+'…' : s)+'</option>';
   const known=new Set([...(ai||[]), ...std]), mine=key? sugMine(key).filter(x=>!known.has(x)) : [];
   sel.innerHTML='<option value="">💬 Suggested comments…</option>'
-    +(ai&&ai.length? '<optgroup label="🤖 Assistant (looked at this learner\'s results)">'+ai.map(o).join('')+'</optgroup>' : '')
+    +(ai&&ai.length? '<optgroup label="Comment suggestions (from this learner\'s results)">'+ai.map(o).join('')+'</optgroup>' : '')
     +'<optgroup label="Standard comments">'+std.map(o).join('')+'</optgroup>'
     +(mine.length? '<optgroup label="⭐ My own earlier comments">'+mine.map(o).join('')+'</optgroup>' : '')
     +'<option value="'+SUG_OTHER+'">✏️ Other: type my own comment</option>';
@@ -8734,8 +8733,8 @@ function repAiInput(){
 }
 async function repAssist(uid){
   const line=$('rpAiLine'); if(!line || !SP.ctx) return;
-  if(REPAI && REPAI.uid===uid){ line.innerHTML='🤖 The assistant has looked at '+esc(SP.name)+'\'s results. Its comments are at the top of each <b>Suggested comments</b> list. <a href="#" onclick="repAssistAgain();return false;">Look again</a>'; return; }
-  line.innerHTML='⏳ The assistant is looking at '+esc(SP.name)+'\'s results… (about 30 seconds). The standard comments are in the lists already.';
+  if(REPAI && REPAI.uid===uid){ line.innerHTML='📝 Comment suggestions from '+esc(SP.name)+'\'s results are ready. They are at the top of each <b>Suggested comments</b> list. <a href="#" onclick="repAssistAgain();return false;">Look again</a>'; return; }
+  line.innerHTML='⏳ Preparing comment suggestions from '+esc(SP.name)+'\'s results… (about 30 seconds). The standard comments are in the lists already.';
   try{
     const r=await httpsCallable(fns,'repCommentSuggest',{timeout:175000})(repAiInput()), d=r.data||{};
     REPAI={uid, rows:d.rows||{}, good:d.good||[], nyc:d.nyc||[], act:d.act||[]};
@@ -8925,7 +8924,7 @@ window.printPoE = async uid=>{
       if(a.reopen){ const ro=a.reopen;
         b+='<h3>'+(ro.undo?'Decision undone':'Marking reopened')+' (attempt '+n+')</h3><table class="pr"><tr><th>By</th><td>'+esc(ro.by)+(ro.role?' ('+esc(ro.role)+')':'')+(ro.reg?', reg. '+esc(ro.reg):'')+'</td><th>Date</th><td>'+fmtDT(ro.at)+'</td></tr>'
           +'<tr><th>Reason</th><td colspan="3" style="white-space:pre-wrap;">'+esc(ro.reason||'')+'</td></tr>'
-          +'<tr><th>Decision reversed</th><td colspan="3">'+outWord(ro.from&&ro.from.outcome)+((ro.from||{}).max?', '+ro.from.total+' / '+ro.from.max:'')+((ro.from||{}).by?', by '+esc(ro.from.by)+' on '+fmtDT(ro.from.at):'')+((ro.from||{}).viaAI?' (AI result confirmed in one click)':'')+'. The test went back to the assessor to be marked again.'+((ro.relocked||[]).length?' '+esc(modTitle(ro.relocked[0]).split(':')[0])+' was closed again until then.':'')+'</td></tr></table>';
+          +'<tr><th>Decision reversed</th><td colspan="3">'+outWord(ro.from&&ro.from.outcome)+((ro.from||{}).max?', '+ro.from.total+' / '+ro.from.max:'')+((ro.from||{}).by?', by '+esc(ro.from.by)+' on '+fmtDT(ro.from.at):'')+((ro.from||{}).viaAI?' (pre-mark confirmed in one click)':'')+'. The test went back to the assessor to be marked again.'+((ro.relocked||[]).length?' '+esc(modTitle(ro.relocked[0]).split(':')[0])+' was closed again until then.':'')+'</td></tr></table>';
         afterReopen=true; return; }
       const sg=a.byUid&&sigs[a.byUid];
       const sameSub= afterReopen && lastSub!==null && ms(a.submittedAt)===lastSub;
@@ -8939,7 +8938,7 @@ window.printPoE = async uid=>{
           +'<tr><th>Questions changed</th><td colspan="3">'+(ch.qs||[]).map(c=>'Question '+c.n+': '+c.from+' → '+c.to+(c.comment?' ('+esc(c.comment)+')':'')).join('<br>')+'</td></tr></table>'
         : '<h3>Attempt '+n+(sameSub?' (marked again)':'')+': '+(a.void?'Voided (not a real attempt)':a.outcome==='C'?'Competent':'Not yet competent')+'</h3>')
         +(a.void? '<p style="font-size:10pt;"><b>Voided</b> by '+esc(a.void.by)+' on '+fmtDT(a.void.at)+': '+esc(a.void.reason||'')+(a.void.note?' ('+esc(a.void.note)+')':'')+'. No answers were given in this attempt; it does not count and the learner was given a fresh attempt.</p>' : '')
-        +(a.ai && a.ai.rec? '<p style="font-size:10pt;">AI pre-mark suggested '+esc(AI_WORD[a.ai.rec]||a.ai.rec)+(a.ai.max?' ('+a.ai.total+' / '+a.ai.max+')':'')+'; the assessor '+(a.ai.agreed?'agreed':'decided differently')+(a.ai.override? '. Reason: '+esc(a.ai.override.reason)+(a.ai.override.note?' ('+esc(a.ai.override.note)+')':'') : '')+'.'+(a.ai.recWhy? ' '+esc(a.ai.recWhy) : '')+'</p>' : '')
+        +(a.ai && a.ai.rec? '<p style="font-size:10pt;">Pre-mark suggested '+esc(AI_WORD[a.ai.rec]||a.ai.rec)+(a.ai.max?' ('+a.ai.total+' / '+a.ai.max+')':'')+'; the assessor '+(a.ai.agreed?'agreed':'decided differently')+(a.ai.override? '. Reason: '+esc(a.ai.override.reason)+(a.ai.override.note?' ('+esc(a.ai.override.note)+')':'') : '')+'.'+(a.ai.recWhy? ' '+esc(a.ai.recWhy) : '')+'</p>' : '')
         +(a.reversed? '<p style="font-size:10pt;"><b>Reversed</b> by '+esc(a.reversed.by)+' on '+fmtDT(a.reversed.at)+': '+esc(a.reversed.reason||'')+'. This decision no longer counts; it is kept for the record.</p>' : '')
         +'<table class="pr"><tr><th>Handed in</th><td>'+fmtDT(a.submittedAt)+'</td><th>Assessed</th><td>'+fmtDT(a.at)+'</td></tr>'
         +'<tr><th>Assessor</th><td>'+esc(a.by)+'</td><th>Registration no.</th><td>'+esc(a.reg||'')+'</td></tr>'

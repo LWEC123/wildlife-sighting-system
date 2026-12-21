@@ -69,7 +69,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(drafts.length, 3);
   await pg.waitForTimeout(2500);
   const list = await pg.textContent('#tsList');
-  assert.match(list, /Module feedback: Module 1[\s\S]*AI draft ready/);
+  assert.match(list, /Module feedback: Module 1[\s\S]*Draft ready/);
   await pg.locator('#tab-tosign').screenshot({ path: OUT + '/mf-tosign.png' });
   // open Johann's module 1 feedback, change a word, sign
   await pg.evaluate(uid => window.tsOpen('us335815', uid, 'modFb', 'm01'), stu.uid);
