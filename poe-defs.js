@@ -1292,6 +1292,11 @@ export const POE_FORMS = {
   decl: {who:'learner', sec:4, title:'Declaration of authenticity', text:["The evidence in this Portfolio of Evidence is my own work.", "Where I used information from books, websites, people or other sources, I have said so.", "I did not copy the work of another learner, and I did not let anyone copy mine.", "The photos, videos and recordings I hand in were taken by me or of me, during my own guiding.", "I understand that false evidence means I will be found Not Yet Competent and may be reported."], sign:'I declare that this is true.'},
   oral: {who:'staff', sec:4, title:'Oral questioning record', special:'oral', intro:'Ask questions to fill gaps and to confirm the work is the learner\'s own. Write what the learner answered in their own words.',
     sign:'Oral questioning conducted by the assessor.'},
+  // The learner answers the oral questions on the portal (Zeriah, 21 Dec 2026): typed, voice or a file.
+  // Open when the course allows it any time, or when the assessor sends them (e.g. during the practical).
+  oralL: {who:'learner', sec:4, title:'Oral questions: my answers', special:'oralL',
+    intro:'Answer each question in your own words. You can type your answer, record a voice answer on your phone, or upload a file (Word, PDF, a photo of your handwriting or a voice note). Your assessor reads or listens to your answers and will still ask you a few questions in person or by phone.',
+    sign:'These answers are my own work. Nobody answered for me.'},
 
   obs: {who:'staff', sec:5, title:'Observed practical: observation checklist', special:'obs',
     meta:[{k:'date', l:'Date', t:'date'}, {k:'site', l:'Site and route', t:'text'}, {k:'clients', l:'Number of clients', t:'num'}, {k:'kind', l:'Clients', t:'sel', o:['Real clients','Role-play clients','Both']},

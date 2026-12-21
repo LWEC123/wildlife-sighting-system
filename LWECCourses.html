@@ -49,6 +49,14 @@ nav{display:flex; overflow-x:auto; background:var(--green); position:sticky; top
 nav button{flex:0 0 auto; background:none; border:none; color:#dfe9e0; padding:12px 16px; font-size:.9rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap;}
 nav button.active{color:#fff; border-bottom-color:var(--gold); background:rgba(255,255,255,.06);}
 nav button .badge{background:var(--gold); color:var(--green-deep); border-radius:999px; padding:0 7px; font-size:.72rem; font-weight:700; margin-left:5px;}
+/* Staff menu in groups (Zeriah, 20 Dec 2026): each group button opens a drop-down of its pages. */
+nav button.ngrp .car{font-size:.7rem; opacity:.8; margin-left:4px;}
+nav button.ngrp.open{background:rgba(255,255,255,.12);}
+.ndrop{position:fixed; z-index:60; background:#fff; border:1px solid #e3ddcc; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.18); padding:6px; min-width:230px;}
+.ndrop button{display:flex; width:100%; align-items:center; gap:6px; background:none; border:none; border-radius:8px; padding:10px 12px; font-size:.92rem; color:var(--green-deep,#1e3a2a); cursor:pointer; text-align:left; white-space:nowrap;}
+.ndrop button:hover{background:#f4efe4;}
+.ndrop button.active{background:#ede6d2; font-weight:700;}
+.ndrop button .badge{background:var(--gold); color:var(--green-deep); border-radius:999px; padding:0 7px; font-size:.72rem; font-weight:700; margin-left:auto;}
 main{max-width:980px; margin:0 auto; padding:16px 12px 90px;}
 .card{background:var(--card); border-radius:12px; box-shadow:0 2px 10px rgba(30,58,42,.10); padding:18px 16px; margin-bottom:16px;}
 .card h2{color:var(--green-deep); font-size:1.15rem; margin-bottom:10px;}
@@ -85,6 +93,7 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .pill.wait{background:#fdf3dd; color:#8a6116;}
 .pill.bad{background:#fbeae7; color:var(--danger);}
 .pill.lock{background:var(--green-deep); color:var(--gold);}
+.rpsug{display:block; width:100%; margin-top:4px; font-size:.74rem; color:var(--muted);}
 .pill.live{background:#7ec98f; color:#0f3a1d;}
 .statgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:8px;}
 .stat{background:var(--sand); border-radius:10px; padding:12px; text-align:center;}
@@ -371,6 +380,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <button data-tab="review" id="navReview" hidden>🆕 New material <span class="badge" id="rvBadge" hidden></span></button>
   <button data-tab="staffres" id="navStaffRes" hidden>📚 Staff resources</button>
   <button data-tab="records" id="navRecords" hidden>🔒 Results register</button>
+  <button data-tab="control" id="navControl" hidden>🎛️ Control room</button>
   <button data-tab="free" id="navFree" hidden>🎓 Free courses</button>
 </nav>
 
@@ -463,10 +473,13 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
       <div id="mfCall"></div>
     </div>
+    <div id="aboutBox"></div>
     <div id="extrasBox"></div>
     <div id="poeBox"></div>
     <div id="attBox"></div>
+    <div id="gapBox"></div>
     <div id="modList"></div>
+    <div id="phaseBox"></div>
   </div>
   <input type="file" id="poeFile" multiple hidden accept="image/*,.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx,.mp4,.mov,video/mp4,video/quicktime,audio/*" onchange="poeFileChosen(this)">
 </section>
@@ -611,7 +624,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm">Tick this when every student must study every option (e.g. all nine provinces, 5A to 5I). Each option opens once the one before it is competent. After ticking, click <b>Save course</b> and then upload the course folder again, so the online tests follow the new order. You can still record each student's practical province in the Student monitor.</p>
     </details>
     <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load outcome descriptions (Tag_Key.txt)<input type="file" accept=".txt" hidden onchange="importTagKey(this)"></label><span class="sm" id="tagNote"></span></div>
-    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt or Oral_Questions_with_Memo.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><span class="sm" id="oralNote">For the PoE oral questioning record. With the memo file, the model answer shows under each question on the assessor's phone (staff only, never in the learner's record).</span></div>
+    <div class="btnrow"><label class="btn small ghost" style="margin:0;cursor:pointer;">Load oral questions (Oral_Questions.txt or Oral_Questions_with_Memo.txt, staff only)<input type="file" accept=".txt" hidden onchange="importOral(this)"></label><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 8px;"><input type="checkbox" id="setOralOpen" style="width:auto;" onchange="setOralOpen(this)"> Learners may answer these on the portal any time</label><span class="sm" id="oralNote">For the PoE oral questioning record. With the memo file, the model answer shows under each question on the assessor's phone (staff only, never in the learner's record).</span></div>
     <div id="setMods" style="margin-top:12px;"></div>
     <div class="btnrow"><button class="btn" id="setSave" onclick="saveSetup()">Save course</button><span class="sm" id="setNote"></span></div>
   </div>
@@ -696,6 +709,31 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div class="tablewrap" id="frCountries"></div>
   </div>
 </section>
+<!-- ================= STAFF: CONTROL ROOM (Zeriah, 20 Dec 2026) ================= -->
+<section id="tab-control" hidden>
+  <div class="card">
+    <h2>🎛️ LWEC Control room</h2>
+    <p class="note">For LWEC staff only. Only Zeriah Wessels, D.P.J. (Pieter) Steyn and C.S. (Craig) Wessels can open this page. The handbook below is kept in the portal's locked database, not in the page code, so nobody else can read it.</p>
+    <div class="progrow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;"><b style="color:var(--green-deep);">Programme:</b><select id="crProgSel" onchange="crPickProg(this.value)" title="The doors and the handbook's Go there buttons open on this programme"></select><span class="sm" id="crProgNote"></span></div>
+    <div id="crDoors" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;"></div>
+  </div>
+  <div class="card">
+    <h2>📖 The handbook</h2>
+    <div id="crBody"><p class="note">Loading…</p></div>
+  </div>
+  <div class="card" id="cdAdmin" hidden>
+    <h2>📄 Documents behind the handbook's buttons</h2>
+    <p class="note">Each document the handbook names can have a PDF and a Word file. Staff open or download them from the handbook; nobody else can. <b>Replace</b> puts in a newer file (the old one is overwritten). To put in many at once, choose a folder whose files are named like the <i>code</i> column (e.g. <i>rpl-policy.pdf</i>, <i>rpl-policy.docx</i>).</p>
+    <div class="btnrow"><label class="btn" style="margin:0;cursor:pointer;">📂 Upload a folder of documents<input type="file" id="cdPick" webkitdirectory multiple hidden onchange="cdUploadMany(this)"></label><span class="sm" id="cdProg"></span></div>
+    <div class="tablewrap" id="cdList" style="margin-top:10px;"></div>
+  </div>
+  <div class="card" id="crAdmin" hidden>
+    <h2>⬆️ Put in a new version of the handbook</h2>
+    <p class="note">Choose the handbook as an <b>.html</b> file (for example <i>LWEC Control Room.html</i>). The newest version shows above; older versions stay listed below (nothing is ever deleted).</p>
+    <div class="btnrow"><label class="btn" style="margin:0;cursor:pointer;">📄 Choose the .html file<input type="file" id="crPick" hidden accept=".html,.htm,text/html" onchange="crUpload(this)"></label><span class="sm" id="crProg"></span></div>
+    <div class="tablewrap" id="crVers" style="margin-top:10px;"></div>
+  </div>
+</section>
 <!-- ================= STAFF: STAFF RESOURCES ================= -->
 <section id="tab-records" hidden>
   <div class="card">
@@ -759,6 +797,8 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <p class="sm" style="margin-top:10px;">Or let them scan this code with their phone camera:</p><div id="shareQr"></div>
 </div></div></div>
 <div id="slips"></div>
+<div class="pmodal" id="hiModal" hidden onclick="if(event.target===this)this.hidden=true"><div class="pbox" style="max-width:640px;"><div class="phead"><b>❓ How do I hand in my proof?</b><button class="btn small" onclick="hideEl('hiModal')">✕ Close</button></div><div class="pbody" id="hiBody"></div></div></div>
+<div class="pmodal" id="ntModal" hidden style="z-index:330;"><div class="pbox" style="max-width:560px;"><div class="phead"><b>📣 A message from the college</b></div><div class="pbody"><div id="ntBody" style="font-size:1.05em;line-height:1.5;"></div><div class="btnrow" style="margin-top:14px;"><button class="btn" type="button" onclick="noticeRead()">OK, I have read it</button></div></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" title="Tap to close" onclick="this.classList.remove('show')"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -774,6 +814,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems, DIS_PROOF } from "./poe-defs.js";
 import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
+import { COURSE_ABOUT } from "./course-about.js";
 import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
 import { workplaceSchedule, wpHtml, nextOnDay, addOnDays, COLLEGE_BREAKS } from "./poe-workplace.js";
@@ -1025,6 +1066,7 @@ function scoped(){ return isMentor && Array.isArray(staffScope); }
 function inStaffScope(cid){ return !scoped() || staffScope.includes(cid); }
 // Firestore 'in' takes at most 30 values; a scope is one or two courses.
 function scopeQ(c){ return query(collection(db,c), where('cid','in',staffScope.slice(0,30))); }
+let staffControl=false;   // 🎛️ Control room: mentors/<uid>.control === true and not a limited (scope) login
 let courses={};                         // cid -> course doc
 let CID=null, course={}, MIDS=[], NMODS=0;   // the course being looked at
 let enrol=null, agreed=null, resultsBy={}, results={passed:{},marks:{}}, progress={mods:{}};
@@ -1159,6 +1201,8 @@ onAuthStateChanged(auth, async user=>{
   staffScope=(m.exists() && Array.isArray(m.data().scope))? m.data().scope.filter(c=>typeof c==='string') : null;
   staffProgs=(m.exists() && Array.isArray(m.data().progs))? m.data().progs.filter(p=>PROGS[p]) : [];
   if(staffScope){ staffRecords=false; staffAdmin=false; }
+  // Control room (🎛️ tab, 20 Dec 2026): only records with control: true (rules-live/deploy-ctrlroom-rules.sh); never a limited (scope) login.
+  staffControl=!!(m.exists() && m.data().control===true && !('scope' in m.data()));
   if(isMentor && profile.role!=='mentor') updateDoc(doc(db,'users',user.uid), {role:'mentor', mlevel:mentorLevel}).catch(()=>{});
   $('whoName').textContent=(profile.name||user.email||'')+(isMentor?' · staff':'');
   listenCourses();
@@ -1175,14 +1219,61 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','free','duties'];
+const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','control','free','duties'];
 $('nav').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return; showTab(b.dataset.tab);
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.grp){ navToggle(b); return; }
+  showTab(b.dataset.tab);
 });
+/* ---------- Staff menu in groups (Zeriah, 20 Dec 2026) ----------
+   Too many staff buttons in one row, so staff get five: My overview + four groups that each open a
+   drop-down. The page buttons themselves are unchanged (same ids, same hidden rules, same badges); they are
+   only moved into the drop-downs. A group shows only if one of its pages is open to that login, and its
+   badge adds up the badges inside. Students keep the old menu (this only runs for staff). */
+const NAV_GROUPS=[
+  ['students','👥 Students',['navMonitor','navDuties','navCodes','navClass']],
+  ['assess','✍️ Assessment',['navMarking','navToSign','navRecords']],
+  ['courses','📘 Courses',['navSetup','navReview','navBulk','navFree']],
+  ['staff','🎛️ Staff',['navControl','navStaffRes']]];
+let NAV_GROUPED=false;
+function groupStaffNav(){
+  if(NAV_GROUPED) return; NAV_GROUPED=true;
+  const nav=$('nav');
+  NAV_GROUPS.forEach(([k,label,ids])=>{
+    const g=document.createElement('button'); g.className='ngrp'; g.dataset.grp=k; g.id='ngrp-'+k; g.type='button';
+    g.innerHTML=label+'<span class="badge" hidden></span><span class="car">▾</span>';
+    const d=document.createElement('div'); d.className='ndrop'; d.id='ndrop-'+k; d.hidden=true;
+    ids.forEach(id=>{ const b=$(id); if(b) d.appendChild(b); });
+    nav.appendChild(g); document.body.appendChild(d);
+    d.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; navClose(); showTab(b.dataset.tab); });
+    new MutationObserver(navSync).observe(d, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['hidden','class']});
+  });
+  navSync();
+}
+function navSync(){
+  NAV_GROUPS.forEach(([k])=>{
+    const g=$('ngrp-'+k), d=$('ndrop-'+k); if(!g||!d) return;
+    const vis=[...d.children].filter(b=>!b.hidden);
+    g.hidden=!vis.length;
+    const n=vis.reduce((t,b)=>{ const x=b.querySelector('.badge'); return t+(x&&!x.hidden? (parseInt(x.textContent,10)||0) : 0); }, 0);
+    const gb=g.querySelector('.badge'); gb.hidden=!n; gb.textContent=n;
+    g.classList.toggle('active', vis.some(b=>b.classList.contains('active')));
+  });
+}
+function navClose(){ document.querySelectorAll('.ndrop').forEach(d=>d.hidden=true); document.querySelectorAll('nav .ngrp').forEach(g=>g.classList.remove('open')); }
+function navToggle(g){
+  const d=$('ndrop-'+g.dataset.grp), was=!d.hidden; navClose(); if(was) return;
+  const r=g.getBoundingClientRect(); d.hidden=false;
+  d.style.top=(r.bottom+4)+'px'; d.style.left=Math.max(8, Math.min(r.left, window.innerWidth-d.offsetWidth-8))+'px';
+  g.classList.add('open');
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.ndrop') && !e.target.closest('nav .ngrp')) navClose(); });
+window.addEventListener('resize', navClose); window.addEventListener('scroll', navClose, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') navClose(); });
 // The home-page boxes call showTab from onclick="…", which runs outside this module: make it reachable (13 Dec 2026).
 window.showTab = t=>showTab(t);
 function showTab(t){
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
+  document.querySelectorAll('#nav button[data-tab], .ndrop button').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
   TABS.forEach(x=>{ $('tab-'+x).hidden=(x!==t); });
   $('staffBar').hidden=!(isMentor && (t==='monitor'||t==='setup'));
   if(isMentor && (t==='monitor'||t==='setup')) fillStaffCourses();
@@ -1191,6 +1282,7 @@ function showTab(t){
   if(t==='setup') renderSetup();
   if(t==='staffres') openStaffRes();
   if(t==='records') openRecords();
+  if(t==='control') openControl();
   if(t==='review') openReview();
   if(t==='tosign') renderToSign();
   if(t==='duties') renderDuties();
@@ -1217,14 +1309,28 @@ function startStudent(){
     if(!enrol && pendingCode){ const c=pendingCode; pendingCode=null; await claim(c,'rg_err'); return; }
     if(CID && coursePaused(CID)){ toast('This unit standard has been paused by the college.'); backToList(); }
     renderCourse();
+    showNotice();
     if(enrol && enrol.active) startTracking(); else stopTracking();
   }, e=>{ console.warn('enrol',e); enrol=null; renderCourse(); }));
 }
+/* Pop-up message for one student (Zeriah, 20 Dec 2026). Staff write enrol.notice = {id, text, by, at} in the
+   Student monitor; the student sees it once per device until they tap "OK, I have read it". Students cannot
+   write their enrol doc, so "read" is kept on the device (localStorage); staff remove the message when done. */
+function showNotice(){
+  const n=enrol&&enrol.notice, m=$('ntModal'); if(!m) return;
+  if(!n || !n.text || !n.id){ m.hidden=true; return; }
+  let seen=''; try{ seen=localStorage.getItem('lwecNotice_'+me.uid)||''; }catch(e){}
+  if(seen===n.id) return;
+  $('ntBody').innerHTML=String(n.text).split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+esc(x)+'</p>').join('')
+    +(n.by?'<p class="sm" style="margin-top:10px;">From: '+esc(n.by)+(n.at?' · '+fmtD(n.at):'')+'</p>':'');
+  m.hidden=false;
+}
+window.noticeRead = ()=>{ const n=enrol&&enrol.notice; try{ if(n&&n.id) localStorage.setItem('lwecNotice_'+me.uid, n.id); }catch(e){} $('ntModal').hidden=true; };
 function syncResults(){
   courseIds().forEach(cid=>{
     if(resUnsubs[cid]) return;
     resUnsubs[cid]=onSnapshot(doc(db,'results',cid+'_'+me.uid), s=>{
-      const d=s.exists()?s.data():{}; resultsBy[cid]={passed:d.passed||{}, marks:d.marks||{}};
+      const d=s.exists()?s.data():{}; resultsBy[cid]={passed:d.passed||{}, marks:d.marks||{}, gapHist:d.hist||{}, gaps:d.gaps||{}};   // gapHist: for the gap plan only
       if(cid===CID){ results=resultsBy[cid]; Object.keys(OT).forEach(k=>{ if(k.startsWith(cid+'/') && OT[k].phase!=='doing') delete OT[k]; }); }
       renderCourse();
     }, e=>console.warn('results',e));
@@ -1332,6 +1438,7 @@ function renderCourse(){
   $('cProgTxt').textContent=done+' of '+NMODS+' modules competent'+(done===NMODS?' · unit standard complete 🎉':'');
   $('cProgBar').style.width=Math.round(done/NMODS*100)+'%';
   keepInputs('mfCall', ()=>{ $('mfCall').innerHTML=mfCallout(); });
+  { const h=aboutBox(CID, done===0); if($('aboutBox').innerHTML!==h) $('aboutBox').innerHTML=h; }
   { const h=extrasBox(); if($('extrasBox').innerHTML!==h) $('extrasBox').innerHTML=h; }
   const html=MIDS.map(mid=>{
     const st=modStatus(mid), isOpen=openMid===mid && st!=='locked' && st!=='eval' && st!=='soon';
@@ -1344,9 +1451,108 @@ function renderCourse(){
   }).join('');
   // keep a playing video alive: only re-render the list when nothing is playing
   renderStuPoe(); renderAttLearner();
+  { const h=phaseBox(); if($('phaseBox').innerHTML!==h) $('phaseBox').innerHTML=h; }
+  keepInputs('gapBox', ()=>{ const h=gapBox(); if($('gapBox').dataset.h!==h){ $('gapBox').innerHTML=h; $('gapBox').dataset.h=h; } });
   if(!anyPlaying()) { flushVideo(); players={}; keepInputs('modList', ()=>{ $('modList').innerHTML=html; });
     if(openMid){ mountPlayer(openMid); if($('af-'+openMid) && !AF[CID+'/'+openMid]) loadForm(openMid); if($('ot-'+openMid)){ if(OT[CID+'/'+openMid]) drawTest(openMid); else loadTest(openMid); } } }
 }
+/* ---------- 🧭 Gap plan: the learner's side ---------- */
+let GAPOPEN='';
+function stuGapRes(){ return {hist:results.gapHist||{}, gaps:results.gaps||{}, marks:results.marks||{}}; }
+function gapBox(){
+  if(isMentor || !CID) return '';
+  const gs=gapList(stuGapRes(), progress); if(!gs.length) return '';
+  const open=gs.filter(g=>g.status!=='closed').length;
+  let h='<div class="card" style="border:3px solid var(--gold-deep);" id="gapCard"><h2 style="margin-top:0;">🧭 My gap plan <span class="pill '+(open?'gold':'ok')+'">'+(open? open+' to close' : 'all closed ✔')+'</span></h2>'
+    +'<p class="note">Being competent is good. Being strong in <b>every</b> outcome is better: that is what the industry needs. These are the outcomes where you scored below '+GAP_PCT+'% in your tests. For each one: read the part of the guide again, answer the questions again, and hand it in. Your assessor checks it or asks you about it in the oral. You can carry on with your next module while you do this, but every gap must be closed before your final competent sign-off.</p>';
+  gs.forEach(g=>{
+    const isOpen=GAPOPEN===g.t && g.status!=='closed' && g.status!=='waiting';
+    h+='<div class="sub-entry" style="margin:8px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><span><b>'+esc(gapWords(g.t))+'</b> <span class="sm">('+esc(g.t)+' · '+light(g.pct)+' '+g.pct+'% in your test)</span></span>'+GAP_PILL[g.status]+'</div>';
+    if(g.status==='closed') h+='<p class="sm" style="margin:4px 0 0;">Closed on '+fmtD(g.c.at)+' by '+esc(g.c.by||'your assessor')+' ('+esc(GAP_HOW[g.c.how]||g.c.how||'')+')'+(g.c.note?': '+esc(g.c.note):'')+'</p>';
+    else if(g.status==='waiting') h+='<p class="sm" style="margin:4px 0 0;">You handed this in on '+fmtDT(g.s.at)+'. Your assessor will check it. You don\'t need to do anything now.</p>';
+    else {
+      if(g.status==='again') h+='<div class="callout" style="margin:6px 0;">Your assessor asks you to try again'+(g.c.note?': <b>'+esc(g.c.note)+'</b>':'.')+'</div>';
+      const mods=[...g.x.mods].sort();
+      h+='<p class="sm" style="margin:6px 0;"><b>1. Read it again:</b> '+mods.map(m=>{ const md=curMod(m)||{}, b=[];
+          ['guide','slides'].forEach(k=>{ const sr=srcOf(md[k]); if(sr && sr.kind==='store' && extOf(md[k])==='pdf') b.push('<button class="btn small secondary" style="margin:2px;" onclick="gapRead(\''+m+'\',\''+k+'\',\''+esc(g.t)+'\')">'+(k==='guide'?'📖 Guide':'🖥️ Presentation')+', '+esc(modTitle(m).split(':')[0])+'</button>'); });
+          return b.join('') || esc(modTitle(m)); }).join(' ')+' <span class="sm">The page that explains this outcome opens by itself.</span></p>';
+      h+= isOpen? gapForm(g) : '<button class="btn small" onclick="gapToggle(\''+esc(g.t)+'\')">✍️ 2. Answer the questions again</button>';
+    }
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function gapForm(g){
+  const qs=gapQs(stuGapRes(), g), prev=(g.s&&g.s.ans)||[];
+  const pv=(m,n)=>{ const x=prev.find(y=>y.m===m && String(y.n)===String(n)); return x? x.a : ''; };
+  let h='<div style="margin-top:8px;">';
+  qs.forEach((q,i)=>{ h+='<div style="margin:10px 0;"><label><b>'+esc(modTitle(q.m).split(':')[0])+', question '+esc(q.n)+'</b> <span class="sm">('+q.s+' / '+q.max+' marks)</span></label><div style="white-space:pre-wrap;">'+esc(q.q)+'</div>'
+      +'<div class="sm" style="margin:4px 0;">Your answer then: <i>'+esc(q.a==null?'(not answered)':cut(q.a,300))+'</i></div>'
+      +(q.tip?'<div class="sm" style="margin:4px 0;">💡 Your assessor\'s tip: '+esc(q.tip)+'</div>':'')
+      +'<textarea id="gq-'+i+'" rows="3" style="width:100%;" placeholder="Your new answer. If it was a multiple-choice question, write the right answer and explain why it is right.">'+esc(pv(q.m,q.n))+'</textarea></div>'; });
+  h+='<div style="margin:10px 0;"><label><b>'+esc(gapOwnQ(g.t))+'</b></label><textarea id="gq-own" rows="4" style="width:100%;" placeholder="At least 3 sentences.">'+esc((g.s&&g.s.own)||'')+'</textarea></div>'
+    +'<div class="btnrow"><button class="btn" onclick="gapSend(\''+esc(g.t)+'\')">📤 Hand in to my assessor</button><button class="btn ghost" onclick="gapToggle(\'\')">Close</button></div></div>';
+  return h;
+}
+window.gapToggle = t=>{ GAPOPEN=t; const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } renderCourse(); if(t) setTimeout(()=>{ const c=$('gapCard'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); },50); };
+window.gapRead = (m,k,t)=>{
+  const s=srcOf((curMod(m)||{})[k]); if(!s||s.kind!=='store') return;
+  showPdf(s.path, modTitle(m)+' · '+itemLabel(k)+' · '+t, ()=>openedItem(m,k), false, pdf=>findOutcomePage(pdf, t, gapWords(t)));
+};
+window.gapSend = async t=>{
+  const g=gapList(stuGapRes(), progress).find(x=>x.t===t); if(!g) return;
+  const qs=gapQs(stuGapRes(), g), ans=qs.map((q,i)=>({m:q.m, n:q.n, q:cut(q.q,600), a:String(($('gq-'+i)||{}).value||'').trim().slice(0,3000)}));
+  const own=String(($('gq-own')||{}).value||'').trim().slice(0,4000);
+  if(ans.some(a=>a.a.length<3)){ toast('Answer every question again first.'); return; }
+  if(own.split(/[.!?]+\s/).filter(x=>x.trim().length>8).length<3 && own.length<150){ toast('Write at least 3 sentences in your own words.'); return; }
+  if(!enrol||!enrol.active){ toast('Your access is paused.'); return; }
+  try{ await setDoc(doc(db,'progress',CID+'_'+me.uid), {uid:me.uid, cid:CID, gaps:{[t]:{ans, own, pct:g.pct, at:serverTimestamp(), tries:((g.s&&g.s.tries)||0)+1}}}, {merge:true}); }
+  catch(e){ toast('Could not hand in: '+(e.code||e.message)); return; }
+  GAPOPEN=''; const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } toast('Handed in ✔ Your assessor will check it.'); renderCourse();
+};
+/* Workplace Phase box under the last module (Zeriah, 20 Dec 2026: a learner who had already passed Module 8
+   could not find the practical inside it). Not a numbered module, so the course stays "8 modules".
+   Shows once the module it follows is open; uploads go to the PoE slot, counted per file. */
+const PHASE={us900026:{after:'m08', slot:'U-WB', min:10, title:'🏕️ Practical NVC',
+  intro:'The last part of your course, after the 8 modules. You build your own outfitting business with real figures, spend two days at AES, and present your business plan to a panel. Every stage is compulsory. The full steps and forms are in the Module 8 guide, where this part is called "The Workplace Phase".',
+  // [stage name, what you do, what you upload, who helps or signs]
+  stages:[
+   ['Talk to a working outfitter','Ask your facilitator to set up a one-hour visit, phone or video call with a professional hunter. Ask the 8 questions in the guide and write down the answers. Then write at least 5 sentences: what did I hear that changes my business idea or my prices? (Already did this in Module 3? Talk to a different professional hunter and add two questions of your own.)','Your interview notes and your answer','Your facilitator arranges the call'],
+   ['Get real prices','Get 3 real supplier quotes for your biggest costs and 3 competitors\' prices. Type your own figures into Steps 1 to 5 of the Outfitter Pricing Calculator. Write down where every price comes from (name, date, how you got it). Prices must be less than 3 months old on the day you hand in.','Your quotes and competitor table, calculator Step 3 and one Step 5 quote for a 7-day hunt, and your 4 sentences','You do this yourself'],
+   ['Plan your season and one hunting special','Do the practice round in calculator Step 6 (skip it if you did it in Module 5). Then type your own season and design one special for your quiet months that passes all five rules.','Calculator Step 6 and your "My special" table','You do this yourself'],
+   ['Budget one hunt','Open calculator Step 7. Answer the questions, then budget one hunt for your own business: staff, food, water and drinks.','Calculator Step 7 for your own hunt and your answers','You do this yourself'],
+   ['Budget your year','Open calculator Step 8. Plan your marketing costs month by month, find your lowest cash month and how much you must save in the season.','Calculator Step 8 and your answers (a to e)','You do this yourself'],
+   ['Make your marketing pack','Make a brochure (1 to 2 pages), a season price list (1 page), a hunting specials flyer (1 page) and fill in the LWEC Marketing Plan worksheet. Use your own name, prices and photos (or credited photos), no AI pictures, and the same prices as in your calculator.','4 files: brochure, price list, specials flyer, marketing plan','You do this yourself'],
+   ['Two outfitter days at AES','Your facilitator gives you two dates at Africa Expectation Safaris. Follow one hunt from booking to export and fill in the table in the guide. You watch, ask and help: you do not hunt or handle firearms.','Your outfitter days record, signed by your host each day, and your 3 points','Your host at AES signs your record at the end of each day'],
+   ['Compliance and what can go wrong','Work through the Compliance and Risk Workbook (Tasks 1 to 4) and the Compliance Roadmap. Your facilitator gives you both.','The workbook with its record page','You do this yourself'],
+   ['Write your business plan','Use the 11-section business plan template. Build it from Stages 1 to 8.','Your business plan','You do this yourself'],
+   ['Panel presentation and client call','Present your plan to the panel for 15 minutes, answer questions for 10 minutes, then take a 10-minute call from an "overseas client" and write a follow-up email in 15 minutes. Bring your business file and marketing pack.','Your slides or pages. The panel and client call records are kept by your assessor','Panel: your facilitator, your assessor and, where possible, a working outfitter']]}};
+function phaseBox(){
+  const P=PHASE[CID]; if(!P || isMentor) return '';
+  const st=modStatus(P.after); if(st==='locked'||st==='soon'||st==='eval') return '';
+  const ev=(myEvidence||[]).filter(e=>e.slot===P.slot), redo=ev.filter(e=>e.review&&e.review.status==='redo').length, n=ev.length-redo, lk=!!PL.locked;
+  const prac=((((PA||{}).f||{}).plan||{}).v||{}).prac||'';
+  let due=''; if(/^\d{4}-\d{2}-\d{2}$/.test(prac)){ const d=new Date(prac+'T12:00:00'); d.setDate(d.getDate()-14); due=d.toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'}); }
+  const pd=prac? (/^\d{4}-\d{2}-\d{2}$/.test(prac)? new Date(prac+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : prac) : '';
+  const when='<div class="sm" style="background:#fbf6e9;border-radius:8px;padding:8px 10px;margin:6px 0 10px;"><b>📅 When</b><ul style="margin:4px 0 0 18px;padding:0;">'
+    +'<li>Do the stages <b>in order, 1 to 10</b>. Each stage uses what you did in the one before.</li>'
+    +'<li>Upload each stage <b>as soon as it is done</b>. Don\'t wait to upload everything at the end.</li>'
+    +(pd? '<li>Your panel: <b>'+esc(pd)+'</b>.'+(due? ' Upload Stages 1 to 9 by <b>'+esc(due)+'</b> (2 weeks before), so your assessor can check them in time.' : ' Upload Stages 1 to 9 at least 2 weeks before it.')+'</li>'
+         : '<li>Your assessor sets your panel date. Upload Stages 1 to 9 at least <b>2 weeks before</b> your panel.</li>')
+    +'<li>Stages 1 and 7 need dates from your facilitator: ask for them <b>now</b>, so they are ready when you get there.</li></ul></div>';
+  const stg='<div style="margin:0 0 10px;">'+P.stages.map((x,i)=>'<details style="border:1px solid #e6dcc4;border-radius:8px;padding:6px 10px;margin:4px 0;"><summary style="cursor:pointer;"><b>Stage '+(i+1)+': '+esc(x[0])+'</b></summary>'
+    +'<div class="sm" style="margin:6px 0 2px;"><p style="margin:2px 0;"><b>What you do:</b> '+esc(x[1])+'</p><p style="margin:2px 0;"><b>What you upload:</b> '+esc(x[2])+'</p><p style="margin:2px 0;"><b>Who helps or signs:</b> '+esc(x[3])+'</p></div></details>').join('')+'</div>';
+  return '<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill '+(n>=P.min?'ok':'gold')+'">'+n+' of '+P.min+' uploaded</span></h2>'
+    +'<p>'+esc(P.intro)+'</p>'+when
+    +'<p class="sm" style="margin:0 0 4px;">Tap a stage to see what to do:</p>'+stg
+    +'<div class="sm" style="margin:0 0 10px;"><b>📤 How to hand in:</b> tap <b>⬆️ Upload a stage</b> below and choose your file (Word, PDF or a clear photo). Name each file with the stage and your name, for example <i>Stage 6 Brochure - Thabo M</i>. Your files appear below this box. Keep the paper copies in your business file for the panel.<br>'
+    +'<b>✅ Who checks:</b> your facilitator initials each stage on your Workplace Phase record, and your assessor marks it Competent or Not yet competent. If a file says <i>Redo</i>, read the comment, fix it and upload it again. At the end, upload the record signed by you.</div>'
+    +'<div class="btnrow">'+(lk?'':'<button class="btn" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\')">⬆️ Upload a stage</button>')
+    +'<button class="btn secondary" onclick="phaseGuide()">📘 Open the Module 8 guide</button>'+TODO_HELP+'</div>'
+    +(ev.length?'<div style="margin-top:8px;">'+ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' '+esc(e.name)+' · '+fmtD(e.at)+' '+evReviewPill(e)+(e.review&&e.review.comment?' <i>'+esc(e.review.comment)+'</i>':'')+'</div>').join('')+'</div>':'')
+    +'</div>';
+}
+window.phaseGuide = ()=>{ const P=PHASE[CID]; if(!P) return; if(openMid!==P.after) toggleMod(P.after); setTimeout(()=>{ const el=$('mod-'+P.after); if(el) el.scrollIntoView({behavior:'smooth'}); },300); };
 // Learner front page: the open next steps from every signed module feedback, soonest date first.
 let STEPS=[], STEPS_AT=0;
 async function stepsLoad(){
@@ -1567,7 +1773,31 @@ const HELP_BTN='<div class="btnrow" style="margin-top:4px;"><a class="btn small 
    Shows the student WHAT to do for their PoE in this module, HOW (a few words) and WHEN, with a
    tick that comes from what the portal already stores (watch time, test status, uploads, signed
    forms, feedback links). It saves nothing of its own. */
-const TODO_HELP='<a class="btn small ghost" href="help/poe-checklist.jpg" target="_blank" rel="noopener">❓ How does this work? (picture guide)</a>';
+const TODO_HELP='<button type="button" class="btn small" onclick="openHandIn()">❓ How do I hand in? (step by step)</button>';
+/* "How do I hand in?" (Zeriah, 20 Dec 2026: clear click-by-click steps for EVERY course). Pictures are the real
+   portal look (help/hand-in/*.png, made by hand-in-guide/build/shots.py); the "what and when" table is built
+   from this course's own to-do steps, so every course gets its own list without extra files. */
+function handInHTML(){
+  const pic=(f,alt)=>'<img src="help/hand-in/'+f+'" alt="'+esc(alt)+'" loading="lazy" style="display:block;width:100%;max-width:420px;margin:6px 0 4px;border:1px solid #e8e0cd;border-radius:10px;">';
+  const step=(n,t,txt,img)=>'<div style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;"><div class="todo-n" style="flex:0 0 34px;">'+n+'</div><div style="flex:1;"><b style="font-size:1.05rem;">'+t+'</b><div>'+txt+'</div>'+(img||'')+'</div></div>';
+  let h='<p>Your proof goes into your <b>Portfolio of Evidence (PoE)</b>. You hand it in on the portal: from your phone or a computer.</p>'
+    +'<h3>Upload a file or a photo</h3>'
+    +step(1,'Open your course and the module','The <b>✅ My to-do list</b> is at the top of every module. Do the steps from top to bottom.',pic('1_todo_list.png','The to-do list at the top of a module'))
+    +step(2,'Find the step with ⬆️ Upload','Read the grey line under it: it says exactly what to hand in. The ⏰ black label says when.',pic('2_press_upload.png','A step with the Upload button'))
+    +step(3,'Press ⬆️ Upload','On a phone, choose <b>Camera</b> to take a photo of your page, or <b>Files / Gallery</b> to pick a Word, PDF, Excel or photo. You may pick more than one file. Up to 500 MB each.')
+    +step(4,'Wait for "Uploaded"','Keep the page open until you see the green message. Use Wi-Fi for big files and videos.',pic('3_uploaded.png','Uploading and Uploaded messages'))
+    +step(5,'Check that it is there','The step now shows how many files you uploaded, and the file appears in your Portfolio of Evidence. Your assessor then marks it <b>✔ Accepted for PoE</b>, or <b>✎ Needs correction</b> with a note: fix it and press ⬆️ Upload again.',pic('4_done.png','A finished step and the assessor\'s answer'))
+    +'<h3>The same Upload button in My Portfolio of Evidence</h3>'
+    +step('a','Open 🗂️ My Portfolio of Evidence','It is on your course page. Every item has <b>What to hand in</b>: tap it to read the instructions. Then press <b>⬆️ Upload</b>.',pic('5_poe_item.png','An upload item in My Portfolio of Evidence'))
+    +step('b','Links for your mentor (or tourists)','Press <b>Get link</b>, then send it by WhatsApp or email. They fill it in on their phone and sign with a finger. No login needed.',pic('6_get_link.png','The Get link button'))
+    +'<div class="note" style="margin:10px 0;"><b>Name your files</b> with what it is and your name, for example <i>Module 5 Costing - Thabo M.pdf</i> or <i>Stage 6 Brochure - Thabo M.pdf</i>. Photos must be sharp and the whole page must show. Black out clients\' personal details.</div>';
+  const bases=[...new Set(MIDS.map(baseOf))], rows=[];
+  bases.forEach(b=>{ const mid=MIDS.find(m=>baseOf(m)===b); const st=todoSteps(mid).filter(s=>s.t!=='watch');
+    if(st.length) rows.push('<tr><td style="white-space:nowrap;vertical-align:top;"><b>'+esc(modTitle(mid).split(':')[0])+'</b></td><td>'+st.map(s=>s.ico+' '+esc(s.what)+' <span class="todo-w">⏰ '+esc(s.when)+'</span>').join('<br>')+'</td></tr>'); });
+  if(rows.length) h+='<h3>What to hand in, and when: '+esc(course.title||'')+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>What (from your to-do lists)</th></tr>'+rows.join('')+'</table></div>';
+  return h+'<p class="sm" style="margin-top:10px;">✔ green = done. ⏳ hourglass = your assessor does this: just wait. Stuck? Ask your facilitator or email limpopowt@gmail.com.</p>';
+}
+window.openHandIn = ()=>{ $('hiBody').innerHTML=handInHTML(); $('hiModal').hidden=false; $('hiBody').scrollTop=0; };
 function todoSteps(mid){
   if(POE_STEPS[course.code]) return POE_STEPS[course.code][baseOf(mid)]||[];
   const pu=poeUnit(); if(!pu) return [];
@@ -1597,6 +1827,9 @@ function todoState(s, mid, st, ctx){
   const sts=its.map(it=>itemStatus(it,ctx)), d=sts.filter(x=>x.s==='done'||x.s==='na').length;
   if(d===its.length) return {s:'done', t:its.length>1? 'All '+its.length+' done' : sts[0].t};
   if(its.length>1) return {s:d?'part':'todo', t:d+' of '+its.length+' done'};
+  if(s.t==='wait' && s.ids.includes('A-ORAL')){ const ol=(ctx.L.f||{}).oralL;
+    if(ol&&ol.sig) return {s:'part', t:'Your answers are handed in. Your assessor will still ask you a few questions.'};
+    if(olQs(ctx.A).length) return {s:'todo', t:ol&&ol.v? 'Saved, not signed yet' : 'Answer the questions here on the portal'}; }
   return s.t==='wait'? {s:'wait', t:'Your assessor does this'} : sts[0];
 }
 function todoBtns(s, mid, st, ctx, locked){
@@ -1606,7 +1839,7 @@ function todoBtns(s, mid, st, ctx, locked){
   if(s.t==='watch'||s.t==='test') return '<span class="sm">⬇️ Below</span>';
   if(s.t==='log') return '<a class="btn small secondary" href="LWECFieldLogbook.html" target="_blank" rel="noopener">📒 Open Field Logbook</a>';
   if(s.t==='up') return locked? '' : '<button class="btn small" onclick="poePickFile(\''+s.slot+'\',\''+mid+'\')">⬆️ Upload</button>';
-  if(s.t==='wait') return '';
+  if(s.t==='wait') return s.ids.includes('A-ORAL')? olBtn(locked) : '';
   return s.ids.map((id,i)=>{ const it=ctx.u.items.find(x=>x.id===id); if(!it) return ''; const st2=itemStatus(it,ctx), b=stuItemBtns(it, st2, locked);
     return (s.labels||[])[i] && b? b.replace(/>[^<]+</, '>'+(st2.s==='done'?'✔ ':'✍️ ')+esc(s.labels[i])+'<') : b; }).join(' ');
 }
@@ -1706,6 +1939,26 @@ function owKey(x){ const s=srcOf(x.v); return ((s&&s.path)||'').split('/').pop()
 function owState(x){ const o=(progress&&progress.ow&&progress.ow[owKey(x)])||{}; return {p:+o.p||0, n:+o.n||0, r:+o.r||0}; }
 // passes:N (16 Dec 2026): the student may go through a one-way file N times (each page once per
 // read-through), then it closes. progress.ow[key].r = read-throughs finished.
+/* "What this course is about" (Zeriah, 19 Dec 2026: a student asked what the 2nd part of New Venture Creation
+   is). One plain-words block per module from course-about.js, plus the picture course map. Open while no module
+   is competent yet, folded after that. Shown to students and in the staff "as a student sees it" preview. */
+function aboutBox(cid, open){
+  const a=COURSE_ABOUT[cid]; if(!a) return '';
+  const col={KM:['#1f5e3b','#e8f1ea'], PM:['#9a6b12','#fbf1dc']};
+  const parts=(a.parts||[]).map(p=>'<div style="flex:1 1 240px;background:'+col[p.k][1]+';border-left:5px solid '+col[p.k][0]+';border-radius:8px;padding:8px 10px;">'
+    +'<b style="color:'+col[p.k][0]+';">'+esc(p.name)+'</b><div class="sm"><b>'+esc(p.hrs)+'</b></div><p class="sm" style="margin:4px 0 0;">'+esc(p.text)+'</p></div>').join('');
+  const mods=midsOf(cid).map(mid=>{ const m=(a.mods||{})[mid]; if(!m) return ''; const c=col[m.k]||col.KM;
+    return '<div style="border-left:5px solid '+c[0]+';background:'+c[1]+';border-radius:8px;padding:8px 10px;margin-top:8px;">'
+      +'<b style="color:var(--green-deep);">Module '+parseInt(mid.slice(1),10)+' ('+esc(m.code)+'): '+esc(m.title)+'</b>'
+      +' <span class="pill" style="background:#fff;color:'+c[0]+';">'+(m.k==='PM'?'Practical':'Knowledge')+' · '+m.h+' hours · '+m.cr+' credits</span>'
+      +'<p class="sm" style="margin:4px 0 0;">'+esc(m.covers)+'</p><p class="sm" style="margin:3px 0 0;"><b>You hand in:</b> '+esc(m.hand)+'</p></div>'; }).join('');
+  return '<details class="card" id="aboutDet"'+(open?' open':'')+'><summary style="cursor:pointer;"><h3 style="display:inline;margin:0;">📖 '+esc(a.title)+'</h3></summary>'
+    +(a.intro||[]).map(t=>'<p class="sm" style="margin:8px 0 0;">'+esc(t)+'</p>').join('')
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">'+parts+'</div>'+mods
+    +(a.final? '<div style="background:var(--green-deep);color:#fff;border-radius:8px;padding:8px 10px;margin-top:8px;" class="sm"><b>🎓 '+esc(a.final.title)+':</b> '+esc(a.final.text)+'</div>' : '')
+    +(a.map? '<p class="sm" style="margin:10px 0 4px;"><b>🗺️ Course map</b> (tap the picture to see it bigger)</p><a href="'+esc(a.map)+'" target="_blank" rel="noopener"><img src="'+esc(a.map)+'" alt="'+esc(a.mapAlt||'Course map')+'" loading="lazy" style="width:100%;max-width:900px;border:1px solid #e3ddcc;border-radius:8px;"></a>' : '')
+    +'</details>';
+}
 function extrasBox(){
   const ex=extrasOf(course); if(!ex.length) return '';
   return '<div class="card"><h3 style="margin-top:0;">📚 Revision and extra files ('+ex.length+')</h3><p class="sm">For the whole course, not one module. Open them as often as you like, except files marked <b>one way</b>.</p>'
@@ -2144,8 +2397,10 @@ async function showPdf(path, title, onOpen, noStore, seek){
     if(viewIO) viewIO.disconnect();
     viewIO=new IntersectionObserver(en=>en.forEach(x=>{ if(x.isIntersecting) render(x.target).catch(e=>console.warn(e)); }), {root:body, rootMargin:'800px'});
     for(let i=1;i<=pdf.numPages;i++){ const d=document.createElement('div'); d.className='pg'; d.dataset.n=i; d.style.aspectRatio=vp1.width+'/'+vp1.height; body.appendChild(d); viewIO.observe(d); }
+    let findNote='';
+    if(typeof seek==='function'){ $('vNote').textContent='Looking for the right page…'; try{ seek=await seek(pdf); }catch(e){ seek=1; } if(tok!==viewTok) return; if(seek>1) findNote=' · opened at page '+seek+', where this is explained'; }
     if(seek>1){ const d=body.querySelector('.pg[data-n="'+seek+'"]'); if(d) body.scrollTop=d.offsetTop-body.offsetTop; }
-    $('vNote').textContent=pdf.numPages+' page'+(pdf.numPages>1?'s':'')+' · view only · LWEC watermark on every page';
+    $('vNote').textContent=pdf.numPages+' page'+(pdf.numPages>1?'s':'')+findNote+' · view only · LWEC watermark on every page';
   }catch(e){ console.warn(e); if(tok===viewTok) $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">'+mediaErr(e)+'</div>'; }
 }
 async function showVideo(path, title){
@@ -2196,6 +2451,10 @@ function keepInputs(box, draw){
    attempts/<cid>_<uid>_<mid>_<n>   one per sitting: version, start, hand-in time
    answers/<cid>_<uid>_<mid>_<n>_<q> one per answer, can't be changed once saved
    Attempt 1 is version A; after "not yet competent" the next attempt uses the next version (B…).
+   A module may set otest.use, the versions in use in attempt order (e.g. ['C','B'], 20 Dec 2026):
+   attempt 1 then gets C and a resit B. Older versions stay stored, so attempts already written
+   are always shown and marked against the paper they were written on. The first version's
+   tests doc has first:true (the rules let a first attempt use only that one).
    ========================================================= */
 const OT={};          // student: cid/mid -> state
 const TD={};          // student: an answer being typed or picked, kept across re-draws
@@ -2217,6 +2476,8 @@ function partOf(q){ return q.type==='WRITTEN'? 'written' : 'multiple-choice'; }
 function resitPart(mk, att){ return mk && mk.outcome==='NYC' && mk.att===att-1 && (mk.redo||[]).length===1 && mk.keep ? mk.redo[0] : null; }
 function onlyPart(paper, part){ return part? Object.assign({}, paper, {questions:(paper.questions||[]).filter(q=>partOf(q)===part)}) : paper; }
 function otOf(m){ const o=(m||{}).otest; return o && (o.vers||[]).length? o : null; }
+// Versions in use, in attempt order: attempt n gets useOf(ot)[(n-1) % length].
+function useOf(ot){ const u=((ot||{}).use||[]).filter(v=>(ot.vers||[]).includes(v)); return u.length? u : ((ot||{}).vers||['A']); }
 function attKey(cid,uid,mid,n){ return cid+'_'+uid+'_'+mid+'_'+n; }
 function tsMs(t){ return ms(t) || 0; }
 function timeLeft(st){ if(!st.paper || !st.paper.time || !st.attempt) return null; const s=tsMs(st.attempt.startedAt); if(!s) return null; return s + st.paper.time*60000 - (Date.now() + (st.skew||0)); }
@@ -2231,7 +2492,7 @@ async function loadTest(mid, force){
     const qs=await getDocs(query(collection(db,'attempts'), where('uid','==',me.uid), where('cid','==',CID), where('mid','==',mid)));
     const atts=qs.docs.map(d=>d.data()).sort((a,b)=>a.att-b.att), last=atts[atts.length-1];
     const mk=(results.marks||{})[mid];
-    if(!last){ Object.assign(st,{phase:'start', nextAtt:1, ver:'A'}); }
+    if(!last){ Object.assign(st,{phase:'start', nextAtt:1, ver:useOf(ot)[0]}); }
     else if(!last.submittedAt){
       st.attempt=last; st.att=last.att; st.ver=last.ver; st.skew=skewOf(attKey(CID,me.uid,mid,last.att));
       const ps=await getDoc(doc(db,'tests',CID+'_'+mid+'_'+last.ver)); st.only=last.only||resitPart(mk,last.att); st.paper=onlyPart(ps.data(),st.only);
@@ -2241,7 +2502,7 @@ async function loadTest(mid, force){
       const left=timeLeft(st);
       if((left!=null && left<=0) || Object.keys(st.answers).length>=st.paper.questions.length){ st.busy=false; await saveDraftThenHandIn(mid); return; }
     } else if(mk && mk.att===last.att && mk.outcome==='NYC'){
-      Object.assign(st,{phase:'start', nextAtt:last.att+1, ver: ot.vers[last.att % ot.vers.length], only:resitPart(mk,last.att+1), keep:mk.keep||null});
+      Object.assign(st,{phase:'start', nextAtt:last.att+1, ver: useOf(ot)[last.att % useOf(ot).length], only:resitPart(mk,last.att+1), keep:mk.keep||null});
     } else { st.phase='handed'; st.attempt=last; }
   }catch(e){ console.warn('test',e); st.phase='error'; st.err=e.code||e.message; }
   st.busy=false; drawTest(mid);
@@ -2456,6 +2717,57 @@ function gridOne(st, cid){
   return '<div class="tablewrap"><table class="t"><tr><th>Outcome</th><th>Score</th><th></th></tr>'+tags.map(t=>{ const x=st[t], p=x.max? Math.round(x.s/x.max*100):null;
     return '<tr><td>'+esc(tagLabel(t,cid))+'</td><td>'+x.s+' / '+x.max+'</td><td>'+light(p)+' '+(p!=null?p+'%':'')+'</td></tr>'; }).join('')+'</table></div>';
 }
+/* ---------- 🧭 Gap plan: close every weak outcome, not only "Competent" (Zeriah, 20 Dec 2026, all courses) ----------
+   Any outcome below GAP_PCT in the latest marked online test of its module becomes a "Close this gap" item.
+   The learner studies the exact guide/presentation page again (found by searching the PDF), answers again
+   the questions they lost marks on plus one "in your own words" question, and hands it in
+   (progress.gaps.<tag>, written by the learner). The assessor checks it, or asks in the oral, and records
+   the gap closed or "try again" (results.gaps.<tag> + results.gapLog, staff only), which goes into the PoE.
+   Timing: gaps open as soon as a test is marked and are closed alongside the next module, without blocking
+   progress. The assessor report cannot be signed Competent while a gap is still open. */
+const GAP_PCT=60;
+const GAP_HOW={written:'Written answers checked', oral:'Oral questioning', obs:'Practical observation', retest:'Later test', other:'Other evidence'};
+function gapList(r, p){   // r = results doc, p = progress doc of the same course
+  const st=tagStats(r), done=(r&&r.gaps)||{}, sent=(p&&p.gaps)||{};
+  return Object.keys(st).filter(t=>st[t].max && st[t].s/st[t].max*100<GAP_PCT).sort(sortTags).map(t=>{
+    const x=st[t], pct=Math.round(x.s/x.max*100), c=done[t]||null, s=sent[t]||null;
+    const status= c&&c.st==='closed'? 'closed' : s&&s.at&&ms(s.at)>ms(c&&c.at)? 'waiting' : c&&c.st==='again'? 'again' : 'open';
+    return {t, x, pct, c, s, status};
+  });
+}
+function openGaps(r, p){ return gapList(r,p).filter(g=>g.status!=='closed'); }
+const GAP_PILL={closed:'<span class="pill ok">✔ Gap closed</span>', waiting:'<span class="pill wait">⏳ Handed in: assessor to check</span>', again:'<span class="pill bad">↻ Try again</span>', open:'<span class="pill gold">Open</span>'};
+// The questions behind one outcome that lost marks, with the assessor's tip (never the memo).
+function gapQs(r, g){
+  return g.x.items.filter(i=>i.max>0 && i.s<i.max && String(i.q||'').trim()).slice(0,5).map(i=>{
+    const tip=((((r.marks||{})[i.m]||{}).improve)||[]).find(y=>String(y.n)===String(i.n));
+    return Object.assign({}, i, {tip: tip&&tip.tip||''}); });
+}
+function gapWords(t, cid){ const k=(cdef(cid||CID).tagkey||{})[t]; return k? String(k).replace(/^[^:]{0,25}\d[^:]{0,12}:\s*/,'').trim()||t : t; }
+function gapOwnQ(t, cid){ const w=gapWords(t, cid); return 'In your own words, with an example from your own business idea or work: '+w; }
+// Find the page of a PDF that teaches one outcome: its row in an "IAC ... covered in KT..." table points to the
+// section heading; otherwise the page with the outcome code or most of the outcome's words. Works for every course.
+const GAP_STOP=new Set('that this with from your their them they have what when which where will would about into than then there these those being very also each other such only more most must some many make made like just well your'.split(' '));
+async function findOutcomePage(pdf, tag, label){
+  const code=String(tag).toUpperCase(), sub=(code.match(/(IAC\d+|SO\d+-AC\d+|AC\d+)$/)||[])[0]||code;
+  const words=[...new Set(String(label||'').toLowerCase().match(/[a-z]{4,}/g)||[])].filter(w=>!GAP_STOP.has(w));
+  const n=Math.min(pdf.numPages, 250), txt=[];
+  for(let i=1;i<=n;i++){ try{ const c=await (await pdf.getPage(i)).getTextContent(); txt.push(c.items.map(x=>x.str).join(' ').replace(/\s+/g,' ')); }catch(e){ txt.push(''); } }
+  const esc_=s=>s.replace(/[-]/g,'[- ]?'), reSub=new RegExp('\\b'+esc_(sub)+'\\b','i'), reCode=new RegExp('\\b'+esc_(code)+'\\b','i');
+  const kts=new Set();
+  txt.forEach(t=>{ const m=t.search(reSub); if(m<0) return; const after=t.slice(m+sub.length, m+sub.length+400).split(/\bIAC\s?\d{4}/i)[0]; (after.match(/\bKT\s?\d{4}\b/gi)||[]).forEach(k=>kts.add(k.replace(/\s/,'').toUpperCase())); });
+  if(!kts.size && /^IAC\d{4}$/.test(sub)) kts.add('KT'+sub.slice(3));   // a presentation has no IAC table: KT numbers follow the IAC numbers
+  const head=k=>new RegExp('\\bKT\\s?'+k+'\\s*[:.·]','i');
+  let best=0, bestS=-1e9;
+  txt.forEach((t,i)=>{ const codes=new Set((t.match(/\b(?:IAC|KT|SO|AC)\s?\d{1,4}\b/gi)||[]).map(x=>x.toUpperCase().replace(/\s/,'')));
+    let s=0; if(codes.size>=5) s-=100;   // contents page or coverage table
+    if([...kts].some(k=>head(k.slice(2)).test(t))) s+=20;
+    else if([...kts].some(k=>head(k.slice(2,4)).test(t))) s+=12;   // the topic heading (KT02) when the section has no slide of its own
+    if(reCode.test(t)||reSub.test(t)) s+=8;
+    if(words.length){ const lo=t.toLowerCase(); s+=words.filter(w=>lo.includes(w)).length/words.length*10; }
+    if(s>bestS){ bestS=s; best=i+1; } });
+  return bestS>2? best : 1;
+}
 function parseTest(txt, fname){
   const out={time:0, ver:'', pass:0, questions:[], keys:{}, errors:[]};
   const vm=(fname||'').match(/_([A-J])\.txt$/i); if(vm) out.ver=vm[1].toUpperCase();
@@ -2497,13 +2809,31 @@ function parseTest(txt, fname){
 async function saveTest(cid, mid, t){
   const prev=prevMid(cid, mid), opt=mid.length>3 && !allOpts(cid)? mid[3] : '';
   const id=cid+'_'+mid+'_'+t.ver;
-  const b=writeBatch(db);
-  b.set(doc(db,'tests',id), {cid, mid, ver:t.ver, prev, opt, time:t.time||0, pass:t.pass||0, questions:t.questions, updatedAt:serverTimestamp()});
+  const b=writeBatch(db), cur=otOf(S.modules[mid]);
+  // first: is this the version attempt 1 gets (see useOf)? Kept when a version is imported again.
+  const first= cur? useOf(cur)[0]===t.ver : t.ver==='A';
+  b.set(doc(db,'tests',id), {cid, mid, ver:t.ver, prev, opt, first, time:t.time||0, pass:t.pass||0, questions:t.questions, updatedAt:serverTimestamp()});
   b.set(doc(db,'testkeys',id), {cid, mid, ver:t.ver, keys:t.keys, updatedAt:serverTimestamp()});
   const vers=[...new Set([...(otOf(S.modules[mid])||{vers:[]}).vers, t.ver])].sort();
   b.set(doc(db,'courses',cid,'modules',mid), {otest:{vers, time:t.time||0}}, {merge:true});
   await b.commit();
 }
+// Staff: choose which stored versions are given, in attempt order (e.g. "C, B"). Marks the first one's
+// tests doc first:true and the others first:false, so the rules allow a first attempt only on that one.
+window.saveTestUse = async (mid)=>{
+  const ot=otOf(S.modules[mid]), out=$('otus-'+mid); if(!ot) return;
+  const use=[...new Set(($('otuse-'+mid).value||'').toUpperCase().split(/[^A-J]+/).filter(Boolean))];
+  const bad=use.filter(v=>!ot.vers.includes(v));
+  if(!use.length || bad.length){ out.textContent='⚠️ '+(bad.length? 'Not imported: '+bad.join(', ') : 'Type at least one version, e.g. C, B'); return; }
+  try{
+    const b=writeBatch(db);
+    ot.vers.forEach(v=>b.set(doc(db,'tests',CID+'_'+mid+'_'+v), {first: v===use[0]}, {merge:true}));
+    b.set(doc(db,'courses',CID,'modules',mid), {otest:{use}}, {merge:true});
+    await b.commit();
+    S.modules[mid]=Object.assign({}, S.modules[mid], {otest:Object.assign({}, ot, {use})});
+    out.textContent='✔ Saved: attempt 1 gets version '+use[0]+(use.length>1? ', resits '+use.slice(1).join(', ') : '');
+  }catch(e){ out.textContent='⚠️ Could not save ('+(e.code||e.message)+')'; }
+};
 window.importTests = async (inp, mid)=>{
   const files=[...inp.files]; inp.value=''; const out=$('ots-'+mid); const msgs=[];
   for(const f of files){
@@ -3016,6 +3346,7 @@ async function putEvidence(uid, f, meta, onProg){
   await new Promise((res,rej)=>task.on('state_changed', t=>onProg(t.bytesTransferred,t.totalBytes), rej, res));
   const url=await getDownloadURL(task.snapshot.ref);
   await setDoc(doc(db,'evidence',id), Object.assign({uid, name:f.name, qual, path, url, type:evType(f), size:f.size, at:serverTimestamp()}, meta));
+  return {id, path, url, name:f.name, type:evType(f)};
 }
 window.uploadEvidence = async ()=>{
   let us=$('ev_us').value;
@@ -3051,9 +3382,11 @@ function startStaff(){
   $('navSetup').hidden = mentorLevel!=='full';
   $('navStaffRes').hidden = false;
   $('navRecords').hidden = !(mentorLevel==='full' && staffRecords);
+  $('navControl').hidden = !(mentorLevel==='full' && staffControl);
   $('navReview').hidden = mentorLevel!=='full';
   $('navFree').hidden = mentorLevel!=='full';
   $('navClass').hidden = mentorLevel!=='full';
+  groupStaffNav();
   if(scoped()){ startScopedStaff(); return; }
   startToSign(); startReview();
   useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
@@ -3260,7 +3593,7 @@ function renderMonitorAll(){
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td class="sm">'+esc([progOf(r.e)].concat(progExtras(r.e)).map(x=>PROGS[x].label).join(' + '))+'</td>'
       +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
-      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.x.lastSeen)+'</td>'
+      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+(()=>{ const n=staffGaps(r.e.uid).filter(g=>g.status==='waiting').length; return n?'<div><span class="pill wait">🧭 '+n+' gap answer'+(n>1?'s':'')+' to check</span></div>':''; })()+supPill(r.e, r.x.lastSeen)+'</td>'
       +'<td>'+allProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td><td data-logc="'+r.e.uid+'" onclick="event.stopPropagation()"><span class="sm">…</span></td></tr>').join('');
   logFill();
@@ -3402,6 +3735,59 @@ window.ocSave=async m=>{
     OC.edit=''; setTimeout(()=>showOutcome(uid,OC.t),400);
   }catch(e){ $('ocSave').disabled=false; toast('Could not save: '+e.code); }
 };
+/* ---------- 🧭 Gap plan: the assessor's side (student page, class table, PoE) ---------- */
+function staffGaps(uid, cid){ cid=cid||CID; return gapList(S.res[cid+'_'+uid]||{}, S.prog[cid+'_'+uid]||{}); }
+function staffGapHtml(e){
+  const uid=e.uid, gs=staffGaps(uid), r=S.res[CID+'_'+uid]||{};
+  if(!gs.length) return '<p class="note">🧭 No gaps: every outcome tested so far is at '+GAP_PCT+'% or more.</p>';
+  const canEdit=isMentor && !staffIsStudent && !isOwnWork(e), open=gs.filter(g=>g.status!=='closed').length;
+  let h='<div class="callout">🧭 <b>Gap plan: '+gs.length+' outcome'+(gs.length>1?'s':'')+' below '+GAP_PCT+'%</b>, '+(open? '<b>'+open+' still open</b>' : 'all closed ✔')+'. The learner sees these in their course, re-reads the guide page, answers the questions again and hands it in. Close each gap from the answers, the oral or the practical. The assessor report cannot be signed Competent while a gap is open.</div>';
+  h+='<div class="tablewrap"><table class="t"><tr><th>Outcome</th><th>Test</th><th>Status</th><th>Learner\'s answers / record</th>'+(canEdit?'<th>Assessor</th>':'')+'</tr>';
+  gs.forEach((g,i)=>{
+    const s=g.s, c=g.c;
+    const ans= s&&s.at? '<details'+(g.status==='waiting'?' open':'')+'><summary class="sm">Handed in '+fmtDT(s.at)+(s.tries>1?' (try '+s.tries+')':'')+'</summary>'
+        +(s.ans||[]).map(a=>'<div class="sm" style="margin:6px 0;"><b>'+esc(modTitle(a.m).split(':')[0])+' Q'+esc(a.n)+':</b> '+esc(cut(a.q,200))+'<div style="white-space:pre-wrap;background:#fbf6e9;padding:4px 6px;border-radius:6px;">'+esc(a.a)+'</div></div>').join('')
+        +'<div class="sm" style="margin:6px 0;"><b>'+esc(gapOwnQ(g.t))+'</b><div style="white-space:pre-wrap;background:#fbf6e9;padding:4px 6px;border-radius:6px;">'+esc(s.own||'')+'</div></div></details>' : '<span class="sm">Nothing handed in yet</span>';
+    const rec= c? '<div class="sm" style="margin-top:4px;">'+(c.st==='closed'?'✔ Closed':'↻ Try again')+' '+fmtD(c.at)+' by '+esc(c.by||'')+(c.how&&c.st==='closed'?' · '+esc(GAP_HOW[c.how]||c.how):'')+(c.note?': '+esc(c.note):'')+'</div>' : '';
+    h+='<tr><td><b>'+esc(g.t)+'</b> <span class="sm">'+esc(gapWords(g.t))+'</span></td><td class="ocell" onclick="showOutcome(\''+uid+'\',\''+esc(g.t)+'\')" title="Open the test">'+light(g.pct)+' '+g.pct+'%</td><td>'+GAP_PILL[g.status]+rec+'</td><td>'+ans+'</td>'
+      +(canEdit? '<td style="min-width:220px;">'+(g.status==='closed'? '<button class="btn small ghost" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'again\')">Reopen</button>'
+          : '<select id="gh-'+i+'" style="width:auto;padding:4px;">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'"'+(k===(s&&s.at?'written':'oral')?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'
+            +'<input id="gn-'+i+'" placeholder="Note (what showed the gap is closed, or what to fix)" style="margin-top:4px;width:100%;">'
+            +'<div style="margin-top:4px;"><button class="btn small" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'closed\')">✔ Gap closed</button> <button class="btn small ghost" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'again\')">↻ Try again</button></div>')+'</td>' : '')+'</tr>';
+  });
+  return h+'</table></div>';
+}
+window.gapMark = async (uid, t, i, st)=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e || isOwnWork(e)){ toast('This is your own work. Another assessor must do this.'); return; }
+  const g=staffGaps(uid).find(x=>x.t===t); if(!g) return;
+  const note=String(($('gn-'+i)||{}).value||'').trim().slice(0,500), how=st==='closed'? (($('gh-'+i)||{}).value||'written') : '';
+  if(st==='again' && !note && g.status!=='closed'){ toast('Tell the learner what to fix in the note.'); return; }
+  if(st==='closed' && !note){ toast('Add a short note: what showed you the gap is closed?'); return; }
+  const as=assessor(), rec={tag:t, st, how, note: note || (g.status==='closed'?'Reopened':''), pct:g.pct, by:as.name||profile.name||me.email, reg:as.reg||'', byUid:me.uid, at:Timestamp.now()};
+  try{ await updateDoc(doc(db,'results',CID+'_'+uid), {['gaps.'+t]:rec, gapLog:arrayUnion(rec)}); toast(st==='closed'?'Gap closed ✔ It is in the PoE.':'Sent back to the learner.'); }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); }
+};
+// Course-wide: which outcomes many learners need help with (improve that part of the material; QMS evidence).
+function renderGapTable(rows){
+  const g={}; let wait=0;
+  rows.forEach(r=>gapList(r.r||{}, S.prog[CID+'_'+r.e.uid]||{}).forEach(x=>{ const o=g[x.t]=g[x.t]||{t:x.t, n:0, closed:0, waiting:0, who:[]}; o.n++; if(x.status==='closed') o.closed++; if(x.status==='waiting'){ o.waiting++; wait++; } o.who.push((r.e.name||r.e.email)+' '+x.pct+'%'+(x.status==='closed'?' ✔':'')); }));
+  const list=Object.values(g).sort((a,b)=>b.n-a.n || sortTags(a.t,b.t));
+  if(!list.length) return '';
+  return '<details style="margin-top:14px;"><summary><b>🧭 Gap plans: outcomes students most often need help with ('+esc(course.code)+')</b> <span class="pill gold">'+list.length+'</span>'+(wait?' <span class="pill wait">'+wait+' to check</span>':'')+'</summary>'
+    +'<p class="note" style="margin-top:8px;">Every outcome where at least one student is below '+GAP_PCT+'% in their latest marked test. When many students have the same gap, improve that part of the guide, presentation or video and record the change in the learner feedback change log (QMS evidence). Open a student to check their answers and close their gaps.</p>'
+    +'<div class="tablewrap"><table class="t"><tr><th>Outcome</th><th>Students with this gap</th><th>Closed</th><th>To check</th><th>Still open</th><th>Who</th></tr>'
+    +list.map(o=>'<tr><td><b>'+esc(o.t)+'</b> <span class="sm">'+esc(gapWords(o.t))+'</span></td><td>'+o.n+'</td><td>'+o.closed+'</td><td>'+(o.waiting?'<span class="pill wait">'+o.waiting+'</span>':'0')+'</td><td>'+(o.n-o.closed-o.waiting)+'</td><td class="sm">'+o.who.map(esc).join('; ')+'</td></tr>').join('')
+    +'</table></div></details>';
+}
+// The PoE page: every gap found and how it was closed.
+function gapPoePage(uid){
+  const r=S.res[CID+'_'+uid]||{}, gs=staffGaps(uid), log=(r.gapLog||[]).slice().sort((a,b)=>ms(a.at)-ms(b.at));
+  if(!gs.length && !log.length) return '';
+  let b='<p style="font-size:9.5pt;">Outcomes where the learner scored below '+GAP_PCT+'% in the latest marked online test of the module. Each gap is closed with evidence (written answers, oral questioning or practical observation) before the final competent decision.</p>';
+  if(gs.length) b+='<table class="pr"><tr><th>Outcome</th><th>Test</th><th>Status</th><th>Closed by, how and why</th></tr>'+gs.map(g=>'<tr><td>'+esc(tagLabel(g.t))+'</td><td>'+g.pct+'%</td><td>'+(g.status==='closed'?'Closed':g.status==='waiting'?'Handed in, to check':g.status==='again'?'Try again':'Open')+'</td><td>'+(g.c&&g.c.st==='closed'? esc(g.c.by)+(g.c.reg?' (reg. '+esc(g.c.reg)+')':'')+', '+fmtD(g.c.at)+' · '+esc(GAP_HOW[g.c.how]||g.c.how||'')+(g.c.note?': '+esc(g.c.note):'') : '')+'</td></tr>').join('')+'</table>';
+  if(log.length) b+='<h3>Gap plan record</h3><table class="pr"><tr><th>Date</th><th>Outcome</th><th>Decision</th><th>By</th><th>Note</th></tr>'+log.map(x=>'<tr><td>'+fmtD(x.at)+'</td><td>'+esc(x.tag)+'</td><td>'+(x.st==='closed'?'Closed ('+esc(GAP_HOW[x.how]||x.how||'')+')':'Try again / reopened')+'</td><td>'+esc(x.by||'')+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')+'</table>';
+  return b;
+}
 /* Questions students find hard (Zeriah, 12 Dec 2026): when most students score badly on the same
    question, the question is often unclear. Uses each student's FIRST marked attempt of a module
    (before they had feedback), grouped by module, test version and question number. */
@@ -3437,7 +3823,7 @@ function renderClassGrid(rows){
     +per.map(({r,st})=>'<tr><td><b>'+esc(r.e.name||r.e.email)+'</b></td>'+tags.map(t=>{ const x=st[t]; if(!x||!x.max) return '<td class="sm">·</td>'; const p=Math.round(x.s/x.max*100); return '<td class="ocell" title="'+esc(ocTip(t,x,p))+'" onclick="showOutcome(\''+r.e.uid+'\',\''+esc(t)+'\')">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')
       +'<td class="sm">'+(struggling(st).map(esc).join(', ')||'—')+'</td></tr>').join('')
     +'<tr class="avgrow"><td><b>📊 Class average</b><br><span class="sm">all students together, not a student</span></td>'+tags.map(t=>{ let a=0,b=0; const who=[]; per.forEach(({r,st})=>{ const x=st[t]; if(x&&x.max){ a+=x.s; b+=x.max; who.push(r); } }); const p=b?Math.round(a/b*100):null; return p==null? '<td class="sm">·</td>' : '<td class="avgcell" title="'+esc(avgTip(t,a,b,p,who.map(r=>({name:r.e.name||r.e.email, x:r.st[t]})),per.length))+'">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')+'<td class="sm">Hover for the breakdown</td></tr>'
-    +'</table></div>';
+    +'</table></div>'+renderGapTable(rows);
 }
 
 // The student's unit standards table, grouped Core / Fundamental / Elective (then other programmes).
@@ -3473,6 +3859,7 @@ window.openStu = (uid, quiet)=>{
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; })
     +'</table></div>'
     +extraLine(e)
+    +noticeLine(e)
     +facLine(e)
     +'<h3>'+esc(course.title)+': modules</h3>'+choiceLine(e,x)+'<div class="tablewrap"><table class="t"><tr><th>Module</th><th>Opened</th><th>Watched (real viewing time)</th><th>Test</th><th>Result</th></tr>'
     +x.mids.map(m=>{
@@ -3491,9 +3878,10 @@ window.openStu = (uid, quiet)=>{
       +ss.map(s=>'<tr><td>'+fmtDT(s.start)+'</td><td>'+fmtDT(s.last)+'</td><td>'+fmtDur(s.sec)+'</td><td>'+esc(s.device||'')+'</td></tr>').join('')+'</table></div>'
     : '<p class="note">No sessions yet.</p>';
   const tst=tagStats(x.r), str=struggling(tst);
-  h+='<h3>🎯 Outcomes ('+esc(course.code)+')</h3>'+(str.length?'<div class="callout">Struggling with: <b>'+str.map(t=>esc(tagLabel(t))).join('; ')+'</b></div>':'')+gridOne(tst);
+  h+='<h3>🎯 Outcomes ('+esc(course.code)+')</h3>'+staffGapHtml(e)+gridOne(tst);
   h+='<h3>📁 Evidence file</h3>'+evGrouped(S.evidence.filter(v=>v.uid===uid), true);
-  $('stuDetail').innerHTML=h; $('stuDetail').hidden=false; pracFill(uid);
+  if(fresh) $('stuDetail').innerHTML=h; else keepInputs('stuDetail', ()=>{ $('stuDetail').innerHTML=h; });   // keep a gap note being typed when the page refreshes
+  $('stuDetail').hidden=false; pracFill(uid);
   if(fresh) renderStaffUpload(e);
   if(fresh && SUP.uid!==uid) SUP={uid};
   renderSupport(e, x);
@@ -3553,6 +3941,21 @@ function extraLine(e){
     +(can.length?' · <select id="xp-'+e.uid+'" aria-label="Add another programme"><option value="">Add another programme…</option>'+can.map(p=>'<option value="'+p+'">'+esc(PROGS[p].short)+'</option>').join('')+'</select> <button class="btn small secondary" onclick="setExtra(\''+e.uid+'\',$(\'xp-'+e.uid+'\').value,true)">Add</button>':'')
     +'</p>';
 }
+function noticeLine(e){
+  const n=e.notice||null, has=!!(n&&n.text);
+  return '<details style="margin-top:8px;"'+(has?' open':'')+'><summary class="note" style="cursor:pointer;">📣 Pop-up message for this student'+(has?': <b>showing</b> (saved '+esc(fmtD(n.at))+(n.by?' by '+esc(n.by):'')+')':': none')+'</summary>'
+    +'<p class="sm">Shows as a pop-up when the student next opens the portal, until they tap "OK, I have read it". Only this student sees it.</p>'
+    +'<textarea id="nt-'+e.uid+'" rows="5" style="width:100%;" placeholder="Hi …">'+esc(has?n.text:'')+'</textarea>'
+    +'<div class="btnrow"><button class="btn small secondary" onclick="setNotice(\''+e.uid+'\',true)">'+(has?'Save changes and show again':'Save and show to student')+'</button>'
+    +(has?' <button class="btn small ghost" onclick="setNotice(\''+e.uid+'\',false)">Remove message</button>':'')+'</div></details>';
+}
+window.setNotice = async (uid,on)=>{
+  const text=on?((($('nt-'+uid)||{}).value)||'').trim().slice(0,3000):'';
+  if(on && !text){ toast('Write the message first.'); return; }
+  const notice=on?{id:Date.now().toString(36), text, by:assessor().name||profile.name||'staff', at:Timestamp.now()}:null;
+  try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {notice}); toast(on?'Message saved. The student sees it next time they open the portal.':'Message removed.'); }
+  catch(err){ toast('Could not save the message: '+err.code); }
+};
 window.setExtra = async (uid,p,on)=>{
   const e=S.enrol.find(x=>x.uid===uid); if(!e || !p || !PROGS[p]){ toast('Choose a programme first.'); return; }
   if(!on && !confirm('Remove '+PROGS[p].short+' for this student? Their work there is kept; they just cannot open it until you add it again.')) return;
@@ -3637,6 +4040,239 @@ window.recUpload = async inp=>{
   }
   $('rrProg').textContent='✔ '+done+' file'+(done===1?'':'s')+' added'+(failed.length?'. Not added: '+failed.join('; '):'');
   if(done) $('rrTitle').value='';
+};
+/* ---------- 🎛️ Control room (Zeriah, 20 Dec 2026) ----------
+   A staff-only tab: quick doors to the staff pages, and the LWEC Control Room handbook (doors, WordPress and
+   student-app recipes, house rules, paperwork shelf, RPL programme, drive sort-out, registration numbers).
+   The page code is public (GitHub Pages), so the handbook is NOT in this file: it lives in Firestore
+   ctrlroom/<auto> {title, html, size, at, by, byUid}, readable only by full staff with control: true and no scope
+   (rules-live/ctrlroom-firestore.part). The college admin adds versions; nothing is changed or deleted. */
+const CR={docs:[], ready:false, err:'', shown:''};
+function openControl(){
+  if(!(isMentor && staffControl)) return;
+  renderCrDoors();
+  $('crAdmin').hidden=!isCourseAdmin();
+  if(!CR.ready){
+    CR.ready=true;
+    const u=onSnapshot(collection(db,'ctrlroom'), s=>{ CR.docs=s.docs.map(d=>Object.assign({id:d.id},d.data())); CR.docs.sort((a,b)=>ms(b.at)-ms(a.at)); CR.err=''; renderControl(); renderCdAdmin(); },
+      e=>{ console.warn('ctrlroom',e); CR.err=e.code||e.message; renderControl(); });
+    const u2=onSnapshot(collection(db,'ctrldocs'), s=>{ CD.files={}; s.docs.forEach(d=>CD.files[d.id]=d.data()); CD.err=''; cdFill(); renderCdAdmin(); },
+      e=>{ console.warn('ctrldocs',e); CD.err=e.code||e.message; cdFill(); renderCdAdmin(); });
+    unsubs.push(()=>{ try{u();u2();}catch(e){} CR.ready=false; CR.docs=[]; CR.shown=''; CD.files={}; });
+  }
+  renderControl(); renderCdAdmin();
+}
+function renderCrDoors(){
+  const D=[['navMonitor','📊','Student monitor','Who is working, progress per unit standard',"showTab('monitor')"],
+    ['navMarking','✍️','Marking','Tests and answer sheets waiting',"showTab('marking')"],
+    ['navToSign','🖊️','To sign','PoE forms waiting for your signature',"showTab('tosign')"],
+    ['navDuties','👥','Who must do what','Work waiting, by role and person',"showTab('duties')"],
+    ['navRecords','🔒','Results register','What each learner has completed',"showTab('records')"],
+    ['navStaffRes','📚','Staff resources','Memos, guides and assessor files',"showTab('staffres')"],
+    ['navReview','🆕','New material','Sign off and release new modules',"showTab('review')"],
+    ['navSetup','🛠️','Course setup','Courses, modules and uploads',"showTab('setup')"],
+    ['navCodes','🔑','Access codes','Codes for new students',"showTab('codes')"],
+    ['','🦁','Field logbook','Sign students\' field entries',"window.open('LWECFieldLogbook.html','_blank')"],
+    ['','🔭','Field records','Sightings and weekly summaries',"window.open('LWECFieldRecords.html','_blank')"]];
+  renderCrProg();
+  $('crDoors').innerHTML=D.filter(d=>!d[0] || ($(d[0]) && !$(d[0]).hidden)).map(([,ic,t,w,go])=>
+    '<div class="card" style="margin:0;cursor:pointer;border:1px solid var(--sand-deep,#e8e0cd);" onclick="'+go+'"><div style="font-weight:700;color:var(--green-deep,#1e3a2a);">'+ic+' '+esc(t)+'</div><div class="sm">'+esc(w)+'</div></div>').join('');
+}
+// Programme picker (Zeriah, 20 Dec 2026: "how will we be able to go to the applicable program?"). It is the same
+// remembered choice as the Programme box on the Student monitor and Course setup, so a door or a Go there button
+// opens those pages already on that programme.
+function renderCrProg(){
+  const sel=$('crProgSel'); if(!sel) return;
+  sel.innerHTML='<option value="">All programmes</option>'+Object.keys(PROGS).map(p=>'<option value="'+p+'"'+(p===STAFF_PROG?' selected':'')+'>'+esc(PROGS[p].short)+'</option>').join('');
+  const ids=STAFF_PROG? courseIds(true).filter(c=>progAllows(STAFF_PROG,c)) : [];
+  $('crProgNote').textContent= STAFF_PROG
+    ? (ids.length? 'Unit standards: '+ids.map(c=>c==='us12day'?'12-Day course':usNum(c)).join(', ')+'. ' : '')+'Student monitor, Who must do what and Course setup open on this programme.'
+    : 'Choose one to open the pages on that programme only.';
+}
+window.crPickProg = p=>{ pickStaffProg(p); renderCrProg(); crProgFold(); };
+// Handbook "Go there" buttons: <a href="#crgo:<page>">. Portal pages open here; the Field logbook and
+// Field records open in a new tab (LWECFieldLogbook.html#tab=<tab> opens that tab).
+const CR_GO={monitor:'monitor', students:'monitor', marking:'marking', tosign:'tosign', duties:'duties', records:'records', staffres:'staffres',
+  review:'review', setup:'setup', bulk:'bulk', codes:'codes', class:'class', free:'free', evidence:'evidence', course:'course'};
+function crGo(t){
+  if(t.startsWith('logbook:')){ window.open('LWECFieldLogbook.html#tab='+encodeURIComponent(t.slice(8)),'_blank'); return; }
+  if(t==='fieldrecords'){ window.open('LWECFieldRecords.html','_blank'); return; }
+  const tab=CR_GO[t], b=tab && document.querySelector('button[id^="nav"][data-tab="'+tab+'"]');
+  if(!b || b.hidden){ toast('That page is not open to this login.'); return; }
+  showTab(tab);
+  if(t==='students'){ try{ pickStaffCourse('__all'); }catch(e){} }
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(STAFF_PROG && (tab==='monitor'||tab==='setup'||tab==='duties')) toast('Showing '+progLabel()+'. Change it in the Programme box.');
+}
+// Handbook "Open folder" buttons: <a href="#crfolder:<path>">. They open File Explorer through the lwec-folder: link that the
+// one-time setup ("Install LWEC folder buttons.bat") adds to that Windows computer. Without the setup nothing opens,
+// so the path is also copied, ready to paste into File Explorer.
+function crFolder(p){
+  try{ navigator.clipboard.writeText(p).catch(()=>{}); }catch(e){}
+  location.href='lwec-folder:'+encodeURIComponent(p);
+  toast('Opening the folder… If nothing opens, this computer needs the one-time setup. The path is copied: paste it into File Explorer.');
+}
+function renderControl(){
+  const box=$('crBody'); if(!box) return;
+  if(CR.err){ box.innerHTML='<p class="note">Could not load the handbook ('+esc(CR.err)+'). The Control room access rules may not be published yet (rules-live/deploy-ctrlroom-rules.sh).</p>'; return; }
+  const v=CR.docs[0];
+  if(!v){ box.innerHTML='<p class="note">No handbook put in yet.'+(isCourseAdmin()?' Use <b>Put in a new version</b> below.':'')+'</p>'; CR.shown=''; }
+  else if(CR.shown!==v.id+'|'+ms(v.at)){   // again once the server time of a new version arrives
+    CR.shown=v.id+'|'+ms(v.at);
+    box.innerHTML='<p class="sm">'+esc(v.title||'Handbook')+' · put in '+esc(recWhen(v.at))+(v.by?' by '+esc(v.by):'')+' · <a href="#" onclick="crPopOut();return false;">open in a new window</a></p>'
+      +'<iframe id="crFrame" title="LWEC Control Room handbook" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:70vh;border:1px solid #e8e0cd;border-radius:10px;background:#fff;"></iframe>';
+    // No scripts run inside the handbook (no allow-scripts); every link opens in a new tab.
+    // The frame grows with the handbook (also when a section is opened or closed), and its in-page links
+    // ("#dates" etc.) scroll the portal page, since the frame itself never scrolls.
+    const f=$('crFrame'); f.onload=()=>{ try{
+      const d=f.contentDocument, fit=()=>{ const r=d.documentElement.getBoundingClientRect(); f.style.height=(Math.ceil(r.height)+20)+'px'; };
+      fit(); new ResizeObserver(fit).observe(d.body); d.addEventListener('toggle', fit, true);
+      d.addEventListener('click', e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault();
+        const h=a.getAttribute('href');
+        if(h.startsWith('#crdoc:')){ const [,k,x,act]=h.split(':'); cdOpen(k,x,act==='dl'); return; }
+        if(h.startsWith('#crcopy:')){ cdCopy(decodeURIComponent(h.slice(8))); return; }
+        if(h.startsWith('#crgo:')){ crGo(decodeURIComponent(h.slice(6))); return; }
+        if(h.startsWith('#crfolder:')){ crFolder(decodeURIComponent(h.slice(10))); return; }
+        const t=d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if(!t) return;
+        if(t.tagName==='DETAILS') t.open=true;
+        window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY+t.getBoundingClientRect().top-70, behavior:'smooth'}); });
+      cdFill();
+    }catch(e){} };
+    f.srcdoc=crHtml(v.html||'');
+  }
+  const vb=$('crVers');
+  if(vb) vb.innerHTML= CR.docs.length? '<table><tr><th>Version</th><th>Put in</th><th>By</th></tr>'+CR.docs.map((d,i)=>'<tr><td>'+(i===0?'<b>'+esc(d.title||'')+'</b> <span class="sm">(shown)</span>':esc(d.title||''))+'</td><td>'+esc(recWhen(d.at))+'</td><td>'+esc(d.by||'')+'</td></tr>').join('')+'</table>' : '';
+}
+function crHtml(h){ const b='<base target="_blank">'; return /<head[^>]*>/i.test(h)? h.replace(/<head[^>]*>/i, m=>m+b) : b+h; }
+window.crPopOut = ()=>{
+  const v=CR.docs[0]; if(!v) return;
+  const u=URL.createObjectURL(new Blob([crHtml(v.html||'')],{type:'text/html'}));
+  window.open(u,'_blank','noopener'); setTimeout(()=>URL.revokeObjectURL(u), 60000);
+};
+/* ---------- Control room documents (Zeriah, 20 Dec 2026) ----------
+   The handbook marks each document with <span data-doc="key"></span>; the portal fills in PDF / Word buttons
+   for the files that are in storage (ctrldocs/<key>.pdf|.docx, listed in Firestore ctrldocs/<key>). Folders that
+   hold learners' personal files are never copied here: the handbook gives a "Copy folder path" button instead
+   (<a href="#crcopy:<path>">). Only Control room staff can read the files; only the college admin uploads. */
+const CR_DOCS=[
+  ['gen-brochure','General Information Brochure','Handouts'], ['brochure-2027','LWEC Brochure 2027','Handouts'],
+  ['app-form','Student Application Form 2027','Handouts'], ['app-form-fillable','Student Application Form 2027 (fillable PDF)','Handouts'],
+  ['training-info','Training Information 2027','Handouts'], ['cost-layout','Course Cost Layout 2027','Handouts'],
+  ['release','Release of Liability','Handouts'], ['enrol-confirm','Enrolment Confirmation (template)','Handouts'],
+  ['apps-student','Field apps: Student guide','Handouts'], ['apps-mentor','Field apps: Mentor guide (staff only)','Handouts'],
+  ['rpl-policy','RPL Policy and Procedure v2','RPL 58930'], ['rpl-matrix','RPL Master Assessment Matrix v2','RPL 58930'],
+  ['rpl-learner-guide','RPL Learner Guide 2026/27','RPL 58930'], ['rpl-tool','RPL Assessment Tool (consolidated 2026)','RPL 58930'],
+  ['rpl-portfolio','Learner Portfolio Standard','RPL 58930'], ['rpl-verification','SAQA 58930 CATHSSETA Verification Guide','RPL 58930'],
+  ['rpl-date-memo','Date Methodology Memo','RPL 58930'], ['rpl-pac','Annexure PAC: Prior Assessed Learning','RPL 58930'],
+  ['rpl-briefing','Pre-assessment briefing','RPL 58930'], ['rpl-registration','CATHSSETA Learner Registration Form (blank)','RPL 58930'],
+  ['rpl-signature','Learner Signature and Initials Specimen (blank)','RPL 58930']];
+const CD={files:{}, err:''};
+const CD_CT={pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+// Documents can also be named in the handbook itself (Zeriah, 20 Dec 2026: a section per programme):
+// <span data-doc="nsg2-strategy" data-title="Programme Strategy" data-group="Nature Site Guide L2" data-prog="NSG2">.
+// Those join this list without a portal update. data-prog (a PROGS key, or several separated by spaces)
+// ties a handbook section to the Programme box: with a programme chosen, other programmes' sections fold away.
+let CR_HB_DOCS=[], CR_HB_SRC='';
+function docList(){
+  const v=CR.docs[0], h=(v&&v.html)||'';
+  if(h!==CR_HB_SRC){
+    CR_HB_SRC=h; CR_HB_DOCS=[];
+    try{ new DOMParser().parseFromString(h,'text/html').querySelectorAll('[data-doc][data-title]').forEach(el=>{
+      const k=el.dataset.doc; if(/^[a-z0-9-]{2,40}$/.test(k) && !CR_DOCS.some(d=>d[0]===k) && !CR_HB_DOCS.some(d=>d[0]===k))
+        CR_HB_DOCS.push([k, el.dataset.title, el.dataset.group||'Other documents']); }); }catch(e){ console.warn('handbook docs',e); }
+  }
+  return CR_DOCS.concat(CR_HB_DOCS);
+}
+const cdTitle=k=>((docList().find(d=>d[0]===k)||[])[1])||k;
+function crProgFold(){
+  const f=$('crFrame'), d=f&&f.contentDocument; if(!d) return;
+  d.querySelectorAll('[data-prog]').forEach(el=>{
+    const on=!STAFF_PROG || el.dataset.prog.split(/\s+/).includes(STAFF_PROG);
+    el.style.display= on? '' : 'none';
+  });
+}
+function cdFill(){
+  const f=$('crFrame'), d=f&&f.contentDocument; if(!d) return;
+  d.querySelectorAll('[data-doc]').forEach(el=>{
+    const k=el.dataset.doc, r=CD.files[k]||{};
+    const b=(x,act,label,tip)=>'<a href="#crdoc:'+k+':'+x+':'+act+'" class="dl" title="'+tip+'">'+label+'</a>';
+    let h='';
+    if(r.pdf) h+=b('pdf','open','📄 PDF','Open the PDF')+b('pdf','dl','⬇','Download the PDF');
+    if(r.docx) h+=b('docx','dl','📝 Word','Download the Word file');
+    el.innerHTML= h || '<span class="nodoc">'+(CD.err? 'files not available' : 'not uploaded yet')+'</span>';
+  });
+  crProgFold();
+}
+window.cdOpen = (...a)=>cdOpen(...a);
+async function cdOpen(k, x, download){
+  const r=(CD.files[k]||{})[x]; if(!r){ toast('That file is not uploaded yet.'); return; }
+  const dd=docList().find(d=>d[0]===k), path='ctrldocs/'+k+'.'+x, name=((dd && CR_HB_DOCS.includes(dd)? dd[2]+' - ' : '')+cdTitle(k)).replace(/[\\/:*?"<>|]+/g,'').trim()+'.'+x;
+  const w= !download && x==='pdf'? window.open('','_blank') : null;
+  try{
+    toast(download? 'Downloading…' : 'Opening…');
+    if(MEM[path]){ URL.revokeObjectURL(MEM[path]); delete MEM[path]; }   // always the newest version
+    const u=await getMedia(path, null, true);
+    if(w){ w.location=u; return; }
+    const a=document.createElement('a'); a.href=u; a.download=name; a.click();
+  }catch(e){ if(w) w.close(); toast('Could not open the file ('+(e.code||e.message)+').'); }
+}
+async function cdCopy(t){
+  try{ await navigator.clipboard.writeText(t); toast('Folder path copied. Paste it into the File Explorer address bar.'); }
+  catch(e){ prompt('Copy this folder path:', t); }
+}
+function renderCdAdmin(){
+  const card=$('cdAdmin'); if(!card) return;
+  card.hidden=!(isMentor && staffControl && isCourseAdmin()); if(card.hidden) return;
+  if(CD.err){ $('cdList').innerHTML='<p class="note">Could not load the document list ('+esc(CD.err)+'). The rules may not be published yet (rules-live/deploy-ctrldocs-rules.sh).</p>'; return; }
+  // Open / Download beside Replace (Zeriah, 20 Dec 2026), so files can be fetched straight from this list.
+  const cell=(k,x)=>{ const r=(CD.files[k]||{})[x];
+    return (r? '✔ <span class="sm">'+esc(recWhen(r.at))+'</span> '
+        +(x==='pdf'? '<button class="btn small ghost" onclick="cdOpen(\''+k+'\',\'pdf\',false)" title="Open the PDF">Open</button> ' : '')
+        +'<button class="btn small ghost" onclick="cdOpen(\''+k+'\',\''+x+'\',true)" title="Download">⬇</button> '
+      : '<span class="sm">—</span> ')
+      +'<label class="btn small ghost" style="margin:0;cursor:pointer;">'+(r?'Replace':'Add')+'<input type="file" hidden accept=".'+x+'" onchange="cdUploadOne(this,\''+k+'\',\''+x+'\')"></label>'; };
+  let g='';
+  $('cdList').innerHTML='<table><tr><th>Document</th><th>Code</th><th>PDF</th><th>Word</th></tr>'+docList().map(([k,t,grp])=>
+    (grp!==g? (g=grp, '<tr><td colspan="4"><b>'+esc(grp)+'</b></td></tr>') : '')
+    +'<tr><td>'+esc(t)+'</td><td><code>'+k+'</code></td><td>'+cell(k,'pdf')+'</td><td>'+cell(k,'docx')+'</td></tr>').join('')+'</table>';
+}
+async function cdPut(f, k, x){
+  await new Promise((res,rej)=>{ const t=uploadBytesResumable(sref(storage,'ctrldocs/'+k+'.'+x), f, {contentType:CD_CT[x]}); t.on('state_changed',null,rej,res); });
+  await setDoc(doc(db,'ctrldocs',k), {[x]:{name:f.name, size:f.size, at:serverTimestamp(), by:profile.name||me.email||''}}, {merge:true});
+}
+window.cdUploadOne = async (inp, k, x)=>{
+  const f=inp.files[0]; inp.value=''; if(!f) return;
+  if(!isCourseAdmin()){ toast('Only the college admin can put in documents.'); return; }
+  if(!f.name.toLowerCase().endsWith('.'+x)){ toast('Choose a .'+x+' file.'); return; }
+  if(f.size>60*1024*1024){ toast('That file is over 60 MB.'); return; }
+  $('cdProg').textContent='Uploading '+f.name+'…';
+  try{ await cdPut(f,k,x); $('cdProg').textContent='✔ '+cdTitle(k)+' ('+x.toUpperCase()+') put in.'; }
+  catch(e){ console.warn(e); $('cdProg').textContent='Not put in: '+(e.code||e.message); }
+};
+window.cdUploadMany = async inp=>{
+  const files=[...inp.files]; inp.value=''; if(!files.length) return;
+  if(!isCourseAdmin()){ toast('Only the college admin can put in documents.'); return; }
+  const keys=docList().map(d=>d[0]); let done=0; const skipped=[], failed=[];
+  for(const f of files){
+    const m=f.name.toLowerCase().match(/^([a-z0-9-]+)\.(pdf|docx)$/);
+    if(!m || !keys.includes(m[1])){ skipped.push(f.name); continue; }
+    $('cdProg').textContent='Uploading '+(done+1)+': '+f.name;
+    try{ await cdPut(f,m[1],m[2]); done++; }catch(e){ console.warn(e); failed.push(f.name+' ('+(e.code||e.message)+')'); }
+  }
+  $('cdProg').textContent='✔ '+done+' file'+(done===1?'':'s')+' put in'+(failed.length? '. Failed: '+failed.join('; ') : '')+(skipped.length? '. Skipped (name not a document code): '+skipped.join(', ') : '');
+};
+window.crUpload = async inp=>{
+  const f=inp.files[0]; inp.value=''; if(!f) return;
+  if(!(isMentor && staffControl && isCourseAdmin())){ toast('Only the college admin can put in a new handbook.'); return; }
+  if(!/\.html?$/i.test(f.name)){ toast('Choose an .html file.'); return; }
+  if(f.size>850000){ toast('That file is too big (over 850 KB).'); return; }
+  $('crProg').textContent='Saving '+f.name+'…';
+  try{
+    const html=await f.text();
+    const t=(html.match(/<title[^>]*>([^<]*)<\/title>/i)||[])[1];
+    await addDoc(collection(db,'ctrlroom'), {title:(t||f.name.replace(/\.[^.]+$/,'')).trim().slice(0,200), html, size:html.length, at:serverTimestamp(), by:profile.name||me.email||'', byUid:me.uid});
+    $('crProg').textContent='✔ Saved. The new version shows above.';
+  }catch(e){ console.warn(e); $('crProg').textContent='Not saved: '+(e.code||e.message); }
 };
 const CONF_ROLES=['assessor','moderator'];
 function isConfStaff(){ return isMentor && CONF_ROLES.includes(staffRole) && !staffIsStudent; }
@@ -5007,6 +5643,7 @@ function renderSetup(){
         +'<div class="sm" id="up-'+m+'-'+it.k+'">'+fieldHint(it.k, d[it.k])+'</div>').join('')
       +'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px;"><input type="checkbox" id="st-'+m+'-classOpen" style="width:auto;"'+(d.classOpen?' checked':'')+'> 🏫 <b>Taught in class:</b> the test is open now, students need not watch the video first</label>'
       +'<label>📝 Online test ('+(baseOf(m)===midsOf(CID).slice(-1)[0]?'final assessment':'module quiz')+')</label><div class="sm" id="ots-'+m+'">'+(otOf(d)? 'Versions '+otOf(d).vers.join(', ')+(otOf(d).time?' · '+otOf(d).time+' min':' · no time limit') : 'None yet')+'</div>'
+      +(otOf(d)&&otOf(d).vers.length>1? '<div class="sm" style="margin-top:4px;">Versions in use, in order (first = attempt 1, then resits): <input id="otuse-'+m+'" value="'+esc(useOf(otOf(d)).join(', '))+'" style="width:110px;display:inline-block;"> <button class="btn small ghost" type="button" onclick="saveTestUse(\''+m+'\')">Save order</button> <span class="sm" id="otus-'+m+'"></span><br><span class="note">Leave out an old version to stop giving it. Its stored paper stays, so attempts already written still show and mark correctly.</span></div>' : '')
       +'<div class="btnrow" style="margin-top:4px;"><label class="btn small ghost" style="margin:0;cursor:pointer;">Import test file(s) (.txt)<input type="file" accept=".txt" multiple hidden onchange="importTests(this,\''+m+'\')"></label><button class="btn small ghost" type="button" onclick="previewTest(\''+m+'\')">👁 Preview with answers</button></div>'
       +'<label>🎞️ Step-by-step videos (optional)</label><div class="sm" id="sts-'+m+'">'+stepsHint(d)+'</div>'
       +'<div class="btnrow" style="margin-top:4px;"><label class="btn small ghost" style="margin:0;cursor:pointer;">⬆️ Upload step videos (pick them all)<input type="file" accept="video/*" multiple hidden onchange="uploadSteps(this,\''+m+'\')"></label>'
@@ -5208,7 +5845,7 @@ async function bulkRun(files, auto, relOf){
     for(const x of otests){
       const t=parseTest(await x.f.text(), x.f.name);
       if(t.errors.length){ msgs.push('⚠️ '+esc(x.f.name)+': '+t.errors.slice(0,3).map(esc).join('; ')); continue; }
-      try{ await saveTest(CID, x.m, t); S.modules[x.m]=Object.assign({}, S.modules[x.m]||{}, {otest:{vers:[...new Set([...((otOf(S.modules[x.m])||{}).vers||[]), t.ver])].sort(), time:t.time||0}}); okT++; }
+      try{ await saveTest(CID, x.m, t); S.modules[x.m]=Object.assign({}, S.modules[x.m]||{}, {otest:Object.assign({}, (S.modules[x.m]||{}).otest||{}, {vers:[...new Set([...((otOf(S.modules[x.m])||{}).vers||[]), t.ver])].sort(), time:t.time||0})}); okT++; }
       catch(e){ msgs.push('⚠️ '+esc(x.f.name)+': '+esc(e.code||e.message)); }
     }
     say(last+'<br>📝 Online tests imported: '+okT+' of '+otests.length+(msgs.length?'<br>'+msgs.join('<br>'):''), true);
@@ -5513,6 +6150,7 @@ function renderStuPoe(){
   let h='<details class="card" id="poeDet"'+(window.__poeOpen?' open':'')+' ontoggle="window.__poeOpen=this.open"><summary style="cursor:pointer;"><h2 style="display:inline;">🗂️ My Portfolio of Evidence</h2> <span class="pill gold">'+done+' of '+need.length+' done</span></summary>'
     +'<p class="note" style="margin-top:8px;">Everything for your PoE is done here online: you fill in and sign your forms, upload your tasks, and send a link to your mentor and your tourists. Your assessor signs their part online too. '
     +(locked?'<b>Your assessor has closed this PoE: it can no longer be changed.</b>':'')+'</p>'
+    +'<div class="btnrow">'+TODO_HELP+'</div>'
     +'<div class="bar"><i style="width:'+Math.round(done/Math.max(1,need.length)*100)+'%"></i></div>';
   POE_SECTIONS.forEach(([n,t])=>{
     const rows=its.map((it,i)=>[it,sts[i]]).filter(([it])=>it.sec===n); if(!rows.length) return;
@@ -5549,6 +6187,7 @@ function stuItemBtns(it, st, locked){
     if(F==='self'||fd.who==='learner'){ if(st.s==='wait') return ''; return '<button class="btn small'+(st.s==='done'?' ghost':'')+'" onclick="openPoeForm(\''+F+'\')">'+(st.s==='done'?'View or change':(F==='appeal'?'Lodge an appeal':'Fill in and sign'))+'</button>'; }
   }
   if(F==='review'){ const rv=Object.keys(((PA.f||{}).review||{}).items||{}).filter(id=>!(((PL.f||{}).revAck||{})[id]||{}).sig); return rv.map(id=>'<button class="btn small" onclick="openPoeForm(\'revAck\',\''+id+'\')">Sign review</button>').join(''); }
+  if(F==='oral' && !(((PA.f||{}).oral||{}).sig)) return olBtn(locked);
   if(it.kind==='assessor'){ const o=(fd.scope==='prog'?PAP:PA).f||{}; return o[F]&&o[F].sig? '<button class="btn small ghost" onclick="openPoeForm(\''+F+'\')">View</button>' : ''; }
   if(it.kind==='upload') return '<button class="btn small" onclick="poePickFile(\''+it.id+'\')">⬆️ Upload</button>';
   if(it.kind==='third') return '<button class="btn small" onclick="newFbLink(\''+it.ftype+'\')">'+(MYFB.some(f=>f.type===it.ftype)?'Share link':'Get link')+'</button>';
@@ -5704,7 +6343,8 @@ function renderPreview(){
   if(!ready) setTimeout(()=>{ if(OV_PREVIEW===cid) renderStaffOverview(); }, 700);
   let h='<div class="card"><div class="btnrow" style="margin:0 0 8px;"><button class="btn small ghost" onclick="ovClosePreview()">← Back to my overview</button></div>'
     +'<h2>👁️ '+esc(d.title||cid)+' <span class="pill gold">as a student sees it</span></h2>'
-    +'<p class="note">Preview only: nothing you open here is recorded as student progress. Students see the modules in this order; each opens once the one before is marked competent. Module 1 is open from the start.</p></div>';
+    +'<p class="note">Preview only: nothing you open here is recorded as student progress. Students see the modules in this order; each opens once the one before is marked competent. Module 1 is open from the start.</p></div>'
+    +aboutBox(cid, false);
   h+=mids.map((mid,i)=>{
     const m=(S.modules||{})[mid]||{}, ot=otOf(m);
     const rows=ITEMS.map(it=>{ const sr=srcOf(m[it.k]); return '<div class="item" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e8e0cd;"><span>'+esc(it.label)+'</span>'
@@ -5712,6 +6352,7 @@ function renderPreview(){
     return '<div class="mod'+(i?' locked':'')+'"><div class="mh"><b>'+esc(modTitle(mid,cid))+'</b>'+(i? '<span class="pill lock">🔒 Opens after module '+i+'</span>' : '<span class="pill gold">Open</span>')+'</div>'
       +'<div class="mb">'+(ready? rows+'<p class="sm" style="margin-top:6px;">'+(ot? (mid===mids[mids.length-1]? '🎓 Final assessment: online test ('+(ot.vers||[]).length+' versions)' : '📝 Module quiz: online test ('+(ot.vers||[]).length+' versions)') : '📝 Test: answer sheet, answered on screen or handed in')+'</p>' : '<p class="note">Loading…</p>')+'</div></div>';
   }).join('');
+  if(PHASE[cid]){ const P=PHASE[cid]; h+='<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill lock">🔒 Shows once '+esc(modTitle(P.after,cid).split(':')[0])+' is open</span></h2><p>'+esc(P.intro)+'</p><ol style="margin:6px 0 0 18px;">'+P.stages.map(x=>'<li>'+esc(x[0])+'</li>').join('')+'</ol><p class="sm">Students can tap each stage to see what to do, what to upload and who signs, plus when to hand in (2 weeks before their panel date). They get ⬆️ Upload a stage, 📘 Open the Module 8 guide and ❓ How do I hand in? buttons here, and see their uploaded files.</p></div>'; }
   $('staffOverview').innerHTML=h;
 }
 setInterval(()=>{ if(isMentor && $('tab-course') && !$('tab-course').hidden && !OV_PREVIEW) renderStaffOverview(); }, 60000);
@@ -6527,6 +7168,7 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(fd.special==='self') h+=selfHtml(rec.v, ro);
   else if(fd.special==='obs') h+=obsHtml(rec.v, ro);
   else if(fd.special==='oral') h+=await oralHtml(rec.v, ro);
+  else if(fd.special==='oralL') h+=olHtml(rec.v, ro, staffUid);
   else if(fd.special==='prep') h+=prepHtml(rec, ro);
   else if(fd.special==='log') h+=await logHtml(rec.v, ro, uid);
   else if(fd.special==='rep') h+=repHtml(rec.v, ro);
@@ -6551,6 +7193,8 @@ window.openPoeForm = async (F, sub, staffUid)=>{
   if(F==='plan') wplaceView(ro);
   if((fd.fields||[]).some(f=>f.up)) disSetup(uid, ro);
   if(F==='lpaA' && isMentor) await lpaSetup(uid, rec.v||{}, ro);
+  if(F==='rep' && staffUid && isMentor && !ro){ repSugAll(); repAssist(uid); }
+  else if(staffUid && isMentor && !ro && fd.who==='staff') sugAttach(F);
   ifRefresh();
   if(F==='inductA' && isMentor && !ro){ const lv=((((SP.LP||{}).f||{}).induct||{}).v)||{};
     if(!inductNoQ(lv.q) && $('pf-qa')) $('pf-qa').insertAdjacentHTML('afterend','<div class="btnrow"><button type="button" class="btn small ghost" id="inductAiBtn" onclick="inductDraft()">🤖 Draft the answers with AI</button></div><p class="sm">The learner sees your signed answer on the portal (their induction form).</p>'); }
@@ -7295,10 +7939,11 @@ function disCheck(F, v){
 window.savePoeForm = async sign=>{
   if(!PF) return; const {F, sub, uid, cid, fd}=PF;
   let v;
-  if(fd.special==='self') v=readSelf(); else if(fd.special==='obs') v=readObs(); else if(fd.special==='oral') v=readOral();
+  if(fd.special==='self') v=readSelf(); else if(fd.special==='obs') v=readObs(); else if(fd.special==='oral') v=readOral(); else if(fd.special==='oralL') v=readOl();
   else if(fd.special==='prep') v=prepSnap(uid);
   else if(fd.special==='log') v=readLog(); else if(fd.special==='rep') v=readRep(); else v=readFields('pf-', fd.fields||[]);
   if(F==='admin' && PF.adm) Object.assign(v, adminExtra(v));
+  if(isMentor) sugKeepAll();
   if(F==='modAck'){ const n=fbBullets(((PF.fb||{}).v||{}).develop).length; if(n) v.pts=Array.from({length:n},(x,i)=>((($('ap-'+i)||{}).dataset||{}).v||'')); }
   if(sign && F==='modAck'){
     if((v.pts||[]).some(x=>!x)){ toast('Tap Understood, Partly or Not yet for each point.'); return; }
@@ -7308,6 +7953,9 @@ window.savePoeForm = async sign=>{
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
     const dm=disCheck(F, v); if(dm){ toast(dm); return; }
     if(fd.special==='rep' && !v.outcome){ toast('Choose the overall outcome.'); return; }
+    if(fd.special==='oralL' && !(v.ans||[]).some(a=>a.t||(a.f||[]).length)){ toast('Answer at least one question first.'); return; }
+    if(fd.special==='rep' && v.outcome==='Competent' && isMentor){ const og=openGaps(S.res[cid+'_'+uid]||{}, S.prog[cid+'_'+uid]||{});
+      if(og.length){ toast('Close the learner\'s gap plan first ('+og.length+' open: '+og.map(g=>g.t).join(', ')+'). Student monitor › the learner › Outcomes, or confirm them in the oral.'); return; } }
     if(fd.special==='obs'){ const m=obsCheck(v); if(m){ toast(m); return; } if(pracUnit() && !v.lsig && !confirm('The learner has not signed on your phone yet. Sign without the learner\'s signature?')) return; }
   }
   if(sign && isMentor){
@@ -7656,6 +8304,7 @@ async function setupPracNote(cid){
   const el=$('oralNote'); if(!el) return; const q=await oralLoad(cid); if(cid!==CID) return;
   const w=pracWarn(cdef(cid).code, cid), n=q.length, m=q.some(x=>x.m);
   el.innerHTML=(n? '✔ '+n+' oral questions loaded'+(m?' with the memo (staff only).':'.') : 'No oral questions loaded yet.')+(w? ' <b style="color:#a8271b;">⚠️ '+esc(w)+'</b>' : '');
+  const cb=$('setOralOpen'); if(cb){ cb.checked=!!cdef(cid).oralOpen; cb.disabled=!n; }
 }
 async function oralLoad(cid){ if(!ORALQ[cid]){ try{ const s=await getDoc(doc(db,'testkeys','oral_'+cid)); ORALQ[cid]=s.exists()?(s.data().qs||[]):[]; }catch(e){ ORALQ[cid]=[]; } } return ORALQ[cid]; }
 
@@ -7665,12 +8314,17 @@ async function oralHtml(v, ro){
     if(!ORALQ[CID]){ try{ const s=await getDoc(doc(db,'testkeys','oral_'+CID)); ORALQ[CID]=s.exists()?(s.data().qs||[]):[]; }catch(e){ ORALQ[CID]=[]; } }
     rows=(ORALQ[CID].length? ORALQ[CID] : [{code:'',q:''},{code:'',q:''},{code:'',q:''}]).map(q=>({c:q.code, q:q.q, a:'', r:''}));
     // the learner's focus areas first (from their marked tests and self-assessment)
-    const fw=oralWeak(); if(fw.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>fw.has(c))})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
+    // open gaps first (an extra question for a gap that no loaded question covers), then other focus areas
+    const og=new Set((PF&&PF.uid? openGaps(S.res[CID+'_'+PF.uid]||{}, S.prog[CID+'_'+PF.uid]||{}) : []).map(g=>g.t));
+    og.forEach(t=>{ if(!rows.some(r=>oralCodes(r.c).includes(t))) rows.push({c:t, q:'Gap plan: explain to me, with an example from your own business or work: '+gapWords(t), a:'', r:''}); });
+    const fw=oralWeak(); if(fw.size||og.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>og.has(c))?2:oralCodes(r.c).some(c=>fw.has(c))?1:0})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
   }
-  PF && (PF.oralN=rows.length);
+  PF && (PF.oralN=rows.length, PF.oralFiles=(v.files||[]).slice(), PF.orLF={}, rows.forEach((r,i)=>{ if(r.lf) PF.orLF[i]=r.lf; }));
   const codes=u.outcomes.map(o=>o[0]).concat(['Authenticity']);
   return (ORALQ[CID]&&ORALQ[CID].length&&!ORALQ[CID].some(q=>q.m)&&!ro? '<div class="callout">⚠️ These oral questions have no memo yet. Load Oral_Questions_with_Memo.txt from the Assessor CONF folder in <b>Course setup → Load oral questions</b>.</div>' : '')
     +(ORALQ[CID]&&!ORALQ[CID].length&&!ro? '<div class="callout">Tip: load the oral questions once in <b>Course setup → Load oral questions</b> (file Oral_Questions.txt in the Assessor CONF folder) and they appear here ready to ask.</div>' : '')
+    +oralPortalBar(ro)
+    +oralWrittenBar(ro)
     +'<div id="oralRows">'+rows.map((r,i)=>oralRow(i,r,ro,codes)).join('')+'</div>'
     +(ro?'':'<button class="btn small ghost" onclick="addOralRow()">+ Add a question</button>');
 }
@@ -7680,7 +8334,121 @@ function oralRow(i,r,ro,codes){
     +'<div><label>Question asked</label><input id="or-q-'+i+'" value="'+esc(r.q||'')+'"'+d+'></div></div>'
     +oralMemo(r)
     +'<label>What the learner answered</label><textarea id="or-a-'+i+'" style="min-height:60px;"'+d+'>'+esc(r.a||'')+'</textarea>'
+    +'<div class="row" style="align-items:flex-end;"><div style="flex:0 1 200px;"><label>Answer given</label><select id="or-s-'+i+'" style="width:auto;" data-f="'+esc(r.f||'')+'"'+d+'>'+['Spoken','Written','Voice'].map(o=>'<option'+((r.s||'Spoken')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'
+    +'<div class="sm" id="or-sf-'+i+'" style="padding-bottom:8px;">'+orSfHtml(r)+'</div></div>'
     +'<label>Judgement</label><select id="or-r-'+i+'" style="width:auto;"'+d+'><option value=""></option>'+['C','NYC','Not asked'].map(o=>'<option'+(r.r===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>';
+}
+/* ---------- The learner answers the oral questions on the portal (Zeriah, 21 Dec 2026) ----------
+   "Could these questions be asked in the modules, where a student could upload a voice answer or a written
+   document, whenever, but in Hamzah's case during the practical assessment work." For every course:
+   courses/<cid>.oralOpen + oralQs (questions only, never the memo): every learner may answer any time.
+   poeA/<cid>_<uid>.f.oralAsk {open, qs, at, by}: the assessor sends the questions to one learner now, or
+   holds them back (this wins over the course switch). The learner's answers: poeL f.oralL.v.ans
+   [{c, q, t (typed), f:[{id,name,path,type}] (voice recordings and files, in the evidence file, kind 'orala')}],
+   signed by the learner. The assessor fills the oral record from them and still asks 2 or 3 questions live. */
+const oralPublic=qs=>(qs||[]).filter(x=>x&&x.q).map(x=>({c:x.code||x.c||'', q:x.q}));
+window.setOralOpen = async cb=>{
+  const on=cb.checked, qs=on? oralPublic(await oralLoad(CID)) : [];
+  if(on && !qs.length){ cb.checked=false; toast('Load the oral questions first.'); return; }
+  try{ await setDoc(doc(db,'courses',CID), {oralOpen:on, oralQs:qs}, {merge:true}); toast(on? 'Learners on this course can now answer the oral questions on the portal (questions only, never the memo).' : 'Closed: learners no longer see the oral questions on the portal (answers already given stay).'); }
+  catch(e){ cb.checked=!on; toast('Could not save: '+e.code); }
+};
+// The questions this learner may answer now ([] = none).
+function olQs(A, cid){
+  const ask=((A||{}).f||{}).oralAsk;
+  if(ask && ask.open===false) return [];
+  if(ask && ask.open && (ask.qs||[]).length) return ask.qs;
+  const d=cdef(cid||CID); return d.oralOpen? (d.oralQs||[]) : [];
+}
+function olBtn(locked){
+  const done=!!((PL.f||{}).oralL||{}).sig, has=((PL.f||{}).oralL||{}).v;
+  if(!olQs(PA).length && !has) return '';
+  if(locked) return has? '<button class="btn small ghost" onclick="openPoeForm(\'oralL\')">View my answers</button>' : '';
+  return '<button class="btn small'+(done?' ghost':'')+'" onclick="openPoeForm(\'oralL\')">'+(done?'✔ My answers':'🗣️ Answer the questions')+'</button>';
+}
+function olHtml(v, ro, staffUid){
+  v=v||{}; const A=staffUid? SP.A : PA, saved=v.ans||[];
+  let qs=olQs(A, PF.cid); if(!qs.length) qs=saved.map(a=>({c:a.c, q:a.q}));
+  const byQ=q=>saved.find(a=>a.q===q.q)||{};
+  PF.olQ=qs; PF.olF=qs.map(q=>(byQ(q).f||[]).slice());
+  if(!qs.length) return '<p class="note">Your assessor has not sent you any questions yet.</p>';
+  return qs.map((q,i)=>'<div class="sub-entry"><p style="margin:0 0 6px;"><b>Question '+(i+1)+'.</b> '+esc(q.q)+'</p>'
+    +'<label>My answer</label><textarea id="ol-t-'+i+'" style="min-height:80px;"'+(ro?' disabled':'')+'>'+esc(byQ(q).t||'')+'</textarea>'
+    +'<div id="ol-f-'+i+'">'+olFiles(i, ro)+'</div>'
+    +(ro?'':'<div class="btnrow">'+micBtn('ol-t-'+i)+'<button type="button" class="btn small secondary" id="ol-r-'+i+'" onclick="olRec('+i+')">🎙️ Record a voice answer</button>'
+      +'<label class="btn small secondary" style="margin:0;cursor:pointer;">📎 Upload a file<input type="file" hidden accept=".docx,.doc,.pdf,image/*,audio/*" onchange="olUp('+i+',this)"></label><span class="sm" id="ol-p-'+i+'"></span></div>')
+    +'</div>').join('');
+}
+function olFiles(i, ro){
+  const fl=(PF.olF||[])[i]||[]; if(!fl.length) return '';
+  return '<div class="sm" style="margin:4px 0;">'+fl.map((f,k)=>(/^audio\//.test(f.type||'')?'🎙️ ':'📎 ')+'<a href="#" onclick="oralOpenFile(\''+esc(f.path)+'\');return false;">'+esc(f.name)+'</a>'+(ro?'':' <a href="#" class="sm" onclick="olDrop('+i+','+k+');return false;">remove</a>')).join(' · ')+'</div>';
+}
+window.olDrop = (i,k)=>{ PF.olF[i].splice(k,1); $('ol-f-'+i).innerHTML=olFiles(i,false); toast('Removed from your answer. Save to keep the change.'); };
+async function olPut(i, f){
+  const q=PF.olQ[i], us=cdef(PF.cid||CID).code;
+  $('ol-p-'+i).textContent='Uploading…';
+  try{
+    const r=await putEvidence(me.uid, f, {us, cid:PF.cid||CID, kind:'orala', qi:i, title:'Oral question '+(i+1)+': my answer', note:q.q, studentName:(enrol&&enrol.name)||profile.name||''},
+      (g,t)=>{ $('ol-p-'+i).textContent='Uploading '+Math.round(g/t*100)+'%… keep this page open.'; });
+    PF.olF[i].push({id:r.id, name:r.name, path:r.path, type:r.type});
+    $('ol-f-'+i).innerHTML=olFiles(i,false); $('ol-p-'+i).textContent='✔ Added. Press Save and sign when you are done.';
+  }catch(e){ console.warn(e); $('ol-p-'+i).textContent='Not uploaded ('+(e.code||e.message)+'). Try again.'; }
+}
+window.olUp = (i, inp)=>{ const f=inp.files[0]; inp.value=''; if(!f) return; if(!evType(f)){ toast('Only Word, PDF, photos or voice notes.'); return; } if(f.size>EV_MAX){ toast('That file is too large.'); return; } olPut(i, f); };
+let OLREC=null;
+window.olRec = async i=>{
+  const b=$('ol-r-'+i);
+  if(OLREC && OLREC.i===i){ OLREC.r.stop(); return; }
+  if(OLREC){ toast('Stop the other recording first.'); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast('This browser cannot record. Record a voice note on your phone and upload it with 📎 Upload a file.'); return; }
+  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ toast('Allow the microphone to record your answer.'); return; }
+  const r=new MediaRecorder(st), parts=[]; OLREC={i, r};
+  r.ondataavailable=e=>{ if(e.data && e.data.size) parts.push(e.data); };
+  r.onstop=()=>{ st.getTracks().forEach(t=>t.stop()); OLREC=null; b.textContent='🎙️ Record a voice answer'; b.classList.remove('danger');
+    const type=(r.mimeType||'audio/webm').split(';')[0], ext=/mp4|m4a/.test(type)? 'm4a' : /ogg/.test(type)? 'ogg' : 'webm';
+    const blob=new Blob(parts, {type}); if(!blob.size){ toast('Nothing was recorded.'); return; }
+    olPut(i, new File([blob], 'Oral question '+(i+1)+' voice answer.'+ext, {type})); };
+  r.start(); b.textContent='⏹ Stop recording'; b.classList.add('danger'); $('ol-p-'+i).textContent='Recording… speak now, then press Stop.';
+};
+function readOl(){ return {ans:(PF.olQ||[]).map((q,i)=>({c:q.c||'', q:q.q, t:(($('ol-t-'+i)||{}).value||'').trim(), f:(PF.olF[i]||[])})).filter(a=>a.t||a.f.length)}; }
+
+// Staff, on the oral record: send or hold the questions, and fill the record from the learner's answers.
+function oralPortalBar(ro){
+  if(ro || !isMentor || !PF || !PF.uid) return '';
+  const ask=((SP.A||{}).f||{}).oralAsk, cOpen=!!cdef(PF.cid||CID).oralOpen, ol=((SP.L||{}).f||{}).oralL;
+  const now= ask&&ask.open===false? 'Held back: the learner does not see the questions.' : ask&&ask.open? 'Sent to the learner '+fmtD(ask.at)+(ask.by?' by '+esc(ask.by):'')+' ('+(ask.qs||[]).length+' questions).' : cOpen? 'Open to every learner on this course (Course setup).' : 'Not open to the learner.';
+  const got= ol&&ol.v&&(ol.v.ans||[]).length? '<b>The learner answered '+ol.v.ans.length+' question'+(ol.v.ans.length>1?'s':'')+' on the portal'+(ol.sig?', signed '+fmtD(ol.sig.at):' (not signed yet)')+'.</b> ' : '';
+  return '<div class="callout" style="margin:6px 0 10px;"><b>Learner answers on the portal:</b> '+now+' '+got
+    +'<div class="btnrow" style="margin-top:6px;"><button class="btn small secondary" onclick="oralSend(true)">📨 Send these questions to the learner now</button>'
+    +(ask&&ask.open || cOpen? '<button class="btn small ghost" onclick="oralSend(false)">⏸ Hold back</button>' : '')
+    +(got? '<button class="btn small secondary" onclick="oralFillPortal()">💬 Fill from the learner\'s portal answers</button>' : '')
+    +'<span class="sm" id="orSendP"></span></div><p class="sm" style="margin:4px 0 0;">The learner sees the questions only, never the memo. Still ask 2 or 3 questions live and mark those <i>Spoken</i>.</p></div>';
+}
+window.oralSend = async open=>{
+  const qs=[]; for(let i=0;i<(PF.oralN||0);i++){ const q=$('or-q-'+i); if(q && q.value.trim()) qs.push({c:$('or-c-'+i).value.trim(), q:q.value.trim()}); }
+  if(open && !qs.length){ toast('There are no questions to send.'); return; }
+  const by=val('asName')||assessor().name||profile.name||'';
+  try{ await setDoc(doc(db,'poeA',poeKey(PF.cid||CID, PF.uid)), {uid:PF.uid, cid:PF.cid||CID, f:{oralAsk:{open, qs:open?qs:[], at:serverTimestamp(), by}}}, {merge:true});
+    $('orSendP').textContent= open? '✔ Sent: the learner sees '+qs.length+' questions under the oral step of their to-do list and in their PoE.' : '✔ Held back: the learner no longer sees the questions.';
+    staffPoeLoad(PF.uid); }
+  catch(e){ toast('Could not save: '+e.code); }
+};
+window.oralFillPortal = ()=>{
+  const ans=((((SP.L||{}).f||{}).oralL||{}).v||{}).ans||[]; let filled=0, kept=0, added=0;
+  const lab='Learner\'s portal answers'+((((SP.L||{}).f||{}).oralL||{}).sig? ' ('+fmtD(SP.L.f.oralL.sig.at)+')' : '');
+  ans.forEach(a=>{
+    let i=-1; for(let k=0;k<(PF.oralN||0);k++){ const q=$('or-q-'+k); if(q && q.value.trim()===a.q){ i=k; break; } }
+    if(i<0){ i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{c:a.c, q:a.q},false)); added++; }
+    const ta=$('or-a-'+i), fl=a.f||[], voice=fl.some(f=>/^audio\//.test(f.type||'')), txt=a.t||(fl.length? '(Answer in the attached '+(voice?'voice recording':'file')+': listen or read, then write the main points here.)' : '');
+    if(ta.value.trim() && ta.value.trim()!==txt){ kept++; return; }
+    ta.value=txt; $('or-s-'+i).value= voice && !a.t? 'Voice' : 'Written'; $('or-s-'+i).dataset.f=lab; PF.orLF[i]=fl;
+    $('or-sf-'+i).innerHTML=orSfHtml({s:$('or-s-'+i).value, f:lab, lf:fl}); filled++;
+  });
+  $('orSendP').textContent='✔ '+filled+' answers filled'+(added?' ('+added+' questions added)':'')+(kept?' · '+kept+' already typed, left as they were':'')+'. Listen to or read each one, choose C/NYC, ask 2 or 3 live, then save.';
+};
+function orSfHtml(r){
+  if(!r || r.s==='Spoken' || !r.f) return '';
+  return 'From: '+esc(r.f)+((r.lf||[]).length? ' · '+r.lf.map(f=>(/^audio\//.test(f.type||'')?'🎙️ ':'📎 ')+'<a href="#" onclick="oralOpenFile(\''+esc(f.path)+'\');return false;">'+esc(f.name)+'</a>').join(' · ') : '');
 }
 function oralCodes(c){ return String(c||'').split(/[,;]/).map(normTag).filter(Boolean); }
 function oralWeak(){ try{ const f=isMentor? pracFocus(pracCtxOf(PF&&PF.uid)) : null; return new Set(f? Object.keys(f.weak) : []); }catch(e){ return new Set(); } }
@@ -7688,24 +8456,132 @@ function oralWeak(){ try{ const f=isMentor? pracFocus(pracCtxOf(PF&&PF.uid)) : n
 function oralMemo(r){
   if(!isMentor) return '';
   const q=(ORALQ[CID]||[]).find(x=>x.q===r.q), fw=oralWeak(), foc=oralCodes(r.c).some(c=>fw.has(c));
-  return (foc? '<div class="sm" style="margin-top:4px;">⭐ Focus area for this learner ('+esc(oralCodes(r.c).filter(c=>fw.has(c)).join(', '))+')</div>' : '')
+  const og=new Set((PF&&PF.uid? openGaps(S.res[CID+'_'+PF.uid]||{}, S.prog[CID+'_'+PF.uid]||{}) : []).map(g=>g.t)), gp=oralCodes(r.c).filter(c=>og.has(c));
+  return (gp.length? '<div class="sm" style="margin-top:4px;color:#a8271b;">🧭 Open gap for this learner ('+esc(gp.join(', '))+'): if the answer is good, close the gap in Student monitor › Outcomes (how: Oral questioning).</div>' : foc? '<div class="sm" style="margin-top:4px;">⭐ Focus area for this learner ('+esc(oralCodes(r.c).filter(c=>fw.has(c)).join(', '))+')</div>' : '')
     +(q&&q.m? '<details style="margin-top:4px;"><summary class="sm"><b>Memo: what a competent answer contains</b> (staff only)</summary><div class="sm" style="white-space:pre-wrap;padding:4px 0;">'+esc(q.m)+'</div></details>' : '');
 }
+/* Written answers on the oral record (Zeriah, 21 Dec 2026: Hamzah Docrat typed his oral answers in Word).
+   📎 Attach written answers: the file goes into the learner's evidence file (kind 'oralw', added by the
+   assessor) and is listed on the record (v.files). 📄 Fill from written answers: reads a Word file (attached
+   here or uploaded by the learner) and puts each answer under its question, marked "Written" with the file
+   name (row.s / row.f). Each row says whether the answer was spoken or written, also in the printed PoE. */
+function oralWrittenBar(ro){
+  const fl=(PF&&PF.oralFiles)||[];
+  const list=fl.length? '<div class="sm" style="margin:4px 0;">Written answers attached: '+fl.map(f=>'<a href="#" onclick="oralOpenFile(\''+esc(f.path)+'\');return false;">'+esc(f.name)+'</a> ('+esc(f.at||'')+')').join(', ')+'</div>' : '';
+  if(ro) return list;
+  return '<div class="callout" style="margin:6px 0 10px;"><b>Did the learner write the answers (e.g. in Word)?</b> Attach the file, then let the portal fill in each answer under its question. Such answers are marked <i>Written</i>. Still ask 2 or 3 questions live to confirm the work is the learner\'s own, and mark those <i>Spoken</i>.'
+    +list+'<div class="btnrow" style="margin-top:6px;"><label class="btn small secondary" style="margin:0;cursor:pointer;">📎 Attach written answers<input type="file" id="orAttach" hidden accept=".docx,.pdf,.doc,image/*" onchange="oralAttach(this)"></label>'
+    +'<button class="btn small secondary" onclick="oralFillPick()">📄 Fill from written answers</button><span class="sm" id="orProg"></span></div><div id="orPickBox"></div></div>';
+}
+window.oralOpenFile = async path=>{ try{ window.open(await getDownloadURL(sref(storage,path)),'_blank'); }catch(e){ toast('Could not open the file.'); } };
+window.oralAttach = async inp=>{
+  const f=inp.files[0]; inp.value=''; if(!f||!PF) return;
+  if(!evType(f)){ toast('This kind of file cannot be uploaded.'); return; }
+  const uid=PF.uid, e=enrolOf(uid)||{}, by=val('asName')||assessor().name||profile.name||'';
+  $('orProg').textContent='Uploading '+f.name+'…';
+  try{
+    const id=doc(collection(db,'evidence')).id, qual=progFor(uid), us=cdef(PF.cid||CID).code;
+    const path='evidence/'+uid+'/'+qual+'/'+us+'/'+id+'_'+safeName(f.name);
+    await new Promise((res,rej)=>{ const t=uploadBytesResumable(sref(storage,path), f, {contentType:evType(f)}); t.on('state_changed',null,rej,res); });
+    const url=await getDownloadURL(sref(storage,path));
+    await setDoc(doc(db,'evidence',id), {uid, name:f.name, qual, path, url, type:evType(f), size:f.size, at:serverTimestamp(),
+      us, cid:PF.cid||CID, kind:'oralw', title:'Oral questions: answers written by the learner', note:'Attached by the assessor on the oral questioning record.', studentName:e.name||'',
+      byStaff:true, uploadedBy:me.uid, uploadedByName:by, review:{status:'accepted', comment:'Written answers to the oral questions, attached by the assessor.', by, at:serverTimestamp()}});
+    PF.oralFiles=(PF.oralFiles||[]).concat([{id, name:f.name, path, at:new Date().toLocaleDateString('en-ZA')}]);
+    $('orProg').textContent='✔ '+f.name+' attached. Save the record to keep the link.';
+    if(/\.docx$/i.test(f.name)) oralFillFrom(f, f.name);
+  }catch(err){ console.warn(err); $('orProg').textContent='Not uploaded ('+(err.code||err.message)+').'; }
+};
+// Word files the learner (or the assessor) uploaded for this unit standard.
+function oralDocs(){
+  const uid=PF&&PF.uid, us=cdef(PF.cid||CID).code;
+  return (S.evidence||[]).filter(v=>v.uid===uid && /\.docx$/i.test(v.name||'') && (v.cid===(PF.cid||CID) || v.us===us)).sort((a,b)=>ms(b.at)-ms(a.at));
+}
+window.oralFillPick = ()=>{
+  const list=oralDocs(), box=$('orPickBox');
+  if(!list.length){ box.innerHTML='<p class="sm">No Word (.docx) files from this learner for this unit standard yet. Use 📎 Attach written answers.</p>'; return; }
+  box.innerHTML='<p class="sm" style="margin-top:6px;">Choose the file with the answers:</p>'+list.map(v=>'<div><button class="btn small ghost" onclick="oralFillEv(\''+v.id+'\')">'+esc(v.name)+'</button> <span class="sm">'+esc((v.title||'')+' · '+fmtD(v.at))+'</span></div>').join('');
+};
+window.oralFillEv = async id=>{
+  const v=(S.evidence||[]).find(x=>x.id===id); if(!v) return;
+  $('orProg').textContent='Reading '+v.name+'…';
+  try{ const u=await getMedia(v.path); await oralFillFrom(await (await fetch(u)).blob(), v.name+' ('+fmtD(v.at)+')'); }
+  catch(e){ console.warn(e); $('orProg').textContent='Could not read '+v.name+'.'; }
+};
+// All paragraph texts of a Word file, in order (tables included, typed content controls included).
+async function docxParas(blob){
+  const xml=await zipText(blob,'word/document.xml'), d=new DOMParser().parseFromString(xml,'application/xml');
+  return [...d.getElementsByTagNameNS(WNS,'p')].map(p=>{ let t=''; (function walk(n){ for(const c of n.childNodes){ if(c.nodeType!==1) continue; const l=c.localName;
+    if(l==='t') t+=c.textContent; else if(l==='tab') t+=' '; else if(l==='br') t+='\n'; else walk(c); } })(p); return t.replace(/\u00a0/g,' ').trim(); }).filter(Boolean);
+}
+const orWords=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2);
+function orSim(a,b){ const A=new Set(orWords(a)), B=orWords(b); if(!A.size||!B.length) return 0; return B.filter(w=>A.has(w)).length/Math.max(A.size, 1); }
+// Finds each question in the file (by its wording, else by its number) and takes the text up to the next question.
+function oralMatch(paras, qs){
+  const at=qs.map(q=>{ let best=-1, bs=0; paras.forEach((p,j)=>{ const s=orSim(q,p); if(s>bs){ bs=s; best=j; } }); return bs>=0.6? best : -1; });
+  if(at.filter(x=>x>=0).length<Math.min(2,qs.length)){   // by numbering: "1.", "Q1", "Question 1:"
+    const num=paras.map(p=>{ const m=p.match(/^(?:q(?:uestion)?\s*)?(\d{1,2})\s*[.):\-]/i); return m? +m[1] : 0; });
+    qs.forEach((q,i)=>{ if(at[i]<0){ const j=num.indexOf(i+1); if(j>=0) at[i]=j; } });
+  }
+  const anchors=new Set(at.filter(x=>x>=0));
+  return at.map(j=>{ if(j<0) return ''; const out=[]; for(let k=j+1;k<paras.length && !anchors.has(k);k++){ if(/^(?:q(?:uestion)?\s*)?\d{1,2}\s*[.):\-]/i.test(paras[k]) && orSim(paras[k], qs.join(' '))>0.3) break; out.push(paras[k]); }
+    return out.join('\n').replace(/^(answer|antwoord)\s*[:\-]\s*/i,'').trim(); });
+}
+async function oralFillFrom(blob, label){
+  try{
+    const paras=await docxParas(blob), n=PF.oralN||0, idx=[], qs=[];
+    for(let i=0;i<n;i++){ if($('or-q-'+i)){ idx.push(i); qs.push($('or-q-'+i).value); } }
+    const ans=oralMatch(paras, qs); let filled=0, kept=0;
+    idx.forEach((i,k)=>{ const a=ans[k]; if(!a) return; const ta=$('or-a-'+i);
+      if(ta.value.trim() && ta.value.trim()!==a){ kept++; return; }
+      ta.value=a; $('or-s-'+i).value='Written'; $('or-s-'+i).dataset.f=label; $('or-sf-'+i).textContent='From: '+label; filled++; });
+    $('orProg').textContent='✔ '+filled+' of '+idx.length+' answers filled from '+label+(kept?' · '+kept+' already typed, left as they were':'')+(filled<idx.length-kept?' · the rest could not be matched, please type them':'')+'. Check them, choose C/NYC and save.';
+    $('orPickBox').innerHTML='';
+  }catch(e){ console.warn(e); $('orProg').textContent='Could not read the Word file ('+e.message+').'; }
+}
 window.addOralRow = ()=>{ const i=PF.oralN++; $('oralRows').insertAdjacentHTML('beforeend', oralRow(i,{},false)); };
-function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value}; if(r.q||r.a) rows.push(r); } return {rows}; }
+function readOral(){ const rows=[]; for(let i=0;i<(PF.oralN||0);i++){ if(!$('or-q-'+i)) continue; const r={c:$('or-c-'+i).value.trim(), q:$('or-q-'+i).value.trim(), a:$('or-a-'+i).value.trim(), r:$('or-r-'+i).value};
+    const sv=$('or-s-'+i); if(sv){ r.s=sv.value; if(r.s!=='Spoken' && sv.dataset.f) r.f=sv.dataset.f; if(r.s!=='Spoken' && PF.orLF && PF.orLF[i] && PF.orLF[i].length) r.lf=PF.orLF[i]; }
+    if(r.q||r.a) rows.push(r); } const out={rows}; if(PF.oralFiles&&PF.oralFiles.length) out.files=PF.oralFiles; return out; }
 async function logEntries(uid){ try{ const s=await getDocs(query(collection(db,'entries'), where('uid','==',uid))); return s.docs.map(d=>d.data()); }catch(e){ console.warn('entries',e); return null; } }
 function isGuided(e){ return (e.kind==='day' && /Guest-facing/i.test(e.type||'')) || (e.kind==='walk' && /lead/i.test(e.role||'')); }
 function logCount(list){
   const guided=list.filter(e=>e.signed && isGuided(e));
-  return {all:list.length, signed:list.filter(e=>e.signed).length, guided:guided.length, hours:guided.reduce((a,e)=>a+(+e.hours||0),0), rows:guided.sort((a,b)=>String(a.date).localeCompare(String(b.date)))};
+  const acts=list.filter(e=>e.signed && (e.kind==='day'||e.kind==='walk')), byD=(a,b)=>String(a.date).localeCompare(String(b.date));
+  return {all:list.length, signed:list.filter(e=>e.signed).length, guided:guided.length, hours:guided.reduce((a,e)=>a+(+e.hours||0),0), rows:guided.sort(byD),
+    acts:acts.length, actHours:acts.reduce((a,e)=>a+(+e.hours||0),0), actRows:acts.sort(byD)};
+}
+/* Which logbook rule the course has (Zeriah, 20 Dec 2026: the NVC card showed "guided activities" and
+   "hours guiding"). guide: the tourist guiding rule (5 guided activities, 15 hours); pm: NVC-style
+   project tasks PM-01..PM-03 on the portal; work: workplace tasks logged in the Field Logbook. */
+function logKind(u){ const r=String((u||{}).logRule||''); return /at least 5 guided/i.test(r)? 'guide' : /\bPM-0?1\b/.test(r)? 'pm' : 'work'; }
+function logPm(ctx){
+  const p=(ctx.res&&ctx.res.passed)||{}, mk=(ctx.res&&ctx.res.marks)||{};
+  let pms=(ctx.mids||[]).filter(m=>/\bPM-?\d/i.test(modTitle(m)));
+  if(!pms.length && CID==='us900026') pms=(ctx.mids||[]).filter(m=>['m03','m05','m08'].includes(m));   // NVC delivery order: M3 PM-01, M5 PM-02, M8 PM-03
+  const rows=pms.map(m=>{ const k=mk[m]||{}; return {m, name:modTitle(m), res: p[m]===true? 'Competent' : k.outcome==='NYC'? 'Not yet competent' : 'Not marked yet', at: k.at? fmtD(k.at) : '', by:k.by||''}; });
+  return {rows, done:rows.filter(r=>r.res==='Competent').length, ups:(ctx.ev||[]).length};
 }
 async function logHtml(v, ro, uid){
   const list=await logEntries(uid); v=v||{};
   if(!list) return '<p class="note">The Field Logbook could not be read.</p>';
-  const c=logCount(list); PF && (PF.logSnap={guided:c.guided, hours:c.hours, signed:c.signed, all:c.all});
-  return '<div class="callout"><b>Requirement:</b> '+esc(poeUnit().logRule)+'</div>'
-    +'<div class="statgrid"><div class="stat"><b>'+c.guided+'</b><span>mentor-signed guided activities</span></div><div class="stat"><b>'+c.hours+'</b><span>hours guiding</span></div><div class="stat"><b>'+c.signed+' / '+c.all+'</b><span>all logbook entries signed</span></div></div>'
-    +'<div class="tablewrap" style="margin-top:8px;"><table class="t"><tr><th>Date</th><th>Activity</th><th>Hours</th><th>Place</th><th>Signed by</th></tr>'+c.rows.map(e=>'<tr><td>'+esc(e.date||'')+'</td><td>'+esc(e.type||e.role||e.kind)+'</td><td>'+esc(e.hours||'')+'</td><td>'+esc(e.loc||e.area||'')+'</td><td>'+esc(e.signed.name||'')+'</td></tr>').join('')+'</table></div>'
+  const c=logCount(list), u=poeUnit(), kind=logKind(u), ctx=(SP.ctx&&SP.ctx.uid===uid)? SP.ctx : stuCtx();
+  let stats, table;
+  if(kind==='guide'){
+    stats='<div class="stat"><b>'+c.guided+'</b><span>mentor-signed guided activities</span></div><div class="stat"><b>'+c.hours+'</b><span>hours guiding</span></div>';
+    table='<tr><th>Date</th><th>Activity</th><th>Hours</th><th>Place</th><th>Signed by</th></tr>'+c.rows.map(e=>'<tr><td>'+esc(e.date||'')+'</td><td>'+esc(e.type||e.role||e.kind)+'</td><td>'+esc(e.hours||'')+'</td><td>'+esc(e.loc||e.area||'')+'</td><td>'+esc(e.signed.name||'')+'</td></tr>').join('');
+  } else if(kind==='pm'){
+    const pm=logPm(ctx); c.pmDone=pm.done; c.pmAll=pm.rows.length; c.ups=pm.ups;
+    stats='<div class="stat"><b>'+pm.done+' / '+pm.rows.length+'</b><span>practical (PM) modules found competent</span></div><div class="stat"><b>'+pm.ups+'</b><span>project files uploaded</span></div>';
+    table='<tr><th>Practical module</th><th>Result</th><th>Marked</th><th>Marked by</th></tr>'+pm.rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.res)+'</td><td>'+esc(r.at)+'</td><td>'+esc(r.by)+'</td></tr>').join('');
+  } else {
+    stats='<div class="stat"><b>'+c.acts+'</b><span>mentor-signed field days and walks</span></div><div class="stat"><b>'+c.actHours+'</b><span>hours in signed entries</span></div>';
+    table='<tr><th>Date</th><th>Activity</th><th>Hours</th><th>Place</th><th>Signed by</th></tr>'+c.actRows.map(e=>'<tr><td>'+esc(e.date||'')+'</td><td>'+esc(e.type||e.role||e.kind)+'</td><td>'+esc(e.hours||'')+'</td><td>'+esc(e.loc||e.area||'')+'</td><td>'+esc(e.signed.name||'')+'</td></tr>').join('');
+  }
+  PF && (PF.logSnap={kind, guided:c.guided, hours:c.hours, signed:c.signed, all:c.all, acts:c.acts, actHours:c.actHours, pmDone:c.pmDone, pmAll:c.pmAll, ups:c.ups});
+  return '<div class="callout"><b>Requirement:</b> '+esc(u.logRule)+'</div>'
+    +'<div class="statgrid">'+stats+'<div class="stat"><b>'+c.signed+' / '+c.all+'</b><span>all logbook entries signed</span></div></div>'
+    +'<div class="tablewrap" style="margin-top:8px;"><table class="t">'+table+'</table></div>'
     +'<label>Requirement met?</label><select id="lg-r"'+(ro?' disabled':'')+'><option value=""></option>'+['C','NYC'].map(o=>'<option'+(v.res===o?' selected':'')+'>'+o+'</option>').join('')+'</select>'
     +'<label>Assessor comment</label><textarea id="lg-c"'+(ro?' disabled':'')+'>'+esc(v.comment||'')+'</textarea>';
 }
@@ -7718,19 +8594,24 @@ function logSig(en){
   if(!en.signed) return '<i>Awaiting mentor signature</i>';
   return (en.signed.png?'<img src="'+esc(en.signed.png)+'" style="height:22px;vertical-align:middle;"> ':'')+esc(en.signed.name||'')+(en.signed.at?'<br><span style="font-size:8pt;">'+fmtD(en.signed.at)+'</span>':'');
 }
-function logPoeHtml(U, ent){
+function logPoeHtml(U, ent, ctx){
   let b='<p style="font-size:9.5pt;"><b>Requirement:</b> '+esc(U.logRule)+'</p>';
   if(!ent) return b+'<p class="prnote">The Field Logbook could not be read.</p>';
   const c=logCount(ent), byDate=(a,z)=>String(a.date||'').localeCompare(String(z.date||''));
   const act=ent.filter(e=>e.kind==='day'||e.kind==='walk').sort(byDate), enc=ent.filter(e=>e.kind==='enc').sort(byDate);
-  const met=c.guided>=5 && c.hours>=15;
-  b+='<table class="pr"><tr><th style="width:50%">Mentor-signed guided activities</th><td><b>'+c.guided+'</b> (at least 5 needed)</td></tr>'
-    +'<tr><th>Hours of mentor-signed guiding</th><td><b>'+c.hours+'</b> (at least 15 needed)</td></tr>'
-    +'<tr><th>Field days and trail walks logged</th><td>'+act.length+' ('+act.filter(e=>e.signed).length+' signed by a mentor)</td></tr>'
+  const kind=logKind(U), met=c.guided>=5 && c.hours>=15;
+  if(kind==='pm' && ctx){ const pm=logPm(ctx);
+    b+='<table class="pr"><tr><th style="width:50%">Practical (PM) modules found competent</th><td><b>'+pm.done+' of '+pm.rows.length+'</b></td></tr>'
+      +pm.rows.map(r=>'<tr><th>'+esc(r.name)+'</th><td>'+esc(r.res)+(r.at?' ('+esc(r.at)+(r.by?', '+esc(r.by):'')+')':'')+'</td></tr>').join('')
+      +'<tr><th>Project files uploaded on the portal</th><td>'+pm.ups+'</td></tr>'; }
+  else if(kind!=='guide') b+='<table class="pr"><tr><th style="width:50%">Mentor-signed field days and trail walks</th><td><b>'+c.acts+'</b></td></tr><tr><th>Hours in mentor-signed entries</th><td><b>'+c.actHours+'</b></td></tr>';
+  else b+='<table class="pr"><tr><th style="width:50%">Mentor-signed guided activities</th><td><b>'+c.guided+'</b> (at least 5 needed)</td></tr>'
+    +'<tr><th>Hours of mentor-signed guiding</th><td><b>'+c.hours+'</b> (at least 15 needed)</td></tr>';
+  b+='<tr><th'+(kind==='guide'?'':' style="width:50%"')+'>Field days and trail walks logged</th><td>'+act.length+' ('+act.filter(e=>e.signed).length+' signed by a mentor)</td></tr>'
     +'<tr><th>Wildlife encounters logged</th><td>'+enc.length+' ('+enc.filter(e=>e.signed).length+' signed by a mentor)</td></tr>'
-    +'<tr><th>Guiding requirement on the logbook</th><td><b>'+(met?'Met':'Not met yet')+'</b> (the assessor decides below)</td></tr></table>';
-  b+='<h3>Field days and trail walks</h3>'+(act.length? '<table class="pr"><tr><th>Date</th><th>Activity</th><th>Hours</th><th>Place</th><th>What the learner did</th><th>Counts as guiding</th><th>Mentor signature</th></tr>'
-    +act.map(en=>'<tr><td>'+esc(en.date||'')+'</td><td>'+esc(en.kind==='day'? (en.type||'Field day') : 'Trail walk: '+(en.role||''))+'</td><td>'+esc(en.hours||'')+'</td><td>'+esc(en.loc||en.area||'')+'</td><td style="white-space:pre-wrap;font-size:8.5pt;">'+esc(String(en.notes||'').slice(0,400))+'</td><td>'+(isGuided(en)?(en.signed?'Yes':'Yes, once signed'):'No')+'</td><td>'+logSig(en)+'</td></tr>').join('')+'</table>'
+    +(kind==='guide'? '<tr><th>Guiding requirement on the logbook</th><td><b>'+(met?'Met':'Not met yet')+'</b> (the assessor decides below)</td></tr>' : '<tr><th>Requirement</th><td>The assessor decides below</td></tr>')+'</table>';
+  b+='<h3>Field days and trail walks</h3>'+(act.length? '<table class="pr"><tr><th>Date</th><th>Activity</th><th>Hours</th><th>Place</th><th>What the learner did</th><th>'+(kind==='guide'?'Counts as guiding':'Mentor signed')+'</th><th>Mentor signature</th></tr>'
+    +act.map(en=>'<tr><td>'+esc(en.date||'')+'</td><td>'+esc(en.kind==='day'? (en.type||'Field day') : 'Trail walk: '+(en.role||''))+'</td><td>'+esc(en.hours||'')+'</td><td>'+esc(en.loc||en.area||'')+'</td><td style="white-space:pre-wrap;font-size:8.5pt;">'+esc(String(en.notes||'').slice(0,400))+'</td><td>'+(kind!=='guide'? (en.signed?'Signed':'Not signed yet') : isGuided(en)?(en.signed?'Yes':'Yes, once signed'):'No')+'</td><td>'+logSig(en)+'</td></tr>').join('')+'</table>'
     : '<p class="prnote">No field days or trail walks logged yet.</p>');
   if(enc.length) b+='<h3>Wildlife encounters</h3><table class="pr"><tr><th>Date</th><th>Species</th><th>Group</th><th>What happened</th><th>Mentor signature</th></tr>'
     +enc.map(en=>'<tr><td>'+esc(en.date||'')+(en.time?' '+esc(en.time):'')+'</td><td>'+esc(en.species||'')+'</td><td>'+esc(en.cat||'')+'</td><td style="font-size:8.5pt;">'+esc([en.beh,en.act].filter(Boolean).join(' · ').slice(0,200))+'</td><td>'+logSig(en)+'</td></tr>').join('')+'</table>';
@@ -7739,24 +8620,180 @@ function logPoeHtml(U, ent){
 // "Workplace logbook" column on Student monitor > All students: mentor-signed guided activities per learner.
 const LOGC={};
 async function logCountFor(uid){ const c=LOGC[uid]; if(c && Date.now()-c.t<300000) return c.v; const l=await logEntries(uid); const v=l? logCount(l) : null; LOGC[uid]={t:Date.now(), v}; return v; }
-function logPill(v){ if(!v) return '<span class="sm">Could not read</span>'; const ok=v.guided>=5 && v.hours>=15;
+function logPill(v){ if(!v) return '<span class="sm">Could not read</span>';
+  if(logKind(poeUnit())!=='guide') return '<span class="pill '+(v.acts?'wait':'bad')+'">'+v.acts+' signed field days or walks · '+v.actHours+' h</span><div class="sm">'+v.signed+' of '+v.all+' entries signed</div>';
+  const ok=v.guided>=5 && v.hours>=15;
   return '<span class="pill '+(ok?'live':v.guided?'wait':'bad')+'">'+v.guided+' of 5 guided · '+v.hours+' of 15 h</span><div class="sm">'+v.signed+' of '+v.all+' entries signed</div>'; }
 function logFill(){ document.querySelectorAll('[data-logc]').forEach(async el=>{ const v=await logCountFor(el.dataset.logc); if(el.isConnected) el.innerHTML=logPill(v); }); }
 function readLog(){ return {res:$('lg-r').value, comment:$('lg-c').value.trim(), snap:(PF&&PF.logSnap)||null}; }
 function repHtml(v, ro){
   const u=poeUnit(), ctx=SP.ctx||stuCtx(); v=v||{}; const it=v.items||{}, d=ro?' disabled':'';
-  const rows=u.items.filter(x=>!['A-REP','L-ACK','A-MOD','L-EVAL','L-APPEAL'].includes(x.id));
+  const rows=repRows(u), sug=!ro && isMentor;
   return '<p class="note">Judge every piece of evidence. The status column shows what the portal has on record. One NYC means the unit standard is Not Yet Competent.</p>'
+    +(sug?'<div class="callout" id="rpAiLine" style="margin:6px 0;">💬 Each comment box has a <b>Suggested comments</b> list. Pick one and change the words if you need to, or choose <b>Other</b> to type your own.</div>':'')
     +'<div class="tablewrap"><table class="t"><tr><th>Evidence</th><th>On record</th><th>Judgement</th><th>Comment</th></tr>'
     +rows.map(x=>{ const st=itemStatus(x,ctx), cur=(it[x.id]||{}).r || (st.s==='done'?'C':st.s==='na'?'N/A':'');
-      return '<tr><td>'+esc(x.title)+'</td><td>'+stPill(st)+'</td><td><select id="rp-r-'+x.id+'" style="width:auto;"'+d+'><option value=""></option>'+['C','NYC','N/A'].map(o=>'<option'+(cur===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input id="rp-c-'+x.id+'" value="'+esc((it[x.id]||{}).c||'')+'"'+d+'></td></tr>'; }).join('')
+      return '<tr><td>'+esc(x.title)+'</td><td>'+stPill(st)+'</td><td><select id="rp-r-'+x.id+'" style="width:auto;"'+d+(sug?' onchange="repSugRow(\''+x.id+'\')"':'')+'><option value=""></option>'+['C','NYC','N/A'].map(o=>'<option'+(cur===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input id="rp-c-'+x.id+'" value="'+esc((it[x.id]||{}).c||'')+'"'+d+'>'+(sug?'<select id="rp-s-'+x.id+'" class="rpsug" data-target="rp-c-'+x.id+'" data-key="rep:'+x.id+'" onchange="sugPick(this)"></select>':'')+'</td></tr>'; }).join('')
     +'</table></div>'
-    +'<label>What the learner did well (specific, with evidence)</label><textarea id="rp-good"'+d+'>'+esc(v.good||'')+'</textarea>'
-    +'<label>Criteria not yet met, and why</label><textarea id="rp-nyc"'+d+'>'+esc(v.nyc||'')+'</textarea>'
-    +'<label>Action plan and re-assessment date (if NYC)</label><textarea id="rp-act"'+d+'>'+esc(v.act||'')+'</textarea>'
+    +'<label>What the learner did well (specific, with evidence)</label><textarea id="rp-good"'+d+'>'+esc(v.good||'')+'</textarea>'+(sug?'<select id="rp-s-good" class="rpsug" data-target="rp-good" data-key="rep:good" onchange="sugPick(this)"></select>':'')
+    +'<label>Criteria not yet met, and why</label><textarea id="rp-nyc"'+d+'>'+esc(v.nyc||'')+'</textarea>'+(sug?'<select id="rp-s-nyc" class="rpsug" data-target="rp-nyc" data-key="rep:nyc" onchange="sugPick(this)"></select>':'')
+    +'<label>Action plan and re-assessment date (if NYC)</label><textarea id="rp-act"'+d+'>'+esc(v.act||'')+'</textarea>'+(sug?'<select id="rp-s-act" class="rpsug" data-target="rp-act" data-key="rep:act" onchange="sugPick(this)"></select>':'')
     +'<div class="row"><div><label>Date of the assessment decision</label><input type="date" id="rp-date" value="'+esc(v.date||new Date().toISOString().slice(0,10))+'"'+d+'></div>'
     +'<div><label>Overall outcome for '+esc(u.code.replace('US','US '))+'</label><select id="rp-out"'+d+'><option value=""></option>'+['Competent','Not yet competent'].map(o=>'<option'+(v.outcome===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div></div>';
 }
+/* Suggested comments on the assessor report (Zeriah, 20 Dec 2026: "a dropdown list of suggested comments
+   to the students, after the dedicated assistant 'looked' into the specific student results").
+   Every comment box gets a "Suggested comments" list. Standard comments that fit what the portal has on
+   record show at once. When the report opens, the assistant (Cloud Function repCommentSuggest, Claude)
+   reads this learner's record (evidence on record, judgements, module tests, oral, observation, logbook;
+   no name or ID number) and adds comments written for this learner at the top of each list. Picking one
+   puts it in the box, where the assessor can change it; nothing is saved until the assessor saves or signs. */
+const REP_SKIP=['A-REP','L-ACK','A-MOD','L-EVAL','L-APPEAL'];
+function repRows(u){ return u.items.filter(x=>!REP_SKIP.includes(x.id)); }
+let REPAI=null;   // {uid, rows:{id:[...]}, good:[], nyc:[], act:[]} from the assistant, for the learner on screen
+function repStd(x, st, j){
+  const t=st.t||'';
+  if(j==='N/A' || st.s==='na') return [x.id==='L-APPEAL'||/appeal/i.test(x.title)? 'No appeal lodged; not applicable.' : 'Not applicable to this learner.', 'Not required for this learner on this programme.'];
+  if(j==='NYC' || (!j && st.s!=='done')){
+    const miss= st.s==='todo'? 'Not on record yet ('+t+').' : 'Not complete yet ('+t+').';
+    return [miss+' Required before a competent decision.',
+      x.kind==='upload'? 'Evidence still to be uploaded and accepted. Learner to upload a clear, complete copy.' :
+      x.kind==='third'? 'Third-party report(s) still outstanding. Learner to send the link to the mentor or guests.' :
+      x.kind==='assessor'? 'Still to be completed and signed by the assessor.' : 'Learner still to complete and sign this online.',
+      'Not yet competent: evidence is not sufficient yet. See the action plan below.'];
+  }
+  const on= /^Signed /.test(t)? t+'.' : t? 'On record: '+t+'.' : 'On record.';
+  if(x.kind==='upload') return ['Uploaded evidence checked and accepted. Authentic, legible and complete.', on+' Valid and sufficient.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+  if(x.kind==='third') return [on+' Third-party evidence confirms the learner\'s performance.', 'Feedback received is positive and supports a competent decision.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+  if(x.id==='T-FORM'||x.id==='T-SUMM') return [on+' Competent against the memo.', 'All test outcomes met; marked and signed by the assessor.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+  return [on+' Complete and correct.', 'Complete, signed and dated. Meets the requirement.', 'Competent: evidence is valid, authentic, current and sufficient.'];
+}
+function repStdText(k, u, ctx){
+  const rows=repRows(u).map(x=>({x, st:itemStatus(x,ctx), j:($('rp-r-'+x.id)||{}).value||''}));
+  const bad=rows.filter(r=>r.j==='NYC' || (!r.j && r.st.s!=='done' && r.st.s!=='na')), done=rows.filter(r=>r.st.s==='done');
+  const p=(ctx.res&&ctx.res.passed)||{}, nm=ctx.mids.filter(m=>p[m]===true).length, list=a=>a.map(r=>r.x.title.replace(/\s*\(.*\)$/,'')).join('; ');
+  if(k==='good') return [
+    (nm? 'Found competent in '+nm+' of '+ctx.mids.length+' module tests. ' : '')+done.length+' of '+rows.length+' pieces of evidence are complete and on record.',
+    'The learner completed and signed the required forms on time and the evidence is authentic and well organised.',
+    'The learner showed a sound understanding of the outcomes in the tests, oral questions and practical work.'];
+  if(k==='nyc') return bad.length? ['Not yet met: '+list(bad)+'. These are still missing or incomplete on the portal.', 'The evidence for '+list(bad)+' is not sufficient yet, so a competent decision cannot be made.'] : ['None. All criteria are met.', 'All evidence is valid, authentic, current and sufficient; no criteria outstanding.'];
+  return bad.length? ['Learner to complete: '+list(bad)+'. Re-assessment on [date to be agreed].', 'Assessor and learner to agree a support session, then re-assess the outstanding evidence within 14 days.'] : ['No action plan needed: competent.', 'Not applicable: the learner was found competent.'];
+}
+function repSugFill(sel, ai, std){ sugFill(sel, ai, std); }
+/* The same list on every assessor comment box (Zeriah, 20 Dec 2026: "One of the options could be 'other'
+   whereafter the Assessor could type their own comment"). Each list: the assistant's comments (assessor
+   report), standard comments that follow the decision on the form, the assessor's own earlier comments
+   for that box (kept on this computer, newest first, up to 8), and "Other: type my own comment". */
+const SUG_OTHER='__other__';
+function sugMine(key){ try{ return JSON.parse(localStorage.getItem('lwec_sug_'+key)||'[]'); }catch(e){ return []; } }
+function sugKeep(key, txt){ txt=String(txt||'').trim(); if(!key||!txt||txt.length>600) return;
+  try{ const a=sugMine(key).filter(x=>x!==txt); a.unshift(txt); localStorage.setItem('lwec_sug_'+key, JSON.stringify(a.slice(0,8))); }catch(e){} }
+function sugFill(sel, ai, std){
+  if(!sel) return;
+  const key=sel.dataset.key, o=s=>'<option value="'+esc(s)+'">'+esc(s.length>110? s.slice(0,107)+'…' : s)+'</option>';
+  const known=new Set([...(ai||[]), ...std]), mine=key? sugMine(key).filter(x=>!known.has(x)) : [];
+  sel.innerHTML='<option value="">💬 Suggested comments…</option>'
+    +(ai&&ai.length? '<optgroup label="🤖 Assistant (looked at this learner\'s results)">'+ai.map(o).join('')+'</optgroup>' : '')
+    +'<optgroup label="Standard comments">'+std.map(o).join('')+'</optgroup>'
+    +(mine.length? '<optgroup label="⭐ My own earlier comments">'+mine.map(o).join('')+'</optgroup>' : '')
+    +'<option value="'+SUG_OTHER+'">✏️ Other: type my own comment</option>';
+  sel.dataset.known=JSON.stringify([...known]);
+  sel.value='';
+}
+window.sugPick = sel=>{ const v=sel.value, el=$(sel.dataset.target); sel.value=''; if(!v||!el) return;
+  if(v===SUG_OTHER){ el.placeholder='Type your own comment here. It is kept under "My own earlier comments" for next time.'; el.focus(); if(el.select && !el.value) el.select(); toast('Type your own comment in the box.'); return; }
+  if(el.tagName==='TEXTAREA' && el.value.trim() && el.value.trim()!==v) el.value=el.value.trim()+'\n'+v; else el.value=v;
+  if(el.tagName==='TEXTAREA') wiGrow(el); el.focus(); };
+// On save: whatever the assessor typed (not a standard or assistant comment) is kept for that box.
+function sugKeepAll(){ document.querySelectorAll('#pfBody select.rpsug[data-key]').forEach(sel=>{ const el=$(sel.dataset.target); if(!el) return;
+  let known=[]; try{ known=JSON.parse(sel.dataset.known||'[]'); }catch(e){}
+  const v=el.value.trim(); if(v && !known.includes(v)) sugKeep(sel.dataset.key, v); }); }
+// Standard comments for the other assessor boxes; they follow the decision on the form.
+function sugStd(F, id){
+  const val=x=>(($(x)||{}).value||''), A=['Competent','C'];
+  if(F==='log'){
+    const r=val('lg-r'), sn=(PF&&PF.logSnap)||{}, u=poeUnit(), out=[];
+    const short= sn.kind==='guide'? (sn.guided<5||sn.hours<15? sn.guided+' of 5 mentor-signed guided activities and '+sn.hours+' of 15 hours on record' : '')
+      : sn.kind==='pm'? (sn.pmDone<sn.pmAll? sn.pmDone+' of '+sn.pmAll+' practical (PM) modules competent so far' : '')
+      : (!sn.acts? 'no mentor-signed field days or walks on record yet' : '');
+    const none=!sn.signed && !(sn.kind==='pm' && sn.pmDone);
+    if(r==='NYC' || (!r && (short||none))){
+      if(none) out.push(sn.kind==='pm'? 'Not yet met: no PM project task is signed off yet. Learner to complete PM-01, PM-02 and PM-03, upload each on the portal and have it signed by the mentor or facilitator.' : 'Not yet met: nothing in the logbook is signed by a mentor yet. Learner to log each workplace activity and ask the mentor to sign it.');
+      if(short) out.push('Not yet met: '+short+'. Learner to complete the outstanding work and get it signed before re-assessment.');
+      if(sn.all>sn.signed) out.push((sn.all-sn.signed)+' logbook entr'+(sn.all-sn.signed===1?'y is':'ies are')+' still waiting for the mentor\'s signature.');
+      out.push('Logbook not yet sufficient. Re-assessment on [date to be agreed] once the outstanding entries are completed and signed.');
+      return out;
+    }
+    return [ (sn.kind==='pm'? 'Requirement met: '+(sn.pmAll? sn.pmDone+' of '+sn.pmAll+' PM project tasks competent, ' : '')+'completed and signed. Evidence is valid, authentic, current and sufficient.'
+        : sn.kind==='guide'? 'Requirement met: '+sn.guided+' mentor-signed guided activities totalling '+sn.hours+' hours. Evidence is valid, authentic, current and sufficient.'
+        : 'Requirement met: '+(sn.acts||0)+' mentor-signed field days and walks ('+(sn.actHours||0)+' hours). Evidence is valid, authentic, current and sufficient.'),
+      'Logbook checked against the requirement: complete, signed by the mentor and dated.',
+      'Entries are detailed and reflect real workplace performance. Well done.' ];
+  }
+  if(F==='obs'){
+    const ok=A.includes(val('ob-o'));
+    if(id==='ob-fg') return ['Planned and prepared well; all equipment and documents ready.', 'Communicated clearly and confidently with the clients.', 'Applied safety procedures correctly throughout.'];
+    if(id==='ob-fd') return ok? ['None. All criteria met.'] : ['Not yet met: [criterion code] – [what was missing].', 'Safety briefing incomplete: [point missed].', 'Information given was not accurate on [topic].'];
+    if(id==='ob-fn') return ok? ['No action plan needed: competent.'] : ['Learner to practise [skill] with the mentor and be re-observed on [date to be agreed].', 'Re-read [module/section] and redo the practical on the criteria not yet met.'];
+    return ok? ['Competent: all observation criteria met with confidence.', 'Practical performed safely and professionally, meeting every criterion.', 'Well prepared and in control throughout. Competent.']
+      : ['Not yet competent: some criteria were not met (see above). Re-observation on [date to be agreed].', 'Practical not yet sufficient; feedback given and action plan agreed with the learner.'];
+  }
+  if(F==='review'){
+    if(/good$/.test(id)) return ['Good progress: modules completed on time and tests found competent.', 'Learner is engaged and asks good questions.', 'Workplace tasks are being logged and signed regularly.'];
+    if(/gaps$/.test(id)) return ['None at this stage.', 'Behind schedule on [module]; needs to catch up.', 'Logbook entries still waiting for the mentor\'s signature.'];
+    if(/goals$/.test(id)) return ['Complete [module] by [date].', 'Upload the outstanding evidence and get it signed by [date].', 'Weekly check-in with the facilitator until back on schedule.'];
+  }
+  if(F==='mod'){
+    if(/fbA$/.test(id)) return ['Assessment decision is valid, fair and consistent with the evidence. Well done.', 'Evidence is sufficient and correctly referenced to the outcomes.', 'Feedback to the learner should be more specific on [criterion].'];
+    if(/act$/.test(id)) return ['No actions required.', 'Assessor to add the missing evidence reference for [item] by [date].', 'Assessor to re-assess [criterion] and update the report by [date].'];
+  }
+  if(F==='appealDec') return ['Appeal upheld: [reason]. The learner will be re-assessed on [date].', 'Appeal not upheld: the evidence was reviewed and the original decision is fair and valid.', 'Appeal partly upheld: [criterion] will be re-assessed by an independent assessor.'];
+  return ['Evidence checked: valid, authentic, current and sufficient.', 'Meets the requirement. No further action needed.', 'Not yet sufficient: [what is missing]. Learner to resubmit by [date].', 'Discussed with the learner, who understands the next steps.'];
+}
+// Which boxes get a list: the assessor's own comment, feedback and decision boxes (not prefilled policy text).
+const SUG_LABEL=/comment|feedback|strength|criteria not yet met|action plan|actions required|progress and strengths|gaps|goals|reasons/i;
+const SUG_SKIP=/schedule|methods|appeals$|special needs|re-assessment arrangement|questions/i;
+function sugAttach(F){
+  const box=$('pfBody'); if(!box) return; const ids=[];
+  box.querySelectorAll('textarea[id]').forEach(t=>{ if(t.disabled || /^rp-/.test(t.id) || $('sg-'+t.id)) return;
+    const lab=t.previousElementSibling&&t.previousElementSibling.tagName==='LABEL'? t.previousElementSibling.textContent : '';
+    if(['lg-c','ob-c','ob-fg','ob-fd','ob-fn'].includes(t.id) || (/^pf-/.test(t.id) && SUG_LABEL.test(lab) && !SUG_SKIP.test(lab))) ids.push(t.id); });
+  ids.forEach(id=>$(id).insertAdjacentHTML('afterend','<select class="rpsug" id="sg-'+id+'" data-target="'+id+'" data-key="'+F+':'+id+'" onchange="sugPick(this)"></select>'));
+  const fill=()=>ids.forEach(id=>sugFill($('sg-'+id), null, sugStd(F,id)));
+  fill(); ['lg-r','ob-o'].forEach(x=>{ if($(x)) $(x).addEventListener('change', fill); });
+  if(ids.length && !$('sgHint')) $(ids[0]).insertAdjacentHTML('beforebegin','<p class="sm" id="sgHint" style="margin:2px 0;">💬 Pick a suggested comment from the list under the box, or choose <b>Other</b> to type your own.</p>');
+}
+window.repSugRow = id=>{ const u=poeUnit(), ctx=SP.ctx||stuCtx(), x=u.items.find(y=>y.id===id); if(!x) return;
+  const ai=REPAI&&REPAI.uid===SP.uid? REPAI.rows[id] : null;
+  repSugFill($('rp-s-'+id), ai, repStd(x, itemStatus(x,ctx), $('rp-r-'+id).value));
+  ['good','nyc','act'].forEach(k=>repSugFill($('rp-s-'+k), REPAI&&REPAI.uid===SP.uid? REPAI[k] : null, repStdText(k,u,ctx))); };
+function repSugAll(){ const u=poeUnit(), ctx=SP.ctx||stuCtx(), mine=REPAI&&REPAI.uid===SP.uid? REPAI : null;
+  repRows(u).forEach(x=>{ const r=$('rp-r-'+x.id); if(r) repSugFill($('rp-s-'+x.id), mine&&mine.rows[x.id], repStd(x, itemStatus(x,ctx), r.value)); });
+  ['good','nyc','act'].forEach(k=>repSugFill($('rp-s-'+k), mine&&mine[k], repStdText(k,u,ctx))); }
+// The record the assistant reads: evidence rows, judgements, module tests, oral, observation, logbook. No name or ID.
+function repAiInput(){
+  const u=poeUnit(), ctx=SP.ctx, A=(ctx.A.f||{}), mk=(ctx.res&&ctx.res.marks)||{}, p=(ctx.res&&ctx.res.passed)||{};
+  const rows=repRows(u).map(x=>({id:x.id, title:x.title, status:itemStatus(x,ctx).t, j:($('rp-r-'+x.id)||{}).value||''}));
+  const mods=ctx.mids.map(m=>{ const k=mk[m]||{}; return {name:modTitle(m), outcome: p[m]===true? 'Competent' : k.outcome==='NYC'? 'Not yet competent' : '', marks: k.max? k.total+' / '+k.max : '', good:k.good||'', fix:k.fix||''}; });
+  const ov=(A.oral||{}).v||{}, orows=ov.rows||[];
+  const oral= orows.length? orows.length+' oral questions asked'+(orows.some(r=>r.s==='Written')? ' ('+orows.filter(r=>r.s==='Written').length+' answered in writing)' : '')+'; '+orows.filter(r=>r.r==='C').length+' answered competently'+(orows.some(r=>r.r==='NYC')? '; not yet competent on: '+orows.filter(r=>r.r==='NYC').map(r=>(r.c||'')+' '+String(r.q||'').slice(0,80)).join(' / ') : '')+'.' : '';
+  const obv=(A.obs||{}).v||{}, obs= obv.outcome||obv.comment? 'Outcome: '+(obv.outcome||'not given')+'. '+(obv.comment||'') : '';
+  const lv=(A.log||{}).v||{}, s=lv.snap||{}, log= lv.res||s.guided!=null? 'Requirement met: '+(lv.res||'not decided')+'. '+(s.guided!=null? s.guided+' mentor-signed guided activities, '+s.hours+' hours. ' : '')+(lv.comment||'') : '';
+  return {unit:u.code+' '+(u.title||''), rows, mods, oral, obs, log};
+}
+async function repAssist(uid){
+  const line=$('rpAiLine'); if(!line || !SP.ctx) return;
+  if(REPAI && REPAI.uid===uid){ line.innerHTML='🤖 The assistant has looked at '+esc(SP.name)+'\'s results. Its comments are at the top of each <b>Suggested comments</b> list. <a href="#" onclick="repAssistAgain();return false;">Look again</a>'; return; }
+  line.innerHTML='⏳ The assistant is looking at '+esc(SP.name)+'\'s results… (about 30 seconds). The standard comments are in the lists already.';
+  try{
+    const r=await httpsCallable(fns,'repCommentSuggest',{timeout:175000})(repAiInput()), d=r.data||{};
+    REPAI={uid, rows:d.rows||{}, good:d.good||[], nyc:d.nyc||[], act:d.act||[]};
+    if(SP.uid!==uid || !$('rpAiLine')) return;
+    repSugAll(); repAssist(uid);
+  }catch(err){ console.warn('repCommentSuggest', err); if(!$('rpAiLine')) return;
+    $('rpAiLine').innerHTML= /not-found|internal|unavailable/i.test(err.code||'')? '💬 The assistant is not switched on yet, so the lists show standard comments that fit what is on record. Pick one, then change the words if you need to.' : '💬 The assistant could not look at the results ('+esc(err.code||err.message)+'). The lists show standard comments. <a href="#" onclick="repAssistAgain();return false;">Try again</a>'; }
+}
+window.repAssistAgain = ()=>{ REPAI=null; repAssist(SP.uid); };
 function readRep(){ const u=poeUnit(), items={}; u.items.forEach(x=>{ const r=$('rp-r-'+x.id); if(r) items[x.id]={r:r.value, c:$('rp-c-'+x.id).value.trim()}; });
   return {items, good:$('rp-good').value.trim(), nyc:$('rp-nyc').value.trim(), act:$('rp-act').value.trim(), date:$('rp-date').value, outcome:$('rp-out').value}; }
 function reviewSnap(uid){
@@ -7857,7 +8894,7 @@ window.importOral = async input=>{
   const f=input.files[0]; if(!f) return;
   const qs=(await f.text()).split(/\r?\n/).filter(l=>l.trim() && !l.startsWith('#') && l.includes('|')).map(l=>{ const p=l.split('|').map(x=>x.trim()); const o={code:p[0], q:p[1]||''}; if(p.length>2 && p.slice(2).join(' | ')) o.m=p.slice(2).join(' | '); return o; });
   if(!qs.length){ toast('No questions found in that file.'); return; }
-  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code+(qs.some(q=>q.m)?' (with the memo, staff only)':''); toast('Oral questions loaded (staff only).'); }
+  try{ await setDoc(doc(db,'testkeys','oral_'+CID), {cid:CID, qs, at:serverTimestamp()}); ORALQ[CID]=qs; if(cdef(CID).oralOpen) await setDoc(doc(db,'courses',CID), {oralQs:oralPublic(qs)}, {merge:true}); $('oralNote').textContent='✔ '+qs.length+' oral questions loaded for '+course.code+(qs.some(q=>q.m)?' (with the memo, staff only)':''); toast('Oral questions loaded (staff only).'); }
   catch(e){ toast('Could not load: '+e.code); }
   input.value='';
 };
@@ -7986,7 +9023,9 @@ window.printPoE = async uid=>{
   if(U){
     let b=prForm('decl', L.decl);
     const ov=(A.oral||{}).v;
-    b+='<h3>Oral questioning record</h3>'+(ov&&ov.rows&&ov.rows.length? '<table class="pr"><tr><th>Outcome</th><th>Question</th><th>Learner\'s answer</th><th>C/NYC</th></tr>'+ov.rows.map(q=>'<tr><td>'+esc(q.c)+'</td><td>'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+esc(q.a)+'</td><td>'+esc(q.r)+'</td></tr>').join('')+'</table>'+sigHtml(A.oral.sig,'NOT SIGNED') : '<p class="prnote">No oral questioning recorded.</p>');
+    b+='<h3>Oral questioning record</h3>'+(ov&&ov.rows&&ov.rows.length? '<table class="pr"><tr><th>Outcome</th><th>Question</th><th>Learner\'s answer</th><th>Given</th><th>C/NYC</th></tr>'+ov.rows.map(q=>'<tr><td>'+esc(q.c)+'</td><td>'+esc(q.q)+'</td><td style="white-space:pre-wrap;">'+esc(q.a)+'</td><td>'+esc(q.s||'Spoken')+(q.s&&q.s!=='Spoken'&&q.f?'<br><span class="prnote">'+esc(q.f)+((q.lf||[]).length?': '+q.lf.map(f=>esc(f.name)).join(', '):'')+'</span>':'')+'</td><td>'+esc(q.r)+'</td></tr>').join('')+'</table>'+(ov.files&&ov.files.length?'<p class="prnote">Written answers attached: '+ov.files.map(f=>esc(f.name)).join(', ')+'</p>':'')+sigHtml(A.oral.sig,'NOT SIGNED') : '<p class="prnote">No oral questioning recorded.</p>');
+    const olv=((L.oralL||{}).v||{}).ans||[];
+    if(olv.length) b+='<h3>Oral questions: the learner\'s own answers on the portal</h3><table class="pr"><tr><th>Question</th><th>Learner\'s answer</th><th>Voice or file</th></tr>'+olv.map(a=>'<tr><td>'+esc(a.q)+'</td><td style="white-space:pre-wrap;">'+esc(a.t||'')+'</td><td>'+(a.f||[]).map(f=>esc(f.name)).join('<br>')+'</td></tr>').join('')+'</table><p class="prnote">The recordings and files are in the learner\'s evidence file.</p>'+sigHtml(L.oralL.sig,'NOT SIGNED');
     const ups=U.items.filter(it=>it.kind==='upload');
     b+='<h3>Tasks handed in (uploaded)</h3><table class="pr"><tr><th>Task</th><th>Outcomes</th><th>Files</th><th>Assessor</th></tr>'+ups.map(it=>{ const ev=ctx.ev.filter(v=>v.slot===it.id);
       return '<tr><td><b>'+esc(it.title)+'</b></td><td>'+esc((it.codes||[]).join(', '))+'</td><td>'+(ev.map(v=>esc(v.name)+' ('+fmtD(v.at)+')').join('<br>')||'—')+'</td><td>'+(ev.map(v=>v.review&&v.review.status==='accepted'?'Accepted, '+esc(v.review.by||'')+' '+fmtD(v.review.at)+(v.review.comment?': '+esc(v.review.comment):''):v.review&&v.review.status==='redo'?'Needs correction: '+esc(v.review.comment||''):'Not reviewed').join('<br>')||'')+'</td></tr>'; }).join('')+'</table>';
@@ -8002,7 +9041,7 @@ window.printPoE = async uid=>{
     else c5+='<p class="prnote">Not observed yet.</p>';
     h+=prPage('5. Integrated final practical', sub, c5);
     const lg=(A.log||{}).v, ent=await logEntries(uid);
-    h+=prPage('5. Workplace logbook', sub, logPoeHtml(U, ent)
+    h+=prPage('5. Workplace logbook', sub, logPoeHtml(U, ent, ctx)
       +'<h3>Assessor review</h3>'+(lg? '<p style="font-size:9.5pt;">Requirement met: <b>'+esc(lg.res||'')+'</b>. '+esc(lg.comment||'')+'</p>'+sigHtml(A.log.sig,'NOT SIGNED') : '<p class="prnote">Not reviewed yet.</p>'));
     ['mentor','client'].forEach(t=>{
       const fd=FB_FORMS[t], resp=SP.fb.filter(f=>f.type===t).flatMap(f=>SP.resp[f.id]||[]);
@@ -8029,6 +9068,7 @@ window.printPoE = async uid=>{
     h+=prPage('7. Learner feedback on the training', sub, prForm('eval', L.eval));
     h+=prPage('8. Appeals', sub, L.appeal&&L.appeal.sig? prForm('appeal', L.appeal)+prForm('appealDec', A.appealDec) : '<p class="prnote">No appeal was lodged. The appeal procedure was explained in the assessment plan, and the online appeal form was available to the learner.</p>');
   }
+  { const gp=gapPoePage(uid); if(gp) h+=prPage('7. Gap plan: weak outcomes and how they were closed', sub, gp); }
   const tst=tagStats(r), tgs=Object.keys(tst).sort(sortTags);
   if(tgs.length) h+=prPage('7. Outcomes achieved in the online tests', sub, '<p style="font-size:9.5pt;">From the latest marked online test of every module. 🟢 70% or more · 🟠 50 to 69% · 🔴 below 50%.</p>'
       +'<table class="pr"><tr><th>Outcome</th><th>Marks</th><th>%</th><th></th></tr>'+tgs.map(t=>{ const y=tst[t], pc=y.max?Math.round(y.s/y.max*100):0; return '<tr><td>'+esc(tagLabel(t))+'</td><td>'+y.s+' / '+y.max+'</td><td>'+pc+'%</td><td>'+light(pc)+'</td></tr>'; }).join('')+'</table>');

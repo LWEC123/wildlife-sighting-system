@@ -661,6 +661,7 @@ async function checkMentor(uid){
     mentorLevel = m.exists()? (m.data().level||'full') : null;
   }catch(e){ isMentor=false; mentorLevel=null; }
   $('navStudents').hidden = !isMentor;
+  openHashTab();
   if(isMentor){
     // crowned accounts register as 'student'; relabel so they leave the student
     // roll, and mirror the tier so the staff list can show it
@@ -706,6 +707,13 @@ window.addEventListener('online', updateSync);
 window.addEventListener('offline', updateSync);
 
 /* ================= tabs ================= */
+// A link such as LWECFieldLogbook.html#tab=students (the portal's Control room "Go there" buttons,
+// 20 Dec 2026) opens that tab once the login is known. A tab the login may not use stays closed.
+function openHashTab(){
+  const m=location.hash.match(/^#tab=(\w+)/); if(!m) return;
+  const b=document.querySelector('#nav button[data-tab="'+m[1]+'"]');
+  if(b && !b.hidden){ b.click(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+}
 const TABS=['dash','new','list','map','student','export','students'];
 $('nav').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;

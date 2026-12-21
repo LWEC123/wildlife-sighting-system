@@ -21,6 +21,8 @@ does nothing the second time.
   "Add another programme"). The access code's programme stays the main one. Run after `deploy-ph-rules.sh`.
 - `deploy-review-void-rules.sh`: lets the New material tab's 🗑️ Remove button add a `void` record to the sign-off register
   (hides a duplicate sign-off; nothing is deleted). Run after `deploy-review-rules.sh`.
+- `deploy-test-order-rules.sh`: online tests may start with a version other than A (the tests doc with `first: true`, set by
+  Course setup › module › "Versions in use, in order"). Old attempts keep the paper they were written on.
 - `delete-nvc-duplicate-signoffs-18dec.sh`: one-off, deletes the duplicate NVC sign-offs of 18 Dec 2026 (keeps the latest). Asks first.
 - `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
   emails and logged calls). See docs/student-reminders.md.
@@ -42,6 +44,10 @@ does nothing the second time.
   and updates the server helpers. No `scope` = full staff. To lift it: delete `scope` on the record in the Firebase console.
   Run from /tmp: `cd /tmp && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-scope-rules.sh`
   Rules test: `functions/test/scope-rules-check.mjs` (instructions at the top).
+- `deploy-ctrlroom-rules.sh` + `ctrlroom-firestore.part`: 🎛️ Control room tab (ctrlroom/), the college handbook. Readable only by
+  full staff records with `control: true` and no `scope`; the script sets that on Zeriah's, Pieter Steyn's and Craig Wessels's logins.
+- `deploy-ctrldocs-rules.sh` + `ctrldocs-*.part`: the PDF/Word files behind the Control room handbook's buttons (ctrldocs/ in Firestore and
+  Storage). Same readers as the Control room; only the college admin uploads. Run after `deploy-ctrlroom-rules.sh`.
 - `deploy-staff-rules.sh` + `staff-*.part`: Staff resources tab (staffdocs, staffviews, staff/
   folder) and sets the role 'assessor' on limpopowt@gmail.com's staff record.
 

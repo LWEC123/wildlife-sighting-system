@@ -198,6 +198,18 @@ exports.inductAnswerDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSecond
   return induct.draftInductAnswer(client, d);
 });
 
+// Assessor report: the AI looks at the learner's record and suggests comments for the dropdowns
+// (nothing stored; see repcomments.js).
+const repc = require('./repcomments');
+exports.repCommentSuggest = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {};
+  if (!Array.isArray(d.rows) || !d.rows.length) throw new HttpsError('invalid-argument', 'No evidence rows.');
+  if (process.env.FUNCTIONS_EMULATOR === 'true' && process.env.REPC_FAKE === '1') return require('./test/fake-repc')(d);
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 170 * 1000, maxRetries: 1 });
+  try { return await repc.suggestRepComments(client, d); } catch (e) { throw new HttpsError('internal', e.message); }
+});
+
 async function isFullMentor(uid) {
   const m = await db.doc('mentors/' + uid).get();
   return m.exists && (m.data().level || 'full') === 'full';
