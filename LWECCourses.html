@@ -477,6 +477,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div id="extrasBox"></div>
     <div id="poeBox"></div>
     <div id="attBox"></div>
+    <div id="gapBox"></div>
     <div id="modList"></div>
     <div id="phaseBox"></div>
   </div>
@@ -1317,7 +1318,7 @@ function syncResults(){
   courseIds().forEach(cid=>{
     if(resUnsubs[cid]) return;
     resUnsubs[cid]=onSnapshot(doc(db,'results',cid+'_'+me.uid), s=>{
-      const d=s.exists()?s.data():{}; resultsBy[cid]={passed:d.passed||{}, marks:d.marks||{}};
+      const d=s.exists()?s.data():{}; resultsBy[cid]={passed:d.passed||{}, marks:d.marks||{}, gapHist:d.hist||{}, gaps:d.gaps||{}};   // gapHist: for the gap plan only
       if(cid===CID){ results=resultsBy[cid]; Object.keys(OT).forEach(k=>{ if(k.startsWith(cid+'/') && OT[k].phase!=='doing') delete OT[k]; }); }
       renderCourse();
     }, e=>console.warn('results',e));
@@ -1439,9 +1440,64 @@ function renderCourse(){
   // keep a playing video alive: only re-render the list when nothing is playing
   renderStuPoe(); renderAttLearner();
   { const h=phaseBox(); if($('phaseBox').innerHTML!==h) $('phaseBox').innerHTML=h; }
+  keepInputs('gapBox', ()=>{ const h=gapBox(); if($('gapBox').dataset.h!==h){ $('gapBox').innerHTML=h; $('gapBox').dataset.h=h; } });
   if(!anyPlaying()) { flushVideo(); players={}; keepInputs('modList', ()=>{ $('modList').innerHTML=html; });
     if(openMid){ mountPlayer(openMid); if($('af-'+openMid) && !AF[CID+'/'+openMid]) loadForm(openMid); if($('ot-'+openMid)){ if(OT[CID+'/'+openMid]) drawTest(openMid); else loadTest(openMid); } } }
 }
+/* ---------- 🧭 Gap plan: the learner's side ---------- */
+let GAPOPEN='';
+function stuGapRes(){ return {hist:results.gapHist||{}, gaps:results.gaps||{}, marks:results.marks||{}}; }
+function gapBox(){
+  if(isMentor || !CID) return '';
+  const gs=gapList(stuGapRes(), progress); if(!gs.length) return '';
+  const open=gs.filter(g=>g.status!=='closed').length;
+  let h='<div class="card" style="border:3px solid var(--gold-deep);" id="gapCard"><h2 style="margin-top:0;">🧭 My gap plan <span class="pill '+(open?'gold':'ok')+'">'+(open? open+' to close' : 'all closed ✔')+'</span></h2>'
+    +'<p class="note">Being competent is good. Being strong in <b>every</b> outcome is better: that is what the industry needs. These are the outcomes where you scored below '+GAP_PCT+'% in your tests. For each one: read the part of the guide again, answer the questions again, and hand it in. Your assessor checks it or asks you about it in the oral. You can carry on with your next module while you do this, but every gap must be closed before your final competent sign-off.</p>';
+  gs.forEach(g=>{
+    const isOpen=GAPOPEN===g.t && g.status!=='closed' && g.status!=='waiting';
+    h+='<div class="sub-entry" style="margin:8px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><span><b>'+esc(gapWords(g.t))+'</b> <span class="sm">('+esc(g.t)+' · '+light(g.pct)+' '+g.pct+'% in your test)</span></span>'+GAP_PILL[g.status]+'</div>';
+    if(g.status==='closed') h+='<p class="sm" style="margin:4px 0 0;">Closed on '+fmtD(g.c.at)+' by '+esc(g.c.by||'your assessor')+' ('+esc(GAP_HOW[g.c.how]||g.c.how||'')+')'+(g.c.note?': '+esc(g.c.note):'')+'</p>';
+    else if(g.status==='waiting') h+='<p class="sm" style="margin:4px 0 0;">You handed this in on '+fmtDT(g.s.at)+'. Your assessor will check it. You don\'t need to do anything now.</p>';
+    else {
+      if(g.status==='again') h+='<div class="callout" style="margin:6px 0;">Your assessor asks you to try again'+(g.c.note?': <b>'+esc(g.c.note)+'</b>':'.')+'</div>';
+      const mods=[...g.x.mods].sort();
+      h+='<p class="sm" style="margin:6px 0;"><b>1. Read it again:</b> '+mods.map(m=>{ const md=curMod(m)||{}, b=[];
+          ['guide','slides'].forEach(k=>{ const sr=srcOf(md[k]); if(sr && sr.kind==='store' && extOf(md[k])==='pdf') b.push('<button class="btn small secondary" style="margin:2px;" onclick="gapRead(\''+m+'\',\''+k+'\',\''+esc(g.t)+'\')">'+(k==='guide'?'📖 Guide':'🖥️ Presentation')+', '+esc(modTitle(m).split(':')[0])+'</button>'); });
+          return b.join('') || esc(modTitle(m)); }).join(' ')+' <span class="sm">The page that explains this outcome opens by itself.</span></p>';
+      h+= isOpen? gapForm(g) : '<button class="btn small" onclick="gapToggle(\''+esc(g.t)+'\')">✍️ 2. Answer the questions again</button>';
+    }
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function gapForm(g){
+  const qs=gapQs(stuGapRes(), g), prev=(g.s&&g.s.ans)||[];
+  const pv=(m,n)=>{ const x=prev.find(y=>y.m===m && String(y.n)===String(n)); return x? x.a : ''; };
+  let h='<div style="margin-top:8px;">';
+  qs.forEach((q,i)=>{ h+='<div style="margin:10px 0;"><label><b>'+esc(modTitle(q.m).split(':')[0])+', question '+esc(q.n)+'</b> <span class="sm">('+q.s+' / '+q.max+' marks)</span></label><div style="white-space:pre-wrap;">'+esc(q.q)+'</div>'
+      +'<div class="sm" style="margin:4px 0;">Your answer then: <i>'+esc(q.a==null?'(not answered)':cut(q.a,300))+'</i></div>'
+      +(q.tip?'<div class="sm" style="margin:4px 0;">💡 Your assessor\'s tip: '+esc(q.tip)+'</div>':'')
+      +'<textarea id="gq-'+i+'" rows="3" style="width:100%;" placeholder="Your new answer. If it was a multiple-choice question, write the right answer and explain why it is right.">'+esc(pv(q.m,q.n))+'</textarea></div>'; });
+  h+='<div style="margin:10px 0;"><label><b>'+esc(gapOwnQ(g.t))+'</b></label><textarea id="gq-own" rows="4" style="width:100%;" placeholder="At least 3 sentences.">'+esc((g.s&&g.s.own)||'')+'</textarea></div>'
+    +'<div class="btnrow"><button class="btn" onclick="gapSend(\''+esc(g.t)+'\')">📤 Hand in to my assessor</button><button class="btn ghost" onclick="gapToggle(\'\')">Close</button></div></div>';
+  return h;
+}
+window.gapToggle = t=>{ GAPOPEN=t; const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } renderCourse(); if(t) setTimeout(()=>{ const c=$('gapCard'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); },50); };
+window.gapRead = (m,k,t)=>{
+  const s=srcOf((curMod(m)||{})[k]); if(!s||s.kind!=='store') return;
+  showPdf(s.path, modTitle(m)+' · '+itemLabel(k)+' · '+t, ()=>openedItem(m,k), false, pdf=>findOutcomePage(pdf, t, gapWords(t)));
+};
+window.gapSend = async t=>{
+  const g=gapList(stuGapRes(), progress).find(x=>x.t===t); if(!g) return;
+  const qs=gapQs(stuGapRes(), g), ans=qs.map((q,i)=>({m:q.m, n:q.n, q:cut(q.q,600), a:String(($('gq-'+i)||{}).value||'').trim().slice(0,3000)}));
+  const own=String(($('gq-own')||{}).value||'').trim().slice(0,4000);
+  if(ans.some(a=>a.a.length<3)){ toast('Answer every question again first.'); return; }
+  if(own.split(/[.!?]+\s/).filter(x=>x.trim().length>8).length<3 && own.length<150){ toast('Write at least 3 sentences in your own words.'); return; }
+  if(!enrol||!enrol.active){ toast('Your access is paused.'); return; }
+  try{ await setDoc(doc(db,'progress',CID+'_'+me.uid), {uid:me.uid, cid:CID, gaps:{[t]:{ans, own, pct:g.pct, at:serverTimestamp(), tries:((g.s&&g.s.tries)||0)+1}}}, {merge:true}); }
+  catch(e){ toast('Could not hand in: '+(e.code||e.message)); return; }
+  GAPOPEN=''; const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } toast('Handed in ✔ Your assessor will check it.'); renderCourse();
+};
 /* Workplace Phase box under the last module (Zeriah, 20 Dec 2026: a learner who had already passed Module 8
    could not find the practical inside it). Not a numbered module, so the course stays "8 modules".
    Shows once the module it follows is open; uploads go to the PoE slot, counted per file. */
@@ -2326,8 +2382,10 @@ async function showPdf(path, title, onOpen, noStore, seek){
     if(viewIO) viewIO.disconnect();
     viewIO=new IntersectionObserver(en=>en.forEach(x=>{ if(x.isIntersecting) render(x.target).catch(e=>console.warn(e)); }), {root:body, rootMargin:'800px'});
     for(let i=1;i<=pdf.numPages;i++){ const d=document.createElement('div'); d.className='pg'; d.dataset.n=i; d.style.aspectRatio=vp1.width+'/'+vp1.height; body.appendChild(d); viewIO.observe(d); }
+    let findNote='';
+    if(typeof seek==='function'){ $('vNote').textContent='Looking for the right page…'; try{ seek=await seek(pdf); }catch(e){ seek=1; } if(tok!==viewTok) return; if(seek>1) findNote=' · opened at page '+seek+', where this is explained'; }
     if(seek>1){ const d=body.querySelector('.pg[data-n="'+seek+'"]'); if(d) body.scrollTop=d.offsetTop-body.offsetTop; }
-    $('vNote').textContent=pdf.numPages+' page'+(pdf.numPages>1?'s':'')+' · view only · LWEC watermark on every page';
+    $('vNote').textContent=pdf.numPages+' page'+(pdf.numPages>1?'s':'')+findNote+' · view only · LWEC watermark on every page';
   }catch(e){ console.warn(e); if(tok===viewTok) $('vBody').innerHTML='<div class="loadbox" style="max-width:500px;margin:30px auto;">'+mediaErr(e)+'</div>'; }
 }
 async function showVideo(path, title){
@@ -2643,6 +2701,57 @@ function gridOne(st, cid){
   if(!tags.length) return '<p class="note">No marked online tests with outcome tags yet.</p>';
   return '<div class="tablewrap"><table class="t"><tr><th>Outcome</th><th>Score</th><th></th></tr>'+tags.map(t=>{ const x=st[t], p=x.max? Math.round(x.s/x.max*100):null;
     return '<tr><td>'+esc(tagLabel(t,cid))+'</td><td>'+x.s+' / '+x.max+'</td><td>'+light(p)+' '+(p!=null?p+'%':'')+'</td></tr>'; }).join('')+'</table></div>';
+}
+/* ---------- 🧭 Gap plan: close every weak outcome, not only "Competent" (Zeriah, 20 Dec 2026, all courses) ----------
+   Any outcome below GAP_PCT in the latest marked online test of its module becomes a "Close this gap" item.
+   The learner studies the exact guide/presentation page again (found by searching the PDF), answers again
+   the questions they lost marks on plus one "in your own words" question, and hands it in
+   (progress.gaps.<tag>, written by the learner). The assessor checks it, or asks in the oral, and records
+   the gap closed or "try again" (results.gaps.<tag> + results.gapLog, staff only), which goes into the PoE.
+   Timing: gaps open as soon as a test is marked and are closed alongside the next module, without blocking
+   progress. The assessor report cannot be signed Competent while a gap is still open. */
+const GAP_PCT=60;
+const GAP_HOW={written:'Written answers checked', oral:'Oral questioning', obs:'Practical observation', retest:'Later test', other:'Other evidence'};
+function gapList(r, p){   // r = results doc, p = progress doc of the same course
+  const st=tagStats(r), done=(r&&r.gaps)||{}, sent=(p&&p.gaps)||{};
+  return Object.keys(st).filter(t=>st[t].max && st[t].s/st[t].max*100<GAP_PCT).sort(sortTags).map(t=>{
+    const x=st[t], pct=Math.round(x.s/x.max*100), c=done[t]||null, s=sent[t]||null;
+    const status= c&&c.st==='closed'? 'closed' : s&&s.at&&ms(s.at)>ms(c&&c.at)? 'waiting' : c&&c.st==='again'? 'again' : 'open';
+    return {t, x, pct, c, s, status};
+  });
+}
+function openGaps(r, p){ return gapList(r,p).filter(g=>g.status!=='closed'); }
+const GAP_PILL={closed:'<span class="pill ok">✔ Gap closed</span>', waiting:'<span class="pill wait">⏳ Handed in: assessor to check</span>', again:'<span class="pill bad">↻ Try again</span>', open:'<span class="pill gold">Open</span>'};
+// The questions behind one outcome that lost marks, with the assessor's tip (never the memo).
+function gapQs(r, g){
+  return g.x.items.filter(i=>i.max>0 && i.s<i.max && String(i.q||'').trim()).slice(0,5).map(i=>{
+    const tip=((((r.marks||{})[i.m]||{}).improve)||[]).find(y=>String(y.n)===String(i.n));
+    return Object.assign({}, i, {tip: tip&&tip.tip||''}); });
+}
+function gapWords(t, cid){ const k=(cdef(cid||CID).tagkey||{})[t]; return k? String(k).replace(/^[^:]{0,25}\d[^:]{0,12}:\s*/,'').trim()||t : t; }
+function gapOwnQ(t, cid){ const w=gapWords(t, cid); return 'In your own words, with an example from your own business idea or work: '+w; }
+// Find the page of a PDF that teaches one outcome: its row in an "IAC ... covered in KT..." table points to the
+// section heading; otherwise the page with the outcome code or most of the outcome's words. Works for every course.
+const GAP_STOP=new Set('that this with from your their them they have what when which where will would about into than then there these those being very also each other such only more most must some many make made like just well your'.split(' '));
+async function findOutcomePage(pdf, tag, label){
+  const code=String(tag).toUpperCase(), sub=(code.match(/(IAC\d+|SO\d+-AC\d+|AC\d+)$/)||[])[0]||code;
+  const words=[...new Set(String(label||'').toLowerCase().match(/[a-z]{4,}/g)||[])].filter(w=>!GAP_STOP.has(w));
+  const n=Math.min(pdf.numPages, 250), txt=[];
+  for(let i=1;i<=n;i++){ try{ const c=await (await pdf.getPage(i)).getTextContent(); txt.push(c.items.map(x=>x.str).join(' ').replace(/\s+/g,' ')); }catch(e){ txt.push(''); } }
+  const esc_=s=>s.replace(/[-]/g,'[- ]?'), reSub=new RegExp('\\b'+esc_(sub)+'\\b','i'), reCode=new RegExp('\\b'+esc_(code)+'\\b','i');
+  const kts=new Set();
+  txt.forEach(t=>{ const m=t.search(reSub); if(m<0) return; const after=t.slice(m+sub.length, m+sub.length+400).split(/\bIAC\s?\d{4}/i)[0]; (after.match(/\bKT\s?\d{4}\b/gi)||[]).forEach(k=>kts.add(k.replace(/\s/,'').toUpperCase())); });
+  if(!kts.size && /^IAC\d{4}$/.test(sub)) kts.add('KT'+sub.slice(3));   // a presentation has no IAC table: KT numbers follow the IAC numbers
+  const head=k=>new RegExp('\\bKT\\s?'+k+'\\s*[:.·]','i');
+  let best=0, bestS=-1e9;
+  txt.forEach((t,i)=>{ const codes=new Set((t.match(/\b(?:IAC|KT|SO|AC)\s?\d{1,4}\b/gi)||[]).map(x=>x.toUpperCase().replace(/\s/,'')));
+    let s=0; if(codes.size>=5) s-=100;   // contents page or coverage table
+    if([...kts].some(k=>head(k.slice(2)).test(t))) s+=20;
+    else if([...kts].some(k=>head(k.slice(2,4)).test(t))) s+=12;   // the topic heading (KT02) when the section has no slide of its own
+    if(reCode.test(t)||reSub.test(t)) s+=8;
+    if(words.length){ const lo=t.toLowerCase(); s+=words.filter(w=>lo.includes(w)).length/words.length*10; }
+    if(s>bestS){ bestS=s; best=i+1; } });
+  return bestS>2? best : 1;
 }
 function parseTest(txt, fname){
   const out={time:0, ver:'', pass:0, questions:[], keys:{}, errors:[]};
@@ -3433,7 +3542,7 @@ function renderMonitorAll(){
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td class="sm">'+esc([progOf(r.e)].concat(progExtras(r.e)).map(x=>PROGS[x].label).join(' + '))+'</td>'
       +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
-      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.x.lastSeen)+'</td>'
+      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+(()=>{ const n=staffGaps(r.e.uid).filter(g=>g.status==='waiting').length; return n?'<div><span class="pill wait">🧭 '+n+' gap answer'+(n>1?'s':'')+' to check</span></div>':''; })()+supPill(r.e, r.x.lastSeen)+'</td>'
       +'<td>'+allProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td><td data-logc="'+r.e.uid+'" onclick="event.stopPropagation()"><span class="sm">…</span></td></tr>').join('');
   logFill();
@@ -3575,6 +3684,59 @@ window.ocSave=async m=>{
     OC.edit=''; setTimeout(()=>showOutcome(uid,OC.t),400);
   }catch(e){ $('ocSave').disabled=false; toast('Could not save: '+e.code); }
 };
+/* ---------- 🧭 Gap plan: the assessor's side (student page, class table, PoE) ---------- */
+function staffGaps(uid, cid){ cid=cid||CID; return gapList(S.res[cid+'_'+uid]||{}, S.prog[cid+'_'+uid]||{}); }
+function staffGapHtml(e){
+  const uid=e.uid, gs=staffGaps(uid), r=S.res[CID+'_'+uid]||{};
+  if(!gs.length) return '<p class="note">🧭 No gaps: every outcome tested so far is at '+GAP_PCT+'% or more.</p>';
+  const canEdit=isMentor && !staffIsStudent && !isOwnWork(e), open=gs.filter(g=>g.status!=='closed').length;
+  let h='<div class="callout">🧭 <b>Gap plan: '+gs.length+' outcome'+(gs.length>1?'s':'')+' below '+GAP_PCT+'%</b>, '+(open? '<b>'+open+' still open</b>' : 'all closed ✔')+'. The learner sees these in their course, re-reads the guide page, answers the questions again and hands it in. Close each gap from the answers, the oral or the practical. The assessor report cannot be signed Competent while a gap is open.</div>';
+  h+='<div class="tablewrap"><table class="t"><tr><th>Outcome</th><th>Test</th><th>Status</th><th>Learner\'s answers / record</th>'+(canEdit?'<th>Assessor</th>':'')+'</tr>';
+  gs.forEach((g,i)=>{
+    const s=g.s, c=g.c;
+    const ans= s&&s.at? '<details'+(g.status==='waiting'?' open':'')+'><summary class="sm">Handed in '+fmtDT(s.at)+(s.tries>1?' (try '+s.tries+')':'')+'</summary>'
+        +(s.ans||[]).map(a=>'<div class="sm" style="margin:6px 0;"><b>'+esc(modTitle(a.m).split(':')[0])+' Q'+esc(a.n)+':</b> '+esc(cut(a.q,200))+'<div style="white-space:pre-wrap;background:#fbf6e9;padding:4px 6px;border-radius:6px;">'+esc(a.a)+'</div></div>').join('')
+        +'<div class="sm" style="margin:6px 0;"><b>'+esc(gapOwnQ(g.t))+'</b><div style="white-space:pre-wrap;background:#fbf6e9;padding:4px 6px;border-radius:6px;">'+esc(s.own||'')+'</div></div></details>' : '<span class="sm">Nothing handed in yet</span>';
+    const rec= c? '<div class="sm" style="margin-top:4px;">'+(c.st==='closed'?'✔ Closed':'↻ Try again')+' '+fmtD(c.at)+' by '+esc(c.by||'')+(c.how&&c.st==='closed'?' · '+esc(GAP_HOW[c.how]||c.how):'')+(c.note?': '+esc(c.note):'')+'</div>' : '';
+    h+='<tr><td><b>'+esc(g.t)+'</b> <span class="sm">'+esc(gapWords(g.t))+'</span></td><td class="ocell" onclick="showOutcome(\''+uid+'\',\''+esc(g.t)+'\')" title="Open the test">'+light(g.pct)+' '+g.pct+'%</td><td>'+GAP_PILL[g.status]+rec+'</td><td>'+ans+'</td>'
+      +(canEdit? '<td style="min-width:220px;">'+(g.status==='closed'? '<button class="btn small ghost" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'again\')">Reopen</button>'
+          : '<select id="gh-'+i+'" style="width:auto;padding:4px;">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'"'+(k===(s&&s.at?'written':'oral')?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'
+            +'<input id="gn-'+i+'" placeholder="Note (what showed the gap is closed, or what to fix)" style="margin-top:4px;width:100%;">'
+            +'<div style="margin-top:4px;"><button class="btn small" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'closed\')">✔ Gap closed</button> <button class="btn small ghost" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'again\')">↻ Try again</button></div>')+'</td>' : '')+'</tr>';
+  });
+  return h+'</table></div>';
+}
+window.gapMark = async (uid, t, i, st)=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e || isOwnWork(e)){ toast('This is your own work. Another assessor must do this.'); return; }
+  const g=staffGaps(uid).find(x=>x.t===t); if(!g) return;
+  const note=String(($('gn-'+i)||{}).value||'').trim().slice(0,500), how=st==='closed'? (($('gh-'+i)||{}).value||'written') : '';
+  if(st==='again' && !note && g.status!=='closed'){ toast('Tell the learner what to fix in the note.'); return; }
+  if(st==='closed' && !note){ toast('Add a short note: what showed you the gap is closed?'); return; }
+  const as=assessor(), rec={tag:t, st, how, note: note || (g.status==='closed'?'Reopened':''), pct:g.pct, by:as.name||profile.name||me.email, reg:as.reg||'', byUid:me.uid, at:Timestamp.now()};
+  try{ await updateDoc(doc(db,'results',CID+'_'+uid), {['gaps.'+t]:rec, gapLog:arrayUnion(rec)}); toast(st==='closed'?'Gap closed ✔ It is in the PoE.':'Sent back to the learner.'); }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); }
+};
+// Course-wide: which outcomes many learners need help with (improve that part of the material; QMS evidence).
+function renderGapTable(rows){
+  const g={}; let wait=0;
+  rows.forEach(r=>gapList(r.r||{}, S.prog[CID+'_'+r.e.uid]||{}).forEach(x=>{ const o=g[x.t]=g[x.t]||{t:x.t, n:0, closed:0, waiting:0, who:[]}; o.n++; if(x.status==='closed') o.closed++; if(x.status==='waiting'){ o.waiting++; wait++; } o.who.push((r.e.name||r.e.email)+' '+x.pct+'%'+(x.status==='closed'?' ✔':'')); }));
+  const list=Object.values(g).sort((a,b)=>b.n-a.n || sortTags(a.t,b.t));
+  if(!list.length) return '';
+  return '<details style="margin-top:14px;"><summary><b>🧭 Gap plans: outcomes students most often need help with ('+esc(course.code)+')</b> <span class="pill gold">'+list.length+'</span>'+(wait?' <span class="pill wait">'+wait+' to check</span>':'')+'</summary>'
+    +'<p class="note" style="margin-top:8px;">Every outcome where at least one student is below '+GAP_PCT+'% in their latest marked test. When many students have the same gap, improve that part of the guide, presentation or video and record the change in the learner feedback change log (QMS evidence). Open a student to check their answers and close their gaps.</p>'
+    +'<div class="tablewrap"><table class="t"><tr><th>Outcome</th><th>Students with this gap</th><th>Closed</th><th>To check</th><th>Still open</th><th>Who</th></tr>'
+    +list.map(o=>'<tr><td><b>'+esc(o.t)+'</b> <span class="sm">'+esc(gapWords(o.t))+'</span></td><td>'+o.n+'</td><td>'+o.closed+'</td><td>'+(o.waiting?'<span class="pill wait">'+o.waiting+'</span>':'0')+'</td><td>'+(o.n-o.closed-o.waiting)+'</td><td class="sm">'+o.who.map(esc).join('; ')+'</td></tr>').join('')
+    +'</table></div></details>';
+}
+// The PoE page: every gap found and how it was closed.
+function gapPoePage(uid){
+  const r=S.res[CID+'_'+uid]||{}, gs=staffGaps(uid), log=(r.gapLog||[]).slice().sort((a,b)=>ms(a.at)-ms(b.at));
+  if(!gs.length && !log.length) return '';
+  let b='<p style="font-size:9.5pt;">Outcomes where the learner scored below '+GAP_PCT+'% in the latest marked online test of the module. Each gap is closed with evidence (written answers, oral questioning or practical observation) before the final competent decision.</p>';
+  if(gs.length) b+='<table class="pr"><tr><th>Outcome</th><th>Test</th><th>Status</th><th>Closed by, how and why</th></tr>'+gs.map(g=>'<tr><td>'+esc(tagLabel(g.t))+'</td><td>'+g.pct+'%</td><td>'+(g.status==='closed'?'Closed':g.status==='waiting'?'Handed in, to check':g.status==='again'?'Try again':'Open')+'</td><td>'+(g.c&&g.c.st==='closed'? esc(g.c.by)+(g.c.reg?' (reg. '+esc(g.c.reg)+')':'')+', '+fmtD(g.c.at)+' · '+esc(GAP_HOW[g.c.how]||g.c.how||'')+(g.c.note?': '+esc(g.c.note):'') : '')+'</td></tr>').join('')+'</table>';
+  if(log.length) b+='<h3>Gap plan record</h3><table class="pr"><tr><th>Date</th><th>Outcome</th><th>Decision</th><th>By</th><th>Note</th></tr>'+log.map(x=>'<tr><td>'+fmtD(x.at)+'</td><td>'+esc(x.tag)+'</td><td>'+(x.st==='closed'?'Closed ('+esc(GAP_HOW[x.how]||x.how||'')+')':'Try again / reopened')+'</td><td>'+esc(x.by||'')+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')+'</table>';
+  return b;
+}
 /* Questions students find hard (Zeriah, 12 Dec 2026): when most students score badly on the same
    question, the question is often unclear. Uses each student's FIRST marked attempt of a module
    (before they had feedback), grouped by module, test version and question number. */
@@ -3610,7 +3772,7 @@ function renderClassGrid(rows){
     +per.map(({r,st})=>'<tr><td><b>'+esc(r.e.name||r.e.email)+'</b></td>'+tags.map(t=>{ const x=st[t]; if(!x||!x.max) return '<td class="sm">·</td>'; const p=Math.round(x.s/x.max*100); return '<td class="ocell" title="'+esc(ocTip(t,x,p))+'" onclick="showOutcome(\''+r.e.uid+'\',\''+esc(t)+'\')">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')
       +'<td class="sm">'+(struggling(st).map(esc).join(', ')||'—')+'</td></tr>').join('')
     +'<tr class="avgrow"><td><b>📊 Class average</b><br><span class="sm">all students together, not a student</span></td>'+tags.map(t=>{ let a=0,b=0; const who=[]; per.forEach(({r,st})=>{ const x=st[t]; if(x&&x.max){ a+=x.s; b+=x.max; who.push(r); } }); const p=b?Math.round(a/b*100):null; return p==null? '<td class="sm">·</td>' : '<td class="avgcell" title="'+esc(avgTip(t,a,b,p,who.map(r=>({name:r.e.name||r.e.email, x:r.st[t]})),per.length))+'">'+light(p)+' <span class="sm">'+p+'%</span></td>'; }).join('')+'<td class="sm">Hover for the breakdown</td></tr>'
-    +'</table></div>';
+    +'</table></div>'+renderGapTable(rows);
 }
 
 // The student's unit standards table, grouped Core / Fundamental / Elective (then other programmes).
@@ -3665,9 +3827,10 @@ window.openStu = (uid, quiet)=>{
       +ss.map(s=>'<tr><td>'+fmtDT(s.start)+'</td><td>'+fmtDT(s.last)+'</td><td>'+fmtDur(s.sec)+'</td><td>'+esc(s.device||'')+'</td></tr>').join('')+'</table></div>'
     : '<p class="note">No sessions yet.</p>';
   const tst=tagStats(x.r), str=struggling(tst);
-  h+='<h3>🎯 Outcomes ('+esc(course.code)+')</h3>'+(str.length?'<div class="callout">Struggling with: <b>'+str.map(t=>esc(tagLabel(t))).join('; ')+'</b></div>':'')+gridOne(tst);
+  h+='<h3>🎯 Outcomes ('+esc(course.code)+')</h3>'+staffGapHtml(e)+gridOne(tst);
   h+='<h3>📁 Evidence file</h3>'+evGrouped(S.evidence.filter(v=>v.uid===uid), true);
-  $('stuDetail').innerHTML=h; $('stuDetail').hidden=false; pracFill(uid);
+  if(fresh) $('stuDetail').innerHTML=h; else keepInputs('stuDetail', ()=>{ $('stuDetail').innerHTML=h; });   // keep a gap note being typed when the page refreshes
+  $('stuDetail').hidden=false; pracFill(uid);
   if(fresh) renderStaffUpload(e);
   if(fresh && SUP.uid!==uid) SUP={uid};
   renderSupport(e, x);
@@ -7735,6 +7898,8 @@ window.savePoeForm = async sign=>{
     const miss=(fd.fields||[]).filter(f=>f.req && !v[f.k]); if(miss.length){ toast('Complete: '+miss[0].l); return; }
     const dm=disCheck(F, v); if(dm){ toast(dm); return; }
     if(fd.special==='rep' && !v.outcome){ toast('Choose the overall outcome.'); return; }
+    if(fd.special==='rep' && v.outcome==='Competent' && isMentor){ const og=openGaps(S.res[cid+'_'+uid]||{}, S.prog[cid+'_'+uid]||{});
+      if(og.length){ toast('Close the learner\'s gap plan first ('+og.length+' open: '+og.map(g=>g.t).join(', ')+'). Student monitor › the learner › Outcomes, or confirm them in the oral.'); return; } }
     if(fd.special==='obs'){ const m=obsCheck(v); if(m){ toast(m); return; } if(pracUnit() && !v.lsig && !confirm('The learner has not signed on your phone yet. Sign without the learner\'s signature?')) return; }
   }
   if(sign && isMentor){
@@ -8092,7 +8257,10 @@ async function oralHtml(v, ro){
     if(!ORALQ[CID]){ try{ const s=await getDoc(doc(db,'testkeys','oral_'+CID)); ORALQ[CID]=s.exists()?(s.data().qs||[]):[]; }catch(e){ ORALQ[CID]=[]; } }
     rows=(ORALQ[CID].length? ORALQ[CID] : [{code:'',q:''},{code:'',q:''},{code:'',q:''}]).map(q=>({c:q.code, q:q.q, a:'', r:''}));
     // the learner's focus areas first (from their marked tests and self-assessment)
-    const fw=oralWeak(); if(fw.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>fw.has(c))})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
+    // open gaps first (an extra question for a gap that no loaded question covers), then other focus areas
+    const og=new Set((PF&&PF.uid? openGaps(S.res[CID+'_'+PF.uid]||{}, S.prog[CID+'_'+PF.uid]||{}) : []).map(g=>g.t));
+    og.forEach(t=>{ if(!rows.some(r=>oralCodes(r.c).includes(t))) rows.push({c:t, q:'Gap plan: explain to me, with an example from your own business or work: '+gapWords(t), a:'', r:''}); });
+    const fw=oralWeak(); if(fw.size||og.size) rows=rows.map((r,i)=>({r,i,f:oralCodes(r.c).some(c=>og.has(c))?2:oralCodes(r.c).some(c=>fw.has(c))?1:0})).sort((a,b)=>(b.f-a.f)||(a.i-b.i)).map(x=>x.r);
   }
   PF && (PF.oralN=rows.length, PF.oralFiles=(v.files||[]).slice());
   const codes=u.outcomes.map(o=>o[0]).concat(['Authenticity']);
@@ -8118,7 +8286,8 @@ function oralWeak(){ try{ const f=isMentor? pracFocus(pracCtxOf(PF&&PF.uid)) : n
 function oralMemo(r){
   if(!isMentor) return '';
   const q=(ORALQ[CID]||[]).find(x=>x.q===r.q), fw=oralWeak(), foc=oralCodes(r.c).some(c=>fw.has(c));
-  return (foc? '<div class="sm" style="margin-top:4px;">⭐ Focus area for this learner ('+esc(oralCodes(r.c).filter(c=>fw.has(c)).join(', '))+')</div>' : '')
+  const og=new Set((PF&&PF.uid? openGaps(S.res[CID+'_'+PF.uid]||{}, S.prog[CID+'_'+PF.uid]||{}) : []).map(g=>g.t)), gp=oralCodes(r.c).filter(c=>og.has(c));
+  return (gp.length? '<div class="sm" style="margin-top:4px;color:#a8271b;">🧭 Open gap for this learner ('+esc(gp.join(', '))+'): if the answer is good, close the gap in Student monitor › Outcomes (how: Oral questioning).</div>' : foc? '<div class="sm" style="margin-top:4px;">⭐ Focus area for this learner ('+esc(oralCodes(r.c).filter(c=>fw.has(c)).join(', '))+')</div>' : '')
     +(q&&q.m? '<details style="margin-top:4px;"><summary class="sm"><b>Memo: what a competent answer contains</b> (staff only)</summary><div class="sm" style="white-space:pre-wrap;padding:4px 0;">'+esc(q.m)+'</div></details>' : '');
 }
 /* Written answers on the oral record (Zeriah, 21 Dec 2026: Hamzah Docrat typed his oral answers in Word).
@@ -8727,6 +8896,7 @@ window.printPoE = async uid=>{
     h+=prPage('7. Learner feedback on the training', sub, prForm('eval', L.eval));
     h+=prPage('8. Appeals', sub, L.appeal&&L.appeal.sig? prForm('appeal', L.appeal)+prForm('appealDec', A.appealDec) : '<p class="prnote">No appeal was lodged. The appeal procedure was explained in the assessment plan, and the online appeal form was available to the learner.</p>');
   }
+  { const gp=gapPoePage(uid); if(gp) h+=prPage('7. Gap plan: weak outcomes and how they were closed', sub, gp); }
   const tst=tagStats(r), tgs=Object.keys(tst).sort(sortTags);
   if(tgs.length) h+=prPage('7. Outcomes achieved in the online tests', sub, '<p style="font-size:9.5pt;">From the latest marked online test of every module. 🟢 70% or more · 🟠 50 to 69% · 🔴 below 50%.</p>'
       +'<table class="pr"><tr><th>Outcome</th><th>Marks</th><th>%</th><th></th></tr>'+tgs.map(t=>{ const y=tst[t], pc=y.max?Math.round(y.s/y.max*100):0; return '<tr><td>'+esc(tagLabel(t))+'</td><td>'+y.s+' / '+y.max+'</td><td>'+pc+'%</td><td>'+light(pc)+'</td></tr>'; }).join('')+'</table>');
