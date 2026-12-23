@@ -28,13 +28,29 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['n', 'max', 'mark', 'student_answer', 'comment', 'tip', 'plain', 'confidence'],
+        required: ['n', 'max', 'mark', 'student_answer', 'comment', 'points', 'check', 'tip', 'plain', 'confidence'],
         properties: {
           n: { type: 'integer', description: 'Question number as in the memo.' },
           max: { type: 'number', description: 'Marks available for this question, from the memo.' },
           mark: { type: 'number', description: 'Suggested mark, 0 to max, halves allowed.' },
           student_answer: { type: 'string', description: 'Short summary or transcription of what the student wrote. Empty if not answered.' },
           comment: { type: 'string', description: 'One or two sentences for the assessor: which memo points are present or missing.' },
+          points: {
+            type: 'array',
+            description: 'For the assessor: one entry per memo point that carries marks, in memo order. The marks add up exactly to "mark" and the max values to "max". Empty for multiple choice, true/false, and answers left blank.',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['name', 'mark', 'max', 'reason'],
+              properties: {
+                name: { type: 'string', description: 'The memo point in one to four words, e.g. "Theme".' },
+                mark: { type: 'number', description: 'Marks given for this point, halves allowed.' },
+                max: { type: 'number', description: 'Marks available for this point.' },
+                reason: { type: 'string', description: 'Why, in one short plain sentence of at most about 20 words.' }
+              }
+            }
+          },
+          check: { type: 'string', description: 'For the assessor: one short line on what to look at in this answer before confirming, e.g. "The answer stops in the middle of a word." Empty when there is nothing special to check; never empty when confidence is medium or low.' },
           tip: { type: 'string', description: 'For the LEARNER, only when marks were lost (empty when full marks): one short line on what was missing or wrong, e.g. "You gave one threat; two were needed." Never give the memo answer, the correct option or the missing facts.' },
           plain: { type: 'string', description: 'For the LEARNER, only when the mark is half the marks or less (empty otherwise): what the QUESTION was asking them to do, in very simple English (short sentences, everyday words, at most about 35 words). Never the answer, the memo points or the correct option.' },
           confidence: { type: 'string', enum: ['high', 'medium', 'low'], description: 'low when handwriting is hard to read or the answer is borderline.' }
@@ -218,12 +234,22 @@ Checking answers that differ from the memo:
 - Only search when it matters for the mark; most answers can be marked from the memo alone. Use the recommendation UNSURE only when a question still cannot be resolved after checking.
 - Search only for the subject matter. Never put the learner's name or any personal details in a search.`;
 
+// The marks per memo point, kept only when they add up to the question's mark (the page then falls back to the comment).
+function tidyPoints(list, mark, max) {
+  const pts = (Array.isArray(list) ? list : []).slice(0, 12).map(p => {
+    const m = Math.max(0, +(p || {}).max || 0);
+    return { name: String((p || {}).name || '').slice(0, 60), mark: Math.min(m, Math.max(0, +(p || {}).mark || 0)), max: m, reason: String((p || {}).reason || '').slice(0, 300) };
+  }).filter(p => p.name && p.max);
+  const sum = k => pts.reduce((a, p) => a + p[k], 0);
+  return pts.length && sum('mark') === mark && sum('max') === max ? pts : [];
+}
+
 // Keep the numbers honest whatever the model returns.
 function tidy(r) {
   const qs = (r.questions || []).map(q => {
     const max = Math.max(0, +q.max || 0);
     let mark = Math.round(Math.min(max, Math.max(0, +q.mark || 0)) * 2) / 2;
-    return { n: +q.n, max, mark, student_answer: String(q.student_answer || '').slice(0, 2000), comment: String(q.comment || '').slice(0, 1000), tip: mark < max ? String(q.tip || '').slice(0, 300) : '', plain: mark <= max / 2 ? String(q.plain || '').slice(0, 400) : '', confidence: ['high', 'medium', 'low'].includes(q.confidence) ? q.confidence : 'low' };
+    return { n: +q.n, max, mark, student_answer: String(q.student_answer || '').slice(0, 2000), comment: String(q.comment || '').slice(0, 1000), points: tidyPoints(q.points, mark, max), check: String(q.check || '').slice(0, 300), tip: mark < max ? String(q.tip || '').slice(0, 300) : '', plain: mark <= max / 2 ? String(q.plain || '').slice(0, 400) : '', confidence: ['high', 'medium', 'low'].includes(q.confidence) ? q.confidence : 'low' };
   }).sort((a, b) => a.n - b.n);
   const total = qs.reduce((a, q) => a + q.mark, 0), max = qs.reduce((a, q) => a + q.max, 0);
   return {
