@@ -690,7 +690,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <section id="tab-tosign" hidden>
   <div class="card">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2>🖊️ PoE forms waiting for your signature</h2><span class="sm" id="tsWho"></span></div>
-    <p class="note">Every Portfolio of Evidence form that is waiting for <b>you</b>, for every student on every programme. Click <b>Fill in and sign</b>, complete the form, then click <b>✍️ Save and sign</b>. <b>Save without signing</b> keeps your work, but the form stays on this list and does not unlock the student's next step. A form leaves the list by itself once you have signed it.</p>
+    <p class="note">Every Portfolio of Evidence form that is waiting for <b>you</b>, for every student on every programme. Click <b>Fill in and sign</b>, complete the form, then click <b>✍️ Save and sign</b>. <b>Save without signing</b> keeps your work, but the form stays on this list and does not unlock the student's next step. A form leaves the list by itself once you have signed it. The label under each student's name shows whether <b>they</b> have uploaded a file. Lines with <b>Fill in and sign</b> are your own forms, so the student uploads nothing for them.</p>
     <div id="tsList"><p class="note">Loading…</p></div>
   </div>
 </section>
@@ -3572,7 +3572,7 @@ function startStaff(){
   unsubs.push(onSnapshot(query(collection(db,'sessions'), where('start','>=',since)), s=>{
     S.sessions=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderMonitor();
   }, e=>console.warn('sessions',e)));
-  unsubs.push(onSnapshot(collection(db,'evidence'), s=>{ S.evidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.evLoaded=true; renderMonitor(); renderMarking(); backfillEvReviews(); }, e=>console.warn('evidence',e)));
+  unsubs.push(onSnapshot(collection(db,'evidence'), s=>{ S.evidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('evidence',e)));
   if(mentorLevel==='full'){
     unsubs.push(onSnapshot(collection(db,'premarks'), s=>{ S.pre={}; s.docs.forEach(d=>S.pre[d.id]=d.data()); renderMarking(); renderMonitor(); }, e=>console.warn('premarks',e)));
     unsubs.push(onSnapshot(collection(db,'memos'), s=>{ S.memos={}; s.docs.forEach(d=>S.memos[d.id]=d.data()); renderMemos(); }, e=>console.warn('memos',e)));
@@ -3608,7 +3608,7 @@ function startScopedStaff(){
   w('progress', scopeQ('progress'), s=>{ S.prog=byId({}, s); renderMonitor(); renderMarking(); });
   w('results', scopeQ('results'), s=>{ S.res=byId({}, s); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
   w('choice', scopeQ('choice'), s=>{ S.choice=byId({}, s); renderMonitor(); renderMarking(); renderToSign(); });
-  w('evidence', scopeQ('evidence'), s=>{ S.evidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.evLoaded=true; renderMonitor(); renderMarking(); backfillEvReviews(); });
+  w('evidence', scopeQ('evidence'), s=>{ S.evidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
   w('premarks', scopeQ('premarks'), s=>{ S.pre=byId({}, s); renderMarking(); renderMonitor(); });
   w('memos', scopeQ('memos'), s=>{ S.memos=byId({}, s); renderMemos(); });
   S.sessions=[]; S.invites=[]; S.clog=[];
@@ -6820,6 +6820,38 @@ function tsAll(rolesIn){
   });
   return out;
 }
+/* Student uploads on the To sign list (Zeriah, 23 Dec 2026: "How do I know if the student uploaded their
+   document?"). Each student's name shows whether THEY uploaded anything ("New file uploaded 23 Dec 2026" with
+   Open buttons, "Nothing uploaded yet", or when the last file came and what happened to it). Files that staff
+   filed are not counted. A student cannot file into the agreement's own slot (ADM-LPA), so a signed agreement
+   they send arrives as ordinary evidence: the agreement line looks for it by name and offers it to open. */
+const TS_AGR=/agreement|ooreenkoms|annexure?\s*a\b|\blpa\b/i;
+function tsUps(uid){
+  const all=(S.evidence||[]).filter(v=>v.uid===uid && !v.byStaff).sort((a,b)=>ms(b.at)-ms(a.at));
+  const marked=v=>{ if(v.kind!=='sheet' || !v.mid || !v.cid) return false; const mk=((S.res[v.cid+'_'+uid]||{}).marks||{})[v.mid]; return !!(mk && ms(mk.at)>=ms(v.at)); };
+  return {all, fresh:all.filter(v=>!(v.review&&v.review.status) && !marked(v))};
+}
+function tsOpenBtn(v){ return v.url? ' <a class="btn small secondary" style="padding:3px 10px;" href="'+esc(v.url)+'" target="_blank" rel="noopener">📂 Open file</a>' : ''; }
+function tsUpHtml(e){
+  if(!S.evLoaded) return '';
+  const {all, fresh}=tsUps(e.uid), row=x=>'<div class="sm tsup" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0;">'+x+'</div>';
+  const file=v=>'<span>'+fileIcon(v.type)+' '+esc(v.slot==='ADM-DIS'? 'Confidential document' : v.title||v.name||'file')+' · '+esc(usLabel(v.us))+' · '+fmtD(v.at)+'</span>'+tsOpenBtn(v);
+  if(!all.length) { const n=(S.evidence||[]).filter(v=>v.uid===e.uid).length;
+    return row('<span class="pill">Nothing uploaded yet</span>'+(n? '<span>by the student. Staff added '+n+' file'+(n===1?'':'s')+'.</span>' : '')); }
+  if(!fresh.length){ const v=all[0], redo=(v.review||{}).status==='redo';
+    return row((redo? '<span class="pill bad">Sent back for correction, no new file yet</span>' : '<span class="pill ok">✔ No new files</span>')+'<span>Last upload:</span>'+file(v)); }
+  return row('<span class="pill wait">🆕 '+(fresh.length>1? fresh.length+' new files, newest uploaded ' : 'New file uploaded ')+fmtD(fresh[0].at)+'</span>')
+    +fresh.slice(0,3).map(v=>row(file(v))).join('')
+    +row('<button class="btn small ghost" style="padding:3px 10px;" onclick="dutyOpenStu(\''+e.uid+'\')">'+(fresh.length>3? 'See all '+fresh.length+' and accept or return them' : 'Accept or return '+(fresh.length>1?'them':'it'))+'</button>');
+}
+// The agreement line only: has the student sent something that looks like the signed agreement?
+function tsAgrHtml(uid){
+  if(!S.evLoaded) return '';
+  const v=tsUps(uid).all.find(x=>(x.review||{}).status!=='redo' && TS_AGR.test([x.title,x.name,x.note].join(' ').replace(/_/g,' ')));
+  return '<div class="sm tsagr" style="margin-top:4px;">'+(v? '<span class="pill wait" style="white-space:normal;">📄 The student uploaded what may be the agreement, '+fmtD(v.at)+'</span> '+esc(v.name||'')+tsOpenBtn(v)
+      +'<div>If it is the signed agreement, save it and upload it with the yellow button. This line then goes away.</div>'
+    : '<span class="pill">No signed agreement uploaded yet</span>')+'</div>';
+}
 function renderToSign(){
   if(isMentor && $('navDuties')){ $('navDuties').hidden=!isCourseAdmin(); setTimeout(renderDuties,0); }
   if(!isMentor || !$('navToSign') || $('navToSign').hidden) return;
@@ -6844,8 +6876,8 @@ function renderToSign(){
   h+= now.length? '' : '<p class="note">✔ Nothing is waiting for your signature right now.</p>';
   now.forEach(({e,rows})=>{
     rows.sort((x,y)=>(y.urgent?1:0)-(x.urgent?1:0));
-    h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'
-      +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div></div>'
+    h+='<h3>'+esc(e.name||e.email||'')+' <span class="pill gold">'+rows.length+'</span></h3>'+tsUpHtml(e)
+      +rows.map(r=>'<div class="item"><div style="flex:1 1 260px;"><div class="lbl">'+(r.prog?'<span class="uspill" style="background:'+ALL_COLOUR+'">Whole programme</span>':usPill(r.cid))+(r.F==='mod'?' 🔎 ':' 🧑‍🏫 ')+esc(r.title)+(r.urgent?' <span class="pill wait">blocks the student</span>':'')+'</div><div class="sm">'+esc(r.why)+'</div>'+(r.F==='lpaA'? tsAgrHtml(e.uid) : '')+'</div>'
         +'<div class="btnrow" style="margin-top:0;justify-content:flex-end;"><button class="btn small" onclick="tsOpen(\''+r.cid+'\',\''+e.uid+'\',\''+r.F+'\''+(r.sub?',\''+r.sub+'\'':'')+')">'+(r.F==='modFb'?'Read, change and sign':r.F==='modAck'?'Read and answer in writing':r.F==='lpaA'?'Download, sign on paper, upload the scan':'Fill in and sign')+'</button></div></div>').join('');
   });
   const lat=list.filter(x=>x.later.length);
