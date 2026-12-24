@@ -352,7 +352,7 @@ exports.helpChat = onRequest({ secrets: [ANTHROPIC_API_KEY, GMAIL_APP_PASSWORD, 
 
 // ---------- reminders to students who have not started or have gone quiet (remind.js) ----------
 // studentReminders: every day at 09:00 South African time. On weekends, SA public holidays and
-// college breaks it sends nothing (it only notes who came back after an earlier reminder).
+// from 24 December to 3 January it sends nothing (it only notes who came back after an earlier reminder).
 // sendReminder: the "Send reminder" button on the Student monitor (staff only), with a preview.
 // Every email is written to contactlog/ (the learner's "Learner support and communication" log).
 const { planReminders, buildEmail, whereNow, whereText, lastActive } = require('./remind');
@@ -371,7 +371,7 @@ async function reminderData(uids) {
   const prog = {};
   progress.forEach(d => { const p = d.data(); prog[d.id] = { lastSeen: p.lastSeen, current: p.current ? { mid: p.current.mid, item: p.current.item, at: p.current.at } : null }; });
   const data = {
-    enrol: enrol.filter(e => !uids || uids.includes(e.uid)).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, remindOff: !!e.remindOff, at: e.at })),
+    enrol: enrol.filter(e => !uids || uids.includes(e.uid)).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, remindOff: !!e.remindOff, at: e.at, prog: e.prog || '', extra: Array.isArray(e.extra) ? e.extra : [] })),
     progress: prog, sessions: sessions.map(s => ({ uid: s.uid, start: s.start, last: s.last })),
     log: log.map(l => ({ id: l.id, uid: l.uid, kind: l.kind, at: l.at, back: l.back, status: l.status })), courses, modTitles: {}
   };

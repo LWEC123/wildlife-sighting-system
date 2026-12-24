@@ -42,4 +42,25 @@ function daysOutsideBreaks(t0, t1) {
   for (let t = t0 + 86400000; t <= t1; t += 86400000) if (!inBreak(saDay(t))) n++;
   return n;
 }
-module.exports = { COLLEGE_BREAKS, saDay, saHolidays, offReason, inBreak, daysOutsideBreaks };
+// Automatic reminder emails to quiet students (remind.js) follow their own calendar, not the
+// college breaks above. Zeriah, 19 Dec 2026: remind students who have not continued their online
+// course, but never from 24 December to 3 January (every year). Reminders also never go out on
+// weekends or SA public holidays.
+const REMINDER_PAUSE = { from: '12-24', to: '01-03', why: 'Christmas and New Year (no reminders 24 December to 3 January)' };
+function inReminderPause(day) { const md = day.slice(5); return md >= REMINDER_PAUSE.from || md <= REMINDER_PAUSE.to; }
+// Why no automatic reminder goes out on 'YYYY-MM-DD' ('' = reminders may go out).
+function reminderOffReason(day) {
+  if (inReminderPause(day)) return REMINDER_PAUSE.why;
+  const d = new Date(day + 'T00:00:00Z'), wd = d.getUTCDay();
+  if (wd === 0 || wd === 6) return 'weekend';
+  return saHolidays(d.getUTCFullYear()).has(day) ? 'public holiday' : '';
+}
+// Quiet days for reminders: whole days from t0 to t1, not counting 24 Dec - 3 Jan (so nobody gets a
+// reminder the moment the pause ends just because the pause days were counted).
+function reminderIdleDays(t0, t1) {
+  if (!(t1 > t0)) return 0;
+  let n = 0;
+  for (let t = t0 + 86400000; t <= t1; t += 86400000) if (!inReminderPause(saDay(t))) n++;
+  return n;
+}
+module.exports = { COLLEGE_BREAKS, saDay, saHolidays, offReason, inBreak, daysOutsideBreaks, REMINDER_PAUSE, inReminderPause, reminderOffReason, reminderIdleDays };
