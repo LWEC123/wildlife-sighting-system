@@ -155,10 +155,21 @@ function buildSummary(data, now) {
 
   if (mailed.length || away.length || data.remDrafts) {
     h.push('<h3 style="margin-bottom:2px">📨 Reminder emails to students: ' + mailed.length + ' sent' + (away.length ? ', ' + away.length + ' still away' : '') + '</h3>');
-    if (mailed.length) h.push(li(mailed.map(l => esc(nameOf(l.uid)) + ' · ' + (l.kind === 'manual' ? 'sent by ' + esc(l.by || 'staff') : 'automatic reminder ' + (l.step || 1)) + (l.status === 'failed' ? ' · <b style="color:#a33">could not be sent</b>' : ''))));
+    if (mailed.length) h.push(li(mailed.map(l => esc(nameOf(l.uid)) + ' · ' + (l.kind === 'manual' ? 'sent by ' + esc(l.by || 'staff') : l.kind === 'handin' ? (l.step === 2 ? 'final' : 'first') + ' notice of the hand-in date' : 'automatic reminder ' + (l.step || 1)) + (l.status === 'failed' ? ' · <b style="color:#a33">could not be sent</b>' : ''))));
     if (data.remDrafts) h.push('<p style="margin:0 0 2px">📝 <b>' + data.remDrafts + ' personal reminder' + (data.remDrafts === 1 ? '' : 's') + ' drafted this morning</b> for quiet students, ready to check and send: portal › Who must do what › ✉️ Send reminder. Nothing is sent until you press send.</p>');
     if (away.length) h.push('<p style="margin:0 0 2px"><b>Still away after two reminder emails: send each a personal reminder</b> (portal › Who must do what › ✉️ Send reminder: email or WhatsApp in your name, kept in the Learner support log; phone only if they still do not answer):</p>'
       + li(away.map(r => esc(r.name) + ' · ' + (r.lastSeen ? 'last seen ' + agoText(r.lastSeen, now) : 'never started') + ' · second reminder ' + agoText(r.second, now))));
+  }
+
+  // 4b. Final hand-in dates that are close or have passed, with work outstanding (handin.js)
+  const hand = data.handIn || [];
+  if (hand.length) {
+    const what = r => r.todo ? r.todo + ' module' + (r.todo === 1 ? '' : 's') + ' to hand in' : 'modules handed in, PoE not signed off yet';
+    const line = r => esc(r.name) + ' · ' + require('./handin').longDate(r.date) + ' · ' + what(r) + (r.off ? ' · <b style="color:#a33">their emails are off, so no notice goes out</b>' : '');
+    const past = hand.filter(r => r.left < 0), next = hand.filter(r => r.left >= 0);
+    h.push('<h3 style="margin-bottom:2px">📅 Final hand-in dates</h3>');
+    if (past.length) h.push('<p style="margin:0 0 2px"><b>Date passed, work outstanding: decide what happens next</b> (portal › Student monitor › click the student):</p>' + li(past.map(line)));
+    if (next.length) h.push('<p style="margin:0 0 2px">In the next 2 weeks:</p>' + li(next.map(r => line(r) + ' · <b>' + (r.left ? r.left + ' day' + (r.left === 1 ? '' : 's') + ' left' : 'today') + '</b>')));
   }
 
   // 5. Wildlife Sighting App (data.field from weekly-run.js loadSightingsForDaily; missing = skipped)
@@ -231,7 +242,7 @@ async function loadData(db, now) {
   const res = {};
   results.forEach(d => { const r = d.data(); res[d.id] = { passed: r.passed || {}, marks: Object.fromEntries(Object.entries(r.marks || {}).map(([m, v]) => [m, { at: v && v.at }])) }; });
   return {
-    enrol: list(enrol).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, paused: e.paused || {}, at: e.at, facilitator: e.facilitator || '' })),
+    enrol: list(enrol).map(e => ({ uid: e.uid, name: e.name, email: e.email, active: e.active, paused: e.paused || {}, at: e.at, facilitator: e.facilitator || '', prog: e.prog || '', extra: Array.isArray(e.extra) ? e.extra : [], handIn: e.handIn || null, remindOff: !!e.remindOff })),
     log: list(contactlog).map(l => ({ uid: l.uid, kind: l.kind, step: l.step, at: l.at, back: l.back, status: l.status, by: l.by })),
     progress: Object.fromEntries(progress.map(d => { const p = d.data(); return [d.id, { lastSeen: p.lastSeen, totalSec: p.totalSec, current: p.current ? { mid: p.current.mid, item: p.current.item, at: p.current.at } : null, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([m, v]) => [m, { submittedAt: v && v.submittedAt, opened: Object.fromEntries(Object.keys((v && v.opened) || {}).map(k => [k, 1])) }])) }]; })),
     results: res, premarks: pre,
