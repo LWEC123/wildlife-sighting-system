@@ -1487,6 +1487,9 @@ function gapBox(){
   const open=gs.filter(g=>g.status!=='closed').length;
   let h='<div class="card" style="border:3px solid var(--gold-deep);" id="gapCard"><h2 style="margin-top:0;">🧭 My gap plan <span class="pill '+(open?'gold':'ok')+'">'+(open? open+' to close' : 'all closed ✔')+'</span></h2>'
     +'<p class="note">Being competent is good. Being strong in <b>every</b> outcome is better: that is what the industry needs. These are the outcomes where you scored below '+GAP_PCT+'% in your tests. For each one: read the part of the guide again, answer the questions again, and hand it in. Your assessor checks it or asks you about it in the oral. You can carry on with your next module while you do this, but every gap must be closed before your final competent sign-off.</p>';
+  const todo=gs.filter(g=>g.status==='open'||g.status==='again');
+  if(GAPALL && todo.length) return h+gapAllForm(todo)+'</div>';
+  if(todo.length>1) h+='<div class="btnrow" style="margin:6px 0 10px;"><button class="btn" onclick="gapAllOpen(true)">📝 Answer all '+todo.length+' on one page</button><span class="sm">Every question once, saved on this device as you type, handed in together.</span></div>';
   gs.forEach(g=>{
     const isOpen=GAPOPEN===g.t && g.status!=='closed' && g.status!=='waiting';
     h+='<div class="sub-entry" style="margin:8px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><span><b>'+esc(gapWords(g.t))+'</b> <span class="sm">('+esc(g.t)+' · '+light(g.pct)+' '+g.pct+'% in your test)</span></span>'+GAP_PILL[g.status]+'</div>';
@@ -1531,6 +1534,87 @@ window.gapSend = async t=>{
   try{ await setDoc(doc(db,'progress',CID+'_'+me.uid), {uid:me.uid, cid:CID, gaps:{[t]:{ans, own, pct:g.pct, at:serverTimestamp(), tries:((g.s&&g.s.tries)||0)+1}}}, {merge:true}); }
   catch(e){ toast('Could not hand in: '+(e.code||e.message)); return; }
   GAPOPEN=''; const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } toast('Handed in ✔ Your assessor will check it.'); renderCourse();
+};
+/* One page for all open gaps (Zeriah, 24 Dec 2026: a learner far away answers the whole re-assessment in one
+   sitting). Each question is shown once, even when it counts for several outcomes; the draft is kept on the
+   device as the learner types (localStorage); one declaration of own work; "Hand in" hands in every outcome
+   that is complete, as the same progress.gaps.<tag> record as one outcome at a time, so the assessor still
+   decides each outcome on its own (Closed / Try again, how, note) and the PoE gap record stays per outcome. */
+let GAPALL=false, GADRAFT={q:{}, o:{}};
+const gaKey=()=>'gapall_'+CID+'_'+(me&&me.uid);
+const gaOwnOk=s=>String(s||'').trim().split(/[.!?]+\s/).filter(x=>x.trim().length>8).length>=3 || String(s||'').trim().length>=150;
+window.gapAllOpen = on=>{ GAPALL=on; if(on){ try{ GADRAFT=JSON.parse(localStorage.getItem(gaKey())||'')||{q:{}, o:{}}; }catch(e){ GADRAFT={q:{}, o:{}}; } GADRAFT.q=GADRAFT.q||{}; GADRAFT.o=GADRAFT.o||{}; }
+  const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } renderCourse(); setTimeout(()=>{ const c=$('gapCard'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); gaProg(); },60); };
+// The questions of all open outcomes, each once: [{k, m, n, q, a, s, max, tips[], tags[]}]
+function gaQuestions(todo){
+  const r=stuGapRes(), map={};
+  todo.forEach(g=>gapQs(r,g).forEach(q=>{ const k=q.m+'#'+q.n, x=map[k]=map[k]||Object.assign({}, q, {k, tips:[], tags:[]});
+    if(q.tip && !x.tips.includes(q.tip)) x.tips.push(q.tip); x.tags.push(g.t); }));
+  return Object.values(map).sort((a,b)=>a.m.localeCompare(b.m,'en',{numeric:true}) || (+a.n||0)-(+b.n||0));
+}
+function gapAllForm(todo){
+  const qs=gaQuestions(todo), prev={}; todo.forEach(g=>((g.s&&g.s.ans)||[]).forEach(a=>{ prev[a.m+'#'+a.n]=a.a; }));
+  const qv=k=>GADRAFT.q[k]!=null? GADRAFT.q[k] : (prev[k]||''), ov=g=>GADRAFT.o[g.t]!=null? GADRAFT.o[g.t] : ((g.s&&g.s.own)||'');
+  let h='<div class="callout" style="margin:8px 0;"><b>My re-assessment: '+todo.length+' outcomes, '+qs.length+' questions.</b> Read the guide page again where you need to, then answer in your own words. '
+    +'Your answers are saved on this device as you type, so you can stop and come back later (use the same device and browser). When you are done, tick the declaration and press <b>Hand in</b>. '
+    +'Outcomes you have not finished stay here for later.<div id="gaProg" class="sm" style="margin-top:6px;font-weight:700;"></div></div>';
+  let lastM='';
+  h+='<h3 style="margin-bottom:4px;">Part 1: The questions again</h3>';
+  qs.forEach((q,i)=>{
+    if(q.m!==lastM){ lastM=q.m; h+='<h4 style="margin:14px 0 4px;">'+esc(modTitle(q.m))+'</h4>'; }
+    h+='<div class="sub-entry" style="margin:8px 0;"><label><b>'+esc(modTitle(q.m).split(':')[0])+', question '+esc(q.n)+'</b> <span class="sm">('+q.s+' / '+q.max+' marks)</span></label><div style="white-space:pre-wrap;">'+esc(q.q)+'</div>'
+      +'<div class="sm" style="margin:4px 0;">Your answer then: <i>'+esc(q.a==null?'(not answered)':cut(q.a,300))+'</i></div>'
+      +q.tips.map(t=>'<div class="sm" style="margin:4px 0;">💡 Your assessor\'s tip: '+esc(t)+'</div>').join('')
+      +'<textarea id="ga-q-'+i+'" data-k="'+esc(q.k)+'" rows="3" style="width:100%;" oninput="gaSave()" placeholder="Your new answer. If it was a multiple-choice question, write the right answer and explain why it is right.">'+esc(qv(q.k))+'</textarea></div>';
+  });
+  h+='<h3 style="margin:18px 0 4px;">Part 2: In your own words</h3><p class="sm" style="margin:0 0 6px;">One short answer per outcome: at least 3 sentences, with an example from your own business idea or work.</p>';
+  todo.forEach((g,j)=>{
+    const mods=[...g.x.mods].sort(), rd=mods.map(m=>{ const md=curMod(m)||{}, sr=srcOf(md.guide); return sr && sr.kind==='store' && extOf(md.guide)==='pdf'? '<button class="btn small ghost" style="margin:2px;" onclick="gapRead(\''+m+'\',\'guide\',\''+esc(g.t)+'\')">📖 Read it again, '+esc(modTitle(m).split(':')[0])+'</button>' : ''; }).join('');
+    h+='<div class="sub-entry" style="margin:8px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>'+(j+1)+'. '+esc(gapWords(g.t))+'</b><span class="sm">'+esc(g.t)+' · '+g.pct+'% in your test</span></div>'
+      +(g.status==='again'? '<div class="callout" style="margin:6px 0;">Your assessor asks you to try again'+(g.c&&g.c.note?': <b>'+esc(g.c.note)+'</b>':'.')+'</div>' : '')
+      +(rd? '<div>'+rd+'</div>' : '')
+      +'<label class="sm" style="margin-top:4px;">'+esc(gapOwnQ(g.t))+'</label><textarea id="ga-o-'+j+'" data-t="'+esc(g.t)+'" rows="4" style="width:100%;" oninput="gaSave()" placeholder="At least 3 sentences.">'+esc(ov(g))+'</textarea>'
+      +'<div class="sm" id="ga-s-'+j+'"></div></div>';
+  });
+  h+='<label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:12px 0;"><input type="checkbox" id="ga-decl" style="width:auto;margin-top:3px;"> These answers are my own work. Nobody answered for me, and I did not copy them.</label>'
+    +'<div class="btnrow"><button class="btn" onclick="gapAllSend()">📤 Hand in</button><button class="btn ghost" onclick="gapAllOpen(false)">Close (your answers stay saved)</button></div>';
+  return h;
+}
+// Which outcomes are complete with what is typed now.
+function gaState(){
+  const todo=gapList(stuGapRes(), progress).filter(g=>g.status==='open'||g.status==='again'), r=stuGapRes(), q={};
+  document.querySelectorAll('[id^="ga-q-"]').forEach(t=>{ q[t.dataset.k]=t.value.trim(); });
+  const o={}; document.querySelectorAll('[id^="ga-o-"]').forEach(t=>{ o[t.dataset.t]=t.value.trim(); });
+  return todo.map(g=>{ const qs=gapQs(r,g), ans=qs.map(x=>({m:x.m, n:x.n, q:cut(x.q,600), a:String(q[x.m+'#'+x.n]||'').slice(0,3000)})), own=String(o[g.t]||'').slice(0,4000);
+    const left=ans.filter(a=>a.a.length<3).length; return {g, ans, own, left, ownOk:gaOwnOk(own), done:!left && gaOwnOk(own)}; });
+}
+function gaProg(){
+  const el=$('gaProg'); if(!el) return; const st=gaState(), n=st.filter(x=>x.done).length;
+  el.innerHTML='Ready to hand in: '+n+' of '+st.length+' outcomes <span style="display:inline-block;vertical-align:middle;width:140px;height:8px;border-radius:4px;background:#e6dfcf;margin-left:6px;"><span style="display:block;height:8px;border-radius:4px;background:var(--gold-deep);width:'+(st.length? Math.round(n/st.length*100) : 0)+'%;"></span></span>';
+  document.querySelectorAll('[id^="ga-o-"]').forEach((t,j)=>{ const x=st.find(s=>s.g.t===t.dataset.t), s=$('ga-s-'+j); if(!x||!s) return;
+    s.textContent= x.done? '✔ Ready' : (x.left? x.left+' question'+(x.left>1?'s':'')+' in Part 1 still to answer' : '')+(x.left&&!x.ownOk?' · ':'')+(x.ownOk? '' : 'own words: at least 3 sentences'); });
+}
+let gaTimer=null;
+window.gaSave = ()=>{ clearTimeout(gaTimer); gaTimer=setTimeout(()=>{
+  document.querySelectorAll('[id^="ga-q-"]').forEach(t=>{ GADRAFT.q[t.dataset.k]=t.value; });
+  document.querySelectorAll('[id^="ga-o-"]').forEach(t=>{ GADRAFT.o[t.dataset.t]=t.value; });
+  try{ localStorage.setItem(gaKey(), JSON.stringify(GADRAFT)); }catch(e){}
+  gaProg(); }, 400); };
+window.gapAllSend = async ()=>{
+  const st=gaState(), ready=st.filter(x=>x.done);
+  if(!ready.length){ toast('Finish at least one outcome first: every question in Part 1 for it, and at least 3 sentences in Part 2.'); return; }
+  if(!$('ga-decl').checked){ toast('Tick the declaration that these answers are your own work.'); return; }
+  if(!enrol||!enrol.active){ toast('Your access is paused.'); return; }
+  const rest=st.length-ready.length;
+  if(rest && !confirm(ready.length+' of '+st.length+' outcomes are ready. Hand in these '+ready.length+' now? The other '+rest+' stay here for later.')) return;
+  const gaps={}; ready.forEach(x=>{ gaps[x.g.t]={ans:x.ans, own:x.own, pct:x.g.pct, at:serverTimestamp(), tries:((x.g.s&&x.g.s.tries)||0)+1, decl:true, onePage:true}; });
+  try{ await setDoc(doc(db,'progress',CID+'_'+me.uid), {uid:me.uid, cid:CID, gaps}, {merge:true}); }
+  catch(e){ toast('Could not hand in: '+(e.code||e.message)+'. Your answers are still saved here.'); return; }
+  ready.forEach(x=>{ delete GADRAFT.o[x.g.t]; });
+  try{ localStorage.setItem(gaKey(), JSON.stringify(GADRAFT)); }catch(e){}
+  if(!rest){ GAPALL=false; try{ localStorage.removeItem(gaKey()); }catch(e){} }
+  const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; }
+  toast('Handed in ✔ '+ready.length+' outcome'+(ready.length>1?'s':'')+'. Your assessor will check '+(ready.length>1?'them':'it')+'.'+(rest? ' '+rest+' still to finish.' : '')); renderCourse(); setTimeout(gaProg, 80);
 };
 /* Workplace Phase box under the last module (Zeriah, 20 Dec 2026: a learner who had already passed Module 8
    could not find the practical inside it). Not a numbered module, so the course stays "8 modules".
@@ -3913,7 +3997,7 @@ function staffGapHtml(e){
   let h='<div class="callout">🧭 <b>Gap plan: '+gs.length+' outcome'+(gs.length>1?'s':'')+' below '+GAP_PCT+'%</b>, '+(open? '<b>'+open+' still open</b>' : 'all closed ✔')+'. The learner sees these in their course, re-reads the guide page, answers the questions again and hands it in. Close each gap from the answers, the oral or the practical. The assessor report cannot be signed Competent while a gap is open.</div>';
   gs.forEach((g,i)=>{
     const s=g.s, c=g.c;
-    const ans= s&&s.at? '<details'+(g.status==='waiting'?' open':'')+'><summary class="sm">Handed in '+fmtDT(s.at)+(s.tries>1?' (try '+s.tries+')':'')+'</summary>'
+    const ans= s&&s.at? '<details'+(g.status==='waiting'?' open':'')+'><summary class="sm">Handed in '+fmtDT(s.at)+(s.tries>1?' (try '+s.tries+')':'')+(s.decl?' · ✍️ declared own work':'')+(s.onePage?' · one-page re-assessment':'')+'</summary>'
         +(s.ans||[]).map(a=>'<div style="margin:10px 0;"><b>'+esc(modTitle(a.m).split(':')[0])+' Q'+esc(a.n)+':</b> '+esc(cut(a.q,200))+'<div style="margin-top:4px;">'+ansHTML(a.a)+'</div></div>').join('')
         +'<div style="margin:10px 0;"><b>'+esc(gapOwnQ(g.t))+'</b><div style="margin-top:4px;">'+ansHTML(s.own)+'</div></div></details>' : '<span class="sm">Nothing handed in yet</span>';
     const rec= c? '<div class="sm" style="margin-top:4px;">'+(c.st==='closed'?'✔ Closed':'↻ Try again')+' '+fmtD(c.at)+' by '+esc(c.by||'')+(c.how&&c.st==='closed'?' · '+esc(GAP_HOW[c.how]||c.how):'')+(c.note?': '+esc(c.note):'')+'</div>' : '';
