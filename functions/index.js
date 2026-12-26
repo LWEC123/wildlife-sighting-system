@@ -164,11 +164,13 @@ exports.workSuggestOnUpload = onDocumentCreated(Object.assign({ document: 'evide
   if (worksug.autoFile(e)) await worksug.suggestFile(wsDeps(), ev.params.id, { auto: true });
 });
 // The assessor's screen: {cid, uid, tag} for a gap, {id} for an uploaded file. go: true = the assessor asked for
-// a file that is not read by itself; force: true = look again. Staff of that course only, never for their own work.
+// a file that is not read by itself; force: true = look again; fact = something the assessor knows and the work does
+// not show, after which everything is written again. Staff of that course only, never for their own work.
 exports.workSuggest = onCall(WS_OPTS, async req => {
-  const { cid, uid, tag, id, go, force } = req.data || {}, me = req.auth && req.auth.uid, no = () => new HttpsError('permission-denied', 'Staff only.');
+  const { cid, uid, tag, id, go, force, fact } = req.data || {}, me = req.auth && req.auth.uid, no = () => new HttpsError('permission-denied', 'Staff only.');
   if (!me) throw no();
-  const opts = { go: go === true, force: force === true };
+  const add = typeof fact === 'string' ? fact.replace(/\s+/g, ' ').trim().slice(0, 500) : undefined;   // '' takes the fact away again
+  const opts = { go: go === true, force: force === true || add !== undefined, fact: add };
   if (id) {
     if (!/^[A-Za-z0-9_-]{1,60}$/.test(id)) throw new HttpsError('invalid-argument', 'Bad file.');
     const e = (await db.doc('evidence/' + id).get()).data() || {};
