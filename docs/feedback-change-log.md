@@ -5,7 +5,7 @@ one-minute **module evaluation** after every module (see `module-feedback.md`). 
 to see that the college **acts** on feedback. The change log is that record.
 
 ## Where it is
-Staff: **To sign** tab › **🛠 Feedback change log** (or **📊 Module evaluations by learners**, then scroll down).
+Staff: **✍️ Assessment** menu › **🖊️ To sign** › **🛠 Feedback change log** (or **📊 Module evaluations by learners**, then scroll down).
 
 - **➕ Log feedback and the action**: course, module (or whole course), where the feedback came from (learner
   evaluation, assessor, moderator, learner question or complaint, staff review, QCTO/SETA/employer), what was
