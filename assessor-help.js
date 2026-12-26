@@ -12,7 +12,14 @@ export const WHATDO = {
     ['Click Check now.', 'The learner\'s work opens. You do not have to search for it.', 'check-2.png'],
     ['Decide, then click Next item.', 'When you have decided, the item leaves the list by itself.', 'check-3.png'],
     ['New here? Practise first.', 'The practice learner is made up. You can click everything and nothing is saved.', 'check-4.png']] },
-  item: { title: 'Checking one piece of work', steps: [
+  item: { title: 'Checking one piece of work',
+    table: { title: 'Gap answers: one is right and one is partly right. What now?', intro: 'Judge the answers together, not one by one. Ask yourself: has the learner now shown that they understand this outcome?',
+      head: ['What you see', 'What to do'], rows: [
+        ['Together, the answers cover the whole question.', 'Gap closed, with a tip in the comment.'],
+        ['Something is still missing, but it is small.', 'Ask the learner by phone. If the answer is right, click Gap closed and choose "Oral questioning" under "How did you check it?".'],
+        ['The main idea is missing or wrong.', 'Send back: try again. Say exactly what to add.']],
+      end: 'If one answer is wrong and contradicts the other, do not close the gap yet. Ask the learner first.' },
+    steps: [
     ['Read the work on the left.', 'It is already open. Scroll down to see all of it. Click Download if you want it on your own computer.', 'item-1.png'],
     ['Look at the suggestions on the right.', 'They show what is there, what is missing and what you could ask the learner. They can be wrong. You decide.', 'item-2.png'],
     ['Click Accept or Send back.', 'A box opens. Nothing is sent yet.', 'item-3.png'],

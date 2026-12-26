@@ -12,6 +12,8 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
   own work, standard ones for this kind of work (`REASONS` in `assessor-help.js`), the assessor's own earlier ones and
   "Other: type my own". The big box shows exactly what the learner will read, and every word can be changed. It also works
   without suggestions.
+- **All answers together / The file as a whole:** the overall suggestion and its reason stand right above the buttons. "How do I decide?" opens the
+  rule for gap answers (one right, one partly right), which is also under "What do I do here?".
 - **Something the work does not show?** The assessor types a fact ("I was the outfitter in this interview") and everything is
   written again with it. The fact stays with that upload or answer. It can be changed, or emptied to take it away.
 - **Practice learner, "What do I do here?" and the tour:** all words are in `assessor-help.js`, pictures in

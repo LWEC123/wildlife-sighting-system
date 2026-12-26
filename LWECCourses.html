@@ -384,9 +384,9 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
 .wkpaper table{border-collapse:collapse; margin:6px 0; font-size:.88rem;} .wkpaper td,.wkpaper th{border:1px solid #d9d3c2; padding:4px 8px; text-align:left; vertical-align:top;}
 .wksheet{overflow-x:auto;}
 #wkSug{background:#f3f7fc; border:1px solid #cfdff0; border-radius:10px; padding:12px 14px; font-size:.92rem; line-height:1.5;} #wkSug h4{margin:12px 0 3px; font-size:.88rem; color:var(--green-deep);} #wkSug ul{margin:0; padding-left:20px;} #wkSug p{margin:0 0 6px;}
-#wkDec{flex:1 1 100%; display:grid; gap:6px 16px; grid-template-columns:minmax(0,2fr) minmax(0,3fr); max-height:58vh; overflow:auto;} #wkDec[hidden]{display:none;} #wkDec h3{grid-column:1/-1; margin:0; font-size:1.05rem;} #wkDec label{margin-top:0;} #wkDec select{width:100%;} #wkNote{min-height:190px; margin:0;} #wkGoRow{display:flex; gap:12px; flex:1 1 100%;} #wkGoRow[hidden]{display:none;} #wkGo{flex:1; font-size:1.02rem; padding:13px 16px;} .pl{white-space:pre-line;}
+#wkDec{flex:1 1 100%; display:grid; gap:6px 16px; grid-template-columns:minmax(0,2fr) minmax(0,3fr); max-height:58vh; overflow:auto;} #wkDec[hidden]{display:none;} #wkAllTog{flex:1 1 100%; background:#fff; border:1px solid #cfdff0; border-radius:10px; padding:8px 12px; font-size:.9rem; line-height:1.45; max-height:22vh; overflow:auto;} #wkAllTog[hidden]{display:none;} #wkDec h3{grid-column:1/-1; margin:0; font-size:1.05rem;} #wkDec label{margin-top:0;} #wkDec select{width:100%;} #wkNote{min-height:190px; margin:0;} #wkGoRow{display:flex; gap:12px; flex:1 1 100%;} #wkGoRow[hidden]{display:none;} #wkGo{flex:1; font-size:1.02rem; padding:13px 16px;} .pl{white-space:pre-line;}
 #wkFoot{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid #e3ddcc; background:var(--sand);} #wkBtns{display:flex; gap:12px; flex:1 1 320px;} #wkBtns[hidden]{display:none;} #wkBtns .btn{flex:1; font-size:1.02rem; padding:13px 16px;}
-@media (max-width:820px){ #wkGrid{display:block; overflow:auto;} #wkLeft,#wkRight{overflow:visible; border-left:0;} #wkLeft iframe{height:70vh;} #wkFoot{padding:8px 10px;} #wkModal .vhead b{flex:1 1 100%; font-size:.95rem;} #wkBtns .btn{font-size:.92rem; padding:11px 8px;} #wkDec{grid-template-columns:minmax(0,1fr); max-height:60vh;} }
+@media (max-width:820px){ #wkGrid{display:block; overflow:auto;} #wkLeft,#wkRight{overflow:visible; border-left:0;} #wkLeft iframe{height:70vh;} #wkFoot{padding:8px 10px;} #wkModal .vhead b{flex:1 1 100%; font-size:.95rem;} #wkBtns .btn{font-size:.92rem; padding:11px 8px;} #wkDec{grid-template-columns:minmax(0,1fr); max-height:60vh;} #wkAllTog:has(+ #wkDec:not([hidden])){display:none;} }
 .wdbtn{float:right; margin:0 0 6px 10px;}
 .wdstep{display:flex; gap:12px; margin-bottom:18px;} .wdstep .fbnum{flex:none; width:30px; height:30px; border-radius:50%; background:var(--gold); color:var(--green-deep); display:flex; align-items:center; justify-content:center; font-size:1rem;} .wdstep img{display:block; max-width:100%; border:1px solid #d9d3c2; border-radius:8px; margin-top:8px;}
 #tourSpot{position:fixed; z-index:390; border:3px solid var(--gold); border-radius:12px; box-shadow:0 0 0 9999px rgba(20,30,22,.5); pointer-events:none; transition:all .2s;}
@@ -5697,7 +5697,7 @@ function wkDraw(){
   $('wkCount').textContent=(P?'Practice: nothing is saved · ':'')+(left? left+' more waiting' : 'last one');
   const own=!P && (isOwnWork(it.e) || staffIsStudent);
   const words= it.type==='gap'? ['✔ Gap closed','↩ Send back: try again'] : it.type==='test'? ['✔ Competent','✗ Not yet competent'] : ['✔ Accept','↩ Send back'];
-  $('wkFoot').innerHTML=(own? '<div class="callout" style="flex:1;margin:0;">This is your own work. Another assessor must check it.</div>' : '<div id="wkDec" hidden></div><div id="wkGoRow" hidden><button class="btn" id="wkGo" onclick="wkSend()"></button><button class="btn ghost" onclick="wkPick(null)">Cancel</button></div><div id="wkBtns"><button class="btn secondary" onclick="wkPick(true)">'+words[0]+'</button><button class="btn danger" onclick="wkPick(false)">'+words[1]+'</button></div>')
+  $('wkFoot').innerHTML=(own? '<div class="callout" style="flex:1;margin:0;">This is your own work. Another assessor must check it.</div>' : '<div id="wkAllTog" hidden></div><div id="wkDec" hidden></div><div id="wkGoRow" hidden><button class="btn" id="wkGo" onclick="wkSend()"></button><button class="btn ghost" onclick="wkPick(null)">Cancel</button></div><div id="wkBtns"><button class="btn secondary" onclick="wkPick(true)">'+words[0]+'</button><button class="btn danger" onclick="wkPick(false)">'+words[1]+'</button></div>')
     +'<button class="btn" id="wkNext" onclick="wkNext()">'+(left?'Next item →':'Finish')+'</button>';
   $('wkFoot').querySelectorAll('#wkBtns button').forEach(b=>{ b.disabled=!!(P&&WKP.done[it.key]); });
   WKOK=null;
@@ -5871,6 +5871,11 @@ function wkSugDraw(it, d){
   h+=(d.fact? '<p class="sm"><b>You added:</b> '+esc(d.fact)+'</p>' : '')+ul('🗣️ Ask the learner (to be sure it is their own work)', r.oral);
   h+='<p class="sm" style="margin-top:10px;">Read the work first. The suggestions can be wrong. You decide. The comments for the learner are in the list that opens when you click a button below.</p>'+again;
   box.innerHTML=h; wkReasons();
+  // Right by the buttons: what the work shows as a whole (Zeriah, 26 Dec 2026: one answer "partly right", the other "right": what now?)
+  const tog=$('wkAllTog'), mixed=it.type==='gap' && (r.answers||[]).some(x=>x.ok!=='yes');
+  if(tog){ tog.hidden=false; tog.innerHTML='<b>'+(it.type==='gap'? (r.answers||[]).length===1? 'The answer as a whole' : 'All answers together' : 'The file as a whole')+':</b> <span class="pill '+V[0]+'">Suggestion: '+V[1]+'</span> '
+    +esc(it.type==='gap'? r.reason : r.missing.length? 'Still missing: '+cut(r.missing.map(x=>x.replace(/[.\s]+$/,'')).join('; '),220)+'.' : 'Nothing is missing against the task.')
+    +(it.type==='gap'&&V[0]!=='ok'? ' <b>Only something small missing?</b> Ask the learner by phone before you decide.' : mixed? ' <b>Judge the answers together, not one by one.</b>' : '')+(it.type==='gap'? ' <a href="#" onclick="whatDo(\'item\');document.querySelector(\'#wdBody .wkpaper\').scrollIntoView();return false;">How do I decide?</a>' : ''); }
   if(it.type==='gap') (r.answers||[]).forEach((x,i)=>{ const m=document.querySelector('#wkLeft .wkmark[data-i="'+i+'"]'); if(m) m.innerHTML='<p class="sm" style="margin-top:8px;"><span class="pill '+({yes:'ok',partly:'wait',no:'bad'})[x.ok]+'">'+({yes:'✔ Looks right',partly:'Partly right',no:'✗ Not right yet'})[x.ok]+'</span> '+esc(x.why)+'</p>'; });
 }
 window.wkDecide = async ok=>{
@@ -5892,6 +5897,7 @@ window.wkDecide = async ok=>{
 /* ---------- ❓ What do I do here? ---------- */
 window.whatDo = k=>{ const w=WHATDO[k]; if(!w) return; $('wdTitle').textContent='❓ '+w.title;
   $('wdBody').innerHTML=w.steps.map(([t,x,img],i)=>'<div class="wdstep"><span class="fbnum">'+(i+1)+'</span><div style="flex:1;min-width:0;"><b>'+esc(t)+'</b><div>'+esc(x)+'</div>'+(img?'<img src="help/assessor/'+esc(img)+'" alt="Picture of this step" loading="lazy">':'')+'</div></div>').join('')
+    +(w.table? '<div class="wkpaper" style="padding:0;"><h3>'+esc(w.table.title)+'</h3><p>'+esc(w.table.intro)+'</p><table style="width:100%;"><tr>'+w.table.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+w.table.rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table><p>'+esc(w.table.end)+'</p></div>' : '')
     +(k==='check'||k==='item'? '<div class="btnrow"><button class="btn small" onclick="hideEl(\'wdModal\');tourStart()">👋 Show me around</button></div>' : '');
   $('wdModal').hidden=false; $('wdModal').scrollTop=0; };
 function whatDoButtons(){ Object.keys(WHATDO).forEach(k=>{ const c=document.querySelector('#tab-'+k+' .card'); if(c && !c.querySelector('.wdbtn')) c.insertAdjacentHTML('afterbegin','<button class="btn small ghost wdbtn" type="button" onclick="whatDo(\''+k+'\')">❓ What do I do here?</button>'); }); }
