@@ -36,6 +36,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.goto('http://127.0.0.1:8765/LWECCourses.html');
   await pg.waitForSelector('#li_email', { state: 'visible', timeout: 30000 });
   await pg.fill('#li_email', 'limpopowt@gmail.com'); await pg.fill('#li_pass', 'secret123'); await pg.click('#li_btn');
+  await pg.waitForSelector('#tab-check:not([hidden])', { timeout: 20000 }); await pg.evaluate(() => window.showTab('monitor'));   // staff land on Work to check
   await pg.waitForSelector('#tab-monitor:not([hidden])', { timeout: 20000 });
   await pg.waitForTimeout(3000);
   const row = await pg.textContent('#monTable');

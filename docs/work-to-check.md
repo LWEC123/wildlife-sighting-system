@@ -1,0 +1,50 @@
+# Work to check, comment suggestions and help for assessors (26 Dec 2026)
+
+Approved by Zeriah for all courses. Staff land on **📥 Work to check** after signing in.
+
+- **List:** every test, gap answer and upload that waits, oldest first, each with **Check now**. The badge counts only
+  work the signed-in assessor may check. Their own work is left out.
+- **One screen per item:** the work on the left (PDF, Word, Excel, PowerPoint, photo, video and sound open in the page),
+  suggestions on the right, **Accept** / **Send back**, then **Next item**. Real tests open on the Marking page, which
+  already shows the answers next to the pre-mark.
+- **Practice learner, "What do I do here?" and the tour:** all words are in `assessor-help.js`, pictures in
+  `help/assessor/`. The practice learner lives in that file only. Nothing is read from or written to the database.
+
+## Suggestions (`functions/worksug.js`)
+
+| | When | What the assessor sees |
+|---|---|---|
+| Gap answers | on hand-in (`premarkOnHandIn`) | Gap closed or Try again, the reason, a note to edit |
+| Uploads under a PoE task | on upload (`workSuggestOnUpload`) | summary, what is there, what is missing, comments, 2 or 3 oral questions |
+| Other uploads | only when the assessor clicks **Get suggestions** | the same |
+
+- They are suggestions only. Nothing counts until the assessor decides.
+- Not read: ID copies, medical documents, signed forms, video and sound. The check looks at the task and the file name, so a
+  private document with an ordinary name under an ordinary task can still be read.
+- The learner's name is replaced in the text around the file. It can still be inside the document itself.
+- Limits: 20 MB a file, 40 automatic readings per learner per day, 8 per gap.
+- Stored in `worksug/`. No Firestore rule opens it, so no browser can read it. Staff get it through the callable
+  `workSuggest`, which checks that they may see that learner and that it is not their own work.
+- Task instructions for the server come from `functions/work-briefs.json`. After changing an upload task, run
+  `node tools/gen_work_briefs.mjs`. The unit test fails when the file is out of date.
+
+## Deploy
+
+The screens go live with the merge (GitHub Pages). The suggestions need the functions. Until then the screen says
+that there are no suggestions right now, and everything else works.
+
+    rm -rf /tmp/wss && git clone --depth 1 https://github.com/LWEC123/wildlife-sighting-system /tmp/wss && cd /tmp/wss/functions \
+      && npm ci --cache /tmp/npm-cache && cd .. && firebase deploy \
+      --only functions:premarkOnHandIn,functions:workSuggestOnUpload,functions:workSuggest --project lwec-field-logbook
+
+It works in `/tmp` because the home disk of the Cloud Shell is almost full (26 Dec 2026).
+
+No rules change.
+
+## Tests
+
+    node functions/test/worksug.test.js
+    WORKSUG_FAKE=1 firebase emulators:exec --config firebase.test.json --project demo-lwec \
+      --only functions,firestore,auth,storage "node functions/test/work-ui-check.js"
+
+`PICS=<folder>` also takes the help pictures again.

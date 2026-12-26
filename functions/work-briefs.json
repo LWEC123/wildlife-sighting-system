@@ -1,0 +1,2081 @@
+{
+ "US335815": {
+  "title": "Conduct a guided biome experience",
+  "slots": {
+   "U-FILE": {
+    "title": "Biome interpretation file (written assignment, 2 500 to 3 500 words)",
+    "brief": [
+     "Write it for your chosen biome, in your own words. Upload it as one Word or PDF file.",
+     "1. A map of the biome with its geographical regions and your tour route marked (SO1 AC1).",
+     "2. A vegetation table for each sub-group: propagation, nutritional value, sustainability and impact on the environment (SO1 AC2), and a comparison of the sub-regions in fauna, flora, geology and climate (SO1 AC3).",
+     "3. Ten indicator species fact sheets with your own photos where possible: name, scientific name, taxonomic group, sub-group and identification features (SO2 AC1, AC3, AC4).",
+     "4. A food web and a labelled catena sketch with soil, plant and animal links (SO3 AC3, AC4), and a summary of plant and animal survival strategies (SO3 AC1, AC2).",
+     "5. A geological timeline and a climate summary: rainfall, temperature, precipitation type, wind and seasons (SO4 AC1, AC2).",
+     "6. A protected areas guide (what makes each one special for visitors) and a 500-word essay on conservation, human pressures, tourism value, threats and solutions (SO5 AC1 to AC6).",
+     "7. A reference list of every source you used (CCFO Demonstrating)."
+    ],
+    "outcomes": [
+     "SO1-AC1: Geographical regions of the biome identified",
+     "SO1-AC2: Dominant vegetation of each sub-group (propagation, nutritional value, sustainability, impact)",
+     "SO1-AC3: Differences in fauna, flora, geology and climate within the biome",
+     "SO2-AC1: Indicator species named, identified and placed in sub-groups",
+     "SO2-AC3: Biodiversity explained in taxonomic context",
+     "SO2-AC4: Diversity of fauna and flora described",
+     "SO3-AC1: Plant survival strategies explained",
+     "SO3-AC2: Animal survival strategies explained",
+     "SO3-AC3: Ecological interactions explained",
+     "SO3-AC4: Soils and catenas explained",
+     "SO4-AC1: Geological history, rocks and soils described",
+     "SO4-AC2: Climate, weather and seasonal change described",
+     "SO5-AC1: Protected areas and their special interest",
+     "SO5-AC2: Need to conserve the biome explained",
+     "SO5-AC3: Human pressures (urbanisation, population, dams, sustainable use)",
+     "SO5-AC4: Tourism and economics of the biome",
+     "SO5-AC5: Threats to the biome",
+     "SO5-AC6: Solutions to the threats",
+     "EEK2: Geographical regions and dominant vegetation types",
+     "EEK3: Most prominent animal and plant species",
+     "EEK4: Ecology of the biome and its regions",
+     "EEK5: Geology, rock and soil types, climate and weather",
+     "EEK6: National parks, reserves, gardens and other protected areas",
+     "EEK7: Uniqueness of each protected area and why it interests visitors",
+     "EEK8: Conservation management and human influences",
+     "CCFO3: Demonstrating: researching, evaluating and classifying species and sub-groups",
+     "CCFO4: Contributing: understanding the biome as inter-related systems"
+    ],
+    "mods": {
+     "m11": "Hand in your biome file. Your own words about YOUR biome: map, plants, 10 species, food web, climate, parks. One Word or PDF file."
+    },
+    "parts": {
+     "file": "Biome file: One Word or PDF file."
+    }
+   },
+   "U-PLAN": {
+    "title": "Tour plan, route map and risk assessment",
+    "brief": [
+     "For the 2 to 3 hour guided biome experience you will be assessed on.",
+     "Tour plan: date, site, route, start and end times, stops and what you will interpret at each stop, client profile (at least 4 clients), permits or permissions.",
+     "Route map: a sketch or printed map with the stops numbered.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list: first-aid kit, water, communication device, field guides, binoculars."
+    ],
+    "outcomes": [
+     "EEK1: Conducting and concluding a safe and comprehensive tour through the biome",
+     "CCFO1: Organising: self-organisation while conducting a guided biome experience",
+     "SO5-AC1: Protected areas and their special interest"
+    ],
+    "mods": {
+     "m10": "Plan your practical tour. Tour plan, route map, risk list and equipment list. One Word or PDF file, or clear photos."
+    },
+    "parts": {
+     "plan": "Tour plan: Date, site, route, times, what you interpret at each stop, at least 4 clients, permits.",
+     "route": "Route map: A sketch or printed map with the stops numbered.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: First-aid kit, water, communication, field guides, binoculars."
+    }
+   },
+   "U-BRIEF": {
+    "title": "Welcome and safety briefing script",
+    "brief": [
+     "Write the words you will say to clients before the tour starts (one page).",
+     "Include: welcome and introduction, what the tour covers, staying together, no feeding or collecting, staying on paths, hazards specific to the site (e.g. snakes, sun, uneven ground, animals), what to do in an emergency, and a check that every client understood.",
+     "Optional: add a voice note or video of you giving the briefing."
+    ],
+    "outcomes": [
+     "EEK1: Conducting and concluding a safe and comprehensive tour through the biome",
+     "CCFO2: Communicating: descriptions and explanations relating to the biome"
+    ],
+    "mods": {
+     "m10": "Write your welcome and safety talk. One page: what you will say before the tour. A voice note is a bonus."
+    },
+    "parts": {
+     "script": "Welcome and safety talk: One page: the words you will say. You may add a voice note."
+    }
+   },
+   "U-SIGNS": {
+    "title": "Signs-and-sounds field log with photos",
+    "brief": [
+     "Record at least 10 animal signs or sounds you found in the field (tracks, dung, feeding signs, nests, calls).",
+     "For each: date, place, your photo or sound recording, the animal, and the behaviour that explains it (scientific and, where relevant, cultural explanation).",
+     "You may use your Field Logbook encounter entries and attach the photos here."
+    ],
+    "outcomes": [
+     "SO2-AC2: Signs and sounds identified and explained",
+     "SO2-AC1: Indicator species named, identified and placed in sub-groups",
+     "CCFO3: Demonstrating: researching, evaluating and classifying species and sub-groups"
+    ],
+    "mods": {
+     "m01": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m02": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m03": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m04": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m05": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m06": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m07": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m08": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m09": "Photo 1 animal sign or sound. A track, dung, nest or call. Take a photo or voice note with your phone, then press Upload.",
+     "m11": "Have 10 animal signs or sounds uploaded. Add more photos or calls if you have fewer than 10."
+    },
+    "parts": {
+     "signs": "Animal sign or sound: A sharp photo or a recording. Say where and when you found it."
+    }
+   },
+   "U-VIDEO": {
+    "title": "Video or audio of your guiding commentary (5 to 10 minutes)",
+    "brief": [
+     "Ask someone to film you (or record your voice) while you interpret at one stop for real or role-play clients.",
+     "Show how one thing links to another: geology, soil, plants, animals and people.",
+     "Clients must agree to be filmed. Phone video is fine. Files up to 500 MB."
+    ],
+    "outcomes": [
+     "CCFO2: Communicating: descriptions and explanations relating to the biome",
+     "SO3-AC3: Ecological interactions explained",
+     "CCFO4: Contributing: understanding the biome as inter-related systems"
+    ],
+    "mods": {
+     "m12": "Film yourself guiding (5 to 10 min). Someone films you at one stop on your tour. Press Upload."
+    },
+    "parts": {
+     "video": "Guiding video: 5 to 10 minutes, a phone video is fine."
+    }
+   }
+  }
+ },
+ "US335802": {
+  "title": "Conduct a guided cultural experience",
+  "slots": {
+   "U-SITE": {
+    "title": "Site Research Report (with viewpoints, footprint map and protocol card)",
+    "brief": [
+     "For one cultural heritage site in your chosen province (Module 6). Upload as one Word or PDF file.",
+     "1. Site profile: name, location and GPS, heritage grade or status, custodians and contacts, hours, fees and access.",
+     "2. The story of the site: periods of history, political history and historical figures, with dated sources (EEK1, EEK2, EEK9, EEK10).",
+     "3. Tourist value: historical, cultural or social, educational, economic and community value, with evidence (SO1 AC1, EEK3).",
+     "4. Viewpoints: at least three people's or groups' views of the site, in their own words, with their consent, and how you will present differences respectfully (SO1 AC2).",
+     "5. Heritage footprint map: the core, buffer, visitor zone and no-go areas, the carrying capacity, and how the site links to other heritage sites in the area (SO1 AC2).",
+     "6. Protocol card: whom you asked for permission, greetings, dress, gifts, restricted knowledge or places, and photo rules (SO1 AC2).",
+     "7. Living culture at the site: language, beliefs, rituals, crafts, music or food (EEK7, EEK8).",
+     "8. Sources: at least three, including one community or custodian voice (CCFO3)."
+    ],
+    "outcomes": [
+     "SO1-AC1: A South African cultural heritage site is researched in terms of its tourist value",
+     "SO1-AC2: Viewpoints recorded; heritage area footprint compiled; research protocols explained",
+     "EEK1: Relevant political history",
+     "EEK2: Periods of history",
+     "EEK3: The economy",
+     "EEK7: Languages, religious practices, festivals, foods, architecture, rituals, home and family",
+     "EEK8: Crafts, music, song, art, dance, stories, beliefs, customs and traditions",
+     "EEK9: Major national and local historical figures",
+     "EEK10: Heritage sites, e.g. monuments, battle sites",
+     "CCFO3: Collect, analyse and evaluate information for interpretive presentations",
+     "CCFO5: See the world as interrelated systems: past and present cultural relationships at heritage sites"
+    ],
+    "mods": {
+     "m06": "Hand in your site research report. One site: its story, 3 viewpoints, footprint map, protocol card. One Word or PDF file."
+    },
+    "parts": {
+     "file": "Site research report: One Word or PDF file."
+    }
+   },
+   "U-GROUP": {
+    "title": "Target group profile",
+    "brief": [
+     "For the group you will guide in your practical (real or role-play, at least 4 clients).",
+     "Group size, origin and languages; ages and fitness; cultural needs (diet, religion, dress, customs); limitations (mobility, health, time, budget); interests; expectations; values.",
+     "End with what this means for the sites you choose and how you design the visit."
+    ],
+    "outcomes": [
+     "SO2-AC1: Cultural needs, limitations, interests and expectations of a target group identified",
+     "EEK11: Ethnic/racial preferences, differences and prejudice",
+     "CCFO3: Collect, analyse and evaluate information for interpretive presentations"
+    ],
+    "mods": {
+     "m08": "Describe your tour group. Who they are, what they need, what they like. One Word or PDF file."
+    },
+    "parts": {
+     "file": "Target group profile: At least 4 clients, and what this means for your visit."
+    }
+   },
+   "U-ITIN": {
+    "title": "Itinerary and visit design",
+    "brief": [
+     "Day, time, place, activity and duration for the whole experience.",
+     "Why each site suits this group's interests and values.",
+     "Meals, toilets and rest stops; hosts and contacts confirmed; costs and what is included.",
+     "Plan B for weather, roads, events or ceremonies (CCFO1)."
+    ],
+    "outcomes": [
+     "SO2-AC2: Group's interests and values ascertained to select sites; guided visit designed",
+     "CCFO1: Identify and solve problems: itinerary adjustments when challenges arise",
+     "CCFO2: Organise and manage own activities in planning and conducting the experience"
+    ],
+    "mods": {
+     "m09": "Hand in your itinerary. Day, time, place, activity. Meals, stops, contacts and a Plan B."
+    },
+    "parts": {
+     "file": "Itinerary: Day, time, place and activity, with a Plan B."
+    }
+   },
+   "U-BRIEF": {
+    "title": "Operational briefing script and risk check",
+    "brief": [
+     "The words you will say before the visit: site procedures, traditional protocol, municipal by-laws, restrictive procedures, safety and security (SO3 AC1).",
+     "Preventative measures: injuries, wounds, health conditions (heat, allergies, chronic illness) and how to raise a complaint (SO3 AC2).",
+     "Risk check table: hazard, who could be harmed, prevention, responsible person, emergency contacts and nearest clinic or hospital.",
+     "Optional: add a voice note or video of you giving the briefing."
+    ],
+    "outcomes": [
+     "SO3-AC1: Briefing on operational procedures compiled for a designed itinerary",
+     "SO3-AC2: Information on preventative measures against injuries, wounds, conditions and complaints",
+     "EEK6: Legislation and regulations (tourism and guiding, OHS, operational procedures, heritage)",
+     "CCFO4: Communicate effectively in preparing and conducting cultural guided experiences"
+    ],
+    "mods": {
+     "m10": "Write your briefing and risk check. What you will say before the visit, and a risk table. A voice note is a bonus."
+    },
+    "parts": {
+     "script": "Briefing script: The words you will say before the visit. You may add a voice note.",
+     "risk": "Risk check table: Hazard, who could be harmed, prevention, responsible person, emergency contacts."
+    }
+   },
+   "U-VIDEO": {
+    "title": "Video or audio of your guiding commentary (5 to 10 minutes)",
+    "brief": [
+     "Ask someone to film you (or record your voice) while you interpret at one site for real or role-play clients.",
+     "Show how the past links to the present at the site, and present more than one viewpoint respectfully.",
+     "Clients and hosts must agree to be filmed, and follow the site's photo rules. Files up to 500 MB."
+    ],
+    "outcomes": [
+     "CCFO4: Communicate effectively in preparing and conducting cultural guided experiences",
+     "CCFO5: See the world as interrelated systems: past and present cultural relationships at heritage sites",
+     "SO3-AC4: Code applied to cultural diversity and sensitivities; tour per agreed itinerary"
+    ],
+    "mods": {
+     "m12": "Film yourself guiding (5 to 10 min). Someone films you at one stop on your tour. Press Upload."
+    },
+    "parts": {
+     "video": "Guiding video: 5 to 10 minutes, a phone video is fine."
+    }
+   }
+  }
+ },
+ "US335799": {
+  "title": "Conduct a guided nature experience",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246740": {
+  "title": "Care for customers",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335801": {
+  "title": "Conduct a tourist guiding activity",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US255914": {
+  "title": "Minimise and manage safety and emergency incidents",
+  "slots": {
+   "U-PLAN": {
+    "title": "Emergency plan and drill scenario",
+    "brief": [
+     "Your site emergency plan and the drill scenario agreed with your assessor.",
+     "Include the alarm, roles, numbers, evacuation route, assembly point, equipment check and who plays the casualty and guests."
+    ],
+    "parts": {
+     "plan": "Site emergency plan: Alarm, roles, numbers, evacuation route, assembly point and equipment check.",
+     "drill": "Drill scenario: As agreed with your assessor, with who plays the casualty and guests."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335814": {
+  "title": "Conduct a guided birding experience",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335803": {
+  "title": "Research and design a guided experience at a prominent tourism site",
+  "slots": {
+   "U-PLAN": {
+    "title": "Research portfolio and design (for your presentation)",
+    "brief": [
+     "Your research plan or design, with the map, inventory or itinerary you will present.",
+     "List your sources and the decisions you made, and what you will show your assessor."
+    ],
+    "parts": {
+     "plan": "Research plan or design: With the map, inventory or itinerary you will present.",
+     "sources": "Sources and decisions: Your sources, the decisions you made, and what you will show your assessor."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8478": {
+  "title": "Create a guided experience for customers",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8440": {
+  "title": "Conduct a guided nature experience in a limited geographical area",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8460": {
+  "title": "Track animals and identify spoor using easily recognisable spoor",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8478C": {
+  "title": "Create a guided experience for customers (culture version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8438": {
+  "title": "Create a guided cultural experience in a limited geographical area",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119869": {
+  "title": "Demonstrate knowledge of Iron Age archaeology",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119877": {
+  "title": "Demonstrate knowledge of Stone Age archaeology",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119870": {
+  "title": "Research a southern African archaeological site from published and unpublished material",
+  "slots": {
+   "U-PLAN": {
+    "title": "Research portfolio and design (for your presentation)",
+    "brief": [
+     "Your research plan or design, with the map, inventory or itinerary you will present.",
+     "List your sources and the decisions you made, and what you will show your assessor."
+    ],
+    "parts": {
+     "plan": "Research plan or design: With the map, inventory or itinerary you will present.",
+     "sources": "Sources and decisions: Your sources, the decisions you made, and what you will show your assessor."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US110009": {
+  "title": "Manage administration records",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335795": {
+  "title": "Operate within the national and international legal tourism framework",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335796": {
+  "title": "Apply interpretation skills to a guided experience",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335798": {
+  "title": "Describe the role and function of role-players in the tourist guiding sector",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US262246": {
+  "title": "Set up and operate a camping site",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US262317": {
+  "title": "Lead participants through an outdoor recreation and adventure activity",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US262320": {
+  "title": "Manage and organise groups",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335816": {
+  "title": "Conduct a guided adventure experience",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335794": {
+  "title": "Apply knowledge of South Africa to enhance a tourism experience",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335800": {
+  "title": "Apply professional values and ethics in the operational environment",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119457": {
+  "title": "Interpret and use information from texts",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119467": {
+  "title": "Use language and communication in occupational learning programmes",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119469": {
+  "title": "Read/view, analyse and respond to a variety of texts",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US7468": {
+  "title": "Use mathematics to investigate and monitor the financial aspects of personal, business, national and international issues",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US7484": {
+  "title": "Describe, represent, analyse and explain changes in shape and motion in 2- and 3-dimensional space with justification",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246412": {
+  "title": "Skin, handle, treat and dispatch hunting trophies",
+  "slots": {
+   "U-PLAN": {
+    "title": "Trophy handling plan and trophy documents",
+    "brief": [
+     "Your trophy handling plan: the mount the client wants, skinning or caping method, treatment, marking and storage.",
+     "The trophy register, export or dip-and-pack documents and taxidermy instructions you will complete.",
+     "Equipment list (knives, salt, tags, gloves)."
+    ],
+    "parts": {
+     "plan": "Trophy handling plan: The mount, skinning or caping method, treatment, marking and storage.",
+     "docs": "Trophy documents: The trophy register, export or dip-and-pack documents and taxidermy instructions.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246413": {
+  "title": "Hunt wild animals with a client",
+  "slots": {
+   "U-PLAN": {
+    "title": "Hunt plan, permits and risk assessment",
+    "brief": [
+     "Your hunt plan for the practical: date, farm or area, quarry and client wishes, permits, route and how you will approach, weapon and ammunition, your briefing, and who your backup professional hunter is.",
+     "Risk assessment: firearm safety, safe backstops, dangerous animals, heat, vehicle and fire risks, emergency numbers and the nearest hospital, and the follow-up plan for a wounded animal.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Hunt plan: Date, farm or area, quarry, client wishes, permits, route, weapon and ammunition, your briefing, and your backup professional hunter.",
+     "risk": "Risk assessment: Firearms, dangerous animals, heat, vehicle and fire risks, emergency numbers, and the follow-up plan for a wounded animal.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246414": {
+  "title": "Provide instruction to clients and hunting staff",
+  "slots": {
+   "U-PLAN": {
+    "title": "Hunt plan, briefing card and hand signals",
+    "brief": [
+     "Your hunt plan for the practical: date, farm or area, quarry and client wishes, permits, route and how you will approach, weapon and ammunition, your briefing, and who your backup professional hunter is.",
+     "Risk assessment: firearm safety, safe backstops, dangerous animals, heat, vehicle and fire risks, emergency numbers and the nearest hospital, and the follow-up plan for a wounded animal.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Hunt plan: Date, farm or area, quarry, client wishes, permits, route, weapon and ammunition, your briefing, and your backup professional hunter.",
+     "risk": "Risk assessment: Firearms, dangerous animals, heat, vehicle and fire risks, emergency numbers, and the follow-up plan for a wounded animal.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246416": {
+  "title": "Demonstrate an understanding of ethics and traditions pertaining to the hunting of wild animals",
+  "slots": {
+   "U-PLAN": {
+    "title": "Hunt plan and code of conduct",
+    "brief": [
+     "Your hunt plan for the practical: date, farm or area, quarry and client wishes, permits, route and how you will approach, weapon and ammunition, your briefing, and who your backup professional hunter is.",
+     "Risk assessment: firearm safety, safe backstops, dangerous animals, heat, vehicle and fire risks, emergency numbers and the nearest hospital, and the follow-up plan for a wounded animal.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Hunt plan: Date, farm or area, quarry, client wishes, permits, route, weapon and ammunition, your briefing, and your backup professional hunter.",
+     "risk": "Risk assessment: Firearms, dangerous animals, heat, vehicle and fire risks, emergency numbers, and the follow-up plan for a wounded animal.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246418": {
+  "title": "Assess and record the quality and size of a trophy animal",
+  "slots": {
+   "U-PLAN": {
+    "title": "Trophy judging and measuring plan",
+    "brief": [
+     "Your judging and measuring plan: the species and trophies you will judge and measure, and the Rowland Ward and SCI score sheets and minimums you will use."
+    ],
+    "parts": {
+     "plan": "Judging and measuring plan: The species and trophies, and the Rowland Ward and SCI score sheets and minimums."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246419": {
+  "title": "Manage and maintain weapons for hunting",
+  "slots": {
+   "U-PLAN": {
+    "title": "Weapon, calibre and range plan",
+    "brief": [
+     "Your weapon plan: the rifle, calibre and ammunition for three quarries and why, your licence or permission, and the range booked.",
+     "Your range log of earlier practice."
+    ],
+    "parts": {
+     "plan": "Weapon plan: Rifle, calibre and ammunition for three quarries and why, your licence or permission, and the range booked.",
+     "log": "Range log: Your earlier practice on the range."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246421": {
+  "title": "Interpret wildlife behaviour for hunting",
+  "slots": {
+   "U-PLAN": {
+    "title": "Field plan and data sheets",
+    "brief": [
+     "Your field plan: the area and route, the species you expect, and the data sheet or Field Logbook format you will use.",
+     "Risk assessment: dangerous animals, heat and the emergency numbers."
+    ],
+    "parts": {
+     "plan": "Field plan: The area and route, the species you expect, and the data sheet or logbook format.",
+     "risk": "Risk assessment: Dangerous animals, heat and the emergency numbers."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246422": {
+  "title": "Comply to current legislation impacting on hunting",
+  "slots": {
+   "U-PLAN": {
+    "title": "Hunt legal checklist (permits, schedules, CITES, firearms)",
+    "brief": [
+     "Your legal checklist for a foreign client's hunt in your province: hunting permits, schedules, TOPS, CITES, firearm import (SAPS 520), storage in camp, and trophy export.",
+     "Write the date you checked each Act and list."
+    ],
+    "parts": {
+     "plan": "Legal checklist: For a foreign client's hunt in your province, with the date you checked each Act and list."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US9243": {
+  "title": "Monitor occupational health and safety",
+  "slots": {
+   "U-PLAN": {
+    "title": "Hazard identification and risk assessment for the camp",
+    "brief": [
+     "Your hazard identification and risk assessment for the hunting camp, the incident register and training records (personal details blacked out)."
+    ],
+    "parts": {
+     "risk": "Hazard and risk assessment for the camp: Each hazard and how you prevent it.",
+     "records": "Incident register and training records: Black out personal details."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8551": {
+  "title": "Oversee arrival and departure of customers",
+  "slots": {
+   "U-PLAN": {
+    "title": "Client arrival and departure plan",
+    "brief": [
+     "Your arrival and departure plan: client list, flights, transport, the firearm import formalities and the information you will give."
+    ],
+    "parts": {
+     "plan": "Arrival and departure plan: Client list, flights, transport, firearm import and the information you will give."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119472": {
+  "title": "Accommodate audience and context needs in oral/signed communication",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workbook language tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119466": {
+  "title": "Interpret a variety of literary texts",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workbook language tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119465": {
+  "title": "Write/present/sign texts for a range of communicative contexts",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workbook language tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US9015": {
+  "title": "Apply knowledge of statistics and probability to critically interrogate and effectively communicate findings on life related problems",
+  "slots": {
+   "U-PLAN": {
+    "title": "Data project",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119470": {
+  "title": "Evaluate literary texts",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workbook language tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119461": {
+  "title": "Make and motivate judgements on selected literary texts",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workbook language tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US119459": {
+  "title": "Write/present/sign for a wide range of contexts",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workbook language tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US115409": {
+  "title": "Assist with tasks related to marketing, market research and promotions",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workplace business tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8553": {
+  "title": "Operate in a business",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workplace business tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246415": {
+  "title": "Plan a dangerous game hunt",
+  "slots": {
+   "U-PLAN": {
+    "title": "Dangerous game hunt plan, permits, risk and follow-up plan",
+    "brief": [
+     "Your hunt plan for the practical: date, farm or area, quarry and client wishes, permits, route and how you will approach, weapon and ammunition, your briefing, and who your backup professional hunter is.",
+     "Risk assessment: firearm safety, safe backstops, dangerous animals, heat, vehicle and fire risks, emergency numbers and the nearest hospital, and the follow-up plan for a wounded animal.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Hunt plan: Date, farm or area, quarry, client wishes, permits, route, weapon and ammunition, your briefing, and your backup professional hunter.",
+     "risk": "Risk assessment: Firearms, dangerous animals, heat, vehicle and fire risks, emergency numbers, and the follow-up plan for a wounded animal.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246420": {
+  "title": "Plan a recreational hunting experience",
+  "slots": {
+   "U-PLAN": {
+    "title": "Hunt plan, permits and risk assessment",
+    "brief": [
+     "Your hunt plan for the practical: date, farm or area, quarry and client wishes, permits, route and how you will approach, weapon and ammunition, your briefing, and who your backup professional hunter is.",
+     "Risk assessment: firearm safety, safe backstops, dangerous animals, heat, vehicle and fire risks, emergency numbers and the nearest hospital, and the follow-up plan for a wounded animal.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Hunt plan: Date, farm or area, quarry, client wishes, permits, route, weapon and ammunition, your briefing, and your backup professional hunter.",
+     "risk": "Risk assessment: Firearms, dangerous animals, heat, vehicle and fire risks, emergency numbers, and the follow-up plan for a wounded animal.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246417": {
+  "title": "Pursue a dangerous game quarry",
+  "slots": {
+   "U-PLAN": {
+    "title": "Dangerous game hunt plan, permits, risk and follow-up plan",
+    "brief": [
+     "Your hunt plan for the practical: date, farm or area, quarry and client wishes, permits, route and how you will approach, weapon and ammunition, your briefing, and who your backup professional hunter is.",
+     "Risk assessment: firearm safety, safe backstops, dangerous animals, heat, vehicle and fire risks, emergency numbers and the nearest hospital, and the follow-up plan for a wounded animal.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Hunt plan: Date, farm or area, quarry, client wishes, permits, route, weapon and ammunition, your briefing, and your backup professional hunter.",
+     "risk": "Risk assessment: Firearms, dangerous animals, heat, vehicle and fire risks, emergency numbers, and the follow-up plan for a wounded animal.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US9242": {
+  "title": "Analyse external factors influencing people who have special needs",
+  "slots": {
+   "U-PLAN": {
+    "title": "Workbook tasks",
+    "brief": [
+     "Your completed workbook or workplace tasks for this unit standard, and the documents, texts or data you used (personal details blacked out).",
+     "Say what you will show and explain to your assessor."
+    ],
+    "parts": {
+     "tasks": "Completed workbook tasks: The tasks for this unit standard, with the documents or data you used. Black out personal details.",
+     "show": "What I will show my assessor: A few lines: what you will show and explain."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8665": {
+  "title": "Lead a team",
+  "slots": {
+   "U-PLAN": {
+    "title": "Team task plan and roles",
+    "brief": [
+     "Your team task plan: the task, the team members, their roles and responsibilities, and how you will review it."
+    ],
+    "parts": {
+     "plan": "Team task plan: The task, the team members, their roles, and how you will review it."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "SP900026": {
+  "title": "New Venture Creation (QCTO SP-210401, curriculum 900026-000-01-00), Hunting Outfitter examples",
+  "slots": {
+   "U-PLAN": {
+    "title": "PM project evidence: self-assessment, costing and pricing, books and business plan",
+    "brief": [
+     "PM-01: your completed self-assessment form and your business idea presentation.",
+     "PM-02: your costing and pricing (calculator printout or workings), your income and expenditure statement, ledger accounts and trial balance.",
+     "PM-03: your completed business plan, built on your Workplace Phase evidence.",
+     "Black out any real client's personal details."
+    ],
+    "mods": {
+     "m03": "Upload your PM-01 work. Your self-assessment form, your 3 business ideas with pros and cons, and your role-play notes. Word, PDF or clear photos.",
+     "m05": "Upload your PM-02 work. Calculator printouts (your prices), client tasks, income and expenditure statement, ledger accounts and trial balance. Word, PDF, Excel or clear photos."
+    },
+    "parts": {
+     "m03/self": "Self-assessment form: Completed.",
+     "m03/ideas": "My 3 business ideas: With the pros and cons of each.",
+     "m03/roleplay": "Role-play notes: What you did and what you learned.",
+     "m05/calc": "Calculator with my prices: The Excel file or printouts.",
+     "m05/clients": "Client tasks: From the PM-02 project guide.",
+     "m05/income": "Income and expenditure statement: With your own figures.",
+     "m05/ledger": "Ledger accounts and trial balance: One file or clear photos."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace Phase evidence (Module 8) and PM-01 to PM-03 project tasks",
+    "brief": [
+     "Every task in the PM-01, PM-02 and PM-03 project guides, completed and signed by your mentor or facilitator.",
+     "Module 8 Workplace Phase: upload each stage (outfitter interview, real prices, calculator Steps 6, 7 and 8, brochure, season price list, hunting specials flyer, marketing plan, outfitter days record, compliance and risk workbook, business plan) and the signed Workplace Phase record.",
+     "Use the Practical NVC box under Module 8: every document has its own Upload button and the portal names the file. Word, PDF, Excel or a clear photo of a page are all fine."
+    ],
+    "mods": {
+     "m08": "Upload your Workplace Phase evidence, stage by stage. In the Practical NVC box under Module 8. Every document has its own Upload button."
+    },
+    "parts": {
+     "1.notes": "Interview notes: Your notes on the 8 questions, with the name of the outfitter and the date.",
+     "1.answer": "What I heard that changes my business: At least 5 sentences: what changes your business idea or your prices.",
+     "2.compare": "Price comparison, with \"My price and why\": From the Pricing Preparation: 3 to 5 real outfitters.",
+     "2.coaching": "Signed coaching record: From the Pricing Preparation, signed after your coaching hour.",
+     "2.quotes": "Supplier quotes: 3 real quotes with supplier, date and price. You may choose 3 files at once.",
+     "2.competitors": "Competitor price table: 3 outfitters, and where you found each price.",
+     "2.calc": "Calculator Step 3 and one Step 5 quote: Your daily rates, and a quote for a 7-day hunt. The Excel file or printouts.",
+     "2.think": "My 4 sentences about my price: Is your daily rate inside the competitors' range? If not, what will you change?",
+     "3.calc": "Calculator Step 6: Your own season, not the Mopane Ridge example.",
+     "3.special": "\"My special\" table: One special for your quiet months that passes all five rules.",
+     "4.calc": "Calculator Step 7: The budget for one hunt of your own business.",
+     "4.answers": "My answers: Your answers to the Stage 4 questions in the guide.",
+     "5.calc": "Calculator Step 8: Your year budget with your own figures.",
+     "5.answers": "My answers (a to e): Your answers to the Stage 5 questions in the guide.",
+     "6.brochure": "Brochure: 1 to 2 pages: what you offer, what is included, how to book, your contact details, at least 2 photos.",
+     "6.prices": "Season price list: 1 page: season dates, daily rates, trophy fees, deposit and cancellation terms.",
+     "6.flyer": "Hunting specials flyer: 1 page: your special from Stage 3, with dates, price and terms.",
+     "6.marketing": "Marketing plan: The LWEC Marketing Plan worksheet, filled in.",
+     "7.record": "Outfitter days record: Filled in, and signed by your host on both days.",
+     "7.points": "My 3 points: What you will do differently in your own business because of what you saw.",
+     "8.workbook": "Compliance and Risk Workbook: Tasks 1 to 4, with the record page.",
+     "9.plan": "Business plan: All 11 sections, with your own figures.",
+     "10.slides": "My slides or pages for the panel: What you show the panel.",
+     "10.wprecord": "Workplace Phase record: The page with all the stages, initialled by your facilitator and signed by you. Upload it last.",
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335797": {
+  "title": "Conduct a guided experience to view potentially dangerous animals",
+  "slots": {
+   "U-PLAN": {
+    "title": "Walk plan: pre-walk assessment, route, area outline, emergency plan and brochure",
+    "brief": [
+     "For the guided walk your assessor will observe: your pre-walk assessment of the terrain and conditions, and your equipment checklist.",
+     "Your route plan (map, distance, time, hazards, escape routes and pick-up points), your outline of the potentially dangerous animals of the area, and the guest information brochure.",
+     "Your emergency plan for this walk: contacts, roles, GPS of pick-up points, procedures and evacuation route."
+    ],
+    "parts": {
+     "assess": "Pre-walk assessment and equipment checklist: The terrain and conditions, and what you take with you.",
+     "route": "Route plan: Map, distance, time, hazards, escape routes and pick-up points.",
+     "area": "Dangerous animals of the area: Your outline.",
+     "brochure": "Guest information brochure: What your guests must know.",
+     "plan": "Emergency plan for this walk: Contacts, roles, GPS of pick-up points, procedures and evacuation route."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335799D": {
+  "title": "Conduct a guided nature experience (dangerous game version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US246740D": {
+  "title": "Care for customers (dangerous game version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US335801D": {
+  "title": "Conduct a tourist guiding activity (dangerous game version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US255914D": {
+  "title": "Minimise and manage safety and emergency incidents (dangerous game version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Emergency plan and drill scenario",
+    "brief": [
+     "Your site emergency plan and the drill scenario agreed with your assessor.",
+     "Include the alarm, roles, numbers, evacuation route, assembly point, equipment check and who plays the casualty and guests."
+    ],
+    "parts": {
+     "plan": "Site emergency plan: Alarm, roles, numbers, evacuation route, assembly point and equipment check.",
+     "drill": "Drill scenario: As agreed with your assessor, with who plays the casualty and guests."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8478D": {
+  "title": "Create a guided experience for customers (dangerous game version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8440D": {
+  "title": "Conduct a guided nature experience in a limited geographical area (dangerous game version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ },
+ "US8460D": {
+  "title": "Track animals and identify spoor using easily recognisable spoor (dangerous game version)",
+  "slots": {
+   "U-PLAN": {
+    "title": "Practical plan, itinerary and risk assessment",
+    "brief": [
+     "For the practical your assessor will observe.",
+     "Plan or itinerary: date, site, route, start and end times, what you will do or interpret at each stop, your clients and any permits or permission.",
+     "Risk assessment: hazard, who could be harmed, how you prevent it, what you do if it happens, emergency numbers and the nearest clinic or hospital.",
+     "Equipment list."
+    ],
+    "parts": {
+     "plan": "Plan or itinerary: Date, site, route, start and end times, what you do at each stop, your clients and permits.",
+     "risk": "Risk assessment: Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.",
+     "equip": "Equipment list: Everything you take with you."
+    }
+   },
+   "U-WB": {
+    "title": "Workplace & Practical Workbook: completed tasks with evidence",
+    "brief": [
+     "Every task in your Workplace & Practical Workbook for this unit standard, completed and signed by your mentor.",
+     "Upload the workbook (Word or PDF) and the evidence it asks for (photos, logs, recordings)."
+    ],
+    "parts": {
+     "workbook": "Workplace workbook: Every task done and signed by your mentor.",
+     "proof": "Photos, logs or recordings: If your workbook asks for them. You may choose several files at once."
+    }
+   }
+  }
+ }
+}

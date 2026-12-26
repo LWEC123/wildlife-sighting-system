@@ -33,3 +33,5 @@ No rules or Cloud Functions to deploy: learners already write their own progress
 
 ## Test
 `functions/test/gap-ui-check.js` (emulators, a copy of the portal wired to them on 127.0.0.1:8765).
+
+Since 26 Dec 2026 assessors check gap answers on the "Work to check" page, with suggestions: see `docs/work-to-check.md`.

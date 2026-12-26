@@ -371,6 +371,28 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
 .pmodal .phead{background:var(--green-deep); color:#fff; padding:12px 14px; border-radius:12px 12px 0 0; display:flex; gap:10px; align-items:center; position:sticky; top:-16px; z-index:2;}
 .pmodal .phead b{flex:1;}
 .pmodal .pbody{padding:14px 16px 20px;}
+/* 📥 Work to check: the list, the one-screen view, the help steps and the tour */
+.ckrow{display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1px solid #e3ddcc; border-left:5px solid var(--gold-deep); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:#fff;}
+.ckrow.late{border-left-color:var(--danger);} .ckrow.done{opacity:.6; border-left-color:var(--ok);}
+.ckrow .cki{font-size:1.6rem; line-height:1;} .ckrow .ckt{flex:1 1 260px; min-width:0; overflow-wrap:anywhere;} .ckrow .ckt b{color:var(--green-deep);}
+.ckprac{background:#e8f1fb; border:1.5px solid #9ec3e8; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:.9rem;}
+#wkModal{position:fixed; inset:0; z-index:310; background:#fff; display:flex; flex-direction:column;} #wkModal[hidden]{display:none;}
+#wkGrid{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,3fr) minmax(320px,2fr);}
+#wkLeft{overflow:auto; background:#e9e6dc; padding:14px;} #wkRight{overflow:auto; padding:14px 16px; border-left:1px solid #e3ddcc;}
+#wkLeft .pg{box-shadow:0 1px 5px rgba(0,0,0,.25);} #wkLeft img.wkimg{display:block; max-width:100%; margin:0 auto; border-radius:6px;} #wkLeft iframe{display:block; width:100%; height:100%; min-height:60vh; border:0; background:#fff; border-radius:6px;}
+.wkpaper{background:#fff; border-radius:8px; padding:16px 18px; margin-bottom:12px; line-height:1.55; overflow-wrap:anywhere;} .wkpaper h2{font-size:1.15rem; margin-bottom:8px;} .wkpaper h3{font-size:1rem; margin:12px 0 4px;}
+.wkpaper table{border-collapse:collapse; margin:6px 0; font-size:.88rem;} .wkpaper td,.wkpaper th{border:1px solid #d9d3c2; padding:4px 8px; text-align:left; vertical-align:top;}
+.wksheet{overflow-x:auto;}
+#wkSug{background:#f3f7fc; border:1px solid #cfdff0; border-radius:10px; padding:12px 14px; font-size:.92rem; line-height:1.5;} #wkSug h4{margin:12px 0 3px; font-size:.88rem; color:var(--green-deep);} #wkSug ul{margin:0; padding-left:20px;} #wkSug p{margin:0 0 6px;}
+.wkuse{display:block; width:100%; text-align:left; background:#fff; border:1px solid #9ec3e8; border-radius:8px; padding:8px 10px; margin:6px 0; font:inherit; font-size:.88rem; color:var(--ink); cursor:pointer;} .wkuse:hover{background:#e8f1fb;}
+#wkNote{min-height:84px;}
+#wkFoot{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid #e3ddcc; background:var(--sand);} #wkBtns{display:flex; gap:12px; flex:1 1 320px;} #wkBtns .btn{flex:1; font-size:1.02rem; padding:13px 16px;}
+@media (max-width:820px){ #wkGrid{display:block; overflow:auto;} #wkLeft,#wkRight{overflow:visible; border-left:0;} #wkLeft iframe{height:70vh;} #wkFoot{padding:8px 10px;} #wkModal .vhead b{flex:1 1 100%; font-size:.95rem;} #wkBtns .btn{font-size:.92rem; padding:11px 8px;} }
+.wdbtn{float:right; margin:0 0 6px 10px;}
+.wdstep{display:flex; gap:12px; margin-bottom:18px;} .wdstep .fbnum{flex:none; width:30px; height:30px; border-radius:50%; background:var(--gold); color:var(--green-deep); display:flex; align-items:center; justify-content:center; font-size:1rem;} .wdstep img{display:block; max-width:100%; border:1px solid #d9d3c2; border-radius:8px; margin-top:8px;}
+#tourSpot{position:fixed; z-index:390; border:3px solid var(--gold); border-radius:12px; box-shadow:0 0 0 9999px rgba(20,30,22,.5); pointer-events:none; transition:all .2s;}
+#tourBox{position:fixed; z-index:391; width:min(340px,calc(100vw - 24px)); background:#fff; border-radius:12px; padding:14px 16px; box-shadow:0 8px 30px rgba(0,0,0,.35); line-height:1.5;} #tourBox b.tt{display:block; font-size:1.05rem; color:var(--green-deep); margin-bottom:4px;}
+@media (prefers-reduced-motion:reduce){ #tourSpot{transition:none;} }
 td.ocell{cursor:pointer;} td.ocell:hover{background:#fff4e0;}
 tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow td.avgcell{cursor:help;} tr.avgrow td.avgcell:hover{background:#dfeadb;}
 .sigbox{display:flex; gap:12px; align-items:center; border:1px solid #d8d0bc; border-radius:8px; padding:8px 10px; margin-top:6px; background:#fbf9f3; font-size:.85rem;}
@@ -404,6 +426,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 
 <nav id="nav" hidden>
   <button data-tab="course" id="navCourse" class="active">📘 My courses</button>
+  <button data-tab="check" id="navCheck" hidden>📥 Work to check <span class="badge" id="checkBadge" hidden></span></button>
   <button data-tab="class" id="navClass" hidden>🏫 Teaching in class</button>
   <button data-tab="evidence" id="navEvidence" hidden>📁 My evidence file</button>
   <button data-tab="monitor" id="navMonitor" hidden>📊 Student monitor</button>
@@ -596,6 +619,15 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 </section>
 
 <!-- ================= STAFF: MARKING ================= -->
+<!-- One list of everything that waits for an assessor (Zeriah, 26 Dec 2026). -->
+<section id="tab-check" hidden>
+  <div class="card">
+    <h2>📥 Work to check</h2>
+    <p class="note">Everything that waits for an assessor, oldest first. Click <b>Check now</b> to open the work.</p>
+    <div class="btnrow" style="margin-top:4px;"><button class="btn small ghost" id="ckPrac" onclick="wkPractice()">🎓 Practise with a made-up learner</button><button class="btn small ghost" onclick="tourStart()">👋 Show me around</button></div>
+    <div id="ckList" style="margin-top:12px;"><p class="note">Loading…</p></div>
+  </div>
+</section>
 <section id="tab-marking" hidden>
   <div class="card">
     <h2>✍️ Tests waiting to be marked</h2>
@@ -828,6 +860,13 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="btnrow"><button class="btn" onclick="sgOk()">Sign</button><button class="btn ghost small" onclick="sgCancel()">Cancel</button></div>
 </div></div></div>
 <div class="pmodal" id="ocModal" hidden onclick="if(event.target===this)this.hidden=true"><div class="pbox"><div class="phead"><b id="ocTitle"></b><button class="btn small" onclick="hideEl('ocModal')">✕ Close</button></div><div class="pbody" id="ocBody"></div></div></div>
+<div id="wkModal" hidden role="dialog" aria-modal="true" aria-labelledby="wkTitle">
+  <div class="vhead"><b id="wkTitle"></b><span class="sm" id="wkCount"></span><button class="btn small" id="wkHelp" onclick="whatDo('item')">❓ What do I do here?</button><button class="btn small" onclick="wkClose()">✕ Close</button></div>
+  <div id="wkGrid"><div id="wkLeft" tabindex="0" aria-label="The learner's work"></div><div id="wkRight"></div></div>
+  <div id="wkFoot"></div>
+</div>
+<div class="pmodal" id="wdModal" hidden style="z-index:330;" onclick="if(event.target===this)this.hidden=true"><div class="pbox" style="max-width:640px;"><div class="phead"><b id="wdTitle"></b><button class="btn small" onclick="hideEl('wdModal')">✕ Close</button></div><div class="pbody" id="wdBody"></div></div></div>
+<div id="tourSpot" hidden></div><div id="tourBox" hidden role="dialog" aria-label="Guided tour"></div>
 <div class="pmodal" id="shareModal" hidden><div class="pbox" style="max-width:520px;"><div class="phead"><b id="shareTitle">Link</b><button class="btn small" onclick="hideEl('shareModal')">✕</button></div><div class="pbody">
   <p class="note">Send this link. It opens a short form on any phone, with no login. Every answer comes straight into the PoE.</p>
   <input id="shareUrl" readonly onclick="this.select()">
@@ -847,12 +886,13 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
          sendPasswordResetEmail, signOut, onAuthStateChanged
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-         onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, deleteField, orderBy, limit
+         onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, deleteField, orderBy, limit, FieldPath
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems, DIS_PROOF } from "./poe-defs.js";
 import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
-import { phaseState, slotParts, slotMids, taskState } from "./upload-parts.js";
+import { WHATDO, TOUR, PRACTICE } from "./assessor-help.js";
+import { phaseState, slotParts, slotMids, taskState, partOf as uploadPart } from "./upload-parts.js";
 import { COURSE_ABOUT } from "./course-about.js";
 import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
@@ -1258,7 +1298,7 @@ function listenCourses(){
 }
 
 /* ================= tabs ================= */
-const TABS=['course','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','control','free','duties'];
+const TABS=['course','check','class','evidence','monitor','bulk','marking','tosign','codes','setup','review','staffres','records','control','free','duties'];
 $('nav').addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.grp){ navToggle(b); return; }
@@ -1328,6 +1368,8 @@ function showTab(t){
   if(t==='course' && isMentor) renderStaffOverview();
   if(t==='free') loadFree(false);
   if(t==='class') renderClass();
+  if(t==='check' && isMentor) renderCheck();
+  if(TOURI>=0 && t!=='check') tourEnd();
   if(t==='marking' && isMentor){ MARK_SEL=''; renderMarking(); }
 }
 
@@ -2410,7 +2452,7 @@ function stepTitle(name){
 function mySheets(mid){ return myEvidence.filter(e=>e.kind==='sheet' && e.mid===mid && e.cid===CID).sort((a,b)=>ms(a.at)-ms(b.at)); }
 function sheetList(list, staff){
   return list.map(e=>'<div class="item"><span class="lbl">'+fileIcon(e.type)+' '+esc(e.name)+' <span class="sm">· '+fmtSize(e.size||0)+' · uploaded '+fmtDT(e.at)+'</span>'
-    +(staff?'':' '+evReviewPill(e))+'</span>'+(e.url?'<a class="btn small secondary" href="'+esc(e.url)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>').join('');
+    +(staff?'':' '+evReviewPill(e))+'</span>'+(staff? '<button class="btn small secondary" onclick="wkOpenEv(\''+esc(e.id)+'\')">Open</button>' : e.url?'<a class="btn small secondary" href="'+esc(e.url)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>').join('');
 }
 function sheetBox(mid, st, withForm){
   const list=mySheets(mid), canAdd=st!=='passed';
@@ -3713,7 +3755,7 @@ function evCard(e, staff){
     +(e.note?'<div class="answer">'+esc(e.note)+'</div>':'')
     +(e.type&&e.type.startsWith('image/')&&e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener"><img src="'+esc(e.url)+'" alt="" loading="lazy" style="max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;"></a>':'')
     +(r.comment?'<p class="note" style="margin-top:6px;"><b>Assessor:</b> '+esc(r.comment)+' <span class="sm">('+esc(r.by||'')+', '+fmtD(r.at)+')</span></p>':'')
-    +'<div class="btnrow">'+(e.url?'<a class="btn small secondary" href="'+esc(e.url)+'" target="_blank" rel="noopener">Open</a>':'')
+    +'<div class="btnrow">'+(staff? '<button class="btn small" onclick="wkOpenEv(\''+esc(e.id)+'\')">📖 Open and check</button>' : e.url?'<a class="btn small secondary" href="'+esc(e.url)+'" target="_blank" rel="noopener">Open</a>':'')
     +(staff? '<input id="evc-'+e.id+'" placeholder="Comment for the student (optional)" style="flex:1 1 200px;width:auto;">'
         +'<button class="btn small secondary" onclick="reviewEvidence(\''+e.id+'\',\'accepted\')">✔ Accept for PoE</button>'
         +'<button class="btn small danger" onclick="reviewEvidence(\''+e.id+'\',\'redo\')">Needs correction</button>'
@@ -3794,13 +3836,14 @@ function startStaff(){
   $('navReview').hidden = mentorLevel!=='full';
   $('navFree').hidden = mentorLevel!=='full';
   $('navClass').hidden = mentorLevel!=='full';
+  $('navCheck').hidden = false; whatDoButtons();
   groupStaffNav();
   if(scoped()){ startScopedStaff(); return; }
   startToSign(); startReview();
   useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
-  showTab('monitor');
+  showTab('check');
   const a=assessor(); $('asName').value=a.name; $('asReg').value=a.reg;
-  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); renderMonitor(); renderToSign(); }, e=>console.warn('enrol',e)));
+  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); renderMonitor(); renderMarking(); renderToSign(); }, e=>console.warn('enrol',e)));
   unsubs.push(onSnapshot(collection(db,'progress'), s=>{ S.prog={}; s.docs.forEach(d=>S.prog[d.id]=d.data()); renderMonitor(); renderMarking(); }, e=>console.warn('progress',e)));
   unsubs.push(onSnapshot(collection(db,'results'), s=>{ S.res={}; s.docs.forEach(d=>S.res[d.id]=d.data()); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('results',e)));
   unsubs.push(onSnapshot(query(collection(db,'invites'), where('cid','==',PK)), s=>{ S.invites=s.docs.map(d=>Object.assign({code:d.id},d.data())); S.invites.sort((a,b)=>ms(b.createdAt)-ms(a.createdAt)); renderCodes(); }, e=>console.warn('invites',e)));
@@ -3810,7 +3853,7 @@ function startStaff(){
   unsubs.push(onSnapshot(query(collection(db,'sessions'), where('start','>=',since)), s=>{
     S.sessions=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderMonitor();
   }, e=>console.warn('sessions',e)));
-  unsubs.push(onSnapshot(collection(db,'evidence'), s=>{ S.evidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('evidence',e)));
+  unsubs.push(onSnapshot(collection(db,'evidence'), s=>{ S.evidence=evDocs(s); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('evidence',e)));
   if(mentorLevel==='full'){
     unsubs.push(onSnapshot(collection(db,'premarks'), s=>{ S.pre={}; s.docs.forEach(d=>S.pre[d.id]=d.data()); renderMarking(); renderMonitor(); }, e=>console.warn('premarks',e)));
     unsubs.push(onSnapshot(collection(db,'memos'), s=>{ S.memos={}; s.docs.forEach(d=>S.memos[d.id]=d.data()); renderMemos(); }, e=>console.warn('memos',e)));
@@ -3830,7 +3873,7 @@ function startScopedStaff(){
   DUTY.field={mentors:{},unmatched:[],all:[]}; DUTY.at=Date.now();
   startToSign();
   useCourse(staffScope[0] || PK); fillStaffCourses(); listenModules();
-  showTab('monitor');
+  showTab('check');
   const a=assessor(); $('asName').value=a.name; $('asReg').value=a.reg;
   const w=(name, q, fn)=>unsubs.push(onSnapshot(q, fn, e=>console.warn(name,e)));
   const byId=(o, s)=>{ s.docs.forEach(d=>o[d.id]=d.data()); return o; };
@@ -3840,13 +3883,13 @@ function startScopedStaff(){
     // The learner agreement is read one student at a time (the rules allow only students on this login's programmes).
     S.enrol.forEach(e=>{ if(e.uid && !agreeUnsubs[e.uid]){ agreeUnsubs[e.uid]=1;
       unsubs.push(onSnapshot(doc(db,'agree',e.uid), d=>{ if(d.exists()) S.agree[e.uid]=d.data(); else delete S.agree[e.uid]; renderMonitor(); }, err=>console.warn('agree',err))); } });
-    renderMonitor(); renderToSign();
+    renderMonitor(); renderMarking(); renderToSign();
   });
   else { S.enrol=[]; }
   w('progress', scopeQ('progress'), s=>{ S.prog=byId({}, s); renderMonitor(); renderMarking(); });
   w('results', scopeQ('results'), s=>{ S.res=byId({}, s); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
   w('choice', scopeQ('choice'), s=>{ S.choice=byId({}, s); renderMonitor(); renderMarking(); renderToSign(); });
-  w('evidence', scopeQ('evidence'), s=>{ S.evidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
+  w('evidence', scopeQ('evidence'), s=>{ S.evidence=evDocs(s); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
   w('premarks', scopeQ('premarks'), s=>{ S.pre=byId({}, s); renderMarking(); renderMonitor(); });
   w('memos', scopeQ('memos'), s=>{ S.memos=byId({}, s); renderMemos(); });
   S.sessions=[]; S.invites=[]; S.clog=[];
@@ -4157,6 +4200,7 @@ function staffGapHtml(e){
     const rec= c? '<div class="sm" style="margin-top:4px;">'+(c.st==='closed'?'✔ Closed':'↻ Try again')+' '+fmtD(c.at)+' by '+esc(c.by||'')+(c.how&&c.st==='closed'?' · '+esc(GAP_HOW[c.how]||c.how):'')+(c.note?': '+esc(c.note):'')+'</div>' : '';
     h+='<div class="mq"><div class="mqh"><div><div class="mqq">'+esc(gapWords(g.t))+'</div><div class="mqs">'+esc(g.t)+'</div></div><div class="mqm"><button class="btn small ghost" onclick="showOutcome(\''+uid+'\',\''+esc(g.t)+'\')" title="Open the test">'+light(g.pct)+' '+g.pct+'%</button></div></div>'
       +'<div class="mqg"><div class="mqb"><h4>Learner\'s answers</h4>'+ans+'</div><div class="mqb"><h4>Status</h4>'+GAP_PILL[g.status]+rec
+      +(canEdit && g.status==='waiting'? '<p style="margin:8px 0;"><button class="btn small" onclick="wkOpenGap(\''+CID+'\',\''+uid+'\',\''+esc(g.t)+'\')">📖 Open and check</button> <span class="sm">with suggestions</span></p>' : '')
       +(canEdit? '<div style="margin-top:8px;">'+(g.status==='closed'? '<button class="btn small ghost" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'again\')">Reopen</button>'
           : '<select id="gh-'+i+'" style="width:auto;padding:4px;">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'"'+(k===(s&&s.at?'written':'oral')?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'
             +'<input id="gn-'+i+'" placeholder="Note (what showed the gap is closed, or what to fix)" style="margin-top:4px;width:100%;">'
@@ -4164,16 +4208,17 @@ function staffGapHtml(e){
   });
   return h;
 }
-window.gapMark = async (uid, t, i, st)=>{
-  const e=S.enrol.find(x=>x.uid===uid); if(!e || isOwnWork(e)){ toast('This is your own work. Another assessor must do this.'); return; }
-  const g=staffGaps(uid).find(x=>x.t===t); if(!g) return;
-  const note=String(($('gn-'+i)||{}).value||'').trim().slice(0,500), how=st==='closed'? (($('gh-'+i)||{}).value||'written') : '';
-  if(st==='again' && !note && g.status!=='closed'){ toast('Tell the learner what to fix in the note.'); return; }
-  if(st==='closed' && !note){ toast('Add a short note: what showed you the gap is closed?'); return; }
+window.gapMark = (uid, t, i, st)=>gapSave(CID, uid, t, st, ($('gh-'+i)||{}).value||'written', String(($('gn-'+i)||{}).value||''));
+async function gapSave(cid, uid, t, st, how, note){
+  const e=S.enrol.find(x=>x.uid===uid); if(!e || isOwnWork(e) || staffIsStudent){ toast('This is your own work. Another assessor must do this.'); return false; }
+  const g=staffGaps(uid,cid).find(x=>x.t===t); if(!g) return false;
+  note=note.trim().slice(0,500); if(st!=='closed') how='';
+  if(st==='again' && !note && g.status!=='closed'){ toast('Tell the learner what to fix in the note.'); return false; }
+  if(st==='closed' && !note){ toast('Add a short note: what showed you the gap is closed?'); return false; }
   const as=assessor(), rec={tag:t, st, how, note: note || (g.status==='closed'?'Reopened':''), pct:g.pct, by:as.name||profile.name||me.email, reg:as.reg||'', byUid:me.uid, at:Timestamp.now()};
-  try{ await updateDoc(doc(db,'results',CID+'_'+uid), {['gaps.'+t]:rec, gapLog:arrayUnion(rec)}); toast(st==='closed'?'Gap closed ✔ It is in the PoE.':'Sent back to the learner.'); }
-  catch(err){ toast('Could not save: '+(err.code||err.message)); }
-};
+  try{ await updateDoc(doc(db,'results',cid+'_'+uid), new FieldPath('gaps',t), rec, 'gapLog', arrayUnion(rec)); toast(st==='closed'?'Gap closed ✔ It is in the PoE.':'Sent back to the learner.'); return true; }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); return false; }
+}
 // Course-wide: which outcomes many learners need help with (improve that part of the material; QMS evidence).
 function renderGapTable(rows){
   const g={}; let wait=0;
@@ -4328,12 +4373,12 @@ function watchTxt(m,pm){
   });
   return out.join('<br>')||'—';
 }
-window.reviewEvidence = async (id,status)=>{  // returns a promise (used by the PoE panel)
-  const comment=(($('evc-'+id)||{}).value||'').trim();
-  if(status==='redo' && !comment){ toast('Write what needs correction.'); return; }
-  try{ await updateDoc(doc(db,'evidence',id), {review:{status, comment, by:val('asName')||assessor().name||profile.name||'', at:serverTimestamp()}}); toast(status==='accepted'?'Accepted for the PoE.':'Sent back for correction.'); }
-  catch(e){ toast('Could not save: '+e.code); }
-};
+window.reviewEvidence = (id,status)=>evReviewSave(id, status, (($('evc-'+id)||{}).value||'').trim());   // returns a promise (used by the PoE panel)
+async function evReviewSave(id, status, comment){
+  if(status==='redo' && !comment){ toast('Write what needs correction.'); return false; }
+  try{ await updateDoc(doc(db,'evidence',id), {review:{status, comment, by:val('asName')||assessor().name||profile.name||'', at:serverTimestamp()}}); toast(status==='accepted'?'Accepted for the PoE.':'Sent back for correction.'); return true; }
+  catch(e){ toast('Could not save: '+(e.code||e.message)); return false; }
+}
 window.closeStu = ()=>{ curStu=null; $('stuDetail').hidden=true; $('stuSupport').hidden=true; $('stuUpload').hidden=true; $('stuPoe').hidden=true; };
 window.toggleAccess = async (uid,on)=>{
   if(!on && !confirm('Pause this student\'s access to ALL unit standards? They will not be able to open anything until you switch it back on.')) return;
@@ -5552,6 +5597,248 @@ window.uploadMemos = async ()=>{
   $('memoFiles').value=''; out.innerHTML=msgs.join('<br>'); $('memoBtn').disabled=false;
 };
 
+/* =========================================================
+   📥 WORK TO CHECK (Zeriah, 26 Dec 2026, all courses): one list of everything that waits for an assessor, and
+   one screen per item: the learner's work on the left, suggestions on the right, Accept / Send back, Next item.
+   Tests open on the Marking page (it already shows the answers next to the pre-mark). The suggestions come from
+   the Cloud Function workSuggest (functions/worksug.js): only staff get them, and nothing counts until the
+   assessor decides. The practice learner (assessor-help.js) lives on this screen only and is never saved.
+   ========================================================= */
+// A student's own app makes the ids of their uploads. The ids go into buttons, so only plain ones are used.
+function evDocs(s){ return s.docs.filter(d=>/^[A-Za-z0-9_-]+$/.test(d.id)).map(d=>Object.assign({id:d.id},d.data())); }
+let WK=null;                 // the open screen: {list, i, done:{key:'...'}, practice, tok, urls:[]}
+let WKP=null;                // practice mode: {done:{}}; null = the real list
+let CK_ALL=false, CK_FIND='';
+const WKNOTE={}, WKSUG={};   // typed comments and fetched suggestions, per item key + version
+function wkDays(at){ return at? Math.max(0,Math.floor((Date.now()-ms(at))/864e5)) : 0; }
+function wkGapItem(c, e, g){ return {type:'gap', key:'g|'+c+'|'+e.uid+'|'+g.t+'|'+ms(g.s&&g.s.at), c, uid:e.uid, e, t:g.t, at:g.s&&g.s.at, title:gapWords(g.t,c), us:cdef(c).code||c}; }
+function wkFileItem(v, e){ return {type:'file', key:'f|'+v.id, id:v.id, uid:v.uid, e, at:v.at, title:v.slot==='ADM-DIS'? 'Confidential document' : v.partTitle||v.title||v.name||'File', us:usLabel(v.us), file:v.origName||v.name||''}; }
+function wkItems(){
+  const out=[], by={}; S.enrol.forEach(e=>{ by[e.uid]=e; });
+  (MARK_ITEMS||[]).forEach(it=>out.push({type:'test', key:'t|'+it.c+'|'+it.e.uid+'|'+it.m+'|'+ms(it.pm.submittedAt), c:it.c, uid:it.e.uid, e:it.e, m:it.m, at:it.pm.submittedAt, title:modTitle(it.m,it.c), us:cdef(it.c).code||it.c}));
+  if(S.resLoaded) courseIds(true).forEach(c=>S.enrol.forEach(e=>{ const p=S.prog[c+'_'+e.uid];
+    if(e.active===false || !p || !p.gaps || !allowedFor(e,c)) return;
+    staffGaps(e.uid,c).filter(g=>g.status==='waiting').forEach(g=>out.push(wkGapItem(c,e,g))); }));
+  (S.evidence||[]).forEach(v=>{ const e=by[v.uid]; if(!e || e.active===false || v.byStaff || v.kind==='sheet' || (v.review&&v.review.status)) return; out.push(wkFileItem(v,e)); });
+  return out.sort((a,b)=>ms(a.at)-ms(b.at));
+}
+const WK_WHAT={test:['📝','Test'], gap:['🧭','Gap answer'], file:['📎','Uploaded file']};
+function wkWho(it){ return it.who || it.e.name || it.e.email || ''; }
+function wkRow(it, i){
+  const d=it.days!=null? it.days : wkDays(it.at), w=WK_WHAT[it.type], done=WKP&&WKP.done[it.key];
+  return '<div class="ckrow'+(done?' done':d>=3?' late':'')+'"><span class="cki" aria-hidden="true">'+w[0]+'</span><div class="ckt"><b>'+esc(wkWho(it))+'</b><div>'+esc(w[1])+': '+esc(cut(it.title,140))+'</div><div class="sm">'+(it.file&&it.file!==it.title? '<b>'+esc(cut(it.file,60))+'</b> · ' : '')+esc(cut(it.us,60))+'</div></div>'
+    +(done? '<span class="pill ok">✔ '+esc(done)+'</span>' : '<span class="pill '+(d>=3?'bad':'wait')+'">'+(d<1? 'Handed in today' : 'Waiting '+d+' day'+(d>1?'s':''))+'</span>')
+    +'<button class="btn small" onclick="wkOpen('+i+')">'+(done?'Look again':'Check now')+'</button></div>';
+}
+let CK_LIST=[];
+function renderCheck(){
+  if(!isMentor || !$('ckList')) return;
+  const all=wkItems(), items=all.filter(it=>!isOwnWork(it.e)), own=all.length-items.length;
+  $('checkBadge').hidden=!items.length; $('checkBadge').textContent=items.length;
+  if($('tab-check').hidden) return;
+  $('ckPrac').textContent= WKP? '📥 Back to the real work' : '🎓 Practise with a made-up learner';
+  if(WKP){ CK_LIST=PRACTICE;
+    $('ckList').innerHTML='<div class="ckprac"><b>🎓 Practice.</b> This learner is made up. Click anything you like: nothing is saved and nobody is told.</div>'+PRACTICE.map(wkRow).join(''); return; }
+  if(!S.resLoaded || !S.evLoaded){ $('ckList').innerHTML='<p class="note">Loading…</p>'; return; }
+  const q=CK_FIND.trim().toLowerCase(), hit=items.filter(it=>!q || wkWho(it).toLowerCase().includes(q)), show=CK_ALL||q? hit : hit.slice(0,40); CK_LIST=hit;
+  const n=t=>items.filter(x=>x.type===t).length, cnt=[[n('test'),'test'],[n('gap'),'gap answer'],[n('file'),'uploaded file']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]+(x[0]>1?'s':'')).join(' · ');
+  keepInputs('ckList', ()=>{ $('ckList').innerHTML= !items.length? '<div class="ckprac">🎉 <b>Nothing is waiting.</b> New work shows here by itself.</div>'
+    : '<p class="note"><b>'+cnt+'</b></p>'+(items.length>8? '<input id="ckFind" placeholder="🔍 Find a learner" aria-label="Find a learner" value="'+esc(CK_FIND)+'" oninput="ckFindGo(this.value)" style="max-width:280px;margin-bottom:10px;">' : '')
+      +(show.map(wkRow).join('') || '<p class="note">No learner with that name has work waiting.</p>')+(hit.length>show.length? '<button class="btn small ghost" onclick="ckMore()">Show all '+hit.length+'</button>' : ''); });
+  if(own) $('ckList').insertAdjacentHTML('beforeend','<p class="sm">'+own+' more item'+(own>1?'s are':' is')+' your own work. Another assessor must check '+(own>1?'them':'it')+'.</p>');
+  tourFirst();
+}
+window.ckFindGo = v=>{ CK_FIND=v; renderCheck(); };
+window.ckMore = ()=>{ CK_ALL=true; renderCheck(); };
+window.wkPractice = ()=>{ WKP= WKP? null : {done:{}}; renderCheck(); };
+window.wkOpen = i=>{ const it=CK_LIST[i]; if(it) wkStart(CK_LIST.slice(), i, !!WKP); };
+// From the student page, the PoE panel, To sign and Marking: the same screen. "Next item" then follows the waiting list.
+function wkOpenOne(it){ const l=wkItems().filter(x=>!isOwnWork(x.e)), i=l.findIndex(x=>x.key===it.key); if(i>=0) wkStart(l,i,false); else wkStart([it].concat(l),0,false); }
+window.wkOpenEv = id=>{ const v=(S.evidence||[]).find(x=>x.id===id); if(v) wkOpenOne(wkFileItem(v, S.enrol.find(e=>e.uid===v.uid)||{uid:v.uid, name:v.studentName||''})); };
+window.wkOpenGap = (c,uid,t)=>{ const e=S.enrol.find(x=>x.uid===uid), g=e&&staffGaps(uid,c).find(x=>x.t===t); if(g) wkOpenOne(wkGapItem(c,e,g)); };
+function wkStart(list, i, practice){
+  if(!practice && list[i].type==='test'){ wkGoTest(list[i]); return; }
+  WK={list, i, done:{}, practice, tok:0, urls:[]}; $('wkModal').hidden=false; document.body.style.overflow='hidden'; wkDraw();
+}
+function wkGoTest(it){ wkShut(); MARK_JUMP=it.c+'-'+it.uid+'-'+it.m; showTab('marking'); }
+function wkFree(){ if(!WK) return; WK.tok++; WK.urls.forEach(u=>URL.revokeObjectURL(u)); WK.urls=[]; if(WK.io){ WK.io.disconnect(); WK.io=null; } }
+function wkShut(){ if(!WK) return; wkFree(); WK=null; $('wkModal').hidden=true; $('wkLeft').innerHTML=''; $('wkRight').innerHTML=''; document.body.style.overflow=''; }
+window.wkClose = ()=>{ if(TOURI>=0) tourEnd(); wkShut(); renderCheck(); if(!$('stuPoe').hidden && SP.uid) staffPoeLoad(SP.uid); };
+document.addEventListener('keydown', e=>{ if(e.key!=='Escape') return; if(TOURI>=0) tourEnd(); else if(!$('wdModal').hidden) $('wdModal').hidden=true; });
+function wkLeftOver(){ return WK.list.filter((x,j)=>j!==WK.i && !(WK.practice? WKP.done : WK.done)[x.key]).length; }
+window.wkNext = ()=>{
+  const d=WK.practice? WKP.done : WK.done, n=WK.list.length; let j=-1;
+  for(let k=1;k<n;k++){ const x=(WK.i+k)%n; if(!d[WK.list[x].key]){ j=x; break; } }
+  if(j<0){ toast(WK.practice? 'You have practised all three. Well done!' : 'That was the last one. 🎉'); wkClose(); showTab('check'); return; }
+  const it=WK.list[j]; if(!WK.practice && it.type==='test'){ wkGoTest(it); return; }
+  wkFree(); WK.i=j; wkDraw();
+};
+const wkIt=()=>WK&&WK.list[WK.i];
+function wkDraw(){
+  const it=wkIt(), P=WK.practice, left=wkLeftOver(), w=WK_WHAT[it.type], v=it.type==='file'&&!P? (S.evidence||[]).find(x=>x.id===it.id)||{} : null;
+  $('wkTitle').textContent=w[0]+' '+wkWho(it)+' · '+cut(it.title,110);
+  $('wkCount').textContent=(P?'Practice: nothing is saved · ':'')+(left? left+' more waiting' : 'last one');
+  const own=!P && (isOwnWork(it.e) || staffIsStudent);
+  const words= it.type==='gap'? ['✔ Gap closed','↩ Send back: try again'] : it.type==='test'? ['✔ Competent','✗ Not yet competent'] : ['✔ Accept','↩ Send back'];
+  $('wkFoot').innerHTML=(own? '<div class="callout" style="flex:1;margin:0;">This is your own work. Another assessor must check it.</div>' : '<div id="wkBtns"><button class="btn secondary" onclick="wkDecide(true)">'+words[0]+'</button><button class="btn danger" onclick="wkDecide(false)">'+words[1]+'</button></div>')
+    +'<button class="btn" id="wkNext" onclick="wkNext()">'+(left?'Next item →':'Finish')+'</button>';
+  $('wkFoot').querySelectorAll('#wkBtns button').forEach(b=>{ b.disabled=!!(P&&WKP.done[it.key]); });
+  const nk=WKNOTE[it.key]||'', gate=it.type==='gap'? '<label for="wkHow">How did you check it?</label><select id="wkHow">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join('')+'</select>' : '';
+  $('wkRight').innerHTML='<div id="wkState"></div>'+(it.type==='file'? wkTask(it,v) : '')
+    +'<div id="wkSug"></div><div id="wkNoteBox">'+(own?'':gate+'<label for="wkNote">Your comment to the learner '+(it.type==='gap'?'(needed)':'(needed when you send it back)')+'</label><textarea id="wkNote" maxlength="'+(it.type==='gap'?500:2000)+'" oninput="wkKeep()" placeholder="'+(it.type==='test'? 'Type your comment.' : 'Click a suggested comment above, or type your own.')+'">'+esc(nk)+'</textarea>')+'</div>';
+  $('wkState').innerHTML= v&&v.review&&v.review.status? '<p>'+evReviewPill(v)+(v.review.comment?' <span class="sm">'+esc(v.review.comment)+' ('+esc(v.review.by||'')+', '+fmtD(v.review.at)+')</span>':'')+'</p>' : '';
+  $('wkLeft').scrollTop=0; $('wkRight').scrollTop=0; $('wkGrid').scrollTop=0;
+  if(it.type==='gap') wkGapLeft(it); else if(it.type==='test') wkTestLeft(it); else if(P) $('wkLeft').innerHTML='<div class="wkpaper"><p class="sm">📄 '+esc(it.name)+'</p>'+it.html+'</div>'; else wkFileLeft(v);
+  if(it.type==='test'){ $('wkSug').innerHTML='<b>📝 Pre-mark</b><p style="margin-top:6px;">The suggested mark is already in each box. Change any mark you do not agree with.</p><p id="wkTot"></p><p class="sm">Real tests open on the Marking page. It works the same way.</p>'; wkTotal(); }
+  else wkSugLoad(it);
+}
+window.wkKeep = ()=>{ const it=wkIt(); if(it) WKNOTE[it.key]=$('wkNote').value; };
+function wkTask(it, v){
+  let t='', b=it.task;
+  if(!b){ const x=(((POE_UNITS[v.us]||{}).items)||[]).find(y=>y.id===v.slot); if(x){ t=x.title; b=x.brief; } }
+  // a file uploaded with the button of one document: what that document must contain
+  const pt=v&&v.part&&POE_UNITS[v.us]? uploadPart(v,null,POE_UNITS[v.us].ptype) : null, must=pt&&pt.expect.length? '<div style="margin-bottom:10px;"><b>📋 This file must contain</b><ul style="margin:4px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;">'+pt.expect.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>' : '';
+  return must+(b&&b.length? '<details style="margin-bottom:10px;"><summary><b>📋 What the task asks'+(t?': '+esc(t):'')+'</b></summary><ul style="margin:6px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;">'+b.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>' : '');
+}
+function wkGapLeft(it){
+  let rows=it.ans, pct=it.pct;
+  if(!rows){ const g=staffGaps(it.uid,it.c).find(x=>x.t===it.t)||{}, s=g.s||{}; pct=g.pct;
+    rows=(s.ans||[]).map(a=>[modTitle(a.m,it.c).split(':')[0]+', question '+a.n+': '+cut(a.q,600), a.a]).concat([[gapOwnQ(it.t,it.c), s.own]]); }
+  $('wkLeft').innerHTML='<div class="wkpaper"><h2>'+esc(it.title)+'</h2><p class="sm">The learner scored '+esc(pct)+'% on this in the test, studied it again, and now answers it again.</p></div>'
+    +rows.map(([q,a],i)=>'<div class="wkpaper"><h3 style="margin-top:0;">'+(i+1)+'. '+esc(q)+'</h3>'+ansHTML(a)+'<div class="wkmark" data-i="'+i+'"></div></div>').join('');
+}
+function wkTestLeft(it){
+  $('wkLeft').innerHTML=it.qs.map(q=>mkCard({n:q.n, q:q.q, left:ansHTML(q.a), right:'<h4>📝 Pre-mark: '+q.s+' / '+q.max+'</h4><p>'+esc(q.why)+'</p>', pre:true, mark:'<input class="wkm" data-max="'+q.max+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.s+'" aria-label="Mark for question '+q.n+'" oninput="wkTotal()"> / '+q.max})).join('');
+}
+window.wkTotal = ()=>{ let s=0,m=0; document.querySelectorAll('#wkLeft .wkm').forEach(i=>{ s+=Math.min(+i.dataset.max,Math.max(0,+i.value||0)); m+=+i.dataset.max; }); const p=Math.round(s/m*100); $('wkTot').innerHTML='Total: <b>'+s+' / '+m+' ('+p+'%)</b>. The pass mark is 70%.'; };
+
+/* ---------- the learner's file on the left ---------- */
+const wkLibs={};
+function wkLib(src, name){ return window[name]? Promise.resolve(window[name]) : wkLibs[src]||(wkLibs[src]=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>res(window[name]); s.onerror=()=>{ delete wkLibs[src]; rej(new Error('viewer could not load')); }; document.head.appendChild(s); })); }
+async function wkFileLeft(v){
+  const box=$('wkLeft'), tok=++WK.tok, live=()=>WK && WK.tok===tok, ext=extOf(v.path||'')||extOf(v.name||''), type=v.type||'';
+  const url=safeUrl(v.url)||'', dl= url? '<p style="margin:0 0 10px;"><a class="btn small ghost" style="background:#fff;" href="'+esc(url)+'" target="_blank" rel="noopener">⬇️ Download or open in a new tab</a></p>' : '';
+  const head='<div class="wkpaper" style="padding:10px 14px;"><b>'+fileIcon(type)+' '+esc(v.name||'')+'</b> <span class="sm">'+fmtSize(v.size||0)+' · uploaded '+fmtDT(v.at)+'</span>'+(v.note&&v.note!=='PoE task'? '<p style="margin-top:6px;"><b>'+(v.kind==='orala'?'Question':'Learner\'s note')+':</b> '+esc(v.note)+'</p>' : '')+'</div>'+dl;
+  const put=h=>{ if(live()) box.innerHTML=head+h; }, say=t=>put('<div class="wkpaper">'+t+'</div>');
+  if(/^image\//.test(type) && !/hei[cf]/.test(type+ext)){ put('<img class="wkimg" src="'+esc(url)+'" alt="The learner\'s photo">'); return; }
+  if(/^video\//.test(type)){ put('<video controls preload="metadata" src="'+esc(url)+'"></video>'); return; }
+  if(/^audio\//.test(type)){ put('<audio controls preload="metadata" src="'+esc(url)+'" style="width:100%;"></audio>'); return; }
+  if(!/^(pdf|docx|xlsx|pptx)$/.test(ext)){ say('This kind of file cannot be shown here. Click <b>Download</b> to open it on your computer.'); return; }
+  say('Opening… <span id="wkProg"></span>');
+  try{
+    const blob=await fetchStore(v.path,(g,t)=>{ const el=$('wkProg'); if(el && live()) el.textContent=t? Math.round(g/t*100)+'%' : fmtSize(g); }), buf=await blob.arrayBuffer(); if(!live()) return;
+    if(ext==='pdf'){
+      const pdf=await (await loadPdfJs()).getDocument({data:buf}).promise; if(!live()) return;
+      const r1=(await pdf.getPage(1)).getViewport({scale:1}); if(!live()) return; put('');
+      const draw=async d=>{ if(d.dataset.done) return; d.dataset.done='1'; const pg=await pdf.getPage(+d.dataset.n); if(!live()) return;
+        const v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:(d.clientWidth||700)*Math.min(2,window.devicePixelRatio||1)/v0.width}), c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+        await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise; d.style.aspectRatio=''; d.appendChild(c); };
+      if(WK.io) WK.io.disconnect();
+      WK.io=new IntersectionObserver(en=>en.forEach(x=>{ if(x.isIntersecting) draw(x.target).catch(e=>console.warn(e)); }), {rootMargin:'800px'});
+      for(let i=1;i<=pdf.numPages;i++){ const d=document.createElement('div'); d.className='pg'; d.dataset.n=i; d.style.aspectRatio=r1.width+'/'+r1.height; box.appendChild(d); WK.io.observe(d); }
+    } else if(ext==='docx'){
+      const r=await (await wkLib('lib/mammoth-1.13.0.min.js','mammoth')).convertToHtml({arrayBuffer:buf}); if(!live()) return;
+      // The learner's file is not trusted: it is shown in a closed frame (no scripts, no forms, nothing loaded from outside).
+      put(''); const f=document.createElement('iframe'); f.setAttribute('sandbox',''); f.title='The learner\'s document';
+      f.srcdoc='<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'"><style>body{font:16px/1.55 system-ui,sans-serif;margin:18px 22px;color:#222;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px;vertical-align:top}</style>'+(r.value||'<p>There are no words in this document.</p>');
+      f.style.height='calc(100% - 110px)'; box.appendChild(f);
+    } else {
+      const zip=await wkLib('lib/jszip-3.10.2.min.js','JSZip'), O=await wkLib('functions/office-text.js','LWECOfficeText');
+      if(ext==='xlsx'){ const sh=await O.xlsx(zip,buf);
+        put(sh.map((s,i)=>'<details class="wkpaper"'+(i?'':' open')+'><summary><b>Sheet: '+esc(s.name)+'</b></summary><div class="wksheet"><table>'+s.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'+(s.more?'<p class="sm">More rows: download the file to see all of them.</p>':'')+'</details>').join('') || '<div class="wkpaper">This workbook is empty.</div>'); }
+      else { const sl=await O.pptx(zip,buf); put('<div class="wkpaper"><p class="sm">These are the words on the slides. Click Download to see the slides with their pictures.</p></div>'+sl.map(s=>'<div class="wkpaper"><h3 style="margin-top:0;">Slide '+s.n+'</h3><div style="white-space:pre-wrap;">'+(esc(s.text)||'<i class="sm">No words on this slide</i>')+'</div></div>').join('')); }
+    }
+  }catch(e){ console.warn('work file',e); say('The file could not be shown here. Click <b>Download</b> to open it on your computer.'); }
+}
+
+/* ---------- the suggestions on the right ---------- */
+const WK_WHY={media:'This is a video or sound file, so there are no suggestions. Watch or listen to it, and compare it with what the task asks.',
+  'old-office':'This is an old Word, Excel or PowerPoint file, so there are no suggestions. Click Download to read it.', 'too-large':'This file is too large for suggestions. Read it yourself.',
+  'photo-format':'This kind of photo cannot be read here. Click Download to see it, or ask the learner to upload it as a JPG or PDF.', 'file-type':'There are no suggestions for this kind of file. Click Download to open it.', empty:'No words or pictures were found in this file. Open it to check.'};
+async function wkSugLoad(it, opts, n){
+  if(it.sug){ wkSugDraw(it, it.sug); return; }
+  if(WKSUG[it.key] && !opts && !n){ wkSugDraw(it, WKSUG[it.key]); return; }
+  if(!isOwnWork(it.e)) $('wkSug').innerHTML='<b>💬 Comment suggestions</b><p style="margin-top:6px;">⏳ Getting ready… This can take a minute. You can start reading.</p>';
+  else { $('wkSug').hidden=true; return; }
+  $('wkSug').hidden=false; let d;
+  try{ d=(await httpsCallable(fns,'workSuggest',{timeout:290000})(Object.assign(it.type==='gap'? {cid:it.c, uid:it.uid, tag:it.t} : {id:it.id}, opts||{}))).data||{}; }
+  catch(e){ console.warn('workSuggest',e); d={status:'off'}; }
+  if(d.status==='running'){ if((n||0)<30) setTimeout(()=>{ if(wkIt()===it) wkSugLoad(it, null, (n||0)+1); }, 6000); else if(wkIt()===it) wkSugDraw(it,{status:'error'}); return; }
+  if(d.status==='done' || d.status==='private' || d.status==='unread' || d.status==='test') WKSUG[it.key]=d;
+  if(wkIt()===it) wkSugDraw(it, d);
+}
+window.wkAsk = go=>{ const it=wkIt(); if(it) wkSugLoad(it, go? {go:true} : {force:true, go:true}); };
+function wkSugDraw(it, d){
+  const box=$('wkSug'), r=d.result, head='<b>💬 Comment suggestions</b>', again=it.sug? '' : '<p style="margin-top:10px;"><button class="btn small ghost" onclick="wkAsk()">Look again</button></p>';
+  box.hidden=false;
+  if(d.status!=='done' || !r){
+    box.innerHTML=head+'<p style="margin-top:6px;">'+(d.status==='private'? '🔒 This looks like a personal or signed document (for example an ID, a medical paper or an agreement), so there are no suggestions. Check it yourself.'
+      : d.status==='unread'? esc(WK_WHY[d.why]||WK_WHY['file-type'])
+      : d.status==='test'? 'This file belongs to a test. Its pre-mark is on the <b>Marking</b> page.'
+      : d.status==='ask'? 'This file was not uploaded under a task, so there are no suggestions yet. Is it the learner\'s work, and not an ID, medical or signed document? Then you can ask for suggestions.</p><p><button class="btn small" onclick="wkAsk(true)">Get suggestions</button>'
+      : 'There are no suggestions right now. Read the work and decide as you always do.</p><p><button class="btn small ghost" onclick="wkAsk()">Try again</button>')+'</p>'; return; }
+  const ul=(t,a)=>a&&a.length? '<h4>'+t+'</h4><ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '', use=a=>a.filter(Boolean).map(x=>'<button class="wkuse" type="button" onclick="wkUse(this)">'+esc(x)+'</button>').join('');
+  const V=it.type==='gap'? {closed:['ok','✔ Gap closed'], again:['bad','↩ Try again'], unsure:['wait','Look closely']}[r.verdict] : {accept:['ok','✔ Accept'], redo:['bad','↩ Send back'], unsure:['wait','Look closely']}[r.recommendation];
+  let h=head+' <span class="pill '+V[0]+'">Suggestion: '+V[1]+'</span><p style="margin-top:8px;">'+esc(it.type==='gap'? r.reason : r.summary)+'</p>';
+  if(it.type==='file') h+=ul('✔ In the file', r.present)+(r.missing.length? ul('✗ Missing or not complete', r.missing) : '');
+  if(d.noMemo) h+='<p class="sm">No memo is loaded for these questions. Check the answers with extra care.</p>';
+  if(r.check) h+='<h4>⚠️ Look at this yourself</h4><p>'+esc(r.check)+'</p>';
+  if((d.warnings||[]).length) h+='<p class="sm">'+d.warnings.map(esc).join(' ')+'</p>';
+  h+=ul('🗣️ Ask the learner (to be sure it is their own work)', r.oral);
+  const yes=it.type==='gap'? [r.note_closed] : r.comments_accept, no=it.type==='gap'? [r.note_again] : r.comments_redo;
+  const a='<h4>Comment if you accept (click to use)</h4>'+use(yes), b='<h4>Comment if you send it back (click to use)</h4>'+use(no);
+  h+=(V[0]==='bad'? b+a : a+b)+'<p class="sm" style="margin-top:8px;">Read the work first. The suggestions can be wrong. You decide.</p>'+again;
+  box.innerHTML=h;
+  if(it.type==='gap') (r.answers||[]).forEach((x,i)=>{ const m=document.querySelector('#wkLeft .wkmark[data-i="'+i+'"]'); if(m) m.innerHTML='<p class="sm" style="margin-top:8px;"><span class="pill '+({yes:'ok',partly:'wait',no:'bad'})[x.ok]+'">'+({yes:'✔ Looks right',partly:'Partly right',no:'✗ Not right yet'})[x.ok]+'</span> '+esc(x.why)+'</p>'; });
+}
+window.wkUse = b=>{ const n=$('wkNote'); if(!n) return; n.value=b.textContent; wkKeep(); n.focus(); n.scrollIntoView({block:'nearest'}); };
+window.wkDecide = async ok=>{
+  const it=wkIt(), P=WK.practice, note=(($('wkNote')||{}).value||'').trim(), need=it.type==='gap' || (it.type==='file' && !ok);
+  if(need && !note){ toast(ok? 'Write a short comment first: what showed you that the learner understands?' : 'Write a comment first: tell the learner what to fix.'); $('wkNote').focus(); return; }
+  const word= it.type==='gap'? (ok?'Gap closed':'Sent back') : it.type==='test'? (ok?'Competent':'Not yet competent') : (ok?'Accepted':'Sent back');
+  const btns=[...document.querySelectorAll('#wkBtns button')]; btns.forEach(b=>b.disabled=true);
+  if(P) toast('Practice: '+word.toLowerCase()+'. Nothing was saved.');
+  else { const saved= it.type==='gap'? await gapSave(it.c, it.uid, it.t, ok?'closed':'again', $('wkHow').value, note) : await evReviewSave(it.id, ok?'accepted':'redo', note);
+    if(!saved){ btns.forEach(b=>b.disabled=false); return; } delete WKNOTE[it.key]; }
+  if(!WK || wkIt()!==it) return;
+  (P? WKP.done : WK.done)[it.key]=word;
+  $('wkState').innerHTML='<div class="ckprac"><b>✔ '+word+'.</b> '+(P?'(Practice: nothing was saved.) ':'')+(wkLeftOver()? 'Click <b>Next item</b>.' : 'That was the last one.')+'</div>';
+  $('wkRight').scrollTop=0; $('wkNext').focus(); renderCheck();
+};
+
+/* ---------- ❓ What do I do here? ---------- */
+window.whatDo = k=>{ const w=WHATDO[k]; if(!w) return; $('wdTitle').textContent='❓ '+w.title;
+  $('wdBody').innerHTML=w.steps.map(([t,x,img],i)=>'<div class="wdstep"><span class="fbnum">'+(i+1)+'</span><div style="flex:1;min-width:0;"><b>'+esc(t)+'</b><div>'+esc(x)+'</div>'+(img?'<img src="help/assessor/'+esc(img)+'" alt="Picture of this step" loading="lazy">':'')+'</div></div>').join('')
+    +(k==='check'||k==='item'? '<div class="btnrow"><button class="btn small" onclick="hideEl(\'wdModal\');tourStart()">👋 Show me around</button></div>' : '');
+  $('wdModal').hidden=false; $('wdModal').scrollTop=0; };
+function whatDoButtons(){ Object.keys(WHATDO).forEach(k=>{ const c=document.querySelector('#tab-'+k+' .card'); if(c && !c.querySelector('.wdbtn')) c.insertAdjacentHTML('afterbegin','<button class="btn small ghost wdbtn" type="button" onclick="whatDo(\''+k+'\')">❓ What do I do here?</button>'); }); }
+
+/* ---------- 👋 Guided tour: starts by itself at the first sign-in on this computer; the page stays usable ---------- */
+var TOURI=-1, TOURWAS=null;
+const tourKey=()=>'lwec_tour_'+(me&&me.uid);
+function tourFirst(){ if(TOURI>=0 || WK || !me) return; let seen='1'; try{ seen=localStorage.getItem(tourKey()); }catch(e){} if(!seen) tourStart(); }
+window.tourStart = ()=>{ if(TOURI<0) TOURWAS=WKP; if(WK) wkShut(); TOURI=0; showTab('check'); tourGo(0); };
+window.tourEnd = ()=>{ if(TOURI<0) return; TOURI=-1; try{ localStorage.setItem(tourKey(),'1'); }catch(e){} $('tourSpot').hidden=true; $('tourBox').hidden=true; if(WK&&WK.practice) wkShut(); WKP=TOURWAS; renderCheck(); };
+window.tourGo = i=>{
+  if(i>=TOUR.length){ tourEnd(); toast('That is all. Click "Practise with a made-up learner" to try it yourself.'); return; }
+  TOURI=i; const s=TOUR[i];
+  if(s.act==='open'){ if(!WK || !WK.practice){ WKP=WKP||{done:{}}; wkStart(PRACTICE.slice(), 1, true); } }
+  else { if(WK) wkShut(); WKP= s.act==='practice'? (WKP||{done:{}}) : TOURWAS; renderCheck(); }
+  const el=document.querySelector(s.sel); if(el) el.scrollIntoView({block:'center'});
+  $('tourBox').innerHTML='<b class="tt">'+esc(s.t)+'</b><div>'+esc(s.x)+'</div><div class="btnrow" style="margin-top:12px;">'+(i?'<button class="btn small ghost" onclick="tourGo('+(i-1)+')">Back</button>':'')+'<button class="btn small" id="tourNext" onclick="tourGo('+(i+1)+')">'+(i===TOUR.length-1?'Finish':'Next')+'</button><button class="btn small ghost" onclick="tourEnd()">Stop</button><span class="sm">'+(i+1)+' of '+TOUR.length+'</span></div>';
+  $('tourBox').hidden=false; requestAnimationFrame(tourPlace); $('tourNext').focus({preventScroll:true});
+};
+function tourPlace(){
+  if(TOURI<0) return; const el=document.querySelector(TOUR[TOURI].sel), sp=$('tourSpot'), b=$('tourBox'), W=innerWidth, H=innerHeight, bh=b.offsetHeight, bw=b.offsetWidth;
+  const r=el&&el.getBoundingClientRect(); if(!r || !r.width){ sp.hidden=true; b.style.left=(W-bw)/2+'px'; b.style.top=(H-bh)/2+'px'; return; }
+  const t=Math.max(4,r.top-6), l=Math.max(4,r.left-6), bt=Math.min(H-4,r.bottom+6), rt=Math.min(W-4,r.right+6);
+  Object.assign(sp.style,{top:t+'px', left:l+'px', width:Math.max(0,rt-l)+'px', height:Math.max(0,bt-t)+'px'}); sp.hidden=false;
+  let y= bt+bh+12<H? bt+10 : t-bh-10>0? t-bh-10 : H-bh-16, x=Math.min(Math.max(12,l),W-bw-12);
+  if(bt+bh+12>=H && t-bh-10<=0) x= rt+bw+16<W? rt+10 : l-bw-16>0? l-bw-10 : W-bw-20;
+  b.style.top=y+'px'; b.style.left=x+'px';
+}
+window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace, true);
+
 /* ---------- marking (all unit standards) ---------- */
 // Default reassessment date: 3 working days from today (Zeriah, 27 Nov 2026); the assessor can change it.
 function reassessDefault(){ const d=new Date(); let n=0; while(n<3){ d.setDate(d.getDate()+1); if(d.getDay()!==0 && d.getDay()!==6) n++; }
@@ -5620,7 +5907,7 @@ function renderMarking(){
   const items=[];
   courseIds(true).forEach(c=>S.enrol.forEach(e=>{ if(!allowedFor(e,c)) return; const x=stuSummary(e,c); x.waiting.forEach(m=>items.push({e, c, m, pm:(x.p.mods||{})[m]})); }));
   items.sort((a,b)=>ms(a.pm.submittedAt)-ms(b.pm.submittedAt));
-  MARK_ITEMS=items;
+  MARK_ITEMS=items; renderCheck();
   if(MARK_JUMP){ const it=items.find(({e,c,m})=>c+'-'+e.uid+'-'+m===MARK_JUMP); if(it) MARK_SEL=it.e.uid; }
   if(MARK_SEL && !items.some(it=>it.e.uid===MARK_SEL)){ if(MARK_SEL!=='?') toast('All tests for that student are marked.'); MARK_SEL=''; }
   const find=($('mkFind')||{}).value||'';
@@ -5629,7 +5916,7 @@ function renderMarking(){
   $('aiAll').innerHTML= nAI? '<div class="card"><p class="note">📝 <b>'+nAI+'</b> test'+(nAI>1?'s':'')+' pre-marked with no problems found. You can accept all of its results as your decision in one click, or check them one by one below. Tests where the pre-mark was unsure stay for you to check.</p><div class="btnrow"><button class="btn" id="aiAllBtn" onclick="confirmAllAI()">✔ Confirm all '+nAI+' pre-marks</button></div></div>' : '';
   keepInputs('markList', ()=>{ $('markList').innerHTML = !items.length? '<div class="card"><p class="note">Nothing to mark right now. 🎉</p></div>'
     : !MARK_SEL? markWho(items)
-    : '<div class="card mksel"><button class="btn small ghost" onclick="markOpen(\'\')">← All students</button> <b>'+esc(shown[0].e.name||shown[0].e.email)+'</b> <span class="pill gold">'+shown.length+' test'+(shown.length>1?'s':'')+' to mark</span></div>'
+    : '<div class="card mksel"><button class="btn small ghost" onclick="markOpen(\'\')">← All students</button> <button class="btn small ghost" onclick="showTab(\'check\')">📥 Work to check</button> <b>'+esc(shown[0].e.name||shown[0].e.email)+'</b> <span class="pill gold">'+shown.length+' test'+(shown.length>1?'s':'')+' to mark</span></div>'
     + shown.map(({e,c,m,pm})=>{
     const id=c+'-'+e.uid+'-'+m, link=safeUrl(pm.link), own=isOwnWork(e);
     return '<div class="card sub-entry" id="card-'+id+'"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>'+esc(e.name||e.email)+' · '+esc(cdef(c).code)+' · '+esc(modTitle(m,c))+(pm.testAtt?' · '+(baseOf(m)===midsOf(c).slice(-1)[0]?'final assessment':'quiz'):'')+'</b><span class="sm">handed in '+fmtDT(pm.submittedAt)+'</span></div>'
@@ -7084,7 +7371,7 @@ function tsUps(uid){
   const marked=v=>{ if(v.kind!=='sheet' || !v.mid || !v.cid) return false; const mk=((S.res[v.cid+'_'+uid]||{}).marks||{})[v.mid]; return !!(mk && ms(mk.at)>=ms(v.at)); };
   return {all, fresh:all.filter(v=>!(v.review&&v.review.status) && !marked(v))};
 }
-function tsOpenBtn(v){ return v.url? ' <a class="btn small secondary" style="padding:3px 10px;" href="'+esc(v.url)+'" target="_blank" rel="noopener">📂 Open file</a>' : ''; }
+function tsOpenBtn(v){ return v.url? ' <button class="btn small secondary" style="padding:3px 10px;" onclick="wkOpenEv(\''+esc(v.id)+'\')">📂 Open file</button>' : ''; }
 function tsUpHtml(e){
   if(!S.evLoaded) return '';
   const {all, fresh}=tsUps(e.uid), row=x=>'<div class="sm tsup" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0;">'+x+'</div>';
@@ -9373,7 +9660,7 @@ function renderStaffPoe(){
 }
 function staffItemExtra(it){
   if(it.kind==='third'){ const fs=SP.fb.filter(f=>f.type===it.ftype); return fs.map(f=>'<div class="sm">'+((SP.resp[f.id]||[]).length)+' received · <a href="#" onclick="showShare(\''+f.id+'\',\''+it.ftype+'\',\''+esc(SP.name).replace(/'/g,'')+'\');return false;">show link</a>'+((SP.resp[f.id]||[]).length?' · <a href="#" onclick="viewResp(\''+f.id+'\');return false;">read</a>':'')+'</div>').join(''); }
-  if(it.kind==='upload'){ const ev=SP.ctx.ev.filter(e=>e.slot===it.id); return ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' <a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a> '+evReviewPill(e)+(e.review&&e.review.status?'':' <button class="btn small secondary" style="padding:3px 10px;" onclick="reviewEvidence(\''+e.id+'\',\'accepted\').then(()=>staffPoeLoad(SP.uid))">✔ Accept</button>')+'</div>').join(''); }
+  if(it.kind==='upload'){ const ev=SP.ctx.ev.filter(e=>e.slot===it.id); return ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' <a href="#" onclick="wkOpenEv(\''+esc(e.id)+'\');return false;">'+esc(e.name)+'</a> '+evReviewPill(e)+(e.review&&e.review.status?'':' <button class="btn small secondary" style="padding:3px 10px;" onclick="reviewEvidence(\''+e.id+'\',\'accepted\').then(()=>staffPoeLoad(SP.uid))">✔ Accept</button>')+'</div>').join(''); }
   if(it.form==='modFb'||it.form==='modEval'){ const A=(SP.A.f||{}), L=(SP.L.f||{}); return mfDone(SP.ctx.res, SP.ctx.mids).map(m=>{ const nm=esc(modTitle(m).split(':')[0]), fb=(A.modFb||{})[m], ack=(L.modAck||{})[m], ev=(L.modEval||{})[m];
     return '<div class="sm" style="margin-top:3px;">'+nm+': '+(it.form==='modEval'? (mfSig(ev)? '✔ <a href="#" onclick="openPoeForm(\'modEval\',\''+m+'\',\''+SP.uid+'\');return false;">evaluated '+fmtD(ev.sig.at)+'</a>' : 'not evaluated yet')
       : '<a href="#" onclick="openPoeForm(\'modFb\',\''+m+'\',\''+SP.uid+'\');return false;">'+(mfSig(fb)? '✔ feedback signed '+fmtD(fb.sig.at) : '<b>feedback to sign</b>')+'</a> · learner '+(mfSig(ack)? '<a href="#" onclick="openPoeForm(\'modAck\',\''+m+'\',\''+SP.uid+'\');return false;">answered '+fmtD(ack.sig.at)+'</a>' : 'has not answered yet'))+'</div>'; }).join(''); }
