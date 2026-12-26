@@ -33,8 +33,11 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
 The screens go live with the merge (GitHub Pages). The suggestions need the functions. Until then the screen says
 that there are no suggestions right now, and everything else works.
 
-    cd ~/wss-main-deploy && git pull && (cd functions && npm ci) && firebase deploy \
+    rm -rf /tmp/wss && git clone --depth 1 https://github.com/LWEC123/wildlife-sighting-system /tmp/wss && cd /tmp/wss/functions \
+      && npm ci --cache /tmp/npm-cache && cd .. && firebase deploy \
       --only functions:premarkOnHandIn,functions:workSuggestOnUpload,functions:workSuggest --project lwec-field-logbook
+
+It works in `/tmp` because the home disk of the Cloud Shell is almost full (26 Dec 2026).
 
 No rules change.
 
