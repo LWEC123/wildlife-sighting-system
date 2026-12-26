@@ -62,6 +62,15 @@ const ts = n => ({ toMillis: () => n });
   const head = asked[0][0].text;
   assert.match(head, /income and expenditure statement/); assert.match(head, /\[learner\] trial balance\.pptx/); assert.ok(!/Hamzah|Docrat/.test(head), 'no name sent'); assert.match(asked[0][1].text, /Day fee \| {2}\| 1234\.5/);
   r = await W.suggestFile(deps, 'e2'); assert.strictEqual(asked[1].filter(b => b.type === 'image').length, 1, 'pictures in the slides are looked at');
+  // one complete comment, and written again with a fact from the assessor
+  assert.match(r.result.letter_redo, /please add:\n1\. Your income[^\n]*\n2\. The date/); assert.match(asked[1][0].text, /WHERE THE LEARNER UPLOADS IT AGAIN: under "/);
+  r = await W.suggestFile(deps, 'e2', { force: true, fact: 'Hamzah Docrat interviewed me.' }); assert.match(asked[2][0].text, /THE ASSESSOR ADDS: \[learner\] \[learner\] interviewed me/); assert.ok(!/2\. The date/.test(r.result.letter_redo)); assert.match(W.forScreen(r).fact, /interviewed me/);
+  await W.suggestFile(deps, 'e2', { force: true }); assert.match(asked[3][0].text, /interviewed me/, 'the fact stays when the assessor looks again');
+  await W.suggestFile(deps, 'e2', { force: true, fact: '' }); assert.ok(!/ASSESSOR ADDS/.test(asked[4][0].text), 'and it can be taken away');
+  const good = deps.ask; deps.ask = async () => { throw new Error('down'); }; r = await W.suggestFile(deps, 'e2', { force: true, fact: 'More.' }); assert.ok(r.failed && r.result.letter_redo && db.store.get('worksug/ev_e2').status === 'done', 'a failed rewrite keeps the old suggestions'); deps.ask = good;
+  const o1 = db.store.get('worksug/ev_e1'); delete o1.result.letter_redo; r = await W.suggestFile(deps, 'e1'); assert.ok(r.result.letter_redo, 'suggestions from before the complete comment are made again'); assert.strictEqual(asked.length, 6);
+  assert.match(W.briefText({ us: 'SP900026', slot: 'U-WB' }), /did not say which document[\s\S]*Stage 1, Interview notes/);
+  set('users/u1', { name: 'Hamzah Docrat' }); await W.suggestGap(deps, 'us900026', 'u1', T, { force: true, fact: 'Hamzah explained it to me.' }); assert.match(asked[6][0].text, /ADDS: \[learner\] explained it/);
   asked = [];
   ev('id', { name: 'ID copy.pdf' }); assert.strictEqual((await W.suggestFile(deps, 'id', { go: true })).status, 'private');
   ev('v', { name: 'talk.mp4', type: 'video/mp4' }); assert.strictEqual((await W.suggestFile(deps, 'v')).why, 'media');
@@ -76,6 +85,20 @@ const ts = n => ({ toMillis: () => n });
   deps.ask = async () => { throw new Error('down'); }; ev('d', { name: 'plan.pdf' });
   assert.strictEqual((await W.suggestFile(deps, 'd')).status, 'error'); deps.ask = ask;
   assert.strictEqual((await W.suggestFile(deps, 'd')).status, 'done', 'an assessor who opens it again gets a new try');
+
+  // ---- "Is it the right file?" straight after the learner's upload ----
+  asked = []; const get = id => db.store.get('evidence/' + id), up = async (id, o) => { ev(id, { slot: 'U-WB', stage: 2, part: 'prices', partTitle: 'Stage 2: Prices', type: 'image/png', buf: img, ...o }); return W.checkUpload(deps, id, get(id)); };
+  const real = deps.ask, say = v => { deps.ask = async (s, sc, c) => { const x = await real(s, sc, c); x.result.right_file = v; return x; }; };
+  say('no'); assert.strictEqual(await up('w1', { name: 'a.png' }), true); assert.strictEqual(get('w1').fileCheck, 'ask');
+  assert.deepStrictEqual(Object.keys(get('w1')).filter(k => /summ|miss|comment|recomm|oral|letter/.test(k)), [], 'nothing the assessor sees is copied');
+  assert.strictEqual(asked.length, 1); await W.suggestFile(deps, 'w1'); assert.strictEqual(asked.length, 1, 'the assessor gets the same reading');
+  for (const v of ['yes', 'unsure', undefined]) { say(v); assert.strictEqual(await up('w_' + v, { name: 'a.png' }), false); assert.ok(!('fileCheck' in get('w_' + v))); }
+  say('no'); assert.strictEqual(await up('w2', { name: 'ID copy.png' }), false); assert.strictEqual(await up('w3', { name: 'talk.mp4', type: 'video/mp4' }), false);
+  assert.strictEqual(await up('w4', { name: 'a.png', part: undefined }), false, 'only for the line of one document');
+  deps.ask = async () => ({ result: { kind: 'private', right_file: 'no' } }); assert.strictEqual(await up('w5', { name: 'a.png' }), false);
+  deps.ask = async () => { throw new Error('down'); }; assert.strictEqual(await up('w6', { name: 'a.png' }), false, 'a failed check changes nothing');
+  deps.ask = async (s, sc, c) => { db.store.delete('evidence/w7'); const x = await real(s, sc, c); x.result.right_file = 'no'; return x; }; assert.strictEqual(await up('w7', { name: 'a.png' }), false); assert.ok(!db.store.has('evidence/w7'), 'a removed file does not come back');
+  deps.ask = real;
 
   // ---- the task instructions are up to date ----
   const { briefs } = await import('../../tools/gen_work_briefs.mjs');
