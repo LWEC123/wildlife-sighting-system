@@ -87,7 +87,9 @@ const xlsx = async () => { const z = new JSZip();
   // ---- a gap answer ----
   await pg.click('#ckList .ckrow .btn'); await has('#wkSug', /Suggestion: ✔ Gap closed/);
   assert.match(await text('#wkLeft'), /slow on a computer/); assert.strictEqual(await pg.locator('#wkLeft .wkmark .pill').count(), 2);
-  await pg.screenshot({ path: OUT + '/item-gap.png' });
+  assert.match(await text('#wkAllTog'), /All answers together: Suggestion: ✔ Gap closed .*Judge the answers together/);
+  await pg.waitForTimeout(400); await pg.screenshot({ path: OUT + '/item-gap.png' });
+  await pg.click('#wkAllTog a'); assert.match(await text('#wdBody'), /Together, the answers cover the whole question[^]*Oral questioning/); await pg.locator('#wdBody table').scrollIntoViewIfNeeded(); await pg.waitForTimeout(500); await pg.screenshot({ path: OUT + '/decide.png' }); await pg.keyboard.press('Escape'); assert.ok(await pg.isVisible('#wkModal'));
   await pg.click(yes); await go(); assert.match(await text('#toast'), /Choose a comment first/);
   assert.match(await text('#wkDec'), /Sam will read exactly this/); assert.match(await text('#wkAll'), /complete comment for Sam/);
   await pg.click('#wkAll button'); await pg.screenshot({ path: OUT + '/gap-close.png' }); await go(); await has('#wkState', /Gap closed/);
@@ -105,7 +107,7 @@ const xlsx = async () => { const z = new JSZip();
   await pg.click('#markList .mksel button:has-text("Work to check")');
 
   // ---- uploads ----
-  await pg.click('#ckList .ckrow:has-text("Uploaded file") .btn'); await has('#wkSug', /Missing or not complete/);
+  await pg.click('#ckList .ckrow:has-text("Uploaded file") .btn'); await has('#wkSug', /Missing or not complete/); assert.match(await text('#wkAllTog'), /The file as a whole: .*Still missing: The income/);
   await pg.waitForSelector('#wkLeft iframe'); assert.strictEqual(await pg.getAttribute('#wkLeft iframe', 'sandbox'), '');
   await pg.frameLocator('#wkLeft iframe').getByText('Day fee R4 500').waitFor({ timeout: 10000 });
   assert.match(await text('#wkRight'), /What the task asks: Workplace Phase evidence/); assert.match(await text('#wkSug'), /Ask the learner/);
