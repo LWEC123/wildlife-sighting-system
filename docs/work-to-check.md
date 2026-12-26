@@ -38,6 +38,19 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
 - Task instructions for the server come from `functions/work-briefs.json`. After changing an upload task, run
   `node tools/gen_work_briefs.mjs`. The unit test fails when the file is out of date.
 
+## "Is it the right file?" (students, 26 Dec 2026)
+
+The same reading of a new upload also says whether the file is clearly another document than the one it was uploaded as
+(`right_file`). Only then `workSuggestOnUpload` writes `fileCheck: 'ask'` on the evidence record, and the student sees
+"This doesn't look like your Season price list. Is it the right file?" on the "We received it" screen, at the top of the
+course and under the document.
+
+- **Choose the right file:** the old file is removed only after the new one has reached us.
+- **It is right, keep it:** saved in `poeL` (`f.upKeep`), and the question goes away.
+- The upload counts either way. Weak or unfinished work never triggers the question.
+- `fileCheck` is the only thing the student gets. Summary, suggestions and comments stay in `worksug/`.
+- No question for files that are not read, when the check fails, or once the assessor has decided.
+
 ## Deploy
 
 The screens go live with the merge (GitHub Pages). The suggestions need the functions. Until then the screen says

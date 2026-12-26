@@ -86,6 +86,20 @@ const ts = n => ({ toMillis: () => n });
   assert.strictEqual((await W.suggestFile(deps, 'd')).status, 'error'); deps.ask = ask;
   assert.strictEqual((await W.suggestFile(deps, 'd')).status, 'done', 'an assessor who opens it again gets a new try');
 
+  // ---- "Is it the right file?" straight after the learner's upload ----
+  asked = []; const get = id => db.store.get('evidence/' + id), up = async (id, o) => { ev(id, { slot: 'U-WB', stage: 2, part: 'prices', partTitle: 'Stage 2: Prices', type: 'image/png', buf: img, ...o }); return W.checkUpload(deps, id, get(id)); };
+  const real = deps.ask, say = v => { deps.ask = async (s, sc, c) => { const x = await real(s, sc, c); x.result.right_file = v; return x; }; };
+  say('no'); assert.strictEqual(await up('w1', { name: 'a.png' }), true); assert.strictEqual(get('w1').fileCheck, 'ask');
+  assert.deepStrictEqual(Object.keys(get('w1')).filter(k => /summ|miss|comment|recomm|oral|letter/.test(k)), [], 'nothing the assessor sees is copied');
+  assert.strictEqual(asked.length, 1); await W.suggestFile(deps, 'w1'); assert.strictEqual(asked.length, 1, 'the assessor gets the same reading');
+  for (const v of ['yes', 'unsure', undefined]) { say(v); assert.strictEqual(await up('w_' + v, { name: 'a.png' }), false); assert.ok(!('fileCheck' in get('w_' + v))); }
+  say('no'); assert.strictEqual(await up('w2', { name: 'ID copy.png' }), false); assert.strictEqual(await up('w3', { name: 'talk.mp4', type: 'video/mp4' }), false);
+  assert.strictEqual(await up('w4', { name: 'a.png', part: undefined }), false, 'only for the line of one document');
+  deps.ask = async () => ({ result: { kind: 'private', right_file: 'no' } }); assert.strictEqual(await up('w5', { name: 'a.png' }), false);
+  deps.ask = async () => { throw new Error('down'); }; assert.strictEqual(await up('w6', { name: 'a.png' }), false, 'a failed check changes nothing');
+  deps.ask = async (s, sc, c) => { db.store.delete('evidence/w7'); const x = await real(s, sc, c); x.result.right_file = 'no'; return x; }; assert.strictEqual(await up('w7', { name: 'a.png' }), false); assert.ok(!db.store.has('evidence/w7'), 'a removed file does not come back');
+  deps.ask = real;
+
   // ---- the task instructions are up to date ----
   const { briefs } = await import('../../tools/gen_work_briefs.mjs');
   assert.deepStrictEqual(require('../work-briefs.json'), JSON.parse(JSON.stringify(briefs())), 'run: node tools/gen_work_briefs.mjs');

@@ -161,7 +161,7 @@ function wsDeps() {
 const WS_OPTS = { secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 300, memory: '1GiB' };
 exports.workSuggestOnUpload = onDocumentCreated(Object.assign({ document: 'evidence/{id}' }, WS_OPTS), async ev => {
   const e = ev.data && ev.data.data();
-  if (worksug.autoFile(e)) await worksug.suggestFile(wsDeps(), ev.params.id, { auto: true });
+  if (worksug.autoFile(e)) await worksug.checkUpload(wsDeps(), ev.params.id, e);
 });
 // The assessor's screen: {cid, uid, tag} for a gap, {id} for an uploaded file. go: true = the assessor asked for
 // a file that is not read by itself; force: true = look again; fact = something the assessor knows and the work does
