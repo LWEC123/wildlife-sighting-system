@@ -146,6 +146,11 @@ function briefText(e) {
   const mod = s.mods && (s.mods[e.mid] || s.mods[String(e.mid || '').slice(0, 3)]); if (mod) L.push('Uploaded for module ' + e.mid + ', where the learner was asked to: ' + mod);
   // Uploads that say which stage or document they are (the student picks it when uploading).
   if (e.partTitle) L.push('This file was uploaded as: ' + cut(e.partTitle, 160) + (e.part === 'all' ? ' (one file with every document of this part of the task).' : '. Judge only this document; the other documents of the task are uploaded separately.'));
+  if (e.part && s.parts) {
+    const pre = e.stage ? Number(e.stage) + '.' : Object.keys(s.parts).some(k => k.includes('/')) ? String(e.mid || '').slice(0, 3) + '/' : '';
+    const must = e.part === 'all' ? Object.keys(s.parts).filter(k => pre ? k.startsWith(pre) : !/[./]/.test(k)).map(k => s.parts[k]) : [s.parts[pre + e.part]].filter(Boolean);
+    if (must.length) L.push('It must contain:', ...must);
+  }
   if (s.outcomes) L.push('Outcomes this task gives evidence for:', ...s.outcomes);
   return L.join('\n');
 }

@@ -15,6 +15,10 @@ const ts = n => ({ toMillis: () => n });
   assert.ok(!W.autoFile({ ...work, kind: 'sheet', name: 'a.pdf' })); assert.ok(!W.autoFile({ ...work, byStaff: true, name: 'a.pdf' }));
   assert.strictEqual(W.noName('Stage 6 Hamzah_Docrat brochure', 'Hamzah Docrat'), 'Stage 6 [learner]_[learner] brochure');
   assert.match(W.briefText({ us: 'SP900026', slot: 'U-PLAN', mid: 'm05' }), /trial balance[\s\S]*module m05/);
+  // files uploaded with the button of one document
+  assert.match(W.briefText({ us: 'SP900026', slot: 'U-WB', stage: 1, part: 'notes', partTitle: 'Stage 1: Interview notes' }), /It must contain:\nInterview notes: Your notes on the 8 questions/);
+  assert.match(W.briefText({ us: 'SP900026', slot: 'U-WB', stage: 1, part: 'all', partTitle: 'Stage 1' }), /It must contain:\nInterview notes: [^\n]*\nWhat I heard/);
+  assert.match(W.briefText({ us: 'US335815', slot: 'U-PLAN', part: 'equip', partTitle: 'Equipment list' }), /It must contain:\nEquipment list: First-aid kit/);
 
   // ---- Excel and PowerPoint text ----
   const x = new JSZip();

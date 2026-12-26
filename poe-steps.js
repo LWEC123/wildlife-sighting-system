@@ -47,7 +47,7 @@ const NVC_PM01 = {t:'up', slot:'U-PLAN', mod:true, min:1, ico:'🧭', what:'Uplo
 const NVC_PM02 = {t:'up', slot:'U-PLAN', mod:true, min:1, ico:'🧮', what:'Upload your PM-02 work',
   how:'Calculator printouts (your prices), client tasks, income and expenditure statement, ledger accounts and trial balance. Word, PDF, Excel or clear photos.', when:'Before the Module 5 test'};
 const NVC_WP = {t:'up', slot:'U-WB', min:10, ico:'🏕️', what:'Upload your Workplace Phase evidence, stage by stage',
-  how:'At least one file per stage (10 stages), named like "Stage 6 Brochure - your name". Add the signed Workplace Phase record at the end.', when:'As you finish each stage, before your panel'};
+  how:'In the Practical NVC box under Module 8. Every document has its own Upload button.', when:'As you finish each stage, before your panel'};
 const NVC_END = [
   {t:'items', ids:['L-PREP'], ico:'📘', what:'Read your personal practical guide and sign', how:'It shows what the panel will tick, what YOU must practise most and what to bring. Read it, prepare, then sign.', when:'At least a week before your panel'},
   {t:'third', ids:['X-MENTOR'], ico:'🧑‍💼', what:'Get your host outfitter\'s report', how:'Press Get link and send it to your host at AES (or your mentor). They fill it in on their phone.', when:'After your outfitter days'},
