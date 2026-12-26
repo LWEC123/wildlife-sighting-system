@@ -577,6 +577,33 @@ service cloud.firestore {
       allow delete: if isFullMentor();
     }
 
+    // ---------- Feedback change log, "you said, we did" (19 Dec 2026) ----------
+    // qmschange/<auto id>: what the college changed because of feedback (learner module evaluations,
+    // assessor or moderator reports, complaints, QCTO/SETA). kind 'open' logs the feedback and the
+    // planned action; kind 'done' closes an open entry (ref) with what was done and the new version.
+    // Written once by the signed-in staff member with the server's time, read by staff, never changed
+    // or deleted (QMS evidence for the QCTO and CATHSSETA site visits).
+    match /qmschange/{id} {
+      allow read: if isCourseStaff();
+      allow create: if isCourseStaff()
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.cid is string && request.resource.data.cid.matches('us[a-z0-9]+')
+        && request.resource.data.get('mid', '') is string && request.resource.data.get('mid', '').size() <= 8
+        && request.resource.data.get('action', '') is string && request.resource.data.get('action', '').size() <= 2000
+        && request.resource.data.get('version', '') is string && request.resource.data.get('version', '').size() <= 200
+        && request.resource.data.get('when', '') is string && request.resource.data.get('when', '').size() <= 10
+        && ((request.resource.data.kind == 'open'
+              && request.resource.data.src in ['learner', 'assessor', 'moderator', 'complaint', 'staff', 'external']
+              && request.resource.data.raised is string
+              && request.resource.data.raised.size() > 0 && request.resource.data.raised.size() <= 2000)
+            || (request.resource.data.kind == 'done'
+              && request.resource.data.ref is string
+              && request.resource.data.action.size() > 0))
+        && request.resource.data.keys().hasOnly(['kind', 'cid', 'mid', 'src', 'raised', 'action', 'version', 'when', 'ref', 'by', 'byUid', 'role', 'at']);
+      allow update, delete: if false;
+    }
+
     // ---------- Results register (🔒 Results register tab) ----------
     // Only staff whose mentors/<uid> record has records == true (set by
     // rules-live/deploy-records-rules.sh for Zeriah, D.P.J. Steyn and C.S. Wessels).
