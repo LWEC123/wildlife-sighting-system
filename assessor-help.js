@@ -8,22 +8,24 @@
 
 export const WHATDO = {
   check: { title: 'Work to check', steps: [
-    ['Look at the top row first.', 'Every test, gap answer and upload that waits for an assessor is on this list. The oldest is on top.', 'check-1.png'],
-    ['Click Check now.', 'The learner\'s work opens. You do not have to search for it.', 'check-2.png'],
-    ['Decide, then click Next item.', 'When you have decided, the item leaves the list by itself.', 'check-3.png'],
+    ['Look at the top name first.', 'Every student with work that waits is on this list. The longest wait is on top.', 'check-1.png'],
+    ['Click the button next to the name.', 'All the work of that student opens, one piece at a time, in the right order.', 'check-2.png'],
+    ['Clicked the wrong button?', 'Click Undo. You can do that for 10 minutes. The work waits for your decision again.', 'check-3.png'],
     ['New here? Practise first.', 'The practice learner is made up. You can click everything and nothing is saved.', 'check-4.png']] },
   item: { title: 'Checking one piece of work',
     table: { title: 'Gap answers: one is right and one is partly right. What now?', intro: 'Judge the answers together, not one by one. Ask yourself: has the learner now shown that they understand this outcome?',
       head: ['What you see', 'What to do'], rows: [
         ['Together, the answers cover the whole question.', 'Gap closed, with a tip in the comment.'],
-        ['Something is still missing, but it is small.', 'Ask the learner by phone. If the answer is right, click Gap closed and choose "Oral questioning" under "How did you check it?".'],
+        ['Something is still missing, but it is small.', 'Ask the learner by phone. If the answer is right, click Gap closed. Open "Change or add something" and choose "Oral questioning".'],
         ['The main idea is missing or wrong.', 'Send back: try again. Say exactly what to add.']],
       end: 'If one answer is wrong and contradicts the other, do not close the gap yet. Ask the learner first.' },
     steps: [
-    ['Read the work on the left.', 'It is already open. Scroll down to see all of it. Click Download if you want it on your own computer.', 'item-1.png'],
-    ['Look at the suggestions on the right.', 'They show what is there, what is missing and what you could ask the learner. They can be wrong. You decide.', 'item-2.png'],
-    ['Click Accept or Send back.', 'A box opens. Nothing is sent yet.', 'item-3.png'],
-    ['Choose the comment, then send.', 'Use the complete comment, or pick reasons from the list, or type your own. You see exactly what the learner will read, and you can change the words. Then click the button under it, and Next item.', 'item-4.png']] },
+    ['Step 1: Read.', 'The work is already open. Read it, then click "I have read it".', 'item-1.png'],
+    ['Need help to decide?', 'Next to the work you see it in short, with a suggested decision and a ready comment. Click Show details to see what is there and what is missing. The suggestions can be wrong. You decide.', 'item-2.png'],
+    ['Step 2: Decide.', 'Click Accept or Send back. Nothing is sent yet.', 'item-3.png'],
+    ['Step 3: Send.', 'The comment for the student is already filled in. Read it and click the button under it. You do not have to change anything.', 'item-4.png'],
+    ['It says "Done".', 'Click Next for the next piece of work. Click Undo if it was a mistake.', 'item-5.png'],
+    ['At the end: one message.', 'When all the work is checked, one message to the student is ready. Click Send the message.', 'item-6.png']] },
   marking: { title: 'Marking a test', steps: [
     ['Click a student\'s name.', 'Only that student\'s tests open.', 'marking-1.png'],
     ['Check each answer.', 'The pre-mark is next to the answer. Click Show memo to see the memo. Change any mark you do not agree with.', 'marking-2.png'],
@@ -45,13 +47,13 @@ export const WHATDO = {
 // sel: what the tour points at. act: what the portal does first (see tourAct in LWECCourses.html).
 export const TOUR = [
   { sel: '#navCheck', act: 'list', t: 'Start here', x: 'Welcome. This page shows all the work that waits for an assessor. You can come back to it with this button.' },
-  { sel: '#ckList .ckrow', act: 'practice', t: 'One line for each piece of work', x: 'The oldest is on top. These three are from a practice learner. The learner is made up, so you can click anything.' },
-  { sel: '#ckList .ckrow .btn', act: 'practice', t: 'Check now', x: 'This button opens the work.' },
-  { sel: '#wkLeft', act: 'open', t: 'The learner\'s work', x: 'Read this first. It is already open for you.' },
-  { sel: '#wkSug', act: 'open', t: 'The suggestions', x: 'They help you to see what is right and what is missing. They can be wrong. You decide.' },
-  { sel: '#wkBtns', act: 'open', t: 'Accept or Send back', x: 'When you have read the work, click one of these. Nothing is sent yet.' },
-  { sel: '#wkDec', act: 'send', t: 'Choose the comment', x: 'The top button gives you one complete comment. The list has separate reasons. In the big box you see exactly what the learner will read.' },
-  { sel: '#wkNext', act: 'open', t: 'Next item', x: 'This opens the next piece of work, until the list is empty.' },
+  { sel: '#ckList .ckrow', act: 'practice', t: 'One block for each student', x: 'The student who waits the longest is on top. This one is a practice learner. The learner is made up, so you can click anything.' },
+  { sel: '#ckList .ckgo', act: 'practice', t: 'Start', x: 'This button opens the work of this student, one piece at a time.' },
+  { sel: '#wkSteps', act: 'open', t: 'Three steps', x: 'Read, decide, send. You only see the buttons of the step you are on.' },
+  { sel: '#wkLeft', act: 'open', t: '1. Read', x: 'The work is already open for you. Read it first.' },
+  { sel: '#wkSug', act: 'open', t: 'Help to decide', x: 'The work in short, a suggested decision and a ready comment. They can be wrong. You decide.' },
+  { sel: '#wkBtns', act: 'decide', t: '2. Decide', x: 'Click one of these. Nothing is sent yet.' },
+  { sel: '#wkDec', act: 'send', t: '3. Send', x: 'The comment is already filled in. You do not have to change anything. Read it, then click the button under it. You can undo it for 10 minutes.' },
   { sel: '#wkHelp', act: 'open', t: 'Stuck?', x: 'Every assessor page has this button. It shows the steps with pictures.' }
 ];
 

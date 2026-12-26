@@ -385,9 +385,14 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
 .wkpaper{overflow-x:auto;} .wkpaper td,.wkpaper th{overflow-wrap:break-word;}
 .wksheet{overflow-x:auto;} .wksheet table{width:max-content;} .wksheet td{min-width:70px; max-width:260px; white-space:pre-line;}
 #wkSug{background:#f3f7fc; border:1px solid #cfdff0; border-radius:10px; padding:12px 14px; font-size:.92rem; line-height:1.5;} #wkSug h4{margin:12px 0 3px; font-size:.88rem; color:var(--green-deep);} #wkSug ul{margin:0; padding-left:20px;} #wkSug p{margin:0 0 6px;}
-#wkDec{flex:1 1 100%; display:grid; gap:6px 16px; grid-template-columns:minmax(0,2fr) minmax(0,3fr); max-height:58vh; overflow:auto;} #wkDec[hidden]{display:none;} #wkAllTog{flex:1 1 100%; background:#fff; border:1px solid #cfdff0; border-radius:10px; padding:8px 12px; font-size:.9rem; line-height:1.45; max-height:22vh; overflow:auto;} #wkAllTog[hidden]{display:none;} #wkDec h3{grid-column:1/-1; margin:0; font-size:1.05rem;} #wkDec label{margin-top:0;} #wkDec select{width:100%;} #wkNote{min-height:215px; margin:0;} #wkGoRow{display:flex; gap:12px; flex:1 1 100%;} #wkGoRow[hidden]{display:none;} #wkGo{flex:1; font-size:1.02rem; padding:13px 16px;} .pl{white-space:pre-line;}
-#wkFoot{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid #e3ddcc; background:var(--sand);} #wkBtns{display:flex; gap:12px; flex:1 1 320px;} #wkBtns[hidden]{display:none;} #wkBtns .btn{flex:1; font-size:1.02rem; padding:13px 16px;}
-@media (max-width:820px){ #wkGrid{display:block; overflow:auto;} #wkLeft,#wkRight{overflow:visible; border-left:0;} #wkLeft iframe{height:70vh;} #wkFoot{padding:8px 10px;} #wkModal .vhead b{flex:1 1 100%; font-size:.95rem;} #wkBtns .btn{font-size:.92rem; padding:11px 8px;} #wkDec{grid-template-columns:minmax(0,1fr); max-height:60vh;} #wkAllTog:has(+ #wkDec:not([hidden])){display:none;} }
+#wkDec{flex:1 1 100%; display:grid; gap:6px 16px; grid-template-columns:minmax(0,3fr) minmax(0,2fr); max-height:58vh; overflow:auto;} #wkDec[hidden]{display:none;} #wkDec h3{grid-column:1/-1; margin:0; font-size:1.05rem;} #wkDec label{margin-top:0;} #wkDec select{width:100%;} #wkNote{min-height:215px; margin:0;} #wkGoRow{display:flex; gap:12px; flex:1 1 100%;} #wkGoRow[hidden]{display:none;} #wkGo{flex:1; font-size:1.02rem; padding:13px 16px;} .pl{white-space:pre-line;}
+#wkFoot{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid #e3ddcc; background:var(--sand);} #wkBtns{display:flex; gap:12px; flex:1 1 320px;} #wkBtns[hidden]{display:none;} #wkBtns .btn{flex:1; font-size:1.02rem; padding:13px 16px;} #wkFoot .wkback{flex:none;} #wkAskq{flex:1 1 100%; margin:0; font-weight:700; color:var(--green-deep);}
+#wkSteps{display:flex; gap:6px; padding:8px 16px; margin:0; background:var(--sand); border-bottom:1px solid #e3ddcc; list-style:none;} #wkSteps li{flex:1; display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 8px; border-radius:999px; color:#6b6555; font-size:.95rem;} #wkSteps li b{width:24px; height:24px; border-radius:50%; background:#ddd6c3; color:var(--green-deep); display:flex; align-items:center; justify-content:center; font-size:.85rem;} #wkSteps li.on{background:var(--green); color:#fff; font-weight:700;} #wkSteps li.on b{background:var(--gold);} #wkSteps li.was b{background:var(--ok); color:#fff;}
+#wkOK{flex:1 1 280px; margin:0; font-size:1.1rem; color:var(--green-deep);} #wkSteps[hidden],#wkGrid[hidden],#wkFoot[hidden],#wkDone[hidden]{display:none !important;}
+#wkDone{flex:1; overflow:auto; background:#e9e6dc; padding:18px 14px;} #wkDone>div{max-width:760px; margin:0 auto;} #wkMsg{width:100%; min-height:260px;} .wklog{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #eee7d6;} .wklog>span:nth-child(2){flex:1; min-width:0; overflow-wrap:anywhere;}
+.wkready{white-space:pre-line; background:#fff; border:1px solid #cfdff0; border-radius:8px; padding:10px 12px; margin:4px 0 10px !important;} #wkSug .wkdec{font-size:1.05rem; margin:10px 0;} #wkSug details>summary,#wkMore>summary{cursor:pointer; font-weight:700; color:var(--green-deep); padding:6px 0;}
+.ckgrp details{flex:1 1 100%;} .ckgrp summary{cursor:pointer; color:var(--green-deep); padding:4px 0;} .ckgrp details .ckrow{margin:8px 0 0;}
+@media (max-width:820px){ #wkGrid{display:block; overflow:auto;} #wkLeft,#wkRight{overflow:visible; border-left:0;} #wkLeft iframe{height:70vh;} #wkFoot{padding:8px 10px;} #wkModal .vhead b{flex:1 1 100%; font-size:.95rem;} #wkBtns .btn{font-size:.92rem; padding:11px 8px;} #wkDec{grid-template-columns:minmax(0,1fr); max-height:60vh;} }
 .wdbtn{float:right; margin:0 0 6px 10px;}
 .wdstep{display:flex; gap:12px; margin-bottom:18px;} .wdstep .fbnum{flex:none; width:30px; height:30px; border-radius:50%; background:var(--gold); color:var(--green-deep); display:flex; align-items:center; justify-content:center; font-size:1rem;} .wdstep img{display:block; max-width:100%; border:1px solid #d9d3c2; border-radius:8px; margin-top:8px;}
 #tourSpot{position:fixed; z-index:390; border:3px solid var(--gold); border-radius:12px; box-shadow:0 0 0 9999px rgba(20,30,22,.5); pointer-events:none; transition:all .2s;}
@@ -623,7 +628,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <section id="tab-check" hidden>
   <div class="card">
     <h2>📥 Work to check</h2>
-    <p class="note">Everything that waits for an assessor, oldest first. Click <b>Check now</b> to open the work.</p>
+    <p class="note">Every student with work that waits for an assessor. The longest wait is on top. Click the button next to a name to start.</p>
     <div class="btnrow" style="margin-top:4px;"><button class="btn small ghost" id="ckPrac" onclick="wkPractice()">🎓 Practise with a made-up learner</button><button class="btn small ghost" onclick="tourStart()">👋 Show me around</button></div>
     <div id="ckList" style="margin-top:12px;"><p class="note">Loading…</p></div>
   </div>
@@ -862,8 +867,9 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <div class="pmodal" id="ocModal" hidden onclick="if(event.target===this)this.hidden=true"><div class="pbox"><div class="phead"><b id="ocTitle"></b><button class="btn small" onclick="hideEl('ocModal')">✕ Close</button></div><div class="pbody" id="ocBody"></div></div></div>
 <div id="wkModal" hidden role="dialog" aria-modal="true" aria-labelledby="wkTitle">
   <div class="vhead"><b id="wkTitle"></b><span class="sm" id="wkCount"></span><button class="btn small" id="wkHelp" onclick="whatDo('item')">❓ What do I do here?</button><button class="btn small" onclick="wkClose()">✕ Close</button></div>
+  <ol id="wkSteps"></ol>
   <div id="wkGrid"><div id="wkLeft" tabindex="0" aria-label="The learner's work"></div><div id="wkRight"></div></div>
-  <div id="wkFoot"></div>
+  <div id="wkFoot"></div><div id="wkDone" hidden></div>
 </div>
 <div class="pmodal" id="wdModal" hidden style="z-index:330;" onclick="if(event.target===this)this.hidden=true"><div class="pbox" style="max-width:640px;"><div class="phead"><b id="wdTitle"></b><button class="btn small" onclick="hideEl('wdModal')">✕ Close</button></div><div class="pbody" id="wdBody"></div></div></div>
 <div id="tourSpot" hidden></div><div id="tourBox" hidden role="dialog" aria-label="Guided tour"></div>
@@ -886,7 +892,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
          sendPasswordResetEmail, signOut, onAuthStateChanged
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
-         onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, deleteField, orderBy, limit, FieldPath
+         onSnapshot, serverTimestamp, increment, writeBatch, Timestamp, arrayUnion, arrayRemove, deleteField, orderBy, limit, FieldPath
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems, DIS_PROOF } from "./poe-defs.js";
 import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
@@ -1398,15 +1404,14 @@ function startStudent(){
    Student monitor; the student sees it once per device until they tap "OK, I have read it". Students cannot
    write their enrol doc, so "read" is kept on the device (localStorage); staff remove the message when done. */
 function showNotice(){
-  const n=enrol&&enrol.notice, m=$('ntModal'); if(!m) return;
-  if(!n || !n.text || !n.id){ m.hidden=true; return; }
-  let seen=''; try{ seen=localStorage.getItem('lwecNotice_'+me.uid)||''; }catch(e){}
-  if(seen===n.id) return;
-  $('ntBody').innerHTML=String(n.text).split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+esc(x)+'</p>').join('')
+  const m=$('ntModal'); if(!m) return; const n=noticeNow(); if(!n){ m.hidden=true; return; }
+  $('ntBody').innerHTML=(n.mark? '<div class="pl">'+esc(n.text)+'</div>' : String(n.text).split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+esc(x)+'</p>').join(''))
     +(n.by?'<p class="sm" style="margin-top:10px;">From: '+esc(n.by)+(n.at?' · '+fmtD(n.at):'')+'</p>':'');
   m.hidden=false;
 }
-window.noticeRead = ()=>{ const n=enrol&&enrol.notice; try{ if(n&&n.id) localStorage.setItem('lwecNotice_'+me.uid, n.id); }catch(e){} $('ntModal').hidden=true; };
+// Two kinds: the college's own message (enrol.notice) and the one message after checking (enrol.checked). Each shows until it is read.
+function noticeNow(){ for(const [n,k] of [[enrol&&enrol.checked,'lwecChecked_'],[enrol&&enrol.notice,'lwecNotice_']]){ if(!n||!n.text||!n.id) continue; let seen=''; try{ seen=localStorage.getItem(k+me.uid)||''; }catch(e){} if(seen!==n.id) return Object.assign({key:k+me.uid, mark:k==='lwecChecked_'}, n); } return null; }
+window.noticeRead = ()=>{ const n=noticeNow(); try{ if(n) localStorage.setItem(n.key, n.id); }catch(e){} $('ntModal').hidden=true; if(noticeNow() && noticeNow().id!==(n||{}).id) showNotice(); };
 function syncResults(){
   courseIds().forEach(cid=>{
     if(resUnsubs[cid]) return;
@@ -4234,7 +4239,7 @@ async function gapSave(cid, uid, t, st, how, note){
   if(st==='again' && !note && g.status!=='closed'){ toast('Tell the learner what to fix in the note.'); return false; }
   if(st==='closed' && !note){ toast('Add a short note: what showed you the gap is closed?'); return false; }
   const as=assessor(), rec={tag:t, st, how, note: note || (g.status==='closed'?'Reopened':''), pct:g.pct, by:as.name||profile.name||me.email, reg:as.reg||'', byUid:me.uid, at:Timestamp.now()};
-  try{ await updateDoc(doc(db,'results',cid+'_'+uid), new FieldPath('gaps',t), rec, 'gapLog', arrayUnion(rec)); toast(st==='closed'?'Gap closed ✔ It is in the PoE.':'Sent back to the learner.'); return true; }
+  try{ await updateDoc(doc(db,'results',cid+'_'+uid), new FieldPath('gaps',t), rec, 'gapLog', arrayUnion(rec)); toast(st==='closed'?'Gap closed ✔ It is in the PoE.':'Sent back to the learner.'); return rec; }
   catch(err){ toast('Could not save: '+(err.code||err.message)); return false; }
 }
 // Course-wide: which outcomes many learners need help with (improve that part of the material; QMS evidence).
@@ -4417,7 +4422,8 @@ function noticeLine(e){
     +'<p class="sm">Shows as a pop-up when the student next opens the portal, until they tap "OK, I have read it". Only this student sees it.</p>'
     +'<textarea id="nt-'+e.uid+'" rows="5" style="width:100%;" placeholder="Hi …">'+esc(has?n.text:'')+'</textarea>'
     +'<div class="btnrow"><button class="btn small secondary" onclick="setNotice(\''+e.uid+'\',true)">'+(has?'Save changes and show again':'Save and show to student')+'</button>'
-    +(has?' <button class="btn small ghost" onclick="setNotice(\''+e.uid+'\',false)">Remove message</button>':'')+'</div></details>';
+    +(has?' <button class="btn small ghost" onclick="setNotice(\''+e.uid+'\',false)">Remove message</button>':'')+'</div></details>'
+    +(e.checked&&e.checked.text? '<details style="margin-top:8px;"><summary class="note" style="cursor:pointer;">📣 Message after checking (sent '+esc(fmtD(e.checked.at))+(e.checked.by?' by '+esc(e.checked.by):'')+')</summary><div class="pl sm">'+esc(e.checked.text)+'</div><div class="btnrow"><button class="btn small ghost" onclick="clearChecked(\''+e.uid+'\')">Remove message</button></div></details>' : '');
 }
 window.setNotice = async (uid,on)=>{
   const text=on?((($('nt-'+uid)||{}).value)||'').trim().slice(0,3000):'';
@@ -4426,6 +4432,7 @@ window.setNotice = async (uid,on)=>{
   try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {notice}); toast(on?'Message saved. The student sees it next time they open the portal.':'Message removed.'); }
   catch(err){ toast('Could not save the message: '+err.code); }
 };
+window.clearChecked = async uid=>{ try{ await updateDoc(doc(db,'enrol',PK+'_'+uid), {checked:null}); toast('Message removed.'); }catch(err){ toast('Could not remove the message: '+err.code); } };
 window.setExtra = async (uid,p,on)=>{
   const e=S.enrol.find(x=>x.uid===uid); if(!e || !p || !PROGS[p]){ toast('Choose a programme first.'); return; }
   if(!on && !confirm('Remove '+PROGS[p].short+' for this student? Their work there is kept; they just cannot open it until you add it again.')) return;
@@ -5630,7 +5637,7 @@ let CK_ALL=false, CK_FIND='';
 const WKNOTE={}, WKSUG={};   // typed comments and fetched suggestions, per item key + version
 function wkDays(at){ return at? Math.max(0,Math.floor((Date.now()-ms(at))/864e5)) : 0; }
 function wkGapItem(c, e, g){ return {type:'gap', key:'g|'+c+'|'+e.uid+'|'+g.t+'|'+ms(g.s&&g.s.at), c, uid:e.uid, e, t:g.t, at:g.s&&g.s.at, title:gapWords(g.t,c), us:cdef(c).code||c}; }
-function wkFileItem(v, e){ return {type:'file', key:'f|'+v.id, id:v.id, uid:v.uid, e, at:v.at, title:v.slot==='ADM-DIS'? 'Confidential document' : v.partTitle||v.title||v.name||'File', us:usLabel(v.us), file:v.origName||v.name||''}; }
+function wkFileItem(v, e){ return {type:'file', key:'f|'+v.id, id:v.id, uid:v.uid, e, at:v.at, stage:+v.stage||99, title:v.slot==='ADM-DIS'? 'Confidential document' : v.partTitle||v.title||v.name||'File', us:usLabel(v.us), file:v.origName||v.name||''}; }
 function wkItems(){
   const out=[], by={}; S.enrol.forEach(e=>{ by[e.uid]=e; });
   (MARK_ITEMS||[]).forEach(it=>out.push({type:'test', key:'t|'+it.c+'|'+it.e.uid+'|'+it.m+'|'+ms(it.pm.submittedAt), c:it.c, uid:it.e.uid, e:it.e, m:it.m, at:it.pm.submittedAt, title:modTitle(it.m,it.c), us:cdef(it.c).code||it.c}));
@@ -5649,67 +5656,170 @@ function wkRow(it, i){
     +'<button class="btn small" onclick="wkOpen('+i+')">'+(done?'Look again':'Check now')+'</button></div>';
 }
 let CK_LIST=[];
+const CK_OPEN=new Set();     // students whose separate items are shown
+// One student at a time (Zeriah, 26 Dec 2026): gap answers, then files in stage order, then tests (they open on Marking).
+const WK_ORD={gap:0, file:1, test:2};
+function wkSort(l){ return l.slice().sort((a,b)=>WK_ORD[a.type]-WK_ORD[b.type] || (a.type==='file'? String(a.us).localeCompare(String(b.us)) || a.stage-b.stage : 0) || ms(a.at)-ms(b.at)); }
+function wkGroups(items){ const by=new Map(); items.forEach(it=>{ if(!by.has(it.uid)) by.set(it.uid,[]); by.get(it.uid).push(it); }); return [...by.values()].map(wkSort).sort((a,b)=>Math.min(...a.map(x=>ms(x.at)))-Math.min(...b.map(x=>ms(x.at)))); }
+const wkCnt=l=>[['file','file'],['gap','gap answer'],['test','test']].map(([t,w])=>{ const n=l.filter(x=>x.type===t).length; return n? n+' '+w+(n>1?'s':'') : ''; }).filter(Boolean).join(' · ');
+const wkShort=it=>it.who? 'the practice learner' : wkWho(it).trim().split(/\s+/)[0] || 'the learner';
+function wkGroup(l, at){
+  const it=l[0], d=Math.max(...l.map(x=>x.days!=null? x.days : wkDays(x.at))), k=it.uid||'practice', left=WKP? l.filter(x=>!WKP.done[x.key]) : l;
+  return '<div class="ckrow ckgrp'+(d>=3?' late':'')+'"><span class="cki" aria-hidden="true">👤</span><div class="ckt"><b>'+esc(wkWho(it))+'</b><div>'+wkCnt(l)+'</div></div><span class="pill '+(d>=3?'bad':'wait')+'">'+(d<1? 'Handed in today' : 'Waiting '+d+' day'+(d>1?'s':''))+'</span>'
+    +'<button class="btn ckgo" onclick="wkOpen('+(at+Math.max(0,l.indexOf(left[0])))+')">Check '+esc(wkShort(it))+(it.who?'':'\'s work')+' →</button>'
+    +(l.length>1? '<details'+(CK_OPEN.has(k)?' open':'')+' ontoggle="ckTog(\''+esc(k)+'\',this.open)"><summary>See each one</summary>'+l.map((x,j)=>wkRow(x,at+j)).join('')+'</details>' : '<div class="sm" style="flex:1 1 100%;">'+esc(cut(it.title,140))+(it.file&&it.file!==it.title? ' · '+esc(cut(it.file,60)) : '')+'</div>')+'</div>';
+}
+window.ckTog = (k,on)=>{ if(on) CK_OPEN.add(k); else CK_OPEN.delete(k); };
+function wkGroupsHTML(gs){ let at=0; CK_LIST=gs.flat(); return gs.map(l=>{ const h=wkGroup(l,at); at+=l.length; return h; }).join(''); }
 function renderCheck(){
   if(!isMentor || !$('ckList')) return;
   const all=wkItems(), items=all.filter(it=>!isOwnWork(it.e)), own=all.length-items.length;
   $('checkBadge').hidden=!items.length; $('checkBadge').textContent=items.length;
   if($('tab-check').hidden) return;
   $('ckPrac').textContent= WKP? '📥 Back to the real work' : '🎓 Practise with a made-up learner';
-  if(WKP){ CK_LIST=PRACTICE;
-    $('ckList').innerHTML='<div class="ckprac"><b>🎓 Practice.</b> This learner is made up. Click anything you like: nothing is saved and nobody is told.</div>'+PRACTICE.map(wkRow).join(''); return; }
+  if(WKP){
+    $('ckList').innerHTML='<div class="ckprac"><b>🎓 Practice.</b> This learner is made up. Click anything you like: nothing is saved and nobody is told.</div>'+wkGroupsHTML([PRACTICE]); return; }
   if(!S.resLoaded || !S.evLoaded){ $('ckList').innerHTML='<p class="note">Loading…</p>'; return; }
-  const q=CK_FIND.trim().toLowerCase(), hit=items.filter(it=>!q || wkWho(it).toLowerCase().includes(q)), show=CK_ALL||q? hit : hit.slice(0,40); CK_LIST=hit;
-  const n=t=>items.filter(x=>x.type===t).length, cnt=[[n('test'),'test'],[n('gap'),'gap answer'],[n('file'),'uploaded file']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]+(x[0]>1?'s':'')).join(' · ');
-  keepInputs('ckList', ()=>{ $('ckList').innerHTML= !items.length? '<div class="ckprac">🎉 <b>Nothing is waiting.</b> New work shows here by itself.</div>'
-    : '<p class="note"><b>'+cnt+'</b></p>'+(items.length>8? '<input id="ckFind" placeholder="🔍 Find a learner" aria-label="Find a learner" value="'+esc(CK_FIND)+'" oninput="ckFindGo(this.value)" style="max-width:280px;margin-bottom:10px;">' : '')
-      +(show.map(wkRow).join('') || '<p class="note">No learner with that name has work waiting.</p>')+(hit.length>show.length? '<button class="btn small ghost" onclick="ckMore()">Show all '+hit.length+'</button>' : ''); });
+  const q=CK_FIND.trim().toLowerCase(), gs=wkGroups(items), hit=gs.filter(l=>!q || wkWho(l[0]).toLowerCase().includes(q)), show=CK_ALL||q? hit : hit.slice(0,30), log=WKLOG.filter(x=>!x.P && !wkLate(x));
+  keepInputs('ckList', ()=>{ $('ckList').innerHTML= (!items.length? '<div class="ckprac">🎉 <b>Nothing is waiting.</b> New work shows here by itself.</div>'
+    : '<p class="note"><b>'+gs.length+' student'+(gs.length>1?'s':'')+'</b> · '+wkCnt(items)+'</p>'+(gs.length>8? '<input id="ckFind" placeholder="🔍 Find a learner" aria-label="Find a learner" value="'+esc(CK_FIND)+'" oninput="ckFindGo(this.value)" style="max-width:280px;margin-bottom:10px;">' : '')
+      +(wkGroupsHTML(show) || '<p class="note">No learner with that name has work waiting.</p>')+(hit.length>show.length? '<button class="btn small ghost" onclick="ckMore()">Show all '+hit.length+' students</button>' : ''))
+    +(log.length? '<div class="ckprac" id="ckUndo" style="margin-top:14px;"><b>Just decided.</b> Clicked the wrong button? You can undo it for 10 minutes.'+wkLogHTML(log)+'</div>' : ''); });
   if(own) $('ckList').insertAdjacentHTML('beforeend','<p class="sm">'+own+' more item'+(own>1?'s are':' is')+' your own work. Another assessor must check '+(own>1?'them':'it')+'.</p>');
   tourFirst();
 }
 window.ckFindGo = v=>{ CK_FIND=v; renderCheck(); };
 window.ckMore = ()=>{ CK_ALL=true; renderCheck(); };
 window.wkPractice = ()=>{ WKP= WKP? null : {done:{}}; renderCheck(); };
-window.wkOpen = i=>{ const it=CK_LIST[i]; if(it) wkStart(CK_LIST.slice(), i, !!WKP); };
-// From the student page, the PoE panel, To sign and Marking: the same screen. "Next item" then follows the waiting list.
-function wkOpenOne(it){ const l=wkItems().filter(x=>!isOwnWork(x.e)), i=l.findIndex(x=>x.key===it.key); if(i>=0) wkStart(l,i,false); else wkStart([it].concat(l),0,false); }
+window.wkOpen = i=>{ const it=CK_LIST[i]; if(!it) return; const l=WKP? CK_LIST.slice() : CK_LIST.filter(x=>x.uid===it.uid); wkStart(l, l.indexOf(it), !!WKP); };
+// From the student page, the PoE panel, To sign and Marking: the same screen, with this student's other work after it.
+function wkOpenOne(it){ const l=wkSort(wkItems().filter(x=>!isOwnWork(x.e) && x.uid===it.uid)), i=l.findIndex(x=>x.key===it.key); if(i>=0) wkStart(l,i,false); else wkStart([it].concat(l),0,false); }
 window.wkOpenEv = id=>{ const v=(S.evidence||[]).find(x=>x.id===id); if(v) wkOpenOne(wkFileItem(v, S.enrol.find(e=>e.uid===v.uid)||{uid:v.uid, name:v.studentName||''})); };
 window.wkOpenGap = (c,uid,t)=>{ const e=S.enrol.find(x=>x.uid===uid), g=e&&staffGaps(uid,c).find(x=>x.t===t); if(g) wkOpenOne(wkGapItem(c,e,g)); };
 function wkStart(list, i, practice){
   if(!practice && list[i].type==='test'){ wkGoTest(list[i]); return; }
-  WK={list, i, done:{}, practice, tok:0, urls:[]}; $('wkModal').hidden=false; document.body.style.overflow='hidden'; wkDraw();
+  WK={list, i, done:{}, skip:{}, practice, tok:0, urls:[], step:1, fin:false}; $('wkModal').hidden=false; document.body.style.overflow='hidden'; wkDraw();
 }
 function wkGoTest(it){ wkShut(); MARK_JUMP=it.c+'-'+it.uid+'-'+it.m; showTab('marking'); }
 function wkFree(){ if(!WK) return; WK.tok++; WK.urls.forEach(u=>URL.revokeObjectURL(u)); WK.urls=[]; if(WK.io){ WK.io.disconnect(); WK.io=null; } }
 function wkShut(){ if(!WK) return; wkFree(); WK=null; $('wkModal').hidden=true; $('wkLeft').innerHTML=''; $('wkRight').innerHTML=''; document.body.style.overflow=''; }
-window.wkClose = ()=>{ if(TOURI>=0) tourEnd(); wkShut(); renderCheck(); if(!$('stuPoe').hidden && SP.uid) staffPoeLoad(SP.uid); };
+window.wkClose = ()=>{ if(TOURI>=0) tourEnd(); if(WK && !WK.fin && !WK.practice && wkUnsent().some(x=>!x.offered)){ wkFinish(); return; } wkShut(); renderCheck(); if(!$('stuPoe').hidden && SP.uid) staffPoeLoad(SP.uid); };
 document.addEventListener('keydown', e=>{ if(e.key!=='Escape') return; if(TOURI>=0) tourEnd(); else if(!$('wdModal').hidden) $('wdModal').hidden=true; });
-function wkLeftOver(){ return WK.list.filter((x,j)=>j!==WK.i && !(WK.practice? WKP.done : WK.done)[x.key]).length; }
+const wkDoneMap=()=>WK.practice? WKP.done : WK.done;
+const wkTodo=()=>WK.list.filter(x=>!wkDoneMap()[x.key] && (WK.practice || x.type!=='test'));   // real tests open on the Marking page
 window.wkNext = ()=>{
-  const d=WK.practice? WKP.done : WK.done, n=WK.list.length; let j=-1;
-  for(let k=1;k<n;k++){ const x=(WK.i+k)%n; if(!d[WK.list[x].key]){ j=x; break; } }
-  if(j<0){ toast(WK.practice? 'You have practised all three. Well done!' : 'That was the last one. 🎉'); wkClose(); showTab('check'); return; }
-  const it=WK.list[j]; if(!WK.practice && it.type==='test'){ wkGoTest(it); return; }
+  const d=wkDoneMap(), n=WK.list.length; let j=-1;
+  for(let k=1;k<n;k++){ const x=WK.list[(WK.i+k)%n]; if(!d[x.key] && !WK.skip[x.key] && (WK.practice || x.type!=='test')){ j=(WK.i+k)%n; break; } }
+  if(j<0){ wkFinish(); return; }
   wkFree(); WK.i=j; wkDraw();
 };
-const wkIt=()=>WK&&WK.list[WK.i];
+window.wkSkip = ()=>{ const it=wkIt(); if(!it) return; WK.skip[it.key]=1; wkNext(); };
+const wkIt=()=>WK&&!WK.fin?WK.list[WK.i]:null;
+/* Three steps (Zeriah, 26 Dec 2026: "an assessor that is not familiar with the program"): 1 Read, 2 Decide, 3 Send.
+   Only the buttons of the current step show. */
+window.wkAt = n=>{
+  const it=wkIt(); if(!it) return; WK.step=n; if(n<3) WKOK=null;
+  const P=WK.practice, own=!P && (isOwnWork(it.e) || staffIsStudent), more=wkTodo().length>1;
+  $('wkSteps').innerHTML=['Read','Decide',it.type==='test'?'Save':'Send'].map((x,i)=>'<li class="'+(i+1===n?'on':i+1<n?'was':'')+'"'+(i+1===n?' aria-current="step"':'')+'><b>'+(i+1<n?'✔':i+1)+'</b>'+x+'</li>').join('');
+  const words= it.type==='gap'? ['✔ Gap closed','↩ Send back: try again'] : it.type==='test'? ['✔ Competent','✗ Not yet competent'] : ['✔ Accept','↩ Send back'], back='<button class="btn ghost wkback" onclick="wkAt('+(n-1)+')">← Back</button>';
+  $('wkFoot').innerHTML= own? '<div class="callout" style="flex:1;margin:0;">This is your own work. Another assessor must check it.</div>'
+    : n===1? '<div id="wkBtns"><button class="btn" id="wkRead" onclick="wkAt(2)">'+(it.type==='test'?'I have checked the marks':'I have read it')+' →</button></div>'+(more? '<button class="btn ghost wkback" onclick="wkSkip()">Skip for now</button>' : '')
+    : n===2? '<p id="wkAskq">'+(it.type==='gap'? 'Do these answers show that '+esc(wkFirst(it))+' understands it now?' : it.type==='test'? 'Is the total at or above the pass mark?' : 'Does this work do what the task asks?')+' <span class="sm">Nothing is sent yet.</span></p>'+back+'<div id="wkBtns"><button class="btn secondary" onclick="wkPick(true)">'+words[0]+'</button><button class="btn danger" onclick="wkPick(false)">'+words[1]+'</button></div>'
+    : '<div id="wkDec"></div><div id="wkGoRow">'+back+'<button class="btn" id="wkGo" onclick="wkSend()"></button></div>';
+  const rc=document.querySelector('#wkSug .wkrc'); if(rc) rc.hidden=n===3;
+};
+// After the decision: a plain confirmation where the buttons were, with Undo and Next (Zeriah, 26 Dec 2026).
+function wkSaved(x){
+  WK.step=4; WKOK=null; const n=WK.list.filter(y=>!wkDoneMap()[y.key] && !WK.skip[y.key] && (WK.practice||y.type!=='test')).length, who=wkFirst(x.it);
+  $('wkSteps').innerHTML=['Read','Decide',x.it.type==='test'?'Save':'Send'].map(y=>'<li class="was"><b>✔</b>'+y+'</li>').join('');
+  $('wkFoot').innerHTML='<p id="wkOK" role="status"><b>✔ Done: '+esc(x.word==='Sent back'? 'sent back to '+who : x.word==='Accepted'? 'accepted' : x.word==='Gap closed'? 'the gap is closed' : 'saved as '+x.word.toLowerCase())+'.</b>'+(x.P?' <span class="sm">Practice: nothing was saved.</span>':'')+'</p><button class="btn ghost" onclick="wkUndo('+x.id+')">↩ Undo</button><button class="btn" id="wkNext" onclick="wkNext()">'+(n? 'Next: '+n+' more →' : 'Finish →')+'</button>';
+  const rc=document.querySelector('#wkSug .wkrc'); if(rc) rc.hidden=true; $('wkNext').focus({preventScroll:true});
+}
 function wkDraw(){
-  const it=wkIt(), P=WK.practice, left=wkLeftOver(), w=WK_WHAT[it.type], v=it.type==='file'&&!P? (S.evidence||[]).find(x=>x.id===it.id)||{} : null;
-  $('wkTitle').textContent=w[0]+' '+wkWho(it)+' · '+cut(it.title,110);
-  $('wkCount').textContent=(P?'Practice: nothing is saved · ':'')+(left? left+' more waiting' : 'last one');
-  const own=!P && (isOwnWork(it.e) || staffIsStudent);
-  const words= it.type==='gap'? ['✔ Gap closed','↩ Send back: try again'] : it.type==='test'? ['✔ Competent','✗ Not yet competent'] : ['✔ Accept','↩ Send back'];
-  $('wkFoot').innerHTML=(own? '<div class="callout" style="flex:1;margin:0;">This is your own work. Another assessor must check it.</div>' : '<div id="wkAllTog" hidden></div><div id="wkDec" hidden></div><div id="wkGoRow" hidden><button class="btn" id="wkGo" onclick="wkSend()"></button><button class="btn ghost" onclick="wkPick(null)">Cancel</button></div><div id="wkBtns"><button class="btn secondary" onclick="wkPick(true)">'+words[0]+'</button><button class="btn danger" onclick="wkPick(false)">'+words[1]+'</button></div>')
-    +'<button class="btn" id="wkNext" onclick="wkNext()">'+(left?'Next item →':'Finish')+'</button>';
-  $('wkFoot').querySelectorAll('#wkBtns button').forEach(b=>{ b.disabled=!!(P&&WKP.done[it.key]); });
-  WKOK=null;
-  $('wkRight').innerHTML='<div id="wkState"></div>'+(it.type==='file'? wkTask(it,v) : '')
-    +'<div id="wkSug"></div>';
+  WK.fin=false; ['wkSteps','wkGrid','wkFoot','wkHelp'].forEach(k=>$(k).hidden=false); $('wkDone').hidden=true; $('wkDone').innerHTML='';
+  const it=wkIt(), P=WK.practice, w=WK_WHAT[it.type], v=it.type==='file'&&!P? (S.evidence||[]).find(x=>x.id===it.id)||{} : null, of=WK.list.filter(x=>P||x.type!=='test');
+  $('wkTitle').textContent=w[0]+' '+wkWho(it)+' · '+cut(it.title,220);
+  $('wkCount').textContent=(P?'Practice: nothing is saved · ':'')+(of.indexOf(it)+1)+' of '+of.length;
+  wkAt(1);
+  $('wkRight').innerHTML='<div id="wkState"></div><div id="wkSug"></div>';
   $('wkState').innerHTML= v&&v.review&&v.review.status? '<p>'+evReviewPill(v)+(v.review.comment?' <span class="sm">'+'<span style="white-space:pre-line">'+esc(v.review.comment)+'</span>'+' ('+esc(v.review.by||'')+', '+fmtD(v.review.at)+')</span>':'')+'</p>' : '';
   $('wkLeft').scrollTop=0; $('wkRight').scrollTop=0; $('wkGrid').scrollTop=0;
   if(it.type==='gap') wkGapLeft(it); else if(it.type==='test') wkTestLeft(it); else if(P) $('wkLeft').innerHTML='<div class="wkpaper"><p class="sm">📄 '+esc(it.name)+'</p>'+it.html+'</div>'; else wkFileLeft(v);
   if(it.type==='test'){ $('wkSug').innerHTML='<b>📝 Pre-mark</b><p style="margin-top:6px;">The suggested mark is already in each box. Change any mark you do not agree with.</p><p id="wkTot"></p><p class="sm">Real tests open on the Marking page. It works the same way.</p>'; wkTotal(); }
   else wkSugLoad(it);
 }
+/* ---------- the last screen: what was decided, Undo, and ONE message to the student ---------- */
+let WKN=0;
+const WKLOG=[];              // decisions of this visit: {id, key, it, uid, title, word, ok, note, before, rec, at, P, sent}
+const wkLate=x=>!x.P && Date.now()-x.at>UNDO_MS;
+const wkUnsent=()=>WK? WKLOG.filter(x=>x.uid===WK.list[0].uid && !x.sent && !!x.P===!!WK.practice) : [];
+const wkLogHTML=l=>l.map(x=>'<div class="wklog"><span class="pill '+(x.ok?'ok':'bad')+'">'+(x.ok?'✔ ':'↩ ')+esc(x.word)+'</span><span>'+(WK?'':'<b>'+esc(wkWho(x.it))+'</b>: ')+esc(cut(x.title,120))+'</span>'+(wkLate(x)? '' : '<button class="btn small ghost" onclick="wkUndo('+x.id+')">↩ Undo</button>')+'</div>').join('');
+// The steps of every file that goes back, together. The full comment also stays with each file.
+function wkMessage(l){
+  const who=l[0].it.who? '' : ' '+wkShort(l[0].it), ok=l.filter(x=>x.ok), no=l.filter(x=>!x.ok), nm=x=>(x.it.type==='gap'?'Gap plan: ':'')+cut(x.title,110);
+  const steps=x=>{ const L=x.note.split('\n').map(y=>y.trim()).filter(y=>y&&y!==WK_HELP), n=L.filter(y=>/^\d+[.)]\s/.test(y)); return (n.length? n : L).join('\n'); };
+  const make=full=>['Hello'+who+'. Your assessor has checked '+(l.length>1? l.length+' pieces of your work.' : 'your work.'),
+    ok.length? '✔ Accepted, well done:\n'+ok.map(x=>'• '+nm(x)).join('\n') : '',
+    no.length? '↩ Please fix '+(no.length>1? 'these '+no.length+', one at a time:' : 'this:')+(full? '' : '\n'+no.map(x=>'• '+nm(x)).join('\n')+'\nThe steps are with each file on your course page.') : '',
+    ...(full? no.map(x=>'📌 '+nm(x)+'\n'+steps(x)) : []), no.length? WK_HELP : ''].filter(Boolean).join('\n\n');
+  const t=make(true); return t.length<=2800? t : make(false).slice(0,2800);
+}
+window.wkFinish = ()=>{
+  if(!WK) return; wkFree(); WK.fin=true; WKOK=null; ['wkSteps','wkGrid','wkFoot','wkHelp'].forEach(k=>$(k).hidden=true); $('wkLeft').innerHTML='';
+  const P=WK.practice, first=WK.list[0], who=wkShort(first), Who=who[0].toUpperCase()+who.slice(1), mine=WKLOG.filter(x=>x.uid===first.uid && !!x.P===!!P && (P || !wkLate(x) || !x.sent)), l=wkUnsent(), left=wkTodo().length; l.forEach(x=>{ x.offered=1; }); const tests=P? [] : WK.list.filter(x=>x.type==='test');
+  if(!mine.length){ const n=left; wkShut(); renderCheck(); showTab('check'); if(n) toast('Nothing was decided. The work is still on the list.'); return; }
+  $('wkTitle').textContent='👤 '+wkWho(first); $('wkCount').textContent='';
+  const next=P? null : wkGroups(wkItems().filter(x=>!isOwnWork(x.e) && x.uid!==first.uid))[0];
+  $('wkDone').innerHTML='<div><div class="wkpaper"><h2>'+(left? '✔ '+mine.length+' checked, '+left+' still to do' : '🎉 All of '+esc(who)+'\'s work is checked')+'</h2>'+wkLogHTML(mine)+(left? '<div class="btnrow"><button class="btn small" onclick="wkBackTo()">Check the other '+left+' →</button></div>' : '')+'</div>'
+    +(l.length? '<div class="wkpaper"><h3 style="margin-top:0;">📣 '+(left? 'Finished for now? Send '+esc(who)+' one message' : 'Now send '+esc(who)+' one message')+'</h3><p class="sm">It is ready to send. '+esc(Who)+' sees it as a pop-up on the portal. You can change the words.</p><textarea id="wkMsg" maxlength="3000" aria-label="Message to the student">'+esc(wkMessage(l))+'</textarea><div class="btnrow"><button class="btn secondary" id="wkMsgGo" onclick="wkSendMsg()">📣 Send the message</button><button class="btn ghost" onclick="wkNoMsg()">Do not send a message</button></div></div>'
+      : '<div class="wkpaper"><p style="margin:0 0 10px;"><b>You are finished with '+esc(who)+'.</b> The comments are with each file.</p>'+(tests.length? '<p>'+esc(Who)+' also has '+tests.length+' test'+(tests.length>1?'s':'')+' to mark.</p>' : '')+'<div class="btnrow">'
+        +(tests.length? '<button class="btn" onclick="wkTests()">📝 Mark the test'+(tests.length>1?'s':'')+' →</button>' : next? '<button class="btn" onclick="wkStudent(\''+esc(next[0].uid)+'\')">Next student: '+esc(wkWho(next[0]))+' →</button>' : '')+'<button class="btn ghost" id="wkBackList" onclick="wkToList()">Back to the list</button></div></div>')+'</div>';
+  $('wkDone').hidden=false; $('wkDone').scrollTop=0;
+};
+window.wkBackTo = ()=>{ WK.skip={}; const j=WK.list.indexOf(wkTodo()[0]); if(j<0) return; WK.i=j; wkDraw(); };
+window.wkTests = ()=>{ const it=WK.list.find(x=>x.type==='test'); if(it) wkGoTest(it); };
+window.wkStudent = uid=>{ const l=wkSort(wkItems().filter(x=>x.uid===uid)); wkShut(); if(l.length) wkStart(l,0,false); else renderCheck(); };
+window.wkToList = ()=>{ wkShut(); renderCheck(); showTab('check'); };
+window.wkNoMsg = ()=>{ wkUnsent().forEach(x=>{ x.sent='no'; }); wkFinish(); };
+const wkSeenAt=uid=>Math.max(0, ...(S.sessions||[]).filter(x=>x.uid===uid).map(x=>ms(x.last)||0), ...courseIds(true).map(c=>ms((S.prog[c+'_'+uid]||{}).lastSeen)||0));
+// enrol.checked = {id, text, by, at}: shown by showNotice() like the college's own pop-up, and separate from it.
+async function wkPutMsg(uid, text){
+  const checked= text? {id:'c'+Date.now().toString(36), text, by:assessor().name||profile.name||'', at:Timestamp.now()} : null;
+  await updateDoc(doc(db,'enrol',PK+'_'+uid), {checked}); return checked? checked.id : '';
+}
+window.wkSendMsg = async ()=>{
+  const l=wkUnsent(), uid=WK.list[0].uid, b=$('wkMsgGo'); let text=$('wkMsg').value.trim(); if(!l.length || b.disabled) return;
+  if(!text){ toast('The message is empty. Type a few words, or click "Do not send a message".'); return; }
+  if(WK.practice){ l.forEach(x=>{ x.sent='p'; }); toast('Practice: no message was sent.'); wkFinish(); return; }
+  b.disabled=true;
+  // an earlier message that the student cannot have seen yet stays, under the new one
+  const old=((S.enrol.find(e=>e.uid===uid)||{}).checked)||null; if(old && old.text && wkSeenAt(uid)<ms(old.at) && text.length+old.text.length<5500) text+='\n\n— Earlier message —\n'+old.text;
+  try{ const id=await wkPutMsg(uid, text); l.forEach(x=>{ x.sent=id; }); toast('Sent. '+wkShort(l[0].it)+' sees it when the portal opens.'); }
+  catch(e){ console.warn('message',e); toast(e.code==='permission-denied'? 'Your account cannot send this message. The comments are already with each file.' : 'Could not send the message: '+(e.code||e.message)); b.disabled=false; if(e.code==='permission-denied') wkNoMsg(); return; }
+  if(WK && WK.fin && WK.list[0].uid===uid) wkFinish();
+};
+/* Undo, for 10 minutes, as with tests: the earlier state of the file or gap comes back. When the message is already out, it
+   is written again without this item. Nothing is emailed on a decision, so only an open portal can have shown it. */
+window.wkUndo = async id=>{
+  const x=WKLOG.find(y=>y.id===id); if(!x || x.busy) return;
+  if(wkLate(x)){ toast('The 10 minutes for Undo have passed. Open the work on the student\'s page to change your decision.'); if(WK&&WK.fin) wkFinish(); else renderCheck(); return; }
+  if(!x.P){
+    const now= x.it.type==='gap'? (((S.res[x.it.c+'_'+x.uid]||{}).gaps||{})[x.it.t]||{}) : (((S.evidence||[]).find(v=>v.id===x.it.id)||{}).review||{});
+    if(x.it.type==='gap'? ms(now.at)!==ms(x.rec.at) : now.status!==(x.ok?'accepted':'redo') || (now.comment||'')!==x.note){ toast('Somebody changed this after you. Open the work again to see it.'); return; }
+    x.busy=true;
+    try{ if(x.it.type==='gap') await updateDoc(doc(db,'results',x.it.c+'_'+x.uid), new FieldPath('gaps',x.it.t), x.before||deleteField(), 'gapLog', arrayRemove(x.rec));
+      else await updateDoc(doc(db,'evidence',x.it.id), {review:x.before||deleteField()}); }
+    catch(e){ x.busy=false; toast('Could not undo: '+(e.code||e.message)); return; }
+  }
+  WKLOG.splice(WKLOG.indexOf(x),1); WKNOTE[x.key+(x.ok?'|ok':'|no')]=x.note;
+  if(!x.P && x.sent && x.sent!=='no'){ const cur=((S.enrol.find(e=>e.uid===x.uid)||{}).checked)||{}, rest=WKLOG.filter(y=>y.sent===x.sent);
+    if(cur.id===x.sent) try{ const nid=await wkPutMsg(x.uid, rest.length? wkMessage(rest) : ''); rest.forEach(y=>{ y.sent=nid; }); }catch(e){ console.warn('message',e); } }
+  const seen=!x.P && wkSeenAt(x.uid)>x.at, i=WK? WK.list.findIndex(y=>y.key===x.key) : -1;
+  toast('Undone. It waits for your decision again.'+(seen? ' '+wkShort(x.it)+' was on the portal in between and may have seen it.' : ''));
+  if(WK){ delete wkDoneMap()[x.key]; }
+  if(i>=0){ wkFree(); WK.i=i; wkDraw(); wkAt(2); }
+  renderCheck();
+};
 /* Accept / Send back with a reason (Zeriah, 26 Dec 2026): the assessor clicks a button, a box opens above it with a
    list for this learner and this kind of work, and sees exactly what the learner will read before it is sent. */
 let WKOK=null;               // the decision that is being written: true, false or null
@@ -5717,17 +5827,20 @@ const wkNoteKey=it=>it.key+(WKOK?'|ok':'|no');
 const wkOwnKey=it=>'wk:'+it.type+(WKOK?':ok':':no');
 const wkFirst=it=>it.who? 'the learner' : wkWho(it).trim().split(/\s+/)[0] || 'the learner';
 window.wkKeep = ()=>{ const it=wkIt(); if(it&&$('wkNote')){ WKNOTE[wkNoteKey(it)]=$('wkNote').value; wkReasons(); } };
+let WKMORE=false;           // "Change or add something" is open
 window.wkPick = ok=>{
-  const it=wkIt(); if(!it) return; WKOK=ok; const open=ok!==null, who=wkFirst(it), box=$('wkDec');
-  box.hidden=$('wkGoRow').hidden=!open; $('wkBtns').hidden=$('wkNext').hidden=open; if(!open){ box.innerHTML=''; return; }
-  const opt=ok&&it.type!=='gap', head= ok? (it.type==='gap'? '✔ Close this gap: what shows that '+who+' understands?' : it.type==='test'? '✔ Competent' : '✔ Accept this work') : it.type==='test'? '✗ Not yet competent: tell '+who+' why' : '↩ Send back: tell '+who+' why';
-  box.innerHTML='<h3>'+esc(head)+'</h3><div>'+(it.type==='gap'&&ok? '<label for="wkHow">How did you check it?</label><select id="wkHow" style="margin-bottom:8px;">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join('')+'</select>' : '')
-    +'<div id="wkAll"></div><label for="wkWhy">'+(ok?'Choose a comment':'Choose a reason')+' (you can choose more than one)</label><select id="wkWhy" onchange="wkAdd(this)"></select><p class="sm" id="wkWhyNote" style="margin:4px 0 0;"></p><div id="wkFactBox" hidden><label for="wkFact" style="margin-top:8px;">Something the work does not show?</label><div style="display:flex;gap:8px;"><input id="wkFact" maxlength="500" placeholder="e.g. I was the outfitter in this interview" onkeydown="if(event.key===\'Enter\') wkRewrite()"><button class="btn small ghost" id="wkFactGo" onclick="wkRewrite()" style="white-space:nowrap;">Write again</button></div></div></div>'
-    +'<div><label for="wkNote">'+esc(who[0].toUpperCase()+who.slice(1))+' will read exactly this'+(opt?' (you may leave it empty)':'')+'. You can change the words.</label><textarea id="wkNote" maxlength="'+(it.type==='gap'?500:2000)+'" oninput="wkKeep()" placeholder="Choose from the list, or type here.">'+esc(WKNOTE[wkNoteKey(it)]||'')+'</textarea></div>';
+  const it=wkIt(); if(!it) return; if(ok===null){ wkAt(2); return; } if(WKOK!==ok) WKMORE=false; wkAt(3); WKOK=ok; const who=wkFirst(it), box=$('wkDec'), Who=esc(who[0].toUpperCase()+who.slice(1));
+  const head= ok? (it.type==='gap'? '✔ Close this gap' : it.type==='test'? '✔ Competent' : '✔ Accept this work') : it.type==='test'? '✗ Not yet competent' : '↩ Send back';
+  box.innerHTML='<h3 tabindex="-1">'+esc(head)+'</h3><div><label for="wkNote">'+Who+' will read exactly this:</label><textarea id="wkNote" maxlength="'+(it.type==='gap'?500:2000)+'" oninput="wkKeep()">'+esc(WKNOTE[wkNoteKey(it)]||'')+'</textarea><p class="sm" id="wkSay" style="margin:4px 0 0;"></p></div>'
+    +'<details id="wkMore"'+(WKMORE?' open':'')+' ontoggle="wkMoreTog(this.open)"><summary>✏️ Change or add something (you do not have to)</summary><div id="wkAll"></div>'
+    +(it.type==='gap'&&ok? '<label for="wkHow">How did you check it?</label><select id="wkHow" style="margin-bottom:8px;">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'"'+(k==='written'?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>' : '')
+    +'<label for="wkWhy">'+(ok?'Add a comment from the list':'Add a reason from the list')+'</label><select id="wkWhy" onchange="wkAdd(this)"></select><div id="wkFactBox" hidden><label for="wkFact" style="margin-top:8px;">Is there something the work does not show?</label><div style="display:flex;gap:8px;"><input id="wkFact" maxlength="500" placeholder="e.g. I was the outfitter in this interview" onkeydown="if(event.key===\'Enter\') wkRewrite()"><button class="btn small ghost" id="wkFactGo" onclick="wkRewrite()" style="white-space:nowrap;">Write again</button></div></div></details>';
   $('wkGo').textContent= ok? (it.type==='gap'? '✔ Close the gap now' : it.type==='test'? '✔ Save as competent' : '✔ Accept now') : it.type==='test'? '✗ Save as not yet competent' : '↩ Send back now'; $('wkGo').className='btn '+(ok?'secondary':'danger');
   $('wkFact').value=(WKSUG[it.key]||{}).fact||'';
-  wkReasons(); $('wkWhy').focus();
+  wkReasons(); $('wkNote').scrollTop=0; box.scrollTop=0; box.querySelector('h3').focus({preventScroll:true});
 };
+window.wkMoreTog = on=>{ WKMORE=on; };
+const wkNeed=(it,ok)=>it.type==='gap' || (it.type==='file' && !ok);
 const wkName=(it,x)=>it.who? String(x||'').replace(/,? ?\[learner\]/g,'') : String(x||'').replace(/\[learner\]( \[learner\])*/g, wkFirst(it));
 /* Easy to read (Zeriah, 26 Dec 2026): a short opening, one numbered step per line, a space between the parts, and where to get help. */
 const WK_HELP='Not sure? Press "I\'m stuck" on your course page and we will help you.';
@@ -5761,10 +5874,14 @@ function wkReasonGroups(it){
 }
 function wkReasons(){
   const it=wkIt(), sel=$('wkWhy'); if(!it||!sel||WKOK===null) return;
-  const g=wkReasonGroups(it), txt=$('wkNote').value, used=!!g.all&&txt.includes(g.all.split('\n')[0]), grp=(l,a)=>a.length? '<optgroup label="'+esc(l)+'">'+a.map(x=>{ const on=txt.includes(x); return '<option value="'+esc(x)+'"'+(on?' disabled':'')+'>'+(on?'✔ ':'')+esc(cut(x,130))+'</option>'; }).join('')+'</optgroup>' : '';
+  const g=wkReasonGroups(it), nk=wkNoteKey(it), need=wkNeed(it,WKOK);
+  // The ready comment is already in the box (Zeriah, 26 Dec 2026: "What should I fill in here?"). A box the assessor emptied stays empty.
+  if(g.all && WKNOTE[nk]===undefined && !$('wkNote').value.trim()){ $('wkNote').value=g.all; WKNOTE[nk]=g.all; }
+  const txt=$('wkNote').value, used=!!g.all&&txt.includes(g.all.split('\n')[0]), grp=(l,a)=>a.length? '<optgroup label="'+esc(l)+'">'+a.map(x=>{ const on=txt.includes(x); return '<option value="'+esc(x)+'"'+(on?' disabled':'')+'>'+(on?'✔ ':'')+esc(cut(x,130))+'</option>'; }).join('')+'</optgroup>' : '';
   sel.innerHTML='<option value="">'+(txt.trim()? '➕ Add another…' : '💬 Click here to choose…')+'</option>'+grp('💬 For this learner\'s work', g.own)+g.std.map(([l,a])=>grp(l,a)).join('')+grp('⭐ My own earlier comments', g.mine)+'<option value="'+SUG_OTHER+'">✏️ Other: type my own</option>';
-  $('wkAll').innerHTML=g.all? '<button class="btn" type="button" style="width:100%;margin-bottom:8px;" onclick="wkAllUse()"'+(used?' disabled':'')+'>'+(used? '✔ Complete comment used' : '📝 Use the complete comment for '+esc(wkFirst(it)))+'</button>' : '';
-  $('wkFactBox').hidden=!g.all; $('wkWhyNote').textContent= g.all||g.own.length||it.type==='test'? '' : g.wait? '⏳ The suggestions for this work are still getting ready. They will be added to the list.' : 'There are no suggestions for this work. These are the standard ones.';
+  $('wkAll').innerHTML=g.all&&!used? '<button class="btn small" type="button" style="margin-bottom:8px;" onclick="wkAllUse()">📝 Put the ready comment back</button>' : '';
+  $('wkFactBox').hidden=!g.all; $('wkSay').textContent= txt.trim()? 'It is ready to send. You can change the words.' : g.wait? '⏳ The ready comment is on its way. It appears here by itself.' : need? 'There is no ready comment for this work. Choose a '+(WKOK?'comment':'reason')+' from the list, or type your own.' : 'You can leave this empty.';
+  if(!g.all && !g.wait && need && !txt.trim()) $('wkMore').open=true;
 }
 window.wkSend = ()=>{ if(WKOK!==null) wkDecide(WKOK); };
 // The complete comment, with anything else that is already in the box kept: as extra steps, or as extra lines when accepting.
@@ -5875,45 +5992,46 @@ async function wkSugLoad(it, opts, n){
 }
 window.wkAsk = go=>{ const it=wkIt(); if(it) wkSugLoad(it, go? {go:true} : {force:true, go:true}); };
 function wkSugDraw(it, d){
-  const box=$('wkSug'), r=d.result, head='<b>💬 Comment suggestions</b>', again=it.sug? '' : '<p style="margin-top:10px;"><button class="btn small ghost" onclick="wkAsk()">Look again</button></p>';
+  const box=$('wkSug'), r=d.result, head='<b>💬 Comment suggestions</b>', again=it.sug? '' : '<p style="margin-top:10px;"><button class="btn small ghost" onclick="wkAsk()">Look again</button></p>', task=it.type==='file'? wkTask(it, it.who? null : (S.evidence||[]).find(x=>x.id===it.id)||{}) : '';
   box.hidden=false;
   if(d.status!=='done' || !r){
     box.innerHTML=head+'<p style="margin-top:6px;">'+(d.status==='private'? '🔒 This looks like a personal or signed document (for example an ID, a medical paper or an agreement), so there are no suggestions. Check it yourself.'
       : d.status==='unread'? esc(WK_WHY[d.why]||WK_WHY['file-type'])
       : d.status==='test'? 'This file belongs to a test. Its pre-mark is on the <b>Marking</b> page.'
       : d.status==='ask'? 'This file was not uploaded under a task, so there are no suggestions yet. Is it the learner\'s work, and not an ID, medical or signed document? Then you can ask for suggestions.</p><p><button class="btn small" onclick="wkAsk(true)">Get suggestions</button>'
-      : 'There are no suggestions right now. Read the work and decide as you always do.</p><p><button class="btn small ghost" onclick="wkAsk()">Try again</button>')+'</p>'; wkReasons(); return; }
-  const ul=(t,a)=>a&&a.length? '<h4>'+t+'</h4><ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '';
-  const V=it.type==='gap'? {closed:['ok','✔ Gap closed'], again:['bad','↩ Try again'], unsure:['wait','Look closely']}[r.verdict] : {accept:['ok','✔ Accept'], redo:['bad','↩ Send back'], unsure:['wait','Look closely']}[r.recommendation];
-  let h=head+' <span class="pill '+V[0]+'">Suggestion: '+V[1]+'</span><p style="margin-top:8px;">'+esc(it.type==='gap'? r.reason : r.summary)+'</p>';
-  if(it.type==='file') h+=ul('✔ In the file', r.present)+(r.missing.length? ul('✗ Missing or not complete', r.missing) : '');
-  if(d.noMemo) h+='<p class="sm">No memo is loaded for these questions. Check the answers with extra care.</p>';
-  if(r.check) h+='<h4>⚠️ Look at this yourself</h4><p>'+esc(r.check)+'</p>';
-  if((d.warnings||[]).length) h+='<p class="sm">'+d.warnings.map(esc).join(' ')+'</p>';
-  h+=(d.fact? '<p class="sm"><b>You added:</b> '+esc(d.fact)+'</p>' : '')+ul('🗣️ Ask the learner (to be sure it is their own work)', r.oral);
-  h+='<p class="sm" style="margin-top:10px;">Read the work first. The suggestions can be wrong. You decide. The comments for the learner are in the list that opens when you click a button below.</p>'+again;
-  box.innerHTML=h; wkReasons();
-  // Right by the buttons: what the work shows as a whole (Zeriah, 26 Dec 2026: one answer "partly right", the other "right": what now?)
-  const tog=$('wkAllTog'), mixed=it.type==='gap' && (r.answers||[]).some(x=>x.ok!=='yes');
-  if(tog){ tog.hidden=false; tog.innerHTML='<b>'+(it.type==='gap'? (r.answers||[]).length===1? 'The answer as a whole' : 'All answers together' : 'The file as a whole')+':</b> <span class="pill '+V[0]+'">Suggestion: '+V[1]+'</span> '
-    +esc(it.type==='gap'? r.reason : r.missing.length? 'Still missing: '+cut(r.missing.map(x=>x.replace(/[.\s]+$/,'')).join('; '),220)+'.' : 'Nothing is missing against the task.')
-    +(it.type==='gap'&&V[0]!=='ok'? ' <b>Only something small missing?</b> Ask the learner by phone before you decide.' : mixed? ' <b>Judge the answers together, not one by one.</b>' : '')+(it.type==='gap'? ' <a href="#" onclick="whatDo(\'item\');document.querySelector(\'#wdBody .wkpaper\').scrollIntoView();return false;">How do I decide?</a>' : ''); }
-  if(it.type==='gap') (r.answers||[]).forEach((x,i)=>{ const m=document.querySelector('#wkLeft .wkmark[data-i="'+i+'"]'); if(m) m.innerHTML='<p class="sm" style="margin-top:8px;"><span class="pill '+({yes:'ok',partly:'wait',no:'bad'})[x.ok]+'">'+({yes:'✔ Looks right',partly:'Partly right',no:'✗ Not right yet'})[x.ok]+'</span> '+esc(x.why)+'</p>'; });
+      : 'There are no suggestions right now. Read the work and decide as you always do.</p><p><button class="btn small ghost" onclick="wkAsk()">Try again</button>')+'</p>'+task; wkReasons(); return; }
+  const ul=(t,a)=>a&&a.length? '<h4>'+t+'</h4><ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '', gap=it.type==='gap', full=gap? r.reason : r.summary;
+  const V=gap? {closed:['ok','✔ Gap closed'], again:['bad','↩ Try again'], unsure:['wait','Look closely']}[r.verdict] : {accept:['ok','✔ Accept'], redo:['bad','↩ Send back'], unsure:['wait','Look closely']}[r.recommendation];
+  // Simple view first (Zeriah, 26 Dec 2026): one sentence, the suggested decision, the ready comment. The rest is behind "Show details".
+  const one=(String(full||'').match(/^[\s\S]*?[.!?](?=\s+[A-Z]|\s*$)/)||[full])[0], ready=V[0]==='wait'? '' : wkPretty(wkName(it, gap? (V[0]==='ok'? r.note_closed : r.note_again) : V[0]==='ok'? r.letter_accept : r.letter_redo));
+  const look=!!r.check || !!d.noMemo || (d.warnings||[]).length>0, was=box.querySelector('#wkInfo'), open=was? was.open : V[0]==='wait', mixed=gap && (r.answers||[]).some(x=>x.ok!=='yes');
+  let more=(one!==full? '<p>'+esc(full)+'</p>' : '')+task;
+  if(d.noMemo) more+='<p>⚠️ No memo is loaded for these questions. Check the answers with extra care.</p>';
+  if(r.check) more+='<h4>⚠️ Look at this yourself</h4><p>'+esc(r.check)+'</p>';
+  if((d.warnings||[]).length) more+='<p class="sm">'+d.warnings.map(esc).join(' ')+'</p>';
+  if(!gap) more+=ul('✔ In the file', r.present)+(r.missing.length? ul('✗ Missing or not complete', r.missing) : '');
+  more+=(d.fact? '<p class="sm"><b>You added:</b> '+esc(d.fact)+'</p>' : '')+ul('🗣️ Ask the learner (to be sure it is their own work)', r.oral)+again;
+  box.innerHTML='<b>💬 In short</b><p style="margin-top:4px;">'+esc(one)+'</p><p class="wkdec"><b>Suggested decision:</b> <span class="pill '+V[0]+'">'+V[1]+'</span></p>'+(V[0]==='wait'&&!gap? '<p>It can go either way. Look at the details below, then decide. If you send it back, the comment is ready for you.</p>' : '')
+    +(gap&&(mixed||V[0]!=='ok')? '<p>'+(mixed? '<b>Judge the answers together, not one by one.</b> ' : '')+(V[0]!=='ok'? 'Only something small missing? Ask the learner by phone before you decide. ' : '')+'<a href="#" id="wkHowTo" onclick="whatDo(\'item\');document.querySelector(\'#wdBody .wkpaper\').scrollIntoView();return false;">How do I decide?</a></p>' : '')
+    +(ready? '<div class="wkrc"'+(WK&&WK.step>2?' hidden':'')+'><b>Ready comment for '+esc(wkFirst(it))+':</b><p class="wkready">'+esc(ready)+'</p></div>' : '')
+    +'<p class="sm">These are suggestions and can be wrong. Read the work first. You decide.</p><details id="wkInfo"'+(open?' open':'')+'><summary>Show details'+(look?' <span class="pill wait">⚠️ something to look at</span>':'')+'</summary>'+more+'</details>'; wkReasons();
+  if(gap) (r.answers||[]).forEach((x,i)=>{ const m=document.querySelector('#wkLeft .wkmark[data-i="'+i+'"]'); if(m) m.innerHTML='<p class="sm" style="margin-top:8px;"><span class="pill '+({yes:'ok',partly:'wait',no:'bad'})[x.ok]+'">'+({yes:'✔ Looks right',partly:'Partly right',no:'✗ Not right yet'})[x.ok]+'</span> '+esc(x.why)+'</p>'; });
 }
 window.wkDecide = async ok=>{
-  const it=wkIt(), P=WK.practice, note=(($('wkNote')||{}).value||'').trim(), need=it.type==='gap' || (it.type==='file' && !ok);
-  if(need && !note){ toast(ok? 'Choose a comment first, or type one: what shows that the learner understands?' : 'Choose a reason first, or type one: tell the learner what to fix.'); $('wkNote').focus(); return; }
+  const it=wkIt(), P=WK.practice, note=(($('wkNote')||{}).value||'').trim();
+  if(wkNeed(it,ok) && !note){ toast(ok? 'Choose a comment first, or type one: what shows that the learner understands?' : 'Choose a reason first, or type one: tell the learner what to fix.'); $('wkMore').open=true; $('wkNote').focus(); return; }
   const word= it.type==='gap'? (ok?'Gap closed':'Sent back') : it.type==='test'? (ok?'Competent':'Not yet competent') : (ok?'Accepted':'Sent back');
-  const btns=[...document.querySelectorAll('#wkBtns button, #wkGoRow button')], g=wkReasonGroups(it), nk=wkNoteKey(it), ok2=wkOwnKey(it); btns.forEach(b=>b.disabled=true);
+  const btns=[...document.querySelectorAll('#wkGoRow button')], g=wkReasonGroups(it), nk=wkNoteKey(it), ok2=wkOwnKey(it), W=WK; btns.forEach(b=>b.disabled=true);
+  const x={id:++WKN, key:it.key, it, uid:it.uid, title:it.title+(it.file&&it.file!==it.title&&WK.list.filter(y=>y.title===it.title).length>1? ' ('+it.file+')' : ''), word, ok, note, P, at:Date.now(), before:null, rec:null, sent:''};
   if(P) toast('Practice: '+word.toLowerCase()+'. Nothing was saved.');
-  else { const saved= it.type==='gap'? await gapSave(it.c, it.uid, it.t, ok?'closed':'again', ok?$('wkHow').value:'', note) : await evReviewSave(it.id, ok?'accepted':'redo', note);
-    if(!saved){ btns.forEach(b=>b.disabled=false); return; } delete WKNOTE[nk];
+  else { x.before= it.type==='gap'? ((S.res[it.c+'_'+it.uid]||{}).gaps||{})[it.t]||null : ((S.evidence||[]).find(v=>v.id===it.id)||{}).review||null;
+    const saved= it.type==='gap'? await gapSave(it.c, it.uid, it.t, ok?'closed':'again', ok?$('wkHow').value:'', note) : await evReviewSave(it.id, ok?'accepted':'redo', note);
+    if(!saved){ btns.forEach(b=>b.disabled=false); return; } if(it.type==='gap') x.rec=saved;
     // lines the assessor typed or changed are kept for next time, on this computer only
-    note.split('\n').map(wkBare).filter(x=>x.length>14 && !g.known.has(x) && !wkFixed(it,x)).forEach(x=>sugKeep(ok2, x)); }
-  if(!WK || wkIt()!==it) return;
-  (P? WKP.done : WK.done)[it.key]=word; wkPick(null);
-  $('wkState').innerHTML='<div class="ckprac"><b>✔ '+word+'.</b> '+(P?'(Practice: nothing was saved.) ':'')+(wkLeftOver()? 'Click <b>Next item</b>.' : 'That was the last one.')+'</div>';
-  $('wkRight').scrollTop=0; $('wkNext').focus(); renderCheck();
+    note.split('\n').map(wkBare).filter(y=>y.length>14 && !g.known.has(y) && !wkFixed(it,y)).forEach(y=>sugKeep(ok2, y)); }
+  delete WKNOTE[nk]; WKLOG.push(x); (P? WKP.done : W.done)[it.key]=word;
+  if(WK!==W || wkIt()!==it) return;
+  wkSaved(x); renderCheck();
 };
 
 /* ---------- ❓ What do I do here? ---------- */
@@ -5933,7 +6051,7 @@ window.tourEnd = ()=>{ if(TOURI<0) return; TOURI=-1; try{ localStorage.setItem(t
 window.tourGo = i=>{
   if(i>=TOUR.length){ tourEnd(); toast('That is all. Click "Practise with a made-up learner" to try it yourself.'); return; }
   TOURI=i; const s=TOUR[i];
-  if(s.act==='open' || s.act==='send'){ if(!WK || !WK.practice){ WKP=WKP||{done:{}}; wkStart(PRACTICE.slice(), 1, true); } wkPick(s.act==='send'? false : null); }
+  if(s.act==='open' || s.act==='decide' || s.act==='send'){ if(!WK || !WK.practice){ WKP=WKP||{done:{}}; wkStart(PRACTICE.slice(), 1, true); } if(s.act==='send') wkPick(false); else wkAt(s.act==='decide'? 2 : 1); }
   else { if(WK) wkShut(); WKP= s.act==='practice'? (WKP||{done:{}}) : TOURWAS; renderCheck(); }
   const el=document.querySelector(s.sel); if(el) el.scrollIntoView({block:'center'});
   $('tourBox').innerHTML='<b class="tt">'+esc(s.t)+'</b><div>'+esc(s.x)+'</div><div class="btnrow" style="margin-top:12px;">'+(i?'<button class="btn small ghost" onclick="tourGo('+(i-1)+')">Back</button>':'')+'<button class="btn small" id="tourNext" onclick="tourGo('+(i+1)+')">'+(i===TOUR.length-1?'Finish':'Next')+'</button><button class="btn small ghost" onclick="tourEnd()">Stop</button><span class="sm">'+(i+1)+' of '+TOUR.length+'</span></div>';
