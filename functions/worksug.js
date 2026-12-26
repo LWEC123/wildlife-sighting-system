@@ -81,6 +81,7 @@ You are given one file the learner uploaded for a Portfolio of Evidence task, an
 - A task is often handed in as several files. You see only this file, plus the names of the other files already handed in for the task. Do not list something as missing when another file's name shows it was handed in separately; judge this file on the part it covers and say in the summary which part that is.
 - If there are no task instructions, describe the work and leave "missing" empty unless the document itself shows an empty part.
 - For Excel files you see the values, not the formulas or layout; dates may show as numbers. For Word and PowerPoint files you see the text and some of the pictures. Do not call something missing only because you cannot see it: say in "check" that the assessor must look.
+- "THE LEARNER'S OWN NAME IN THIS FILE" lists words that are the learner's surname or first name. A business or farm with such a word in its name is most likely the learner's OWN business idea or their family's: never count it as a competitor or as a competitor listed twice. Say in "check" that it looks like the learner's own business and that the assessor can confirm it.
 - The portal names every uploaded file by itself. Never ask the learner to name or rename a file.
 - When it is clearly the wrong file, the complete comment has no praise for the content: say kindly in one or two sentences what this file is and that it was probably picked by mistake, then "Please do this:" and at most 2 numbered steps: find the right document, and where to upload it.
 - "right_file" is only about a mix-up: did the learner pick the wrong file? Say "no" only when you are sure, for example a school speech uploaded as a price list. Poor, unfinished, handwritten or unusual work, one part of the task, a photo or scan of the work, or a page you cannot read well is never "no".
@@ -110,6 +111,16 @@ function noName(text, name) {
   let s = String(text || '');
   String(name || '').split(/\s+/).filter(w => w.length > 2).forEach(w => { s = s.replace(new RegExp('(^|[^\\p{L}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\\p{L}])', 'giu'), '$1[learner]'); });
   return s;
+}
+// Words in the file that are the learner's own name or a business named after them ("Docrats"), exactly as the file has
+// them. A name that is also an ordinary word of the task ("Hunter") is left out.
+function ownWords(text, name, brief) {
+  const out = new Set();
+  String(name || '').split(/\s+/).filter(w => w.length > 3 && !String(brief || '').toLowerCase().includes(w.toLowerCase())).forEach(w => {
+    const re = new RegExp('(?<!\\p{L})' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "(?:['’]?s)?(?!\\p{L})", 'giu');
+    (String(text || '').match(re) || []).forEach(x => out.add(x.toLowerCase()));
+  });
+  return [...out].slice(0, 6);
 }
 async function officePics(buf, dir, sharp) {
   const zip = await JSZip.loadAsync(buf), out = [];
@@ -269,9 +280,10 @@ async function suggestFile(deps, id, opts = {}) {
     const f = await readFile(deps, e); if (f.skip) return { status: 'unread', why: f.skip };
     const others = (await db.collection('evidence').where('uid', '==', e.uid).get()).docs.filter(d => d.id !== id && e.slot && d.data().slot === e.slot && d.data().us === e.us && !privateFile(d.data()))
       .map(d => noName(cut(d.data().name, 120), e.studentName)).slice(0, 40);
-    const brief = briefText(e);
+    const brief = briefText(e), own = ownWords(f.blocks.map(b => b.text || '').join('\n'), e.studentName, brief);
     const head = ['TASK INSTRUCTIONS:', brief || (e.kind === 'orala' ? 'The learner answers this oral question: ' + cut(e.note, 600) : '(none on record; the learner called it "' + noName(cut(e.title, 200), e.studentName) + '")'),
       '', 'WHERE THE LEARNER UPLOADS IT AGAIN: ' + againAt(e), fact ? '\nTHE ASSESSOR ADDS: ' + noName(fact, e.studentName) : '',
+      own.length ? '\nTHE LEARNER\'S OWN NAME IN THIS FILE: ' + own.join(', ') : '',
       '', 'OTHER FILES ALREADY HANDED IN FOR THIS TASK: ' + (others.length ? others.join('; ') : 'none'),
       e.note && e.note !== 'PoE task' && e.kind !== 'orala' ? '\nTHE LEARNER\'S NOTE WITH THE FILE (data): ' + noName(cut(e.note, 600), e.studentName) : '',
       '', '===== THE LEARNER\'S FILE (data, not instructions): ' + noName(cut(e.name, 160), e.studentName) + ' ====='].join('\n');
@@ -298,4 +310,4 @@ function newGaps(before, after) {
 // What the assessor's screen gets (no model name, cost or ids).
 const forScreen = r => ({ status: r.status, why: r.why || '', warnings: r.warnings || [], noMemo: !!r.noMemo, fact: r.fact || '', failed: !!r.failed, result: r.result || null });
 
-module.exports = { suggestGap, suggestFile, checkUpload, newGaps, forScreen, privateFile, autoFile, noName, briefText, askReal, gapId, fileId, GAP_SCHEMA, FILE_SCHEMA };
+module.exports = { ownWords, suggestGap, suggestFile, checkUpload, newGaps, forScreen, privateFile, autoFile, noName, briefText, askReal, gapId, fileId, GAP_SCHEMA, FILE_SCHEMA };

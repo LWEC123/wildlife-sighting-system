@@ -382,7 +382,8 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
 #wkLeft .pg{box-shadow:0 1px 5px rgba(0,0,0,.25);} #wkLeft img.wkimg{display:block; max-width:100%; margin:0 auto; border-radius:6px;} #wkLeft iframe{display:block; width:100%; height:100%; min-height:60vh; border:0; background:#fff; border-radius:6px;}
 .wkpaper{background:#fff; border-radius:8px; padding:16px 18px; margin-bottom:12px; line-height:1.55; overflow-wrap:anywhere;} .wkpaper h2{font-size:1.15rem; margin-bottom:8px;} .wkpaper h3{font-size:1rem; margin:12px 0 4px;}
 .wkpaper table{border-collapse:collapse; margin:6px 0; font-size:.88rem;} .wkpaper td,.wkpaper th{border:1px solid #d9d3c2; padding:4px 8px; text-align:left; vertical-align:top;}
-.wksheet{overflow-x:auto;}
+.wkpaper{overflow-x:auto;} .wkpaper td,.wkpaper th{overflow-wrap:break-word;}
+.wksheet{overflow-x:auto;} .wksheet table{width:max-content;} .wksheet td{min-width:70px; max-width:260px; white-space:pre-line;}
 #wkSug{background:#f3f7fc; border:1px solid #cfdff0; border-radius:10px; padding:12px 14px; font-size:.92rem; line-height:1.5;} #wkSug h4{margin:12px 0 3px; font-size:.88rem; color:var(--green-deep);} #wkSug ul{margin:0; padding-left:20px;} #wkSug p{margin:0 0 6px;}
 #wkDec{flex:1 1 100%; display:grid; gap:6px 16px; grid-template-columns:minmax(0,2fr) minmax(0,3fr); max-height:58vh; overflow:auto;} #wkDec[hidden]{display:none;} #wkAllTog{flex:1 1 100%; background:#fff; border:1px solid #cfdff0; border-radius:10px; padding:8px 12px; font-size:.9rem; line-height:1.45; max-height:22vh; overflow:auto;} #wkAllTog[hidden]{display:none;} #wkDec h3{grid-column:1/-1; margin:0; font-size:1.05rem;} #wkDec label{margin-top:0;} #wkDec select{width:100%;} #wkNote{min-height:215px; margin:0;} #wkGoRow{display:flex; gap:12px; flex:1 1 100%;} #wkGoRow[hidden]{display:none;} #wkGo{flex:1; font-size:1.02rem; padding:13px 16px;} .pl{white-space:pre-line;}
 #wkFoot{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid #e3ddcc; background:var(--sand);} #wkBtns{display:flex; gap:12px; flex:1 1 320px;} #wkBtns[hidden]{display:none;} #wkBtns .btn{flex:1; font-size:1.02rem; padding:13px 16px;}
@@ -5817,6 +5818,9 @@ window.wkTotal = ()=>{ let s=0,m=0; document.querySelectorAll('#wkLeft .wkm').fo
 /* ---------- the learner's file on the left ---------- */
 const wkLibs={};
 function wkLib(src, name){ return window[name]? Promise.resolve(window[name]) : wkLibs[src]||(wkLibs[src]=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>res(window[name]); s.onerror=()=>{ delete wkLibs[src]; rej(new Error('viewer could not load')); }; document.head.appendChild(s); })); }
+// A learner's sheet often has empty columns between the filled ones: leave them out, so that the words have room.
+const wkTight=rows=>{ const used=[]; rows.forEach(r=>r.forEach((c,i)=>{ if(String(c==null?'':c).trim()) used[i]=1; }));
+  const cols=[...used.keys()].filter(i=>used[i]); return rows.map(r=>cols.map(i=>r[i]==null?'':r[i])); };
 async function wkFileLeft(v){
   const box=$('wkLeft'), tok=++WK.tok, live=()=>WK && WK.tok===tok, ext=extOf(v.path||'')||extOf(v.name||''), type=v.type||'';
   const url=safeUrl(v.url)||'', dl= url? '<p style="margin:0 0 10px;"><a class="btn small ghost" style="background:#fff;" href="'+esc(url)+'" target="_blank" rel="noopener">⬇️ Download or open in a new tab</a></p>' : '';
@@ -5847,7 +5851,7 @@ async function wkFileLeft(v){
     } else {
       const zip=await wkLib('lib/jszip-3.10.2.min.js','JSZip'), O=await wkLib('functions/office-text.js','LWECOfficeText');
       if(ext==='xlsx'){ const sh=await O.xlsx(zip,buf);
-        put(sh.map((s,i)=>'<details class="wkpaper"'+(i?'':' open')+'><summary><b>Sheet: '+esc(s.name)+'</b></summary><div class="wksheet"><table>'+s.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'+(s.more?'<p class="sm">More rows: download the file to see all of them.</p>':'')+'</details>').join('') || '<div class="wkpaper">This workbook is empty.</div>'); }
+        put(sh.map((s,i)=>'<details class="wkpaper"'+(i?'':' open')+'><summary><b>Sheet: '+esc(s.name)+'</b></summary><div class="wksheet"><table>'+wkTight(s.rows).map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'+(s.more?'<p class="sm">More rows: download the file to see all of them.</p>':'')+'</details>').join('') || '<div class="wkpaper">This workbook is empty.</div>'); }
       else { const sl=await O.pptx(zip,buf); put('<div class="wkpaper"><p class="sm">These are the words on the slides. Click Download to see the slides with their pictures.</p></div>'+sl.map(s=>'<div class="wkpaper"><h3 style="margin-top:0;">Slide '+s.n+'</h3><div style="white-space:pre-wrap;">'+(esc(s.text)||'<i class="sm">No words on this slide</i>')+'</div></div>').join('')); }
     }
   }catch(e){ console.warn('work file',e); say('The file could not be shown here. Click <b>Download</b> to open it on your computer.'); }

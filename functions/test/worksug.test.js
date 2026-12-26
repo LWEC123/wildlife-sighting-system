@@ -20,6 +20,9 @@ const ts = n => ({ toMillis: () => n });
   assert.match(W.briefText({ us: 'SP900026', slot: 'U-WB', stage: 1, part: 'all', partTitle: 'Stage 1' }), /It must contain:\nInterview notes: [^\n]*\nWhat I heard/);
   assert.match(W.briefText({ us: 'US335815', slot: 'U-PLAN', part: 'equip', partTitle: 'Equipment list' }), /It must contain:\nEquipment list: First-aid kit/);
 
+  assert.deepStrictEqual(W.ownWords("docrats farming | DOCRAT'S HUNTING SAFARI | JXS", 'Hamzah Docrat', ''), ['docrats', "docrat's"]);
+  assert.deepStrictEqual(W.ownWords('one hunter, 1x1', 'Sam Hunter', 'Price for one hunter'), [], 'a name that is an ordinary word of the task');
+
   // ---- Excel and PowerPoint text ----
   const x = new JSZip();
   x.file('xl/workbook.xml', '<workbook><sheets><sheet name="Fees &amp; days" sheetId="1" r:id="rId1"/><sheet name="Secret" state="hidden" r:id="rId2"/></sheets></workbook>');
