@@ -2096,7 +2096,7 @@ function todoBtns(s, mid, st, ctx, locked){
   if(s.t==='log') return '<a class="btn small secondary" href="LWECFieldLogbook.html" target="_blank" rel="noopener">📒 Open Field Logbook</a>';
   if(s.t==='up' && PHASE[CID] && s.slot===PHASE[CID].slot) return '<button class="btn small" onclick="phShow()">🏕️ Go to Practical NVC</button>';
   if(s.t==='up'){ const x=upTask(s.slot, mid, ctx, s.mod), d=x&&x.docs.length===1&&x.docs[0];   // several documents: one button each, in the lines below
-    return (locked || !d? '' : upBtn(s.slot, mid, d))+(window.stuckBtn? ' '+window.stuckBtn({mid, step:todoSteps(mid).indexOf(s)}) : ''); }
+    return locked || !d? '' : upBtn(s.slot, mid, d); }
   if(s.t==='wait') return s.ids.includes('A-ORAL')? olBtn(locked) : '';
   return s.ids.map((id,i)=>{ const it=ctx.u.items.find(x=>x.id===id); if(!it) return ''; const st2=itemStatus(it,ctx), b=stuItemBtns(it, st2, locked);
     return (s.labels||[])[i] && b? b.replace(/>[^<]+</, '>'+(st2.s==='done'?'✔ ':'✍️ ')+esc(s.labels[i])+'<') : b; }).join(' ');
