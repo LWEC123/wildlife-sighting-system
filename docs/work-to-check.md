@@ -48,6 +48,8 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
   `workSuggest`, which checks that they may see that learner and that it is not their own work.
 - Suggestions made before the complete comment existed are made again when an assessor opens the file. When writing again
   fails, the earlier suggestions stay.
+- Gap answers written on paper: the photos are read with the typed words (at most 12 photos a gap). When the photos were not
+  read, the screen says so and shows no suggested decision.
 - An older upload that does not say which document it is, is compared with the list of documents of its task.
 - Task instructions for the server come from `functions/work-briefs.json`. After changing an upload task, run
   `node tools/gen_work_briefs.mjs`. The unit test fails when the file is out of date.
