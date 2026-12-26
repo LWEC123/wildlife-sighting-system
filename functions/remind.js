@@ -80,7 +80,7 @@ function planReminders(data, now) {
     if (autos.length >= 2) {
       // Still away after two emails: the assessor phones them. Once a call, WhatsApp or note is
       // logged after the second email, they leave the "please phone" list.
-      if (!after.some(l => l.kind !== 'auto' && ms(l.at) > ms(autos[1].at))) flagged.push(Object.assign(row, { second: ms(autos[1].at) }));
+      if (!after.some(l => l.kind !== 'auto' && l.kind !== 'handin' && ms(l.at) > ms(autos[1].at))) flagged.push(Object.assign(row, { second: ms(autos[1].at) }));
       return;
     }
     if (e.remindOff || !e.email) return;

@@ -263,6 +263,7 @@ exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Joh
   try { data.field = await loadSightingsForDaily(db, now); } catch (e) { console.error('sightings for daily summary failed', e.message); }
   try { data.queue = require('./signqueue').buildQueues(await loadQueueData(db), now); } catch (e) { console.error('sign queue for daily summary failed', e.message); }
   try { data.remDrafts = (await db.collection('remdraft').where('day', '==', require('./offdays').saDay(now)).get()).size; } catch (e) { console.error('reminder drafts for daily summary failed', e.message); }
+  try { data.handIn = await require('./handin').handInDigest(db, data.enrol, data.courses, now); } catch (e) { console.error('hand-in dates for daily summary failed', e.message); }
   try { data.feedback = (await db.collection('feedback').where('status', '==', 'open').select('at', 'status').get()).docs.map(d => ({ at: d.get('at'), status: 'open' })); } catch (e) { console.error('suggestions for daily summary failed', e.message); }
   const s = buildSummary(data, now);
   const sheets = monitorCids(data.courses).map(cid => buildMonitorCsv(data, cid, now)).map(f => Object.assign({ dir: 'student-monitor/' + f.code + '/' }, f));
@@ -443,8 +444,18 @@ exports.feedbackReplyEmail = onDocumentWritten({ document: 'feedback/{id}', secr
 
 exports.studentReminders = onSchedule({ schedule: '0 9 * * *', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 300, memory: '512MiB', retryCount: 0 }, async () => {
   const now = Date.now();
+  // Final hand-in date notices, 6 and 2 weeks before the date (handin.js). They have their own days off,
+  // and a student who gets one today does not also get a "quiet" reminder.
+  let handed = [];
+  try {
+    const tr = mailer();
+    if (!tr) console.warn('no GMAIL_APP_PASSWORD, hand-in notices not sent');
+    else handed = await require('./handin').runHandIn(db, now, (r, mail) => sendAndLog(tr, r, 'handin', mail, { handIn: r.date, by: (r.step === 2 ? 'Final notice' : 'First notice') + ' of the hand-in date (portal)' }));
+    console.log('hand-in notices', handed.length);
+  } catch (e) { console.error('hand-in notices failed', e.message); }
   const data = await reminderData(null);
   const plan = planReminders(data, now);
+  plan.due = plan.due.filter(r => !handed.includes(r.uid));
   for (const x of plan.returns) {
     try { await db.doc('contactlog/' + x.id).update({ back: Timestamp.fromMillis(x.back) }); } catch (e) { console.error('back', x.id, e.message); }
   }

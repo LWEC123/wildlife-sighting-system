@@ -489,6 +489,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <h2 id="progTitle">🎓 FETC: Tourist Guiding (SAQA 71549)</h2>
       <p class="note">These are the unit standards open to you online. Choose one to continue. New unit standards appear here as the college adds them.</p>
     </div>
+    <div id="handInCard"></div>
     <div id="stepsCard"></div>
     <div id="courseCards"></div>
     <a class="fieldBtn" id="appCard" href="index.htm" aria-label="Open the Wildlife Sighting App">
@@ -558,6 +559,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div class="btnrow">
       <button class="btn small ghost" onclick="exportCSV()">⬇️ Download as spreadsheet (CSV)</button>
       <button class="btn small ghost" onclick="printInductReg()">📋 Induction attendance register (PDF)</button>
+      <button class="btn small ghost" id="hiBtn" onclick="hiToggle()">📅 Final hand-in dates</button>
       <button class="btn small ghost" onclick="toggleAtt()">🗓️ Attendance registers</button>
       <span class="sm">"Online now" means active on the course in the last 2 minutes. Time is only counted while a student is actually using the page (it stops after 10 idle minutes).</span>
     </div>
@@ -565,6 +567,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card">
     <div class="tablewrap"><table class="t" id="monTable"></table></div>
   </div>
+  <div class="card" id="hiCard" hidden></div>
   <div class="card" id="attCard" hidden>
     <h2>🗓️ Attendance registers</h2>
     <p class="note">Learners study online, so the portal keeps their attendance by itself: every day they sign in, the time they started, their last activity, the time they were actively busy (it stops after 10 idle minutes) and the modules they worked on. Times come from the server, so they cannot be changed. Each learner confirms their own register online once a month is over, and you sign it here. No paper.</p>
@@ -1036,8 +1039,12 @@ const AGREE_TEXT = [
   '5. My own work. The answers and evidence I hand in are my own work.',
   '6. Records. I agree that the college records my sign-ins, the time I spend, what I watch and what I hand in, to confirm my learning for my Portfolio of Evidence and for CATHSSETA. The college keeps this information safely and uses it only for my training and accreditation (POPIA).',
   '7. Marking. LWEC may use software tools to help prepare feedback. A registered assessor reviews all work and makes every decision.',
-  '8. Breaking this agreement. If I break this agreement, the college may stop my access, and may take further action to protect its copyright.'
+  '8. Final hand-in date. If LWEC gives me a final hand-in date, it is shown on my portal page. All my tests, practical tasks, logbook and signed forms must be handed in by that date, so that there is time to mark, moderate and submit my results. If I miss the date, I keep the unit standards I have finished, and I wait for the next intake with space to finish the rest. If I have a good reason, I may ask in writing, before the date, for one short extension. LWEC decides, and confirms it in writing.',
+  '9. Breaking this agreement. If I break this agreement, the college may stop my access, and may take further action to protect its copyright.'
 ];
+// What happens after a missed final hand-in date (Zeriah, 24 Dec 2026). KEEP THE SAME AS HANDIN_MISS IN
+// functions/handin.js (the emailed notices), and in step with clause 8 above.
+const HANDIN_MISS = 'If work is still outstanding after this date, you keep the unit standards you have finished, and you wait for the next intake with space to finish the rest. If you have a good reason, you may ask us in writing, before the date, for one short extension.';
 
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
@@ -1474,7 +1481,7 @@ function renderCourse(){
   if(!CID){ renderLanding(); return; }
   $('cTitle').textContent=course.title;
   const done=MIDS.filter(m=>results.passed[m]===true).length;
-  $('cProgTxt').textContent=done+' of '+NMODS+' modules competent'+(done===NMODS?' · unit standard complete 🎉':'');
+  $('cProgTxt').textContent=done+' of '+NMODS+' modules competent'+(done===NMODS?' · unit standard complete 🎉':'')+(hiDate(enrol)?' · 📅 final hand-in date '+hiDay(hiDate(enrol))+' ('+hiLeftTxt(fbDaysLeft(hiDate(enrol)))+')':'');
   $('cProgBar').style.width=Math.round(done/NMODS*100)+'%';
   keepInputs('mfCall', ()=>{ $('mfCall').innerHTML=mfCallout(); });
   { const h=aboutBox(CID, done===0); if($('aboutBox').innerHTML!==h) $('aboutBox').innerHTML=h; }
@@ -1831,10 +1838,31 @@ window.stepsGo = (cid, mid)=>{
   setTimeout(async ()=>{ if(openMid!==mid) await toggleMod(mid);
     setTimeout(()=>{ const el=$('mod-'+mid); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 900); }, 300);
 };
+/* ---------- Final hand-in date (Zeriah, 24 Dec 2026) ----------
+   enrol.handIn = {date:'YYYY-MM-DD', by, at, why}: the last day the student may hand in work, set by staff
+   on the Student monitor (one student, or a group under "Final hand-in dates"). enrol.handInHist keeps every
+   change. The student sees the date and a countdown; functions/handin.js emails a notice 6 weeks and 2 weeks
+   before it. Nothing closes by itself after the date. */
+function hiDate(e){ const d=e&&e.handIn&&e.handIn.date; return /^\d{4}-\d{2}-\d{2}$/.test(d||'')? d : ''; }
+function hiDay(iso){ return new Date(iso+'T12:00:00').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'}); }
+function hiLeftTxt(n){ return n<0? 'passed '+(-n)+' day'+(n===-1?'':'s')+' ago' : n===0? 'today' : n+' day'+(n===1?'':'s')+' left'; }
+function hiPill(e){ const d=hiDate(e); if(!d) return ''; const n=fbDaysLeft(d); return '<span class="pill '+(n<0||n<=14?'bad':n<=42?'wait':'')+'" title="Final hand-in date '+esc(hiDay(d))+'">📅 '+(n<0?'hand-in date passed':hiLeftTxt(n))+'</span>'; }
+function hiStuCard(ids){
+  const d=hiDate(enrol); if(!d) return '';
+  const n=fbDaysLeft(d), hot=n<=14, near=n<=42;
+  const open=ids.filter(c=>!coursePaused(c)).map(c=>{ const p=(resultsBy[c]||{}).passed||{}; return midsOf(c).filter(m=>p[m]!==true).length; }), mods=open.reduce((a,x)=>a+x,0), us=open.filter(x=>x).length;
+  return '<div class="card"'+(hot?' style="border-color:#e3a39b;"':'')+'><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">'
+    +'<div style="text-align:center;min-width:92px;"><div style="font-size:2.2em;font-weight:700;line-height:1.1;color:'+(hot?'var(--danger)':'var(--green-deep)')+'">'+(n<0?'0':n)+'</div><div class="sm">day'+(n===1?'':'s')+' left</div></div>'
+    +'<div style="flex:1 1 240px;"><h3 style="margin:0 0 4px;">📅 Your final hand-in date: '+esc(longDay(d))+'</h3>'
+    +'<p class="note" style="margin:0;">'+(n<0? 'This date has passed. If you still have work to hand in, please phone or email the LWEC office.' : 'All your tests, practical tasks, logbook and signed forms must be handed in by this date.')+'</p>'
+    +'<p class="sm" style="margin:4px 0 0;">'+(mods? '<b>'+mods+' module'+(mods===1?'':'s')+'</b> in '+us+' unit standard'+(us===1?'':'s')+' not marked competent yet.' : 'All your online modules are competent. Check that your practical tasks and forms are done too.')+'</p>'
+    +'</div></div>'+(near? '<p class="sm" style="margin:10px 0 0;">'+esc(HANDIN_MISS)+'</p>' : '')+'</div>';
+}
 function renderLanding(){
   stepsLoad(); stepsDraw();
   const ids=courseIds(), P=PROGS[progOf(enrol)], both=[P.short].concat(progExtras(enrol).map(x=>PROGS[x].short)).join(' + ');
   $('progTitle').textContent='🎓 '+both; $('evProg').textContent=both;
+  $('handInCard').innerHTML=hiStuCard(ids);
   $('courseCards').innerHTML=ids.map(cid=>{
     const c=cdef(cid), r=resultsBy[cid]||{passed:{}}, mids=midsOf(cid), done=mids.filter(m=>r.passed[m]===true).length, off=coursePaused(cid);
     const pill= off? '<span class="pill bad">⏸️ Paused by the college</span>' : done===mids.length? '<span class="pill ok">✔ Complete</span>' : done? '<span class="pill gold">In progress</span>' : '<span class="pill">Not started</span>';
@@ -3825,6 +3853,7 @@ let monTimer=null;
 // No access codes, bulk upload, course setup, new material, free courses, class teaching, results register,
 // Who must do what or reminders; every list is asked for with the course (or programme) so the rules allow it.
 function startScopedStaff(){
+  $('hiBtn').hidden=true;
   ['navBulk','navCodes','navSetup','navReview','navFree','navClass','navRecords','navDuties'].forEach(i=>$(i).hidden=true);
   STAFF_PROG= staffProgs[0] || '';
   DUTY.field={mentors:{},unmatched:[],all:[]}; DUTY.at=Date.now();
@@ -3882,7 +3911,7 @@ window.pickStaffProg = p=>{
   if(scoped() && !staffProgs.includes(p)){ fillStaffCourses(); return; }
   if(BULK_BUSY){ toast('Wait: '+usNum(CID)+' is still uploading. Change the programme when it has finished.'); fillStaffCourses(); return; }
   STAFF_PROG=PROGS[p]? p : ''; try{ localStorage.setItem('lwec_staff_prog', STAFF_PROG); }catch(e){}
-  fitProgCourse(); fillStaffCourses(); renderMonitor();
+  fitProgCourse(); fillStaffCourses(); renderMonitor(); hiDraw();
 };
 function fillStaffCourses(){
   const sel=$('stCourse'), all=monAll(), ids=progCourses(courseIds(true));
@@ -4001,7 +4030,7 @@ function renderMonitorAll(){
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(r.e.active?'':' <span class="pill bad">paused</span>')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td class="sm">'+esc([progOf(r.e)].concat(progExtras(r.e)).map(x=>PROGS[x].label).join(' + '))+'</td>'
       +'<td>'+(r.x.online?'<span class="pill live">● online now</span>':esc(ago(r.x.lastSeen)))+'</td>'
-      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+(()=>{ const n=staffGaps(r.e.uid).filter(g=>g.status==='waiting').length; return n?'<div><span class="pill wait">🧭 '+n+' gap answer'+(n>1?'s':'')+' to check</span></div>':''; })()+supPill(r.e, r.x.lastSeen)+'</td>'
+      +'<td>'+allBusy(r.e)+(r.waiting?'<div><span class="pill wait">'+r.waiting+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+(()=>{ const n=staffGaps(r.e.uid).filter(g=>g.status==='waiting').length; return n?'<div><span class="pill wait">🧭 '+n+' gap answer'+(n>1?'s':'')+' to check</span></div>':''; })()+supPill(r.e, r.x.lastSeen)+(hiDate(r.e)?'<div>'+hiPill(r.e)+'</div>':'')+'</td>'
       +'<td>'+allProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.x.weekSec)+'</td><td>'+fmtDur(r.x.allSec)+'</td><td>'+r.x.sess.length+'</td><td data-logc="'+r.e.uid+'" onclick="event.stopPropagation()"><span class="sm">…</span></td></tr>').join('');
   logFill();
@@ -4036,7 +4065,7 @@ function renderMonitor(){
     +rows.map(r=>'<tr class="click" onclick="openStu(\''+r.e.uid+'\')">'
       +'<td><b>'+esc(r.e.name||r.e.email)+'</b>'+(progOf(r.e)!==QUAL?' <span class="pill gold">'+esc(PROGS[progOf(r.e)].label)+'</span>':'')+progExtras(r.e).map(x=>' <span class="pill gold">+ '+esc(PROGS[x].label)+'</span>').join('')+(r.e.active?'':' <span class="pill bad">paused</span>')+((r.e.paused||{})[CID]?' <span class="pill bad">'+esc(course.code)+' paused</span>':'')+(S.agree[r.e.uid]?'':' <span class="pill wait">agreement not signed</span>')+'<div class="sm">'+esc(r.e.email||'')+'</div></td>'
       +'<td>'+(r.online?'<span class="pill live">● online now</span>':esc(ago(r.lastSeen)))+'</td>'
-      +'<td>'+busyText(r)+(r.waiting.length?'<div><span class="pill wait">'+r.waiting.length+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.lastSeen)+'</td>'
+      +'<td>'+busyText(r)+(r.waiting.length?'<div><span class="pill wait">'+r.waiting.length+' to mark</span></div>':'')+(r.newEv?'<div><span class="pill wait">'+r.newEv+' new upload'+(r.newEv>1?'s':'')+'</span></div>':'')+supPill(r.e, r.lastSeen)+(hiDate(r.e)?'<div>'+hiPill(r.e)+'</div>':'')+'</td>'
       +'<td>'+r.done+'/'+NMODS+' modules<div class="bar" style="height:7px;width:90px;"><i style="width:'+Math.round(r.done/NMODS*100)+'%"></i></div>'+otherProg(r.e)+'</td>'
       +'<td>'+fmtDur(r.weekSec)+'</td><td>'+fmtDur(r.totalSec)+'</td><td>'+r.sess.length+'</td></tr>').join('');
   renderClassGrid(rows); renderHardQs(rows);
@@ -4266,6 +4295,7 @@ window.openStu = (uid, quiet)=>{
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; })
     +'</table></div>'
     +extraLine(e)
+    +hiLine(e)
     +noticeLine(e)
     +facLine(e)
     +'<h3>'+esc(course.title)+': modules</h3>'+choiceLine(e,x)+'<div class="tablewrap"><table class="t"><tr><th>Module</th><th>Opened</th><th>Watched (real viewing time)</th><th>Test</th><th>Result</th></tr>'
@@ -4348,6 +4378,74 @@ function extraLine(e){
     +(can.length?' · <select id="xp-'+e.uid+'" aria-label="Add another programme"><option value="">Add another programme…</option>'+can.map(p=>'<option value="'+p+'">'+esc(PROGS[p].short)+'</option>').join('')+'</select> <button class="btn small secondary" onclick="setExtra(\''+e.uid+'\',$(\'xp-'+e.uid+'\').value,true)">Add</button>':'')
     +'</p>';
 }
+function hiHint(iso){
+  if(!iso) return ''; const n=fbDaysLeft(iso); if(n==null) return '';
+  if(n<0) return 'This date is in the past.';
+  const back=k=>{ const x=new Date(iso+'T12:00:00'); x.setDate(x.getDate()-k); return hiDay(isoDay(x)); };
+  return hiLeftTxt(n)+'. '+(n>42? 'Notices go out by email about '+back(42)+' and '+back(14)+'.' : n>21? 'The first notice goes out on the next working day, the final one about '+back(14)+'.' : n>14? 'Only the final notice goes out, about '+back(14)+'.' : 'The final notice goes out on the next working day.');
+}
+window.hiHintShow = (box,iso)=>{ if($(box)) $(box).textContent=hiHint(iso); };
+function hiLine(e){
+  const d=hiDate(e), H=(e.handInHist||[]).slice().reverse(), can=!scoped();
+  return '<div class="callout">📅 Final hand-in date: <b>'+(d? esc(hiDay(d))+'</b> '+hiPill(e) : 'not set</b>')
+    +(d && e.remindOff? ' <span class="pill bad">emails are off for this student: no notices go out</span>' : '')
+    +(can? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;"><input type="date" id="hi-'+e.uid+'" aria-label="Final hand-in date" value="'+esc(d)+'" style="width:auto;" onchange="hiHintShow(\'hih-'+e.uid+'\',this.value)">'
+      +'<input id="hiw-'+e.uid+'" maxlength="300" placeholder="Reason, if you move the date" style="flex:1 1 200px;width:auto;">'
+      +'<button class="btn small secondary" onclick="hiSave(\''+e.uid+'\')">Save</button>'+(d?'<button class="btn small ghost" onclick="hiSave(\''+e.uid+'\',true)">Remove</button>':'')+'</div>'
+      +'<div class="sm" id="hih-'+e.uid+'" style="margin-top:4px;">'+esc(hiHint(d))+'</div>' : '')
+    +(H.length? '<details><summary class="sm">History ('+H.length+')</summary>'+H.map(x=>'<div class="sm">'+esc(hiHistTxt(x))+'</div>').join('')+'</details>' : '')+'</div>';
+}
+function hiHistTxt(x){ return fmtD(x.at)+': '+(x.date? (x.prev? 'moved from '+hiDay(x.prev)+' to ' : 'set to ')+hiDay(x.date) : 'removed'+(x.prev? ' (was '+hiDay(x.prev)+')' : ''))+(x.by?', by '+x.by:'')+(x.why? '. Reason: '+x.why : ''); }
+async function hiWrite(e, date, why){
+  const by=assessor().name||profile.name||me.email||'staff', at=Timestamp.now();
+  await updateDoc(doc(db,'enrol',PK+'_'+e.uid), {handIn: date? {date, by, at, why:why||''} : null, handInHist:arrayUnion({date:date||'', prev:hiDate(e), by, at, why:why||''})});
+}
+window.hiSave = async (uid, off)=>{
+  const e=S.enrol.find(x=>x.uid===uid); if(!e) return;
+  const date=off? '' : $('hi-'+uid).value, why=$('hiw-'+uid).value.trim(), old=hiDate(e);
+  if(!off){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Pick the date first.'); return; }
+    if(date===old){ toast('That is already the date.'); return; }
+    if(fbDaysLeft(date)<0){ toast('Pick today or a later date.'); return; }
+    if(old && !why){ toast('Write a short reason for moving the date. It is kept in the student\'s file.'); $('hiw-'+uid).focus(); return; }
+  } else if(!confirm('Remove the final hand-in date for '+(e.name||'this student')+'? No more notices will go out.')) return;
+  try{ await hiWrite(e, date, why); ['hi-','hiw-'].forEach(k=>{ const i=$(k+uid); if(i) i.value= k==='hi-'? date : ''; }); toast(off? 'Final hand-in date removed.' : 'Final hand-in date saved. The student sees it straight away.'); openStu(uid, true); hiDraw(); }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); }
+};
+// Set the date for a group: the students on the programme chosen at the top.
+window.hiToggle = ()=>{ const c=$('hiCard'); c.hidden=!c.hidden; if(!c.hidden){ hiDraw(); c.scrollIntoView({behavior:'smooth', block:'start'}); } };
+function hiRows(){ return S.enrol.filter(e=>e.active!==false && onStaffProg(e)); }
+function hiDraw(){
+  if($('hiCard').hidden) return;
+  const L=hiRows();
+  keepInputs('hiCard', ()=>{ $('hiCard').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;"><h2>📅 Final hand-in dates</h2><button class="btn small ghost" onclick="hiToggle()">Close</button></div>'
+    +'<p class="note">The student sees the date and a countdown on their portal page, and gets a written notice by email 6 weeks and 2 weeks before it. Work already marked competent is not affected.</p>'
+    +'<div class="row"><div><label>CATHSSETA cut-off date (optional)</label><input type="date" id="hi_cut" onchange="hiSuggest()"></div>'
+    +'<div><label>Time you need for marking and uploading</label><select id="hi_wk" onchange="hiSuggest()"><option value="4">4 weeks</option><option value="5" selected>5 weeks</option><option value="6">6 weeks</option></select></div>'
+    +'<div><label>Final hand-in date</label><input type="date" id="hi_date" onchange="hiHintShow(\'hi_hint\',this.value)"></div></div><p class="sm" id="hi_hint">'+esc(hiHint(($('hi_date')||{}).value))+'</p>'
+    +'<p class="note">Students on: <b>'+esc(STAFF_PROG? progLabel() : 'all programmes')+'</b> <span class="sm">(change the programme at the top of the page)</span></p>'
+    +'<div class="btnrow"><button class="btn small ghost" onclick="hiTick(true)">Tick everyone without a date</button><button class="btn small ghost" onclick="hiTick(false)">Untick all</button></div>'
+    +(L.length? '<div class="tablewrap"><table class="t"><tr><th></th><th>Student</th><th>Programme</th><th>Final hand-in date</th></tr>'
+      +L.map(e=>'<tr><td><input type="checkbox" class="hiPick" id="hip-'+e.uid+'" data-uid="'+e.uid+'" aria-label="'+esc(e.name||e.email)+'" style="width:auto;"></td><td><label for="hip-'+e.uid+'" style="font-weight:600;margin:0;">'+esc(e.name||e.email)+'</label></td><td class="sm">'+esc([progOf(e)].concat(progExtras(e)).map(p=>PROGS[p].label).join(' + '))+'</td>'
+        +'<td>'+(hiDate(e)? esc(hiDay(hiDate(e)))+' '+hiPill(e) : '<span class="sm">not set</span>')+(e.remindOff?' <span class="sm">(emails off)</span>':'')+'</td></tr>').join('')+'</table></div>' : '<p class="note">No students on this programme.</p>')
+    +'<label>Reason (needed if a ticked student already has a date)</label><input id="hi_why" maxlength="300">'
+    +'<div class="btnrow"><button class="btn" id="hi_go" onclick="hiGroup()">Save the date for the ticked students</button></div>'; });
+}
+window.hiSuggest = ()=>{ const c=$('hi_cut').value; if(!c) return; const x=new Date(c+'T12:00:00'); x.setDate(x.getDate()-7*(+$('hi_wk').value)); while([0,6].includes(x.getDay())) x.setDate(x.getDate()-1); $('hi_date').value=isoDay(x); hiHintShow('hi_hint', isoDay(x)); };
+// The 12-Day PH course is a class course without a CATHSSETA cut-off: tick those students by hand.
+window.hiTick = on=>document.querySelectorAll('.hiPick').forEach(i=>{ const e=S.enrol.find(x=>x.uid===i.dataset.uid); i.checked= on && !!e && !hiDate(e) && !(progOf(e)==='PH' && !progExtras(e).length); });
+window.hiGroup = async ()=>{
+  const date=$('hi_date').value, why=$('hi_why').value.trim(), L=[...document.querySelectorAll('.hiPick:checked')].map(i=>S.enrol.find(x=>x.uid===i.dataset.uid)).filter(e=>e && hiDate(e)!==date);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || fbDaysLeft(date)<0){ toast('Pick a final hand-in date, today or later.'); return; }
+  if(!L.length){ toast('Tick at least one student who does not have this date yet.'); return; }
+  const moved=L.filter(e=>hiDate(e)).length;
+  if(moved && !why){ toast(moved+' ticked student'+(moved===1?' already has':'s already have')+' a date. Write a short reason for moving it.'); $('hi_why').focus(); return; }
+  if(!confirm('Set '+hiDay(date)+' as the final hand-in date for '+L.length+' student'+(L.length===1?'':'s')+(moved?' ('+moved+' will be moved from another date)':'')+'?\n\nThey see it on the portal straight away.')) return;
+  $('hi_go').disabled=true; let ok=0; const bad=[];
+  for(const e of L){ try{ await hiWrite(e, date, why); ok++; }catch(err){ console.warn('handIn',err); bad.push(e.name||e.email); } }
+  document.querySelectorAll('.hiPick').forEach(i=>{ i.checked=false; }); $('hi_why').value=''; hiDraw(); $('hi_go').disabled=false;
+  toast('Saved for '+ok+' student'+(ok===1?'':'s')+'.'+(bad.length? ' Not saved: '+bad.join(', ') : ''));
+};
 function noticeLine(e){
   const n=e.notice||null, has=!!(n&&n.text);
   return '<details style="margin-top:8px;"'+(has?' open':'')+'><summary class="note" style="cursor:pointer;">📣 Pop-up message for this student'+(has?': <b>showing</b> (saved '+esc(fmtD(n.at))+(n.by?' by '+esc(n.by):'')+')':': none')+'</summary>'
@@ -5149,6 +5247,7 @@ function supBack(l, e){   // when the learner came back after this contact ('' i
 }
 function supWhat(l){
   if(l.kind==='auto') return 'Automatic reminder '+(l.step||1)+' (portal)';
+  if(l.kind==='handin') return (l.step===2?'Final notice':'First notice')+' of the hand-in date (portal)';
   if(l.kind==='manual') return 'Reminder sent by '+(l.by||'staff');
   return (l.by||'Staff');
 }
@@ -5227,7 +5326,9 @@ window.supNote = async uid=>{
 // The PoE page: every contact with the learner, oldest first.
 function prSupport(e){
   const L=supLog(e.uid);
-  return '<p style="font-size:9.5pt;">Reminders and contact to support the learner\'s progress. Reminder emails are sent by the LWEC Learning Portal automatically after 7 and 14 days without activity (working days only), or by the assessor; phone calls and other contact are recorded by staff. Dates and times are recorded by the server. "Came back" is the learner\'s next activity on the portal.</p>'
+  const hd=hiDate(e), hh=e.handInHist||[];
+  return (hd||hh.length? '<p style="font-size:10pt;"><b>Final hand-in date:</b> '+(hd? esc(hiDay(hd)) : 'none')+'</p>'+hh.map(x=>'<p style="font-size:9pt;margin:0;">'+esc(hiHistTxt(x))+'</p>').join('') : '')
+    +'<p style="font-size:9.5pt;">Reminders and contact to support the learner\'s progress. Reminder emails are sent by the LWEC Learning Portal automatically after 7 and 14 days without activity (working days only), or by the assessor; phone calls and other contact are recorded by staff. Dates and times are recorded by the server. "Came back" is the learner\'s next activity on the portal.</p>'
     +(L.length? '<table class="pr"><tr><th>Date</th><th>How</th><th>By</th><th>Message</th><th>Came back</th></tr>'
       +L.map(l=>{ const b=supBack(l,e); return '<tr><td>'+fmtDT(l.at)+(l.when&&l.when!==isoDay(new Date(ms(l.at)))?'<br>(contact on '+esc(l.when)+')':'')+'</td><td>'+esc((SUP_CH[l.channel]||l.channel||'').replace(/^\S+\s/,''))+(l.status==='failed'?' (not delivered)':'')+'</td><td>'+esc(supWhat(l))+'</td>'
         +'<td style="white-space:pre-wrap;font-size:8.5pt;">'+(l.subject?'<b>'+esc(l.subject)+'</b>\n':'')+esc(l.text||'')+'</td><td>'+(b?fmtDT(b):'Not yet')+'</td></tr>'; }).join('')+'</table>'
