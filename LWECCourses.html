@@ -131,6 +131,7 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .linkb{border:0; background:none; padding:4px 2px; color:var(--green-deep); text-decoration:underline; font:inherit; font-size:.8rem; cursor:pointer;}
 .nextstep{border:3px solid var(--green-deep); background:#eef6ef; border-radius:14px; padding:12px 14px; margin:10px 0 14px;}
 .nextstep.fix{border-color:var(--danger); background:#fff4f1;}
+.gph{margin:6px 0 2px;} .gphs{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:6px;} .gphs>span{display:flex; flex-direction:column; gap:4px; width:132px;} .gphs img{display:block; width:132px; height:150px; object-fit:cover; border:1px solid var(--sand-deep); border-radius:8px; background:#fff;}
 .upgot{text-align:center;} .upgot img,.upgot canvas{max-width:100%; max-height:42vh; border:1px solid var(--sand-deep); border-radius:10px; box-shadow:0 2px 10px rgba(30,58,42,.15);}
 .btn.stuckb{background:#fff; color:#a3341f; border:2px solid #a3341f;} .btn.stuckb:hover{background:#fff1ed;}
 .upflash{animation:upflash 2.4s ease-out 1;} @keyframes upflash{0%,60%{outline:4px solid var(--gold-deep);} 100%{outline:4px solid transparent;}}
@@ -548,6 +549,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div id="phaseBox"></div>
   </div>
   <input type="file" id="poeFile" multiple hidden accept="image/*,.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx,.mp4,.mov,video/mp4,video/quicktime,audio/*" onchange="poeFileChosen(this)">
+<input type="file" id="gphFile" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="gphChosen(this)">
 </section>
 
 <!-- ================= STUDENT: EVIDENCE FILE ================= -->
@@ -1571,15 +1573,84 @@ function gapBox(){
   });
   return h+'</div>';
 }
+/* 📷 Write it on paper and upload a photo (Zeriah, 26 Dec 2026, all courses). Every gap answer can be typed, or
+   written by hand and photographed, or both. The photo goes to the learner's own evidence folder as soon as it is
+   chosen; which photo belongs to which answer is kept on the device until "Hand in", and then in the gap record:
+   ans[i].p and ownP = [{path, url}]. Keys: 'q:<module>#<question>' and 'o:<outcome tag>'. */
+const GPH_MAX=4, GPH_TIP='<p class="sm" style="margin:6px 0;">✍️ <b>Do you write more easily than you type?</b> Write the answer on paper, with your name, the date and the question number. Take a photo in good light with the whole page flat, and upload it under that question.</p>';
+let GPH={}, GPHK='', GPHKEY='', GPHUP=null;   // GPHUP: the upload that is busy or has stopped {k, key, files, busy, txt, err}
+const gphStore=()=>'gapph_'+CID+'_'+(me&&me.uid);
+const gphRead=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'')||{}; }catch(e){ return {}; } };
+const gphBusy=()=>!!(GPHUP && GPHUP.busy);
+function gphNow(key){
+  const k=gphStore(); if(GPHK!==k){ GPHK=k; GPH=gphRead(k); }
+  if(GPH[key]) return GPH[key];
+  // nothing new on this device: the photos of the last time it was handed in
+  const G=(progress&&progress.gaps)||{}; if(key[0]==='o') return (G[key.slice(2)]||{}).ownP||[];
+  let at=-1, p=[]; Object.values(G).forEach(g=>{ const a=((g&&g.ans)||[]).find(x=>'q:'+x.m+'#'+x.n===key); if(a && ms(g.at)>at){ at=ms(g.at); p=a.p||[]; } });
+  return p;
+}
+function gphPut(k, key, list){
+  const all= k===GPHK? GPH : gphRead(k); if(list) all[key]=list; else delete all[key];
+  try{ localStorage.setItem(k, JSON.stringify(all)); }catch(e){}
+}
+function gphIn(key){
+  const l=gphNow(key), U=GPHUP&&GPHUP.key===key&&GPHUP.k===gphStore()? GPHUP : null;
+  return (l.length? '<div class="gphs">'+l.map((x,i)=>'<span><a href="'+esc(safeUrl(x.url))+'" target="_blank" rel="noopener"><img src="'+esc(safeUrl(x.url))+'" alt="Photo '+(i+1)+' of my written answer"></a><button type="button" class="btn small ghost" onclick="gphDrop(this,'+i+')">✕ Remove</button></span>').join('')+'</div><p class="sm" style="margin:0 0 6px;">✔ '+(l.length>1? l.length+' photos' : 'Photo')+' uploaded. Tap to look at it: can you read every word? If not, remove it and take it again.</p>' : '')
+    +(U&&U.busy? '<p class="sm" role="status"><b>⏳ '+esc(U.txt)+'</b> Keep this page open.</p>'
+      : (U&&U.err? '<div class="callout" style="margin:6px 0;">'+esc(U.err)+(U.files.length? ' <button type="button" class="btn small" onclick="gphRun()">🔄 Try again</button>' : '')+'</div>' : '')
+        +(l.length<GPH_MAX? '<button type="button" class="btn small secondary" onclick="gphPick(this)">📷 '+(l.length? 'Add another page' : 'Upload a photo of my written answer')+'</button>' : ''));
+}
+const gphHTML=key=>'<div class="gph" data-ph="'+esc(key)+'">'+gphIn(key)+'</div>';
+function gphDraw(key){ document.querySelectorAll('[data-ph]').forEach(d=>{ if(d.dataset.ph===key) d.innerHTML=gphIn(key); }); gaProg(); }
+window.gphPick = b=>{ if(gphBusy()){ toast('Please wait: your other photo is still uploading.'); return; } GPHKEY=b.closest('[data-ph]').dataset.ph; const i=$('gphFile'); i.value=''; i.click(); };
+window.gphDrop = (b,i)=>{ if(gphBusy()){ toast('Please wait: your photo is still uploading.'); return; } const key=b.closest('[data-ph]').dataset.ph; gphPut(gphStore(), key, gphNow(key).filter((x,j)=>j!==i)); gphDraw(key); };
+window.gphChosen = inp=>{
+  let files=[...inp.files]; inp.value=''; if(!files.length||!GPHKEY) return;
+  if(!enrol||!enrol.active){ toast('Your access is paused.'); return; }
+  if(files.some(f=>!/^image\//.test(typeOf(f)))){ toast('Choose a photo of your page (JPG or PNG).'); return; }
+  const room=GPH_MAX-gphNow(GPHKEY).length; if(files.length>room){ toast('At most '+GPH_MAX+' photos for one answer. Only the first '+room+' of these will be uploaded.'); files=files.slice(0,room); }
+  GPHUP={k:gphStore(), key:GPHKEY, files, uid:me.uid, dir:'evidence/'+me.uid+'/'+progFor(me.uid)+'/'+course.code+'/', busy:false}; gphRun();
+};
+// A smaller JPG: quick on a weak signal, still sharp enough to read, and without the place where it was taken.
+async function gphSmall(f){
+  const im=new Image(), u=URL.createObjectURL(f);
+  try{
+    await new Promise((res,rej)=>{ im.onload=res; im.onerror=()=>rej({photo:1}); im.src=u; });
+    const s=Math.min(1, 2400/Math.max(im.naturalWidth, im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s);
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+    const b=await new Promise(res=>c.toBlob(res,'image/jpeg',.85)); if(!b) throw {photo:1}; return b;
+  } finally { URL.revokeObjectURL(u); }
+}
+window.gphRun = async ()=>{
+  const U=GPHUP; if(!U||U.busy) return; U.busy=true; U.err=''; const n=U.files.length;
+  const say=t=>{ U.txt=t; if(U.k===gphStore()) gphDraw(U.key); };
+  try{
+    while(U.files.length){
+      const no= n>1? 'photo '+(n-U.files.length+1)+' of '+n : 'your photo'; say('Uploading '+no+'…');
+      const b=await gphSmall(U.files[0]), path=U.dir+'gap_'+doc(collection(db,'evidence')).id+'.jpg', task=uploadBytesResumable(sref(storage,path), b, {contentType:'image/jpeg'});
+      await new Promise((res,rej)=>task.on('state_changed', t=>say('Uploading '+no+': '+Math.round(t.bytesTransferred/t.totalBytes*100)+'%'), rej, res));
+      const url=await getDownloadURL(task.snapshot.ref), was= U.k===gphStore()? gphNow(U.key) : gphRead(U.k)[U.key]||[];
+      gphPut(U.k, U.key, was.concat([{path, url}])); U.files.shift();
+    }
+    GPHUP=null;
+  }catch(e){ console.warn('gap photo',e); U.busy=false;
+    if(e&&e.photo){ U.files.shift(); U.err='This photo could not be opened. Take a new photo with your phone\'s camera and choose that one.'; }
+    else U.err='The photo did not reach us. This is usually a weak signal. Move to a place with better signal or Wi-Fi, then press Try again.'; }
+  if(U.k===gphStore()) gphDraw(U.key);
+};
+window.addEventListener('beforeunload', e=>{ if(gphBusy()){ e.preventDefault(); e.returnValue=''; } });
+const gphRec=key=>gphNow(key).slice(0,GPH_MAX).map(x=>({path:x.path, url:x.url}));
+function gphSent(t, ans){ const k=gphStore(); gphPut(k,'o:'+t); ans.forEach(a=>gphPut(k,'q:'+a.m+'#'+a.n)); }   // now in the gap record
 function gapForm(g){
   const qs=gapQs(stuGapRes(), g), prev=(g.s&&g.s.ans)||[];
   const pv=(m,n)=>{ const x=prev.find(y=>y.m===m && String(y.n)===String(n)); return x? x.a : ''; };
-  let h='<div style="margin-top:8px;">';
+  let h='<div style="margin-top:8px;">'+GPH_TIP;
   qs.forEach((q,i)=>{ h+='<div style="margin:10px 0;"><label><b>'+esc(modTitle(q.m).split(':')[0])+', question '+esc(q.n)+'</b> <span class="sm">('+q.s+' / '+q.max+' marks)</span></label><div style="white-space:pre-wrap;">'+esc(q.q)+'</div>'
       +'<div class="sm" style="margin:4px 0;">Your answer then: <i>'+esc(q.a==null?'(not answered)':cut(q.a,300))+'</i></div>'
       +(q.tip?'<div class="sm" style="margin:4px 0;">💡 Your assessor\'s tip: '+esc(q.tip)+'</div>':'')
-      +'<textarea id="gq-'+i+'" rows="3" style="width:100%;" placeholder="Your new answer. If it was a multiple-choice question, write the right answer and explain why it is right.">'+esc(pv(q.m,q.n))+'</textarea></div>'; });
-  h+='<div style="margin:10px 0;"><label><b>'+esc(gapOwnQ(g.t))+'</b></label><textarea id="gq-own" rows="4" style="width:100%;" placeholder="At least 3 sentences.">'+esc((g.s&&g.s.own)||'')+'</textarea></div>'
+      +'<textarea id="gq-'+i+'" rows="3" style="width:100%;" placeholder="Your new answer. If it was a multiple-choice question, write the right answer and explain why it is right.">'+esc(pv(q.m,q.n))+'</textarea>'+gphHTML('q:'+q.m+'#'+q.n)+'</div>'; });
+  h+='<div style="margin:10px 0;"><label><b>'+esc(gapOwnQ(g.t))+'</b></label><textarea id="gq-own" rows="4" style="width:100%;" placeholder="At least 3 sentences.">'+esc((g.s&&g.s.own)||'')+'</textarea>'+gphHTML('o:'+g.t)+'</div>'
     +'<div class="btnrow"><button class="btn" onclick="gapSend(\''+esc(g.t)+'\')">📤 Hand in to my assessor</button><button class="btn ghost" onclick="gapToggle(\'\')">Close</button></div></div>';
   return h;
 }
@@ -1590,14 +1661,15 @@ window.gapRead = (m,k,t)=>{
 };
 window.gapSend = async t=>{
   const g=gapList(stuGapRes(), progress).find(x=>x.t===t); if(!g) return;
-  const qs=gapQs(stuGapRes(), g), ans=qs.map((q,i)=>({m:q.m, n:q.n, q:cut(q.q,600), a:String(($('gq-'+i)||{}).value||'').trim().slice(0,3000)}));
+  const qs=gapQs(stuGapRes(), g), ans=qs.map((q,i)=>({m:q.m, n:q.n, q:cut(q.q,600), a:String(($('gq-'+i)||{}).value||'').trim().slice(0,3000), p:gphRec('q:'+q.m+'#'+q.n)})), ownP=gphRec('o:'+t);
   const own=String(($('gq-own')||{}).value||'').trim().slice(0,4000);
-  if(ans.some(a=>a.a.length<3)){ toast('Answer every question again first.'); return; }
-  if(own.split(/[.!?]+\s/).filter(x=>x.trim().length>8).length<3 && own.length<150){ toast('Write at least 3 sentences in your own words.'); return; }
+  if(gphBusy()){ toast('Please wait: your photo is still uploading.'); return; }
+  if(ans.some(a=>a.a.length<3 && !a.p.length)){ toast('Answer every question again first: type it, or upload a photo of your written answer.'); return; }
+  if(!ownP.length && own.split(/[.!?]+\s/).filter(x=>x.trim().length>8).length<3 && own.length<150){ toast('Write at least 3 sentences in your own words, or upload a photo of them.'); return; }
   if(!enrol||!enrol.active){ toast('Your access is paused.'); return; }
-  try{ await setDoc(doc(db,'progress',CID+'_'+me.uid), {uid:me.uid, cid:CID, gaps:{[t]:{ans, own, pct:g.pct, at:serverTimestamp(), tries:((g.s&&g.s.tries)||0)+1}}}, {merge:true}); }
+  try{ await setDoc(doc(db,'progress',CID+'_'+me.uid), {uid:me.uid, cid:CID, gaps:{[t]:{ans, own, ownP, pct:g.pct, at:serverTimestamp(), tries:((g.s&&g.s.tries)||0)+1}}}, {merge:true}); }
   catch(e){ toast('Could not hand in: '+(e.code||e.message)); return; }
-  GAPOPEN=''; const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } toast('Handed in ✔ Your assessor will check it.'); renderCourse();
+  gphSent(t, ans); GAPOPEN=''; const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; } toast('Handed in ✔ Your assessor will check it.'); renderCourse();
 };
 /* One page for all open gaps (Zeriah, 24 Dec 2026: a learner far away answers the whole re-assessment in one
    sitting). Each question is shown once, even when it counts for several outcomes; the draft is kept on the
@@ -1621,7 +1693,7 @@ function gapAllForm(todo){
   const qv=k=>GADRAFT.q[k]!=null? GADRAFT.q[k] : (prev[k]||''), ov=g=>GADRAFT.o[g.t]!=null? GADRAFT.o[g.t] : ((g.s&&g.s.own)||'');
   let h='<div class="callout" style="margin:8px 0;"><b>My re-assessment: '+todo.length+' outcomes, '+qs.length+' questions.</b> Read the guide page again where you need to, then answer in your own words. '
     +'Your answers are saved on this device as you type, so you can stop and come back later (use the same device and browser). When you are done, tick the declaration and press <b>Hand in</b>. '
-    +'Outcomes you have not finished stay here for later.<div id="gaProg" class="sm" style="margin-top:6px;font-weight:700;"></div></div>';
+    +'Outcomes you have not finished stay here for later.<div id="gaProg" class="sm" style="margin-top:6px;font-weight:700;"></div></div>'+GPH_TIP;
   let lastM='';
   h+='<h3 style="margin-bottom:4px;">Part 1: The questions again</h3>';
   qs.forEach((q,i)=>{
@@ -1629,7 +1701,7 @@ function gapAllForm(todo){
     h+='<div class="sub-entry" style="margin:8px 0;"><label><b>'+esc(modTitle(q.m).split(':')[0])+', question '+esc(q.n)+'</b> <span class="sm">('+q.s+' / '+q.max+' marks)</span></label><div style="white-space:pre-wrap;">'+esc(q.q)+'</div>'
       +'<div class="sm" style="margin:4px 0;">Your answer then: <i>'+esc(q.a==null?'(not answered)':cut(q.a,300))+'</i></div>'
       +q.tips.map(t=>'<div class="sm" style="margin:4px 0;">💡 Your assessor\'s tip: '+esc(t)+'</div>').join('')
-      +'<textarea id="ga-q-'+i+'" data-k="'+esc(q.k)+'" rows="3" style="width:100%;" oninput="gaSave()" placeholder="Your new answer. If it was a multiple-choice question, write the right answer and explain why it is right.">'+esc(qv(q.k))+'</textarea></div>';
+      +'<textarea id="ga-q-'+i+'" data-k="'+esc(q.k)+'" rows="3" style="width:100%;" oninput="gaSave()" placeholder="Your new answer. If it was a multiple-choice question, write the right answer and explain why it is right.">'+esc(qv(q.k))+'</textarea>'+gphHTML('q:'+q.k)+'</div>';
   });
   h+='<h3 style="margin:18px 0 4px;">Part 2: In your own words</h3><p class="sm" style="margin:0 0 6px;">One short answer per outcome: at least 3 sentences, with an example from your own business idea or work.</p>';
   todo.forEach((g,j)=>{
@@ -1637,7 +1709,7 @@ function gapAllForm(todo){
     h+='<div class="sub-entry" style="margin:8px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>'+(j+1)+'. '+esc(gapWords(g.t))+'</b><span class="sm">'+esc(g.t)+' · '+g.pct+'% in your test</span></div>'
       +(g.status==='again'? '<div class="callout" style="margin:6px 0;">Your assessor asks you to try again'+(g.c&&g.c.note?': <b class="pl">'+esc(g.c.note)+'</b>':'.')+'</div>' : '')
       +(rd? '<div>'+rd+'</div>' : '')
-      +'<label class="sm" style="margin-top:4px;">'+esc(gapOwnQ(g.t))+'</label><textarea id="ga-o-'+j+'" data-t="'+esc(g.t)+'" rows="4" style="width:100%;" oninput="gaSave()" placeholder="At least 3 sentences.">'+esc(ov(g))+'</textarea>'
+      +'<label class="sm" style="margin-top:4px;">'+esc(gapOwnQ(g.t))+'</label><textarea id="ga-o-'+j+'" data-t="'+esc(g.t)+'" rows="4" style="width:100%;" oninput="gaSave()" placeholder="At least 3 sentences.">'+esc(ov(g))+'</textarea>'+gphHTML('o:'+g.t)
       +'<div class="sm" id="ga-s-'+j+'"></div></div>';
   });
   h+='<label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:12px 0;"><input type="checkbox" id="ga-decl" style="width:auto;margin-top:3px;"> These answers are my own work. Nobody answered for me, and I did not copy them.</label>'
@@ -1649,14 +1721,14 @@ function gaState(){
   const todo=gapList(stuGapRes(), progress).filter(g=>g.status==='open'||g.status==='again'), r=stuGapRes(), q={};
   document.querySelectorAll('[id^="ga-q-"]').forEach(t=>{ q[t.dataset.k]=t.value.trim(); });
   const o={}; document.querySelectorAll('[id^="ga-o-"]').forEach(t=>{ o[t.dataset.t]=t.value.trim(); });
-  return todo.map(g=>{ const qs=gapQs(r,g), ans=qs.map(x=>({m:x.m, n:x.n, q:cut(x.q,600), a:String(q[x.m+'#'+x.n]||'').slice(0,3000)})), own=String(o[g.t]||'').slice(0,4000);
-    const left=ans.filter(a=>a.a.length<3).length; return {g, ans, own, left, ownOk:gaOwnOk(own), done:!left && gaOwnOk(own)}; });
+  return todo.map(g=>{ const qs=gapQs(r,g), ans=qs.map(x=>({m:x.m, n:x.n, q:cut(x.q,600), a:String(q[x.m+'#'+x.n]||'').slice(0,3000), p:gphRec('q:'+x.m+'#'+x.n)})), ownP=gphRec('o:'+g.t), own=String(o[g.t]||'').slice(0,4000);
+    const left=ans.filter(a=>a.a.length<3 && !a.p.length).length, ownOk=gaOwnOk(own)||ownP.length>0; return {g, ans, own, ownP, left, ownOk, done:!left && ownOk}; });
 }
 function gaProg(){
   const el=$('gaProg'); if(!el) return; const st=gaState(), n=st.filter(x=>x.done).length;
   el.innerHTML='Ready to hand in: '+n+' of '+st.length+' outcomes <span style="display:inline-block;vertical-align:middle;width:140px;height:8px;border-radius:4px;background:#e6dfcf;margin-left:6px;"><span style="display:block;height:8px;border-radius:4px;background:var(--gold-deep);width:'+(st.length? Math.round(n/st.length*100) : 0)+'%;"></span></span>';
   document.querySelectorAll('[id^="ga-o-"]').forEach((t,j)=>{ const x=st.find(s=>s.g.t===t.dataset.t), s=$('ga-s-'+j); if(!x||!s) return;
-    s.textContent= x.done? '✔ Ready' : (x.left? x.left+' question'+(x.left>1?'s':'')+' in Part 1 still to answer' : '')+(x.left&&!x.ownOk?' · ':'')+(x.ownOk? '' : 'own words: at least 3 sentences'); });
+    s.textContent= x.done? '✔ Ready' : (x.left? x.left+' question'+(x.left>1?'s':'')+' in Part 1 still to answer' : '')+(x.left&&!x.ownOk?' · ':'')+(x.ownOk? '' : 'own words: at least 3 sentences, or a photo'); });
 }
 let gaTimer=null;
 window.gaSave = ()=>{ clearTimeout(gaTimer); gaTimer=setTimeout(()=>{
@@ -1665,16 +1737,17 @@ window.gaSave = ()=>{ clearTimeout(gaTimer); gaTimer=setTimeout(()=>{
   try{ localStorage.setItem(gaKey(), JSON.stringify(GADRAFT)); }catch(e){}
   gaProg(); }, 400); };
 window.gapAllSend = async ()=>{
+  if(gphBusy()){ toast('Please wait: your photo is still uploading.'); return; }
   const st=gaState(), ready=st.filter(x=>x.done);
   if(!ready.length){ toast('Finish at least one outcome first: every question in Part 1 for it, and at least 3 sentences in Part 2.'); return; }
   if(!$('ga-decl').checked){ toast('Tick the declaration that these answers are your own work.'); return; }
   if(!enrol||!enrol.active){ toast('Your access is paused.'); return; }
   const rest=st.length-ready.length;
   if(rest && !confirm(ready.length+' of '+st.length+' outcomes are ready. Hand in these '+ready.length+' now? The other '+rest+' stay here for later.')) return;
-  const gaps={}; ready.forEach(x=>{ gaps[x.g.t]={ans:x.ans, own:x.own, pct:x.g.pct, at:serverTimestamp(), tries:((x.g.s&&x.g.s.tries)||0)+1, decl:true, onePage:true}; });
+  const gaps={}; ready.forEach(x=>{ gaps[x.g.t]={ans:x.ans, own:x.own, ownP:x.ownP, pct:x.g.pct, at:serverTimestamp(), tries:((x.g.s&&x.g.s.tries)||0)+1, decl:true, onePage:true}; });
   try{ await setDoc(doc(db,'progress',CID+'_'+me.uid), {uid:me.uid, cid:CID, gaps}, {merge:true}); }
   catch(e){ toast('Could not hand in: '+(e.code||e.message)+'. Your answers are still saved here.'); return; }
-  ready.forEach(x=>{ delete GADRAFT.o[x.g.t]; });
+  ready.forEach(x=>{ delete GADRAFT.o[x.g.t]; gphSent(x.g.t, x.ans); });
   try{ localStorage.setItem(gaKey(), JSON.stringify(GADRAFT)); }catch(e){}
   if(!rest){ GAPALL=false; try{ localStorage.removeItem(gaKey()); }catch(e){} }
   const b=$('gapBox'); if(b){ b.innerHTML=''; b.dataset.h=''; }
@@ -4210,6 +4283,14 @@ window.ocSave=async m=>{
 };
 /* ---------- 🧭 Gap plan: the assessor's side (student page, class table, PoE) ---------- */
 function staffGaps(uid, cid){ cid=cid||CID; return gapList(S.res[cid+'_'+uid]||{}, S.prog[cid+'_'+uid]||{}); }
+// A gap answer for the assessor: the typed words, the photos of the written page, or both. Only photos in the learner's own folder.
+const gapPics=(uid,p)=>(Array.isArray(p)?p:[]).filter(x=>x && String(x.path||'').startsWith('evidence/'+uid+'/') && safeUrl(x.url));
+function gapAnsHTML(uid, a, p, big){
+  const l=gapPics(uid,p); if(!l.length) return ansHTML(a);
+  return (String(a||'').trim()? ansHTML(a) : '')+'<p class="sm" style="margin:6px 0;">✍️ Written on paper'+(l.length>1? ', '+l.length+' photos':'')+'. Click a photo to open it larger.</p>'
+    +l.map((x,i)=>'<a href="'+esc(safeUrl(x.url))+'" target="_blank" rel="noopener"><img '+(big?'class="wkimg" style="margin-bottom:8px;"':'loading="lazy" style="max-width:100%;max-height:260px;border-radius:8px;margin:0 6px 6px 0;"')+' src="'+esc(safeUrl(x.url))+'" alt="Photo '+(i+1)+' of the learner\'s written answer"></a>').join('');
+}
+const gapHasPics=(uid,s)=>!!s && (gapPics(uid,s.ownP).length>0 || (s.ans||[]).some(a=>gapPics(uid,a.p).length));
 function staffGapHtml(e){
   const uid=e.uid, gs=staffGaps(uid), r=S.res[CID+'_'+uid]||{};
   if(!gs.length) return '<p class="note">🧭 No gaps: every outcome tested so far is at '+GAP_PCT+'% or more.</p>';
@@ -4218,8 +4299,8 @@ function staffGapHtml(e){
   gs.forEach((g,i)=>{
     const s=g.s, c=g.c;
     const ans= s&&s.at? '<details'+(g.status==='waiting'?' open':'')+'><summary class="sm">Handed in '+fmtDT(s.at)+(s.tries>1?' (try '+s.tries+')':'')+(s.decl?' · ✍️ declared own work':'')+(s.onePage?' · one-page re-assessment':'')+'</summary>'
-        +(s.ans||[]).map(a=>'<div style="margin:10px 0;"><b>'+esc(modTitle(a.m).split(':')[0])+' Q'+esc(a.n)+':</b> '+esc(cut(a.q,200))+'<div style="margin-top:4px;">'+ansHTML(a.a)+'</div></div>').join('')
-        +'<div style="margin:10px 0;"><b>'+esc(gapOwnQ(g.t))+'</b><div style="margin-top:4px;">'+ansHTML(s.own)+'</div></div></details>' : '<span class="sm">Nothing handed in yet</span>';
+        +(s.ans||[]).map(a=>'<div style="margin:10px 0;"><b>'+esc(modTitle(a.m).split(':')[0])+' Q'+esc(a.n)+':</b> '+esc(cut(a.q,200))+'<div style="margin-top:4px;">'+gapAnsHTML(uid,a.a,a.p)+'</div></div>').join('')
+        +'<div style="margin:10px 0;"><b>'+esc(gapOwnQ(g.t))+'</b><div style="margin-top:4px;">'+gapAnsHTML(uid,s.own,s.ownP)+'</div></div></details>' : '<span class="sm">Nothing handed in yet</span>';
     const rec= c? '<div class="sm" style="margin-top:4px;">'+(c.st==='closed'?'✔ Closed':'↻ Try again')+' '+fmtD(c.at)+' by '+esc(c.by||'')+(c.how&&c.st==='closed'?' · '+esc(GAP_HOW[c.how]||c.how):'')+(c.note?': '+'<span style="white-space:pre-line">'+esc(c.note)+'</span>':'')+'</div>' : '';
     h+='<div class="mq"><div class="mqh"><div><div class="mqq">'+esc(gapWords(g.t))+'</div><div class="mqs">'+esc(g.t)+'</div></div><div class="mqm"><button class="btn small ghost" onclick="showOutcome(\''+uid+'\',\''+esc(g.t)+'\')" title="Open the test">'+light(g.pct)+' '+g.pct+'%</button></div></div>'
       +'<div class="mqg"><div class="mqb"><h4>Learner\'s answers</h4>'+ans+'</div><div class="mqb"><h4>Status</h4>'+GAP_PILL[g.status]+rec
@@ -5870,6 +5951,7 @@ function wkReasonGroups(it){
     else if(/\.(xlsx?|csv)$/.test(n)) std.push(REASONS.sheet);
     else if(/^(video|audio)\//.test(v.type||'') || /\.(mp4|mov|webm|mp3|m4a)$/.test(n)) std.push(REASONS.media);
   }
+  if(!WKOK && wkGapPics(it)) std.push(REASONS.gapPhoto);
   std.push(...REASONS[it.type][WKOK?'ok':'no']);
   const known=new Set(own.concat(all.split('\n').map(wkBare), ...std.map(x=>x[1]))), mine=sugMine(wkOwnKey(it)).filter(x=>!known.has(x));
   return {all, own:own.filter(Boolean), std, mine, known, wait:!d&&it.type!=='test'};
@@ -5925,9 +6007,9 @@ function wkTask(it, v){
 function wkGapLeft(it){
   let rows=it.ans, pct=it.pct;
   if(!rows){ const g=staffGaps(it.uid,it.c).find(x=>x.t===it.t)||{}, s=g.s||{}; pct=g.pct;
-    rows=(s.ans||[]).map(a=>[modTitle(a.m,it.c).split(':')[0]+', question '+a.n+': '+cut(a.q,600), a.a]).concat([[gapOwnQ(it.t,it.c), s.own]]); }
+    rows=(s.ans||[]).map(a=>[modTitle(a.m,it.c).split(':')[0]+', question '+a.n+': '+cut(a.q,600), a.a, a.p]).concat([[gapOwnQ(it.t,it.c), s.own, s.ownP]]); }
   $('wkLeft').innerHTML='<div class="wkpaper"><h2>'+esc(it.title)+'</h2><p class="sm">The learner scored '+esc(pct)+'% on this in the test, studied it again, and now answers it again.</p></div>'
-    +rows.map(([q,a],i)=>'<div class="wkpaper"><h3 style="margin-top:0;">'+(i+1)+'. '+esc(q)+'</h3>'+ansHTML(a)+'<div class="wkmark" data-i="'+i+'"></div></div>').join('');
+    +rows.map(([q,a,p],i)=>'<div class="wkpaper"><h3 style="margin-top:0;">'+(i+1)+'. '+esc(q)+'</h3>'+gapAnsHTML(it.uid,a,p,true)+'<div class="wkmark" data-i="'+i+'"></div></div>').join('');
 }
 function wkTestLeft(it){
   $('wkLeft').innerHTML=it.qs.map(q=>mkCard({n:q.n, q:q.q, left:ansHTML(q.a), right:'<h4>📝 Pre-mark: '+q.s+' / '+q.max+'</h4><p>'+esc(q.why)+'</p>', pre:true, mark:'<input class="wkm" data-max="'+q.max+'" type="number" min="0" max="'+q.max+'" step="0.5" value="'+q.s+'" aria-label="Mark for question '+q.n+'" oninput="wkTotal()"> / '+q.max})).join('');
@@ -5977,9 +6059,11 @@ async function wkFileLeft(v){
 }
 
 /* ---------- the suggestions on the right ---------- */
-const WK_WHY={media:'This is a video or sound file, so there are no suggestions. Watch or listen to it, and compare it with what the task asks.',
+const WK_WHY={'gap-photo':'The learner wrote on paper, and there are no suggestions for the photo right now. Read the photo and decide as you always do.',
+  media:'This is a video or sound file, so there are no suggestions. Watch or listen to it, and compare it with what the task asks.',
   'old-office':'This is an old Word, Excel or PowerPoint file, so there are no suggestions. Click Download to read it.', 'too-large':'This file is too large for suggestions. Read it yourself.',
   'photo-format':'This kind of photo cannot be read here. Click Download to see it, or ask the learner to upload it as a JPG or PDF.', 'file-type':'There are no suggestions for this kind of file. Click Download to open it.', empty:'No words or pictures were found in this file. Open it to check.'};
+const wkGapPics=it=>it.type==='gap' && !it.who && gapHasPics(it.uid, (staffGaps(it.uid,it.c).find(x=>x.t===it.t)||{}).s);
 async function wkSugLoad(it, opts, n){
   if(it.sug){ wkSugDraw(it, it.sug); return; }
   if(WKSUG[it.key] && !opts && !n){ wkSugDraw(it, WKSUG[it.key]); return; }
@@ -5989,6 +6073,7 @@ async function wkSugLoad(it, opts, n){
   try{ d=(await httpsCallable(fns,'workSuggest',{timeout:290000})(Object.assign(it.type==='gap'? {cid:it.c, uid:it.uid, tag:it.t} : {id:it.id}, opts||{}))).data||{}; }
   catch(e){ console.warn('workSuggest',e); d={status:'off'}; }
   if(d.status==='running'){ if((n||0)<30) setTimeout(()=>{ if(wkIt()===it) wkSugLoad(it, null, (n||0)+1); }, 6000); else if(wkIt()===it) wkSugDraw(it,{status:'error'}); return; }
+  if(it.type==='gap' && d.status==='done' && !d.photos && wkGapPics(it)) d={status:'unread', why:'gap-photo'};   // made without looking at the photos
   if(d.status==='done' || d.status==='private' || d.status==='unread' || d.status==='test') WKSUG[it.key]=d;
   if(wkIt()===it) wkSugDraw(it, d);
 }

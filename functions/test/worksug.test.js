@@ -56,6 +56,17 @@ const ts = n => ({ toMillis: () => n });
   assert.deepStrictEqual(W.newGaps({ gaps: { a: { at: ts(1) }, b: { at: ts(1) } } }, { gaps: { a: { at: ts(1) }, b: { at: ts(2) }, c: { at: ts(3) }, d: {} } }), ['b', 'c']);
   assert.ok(!JSON.stringify(W.forScreen(r)).includes('fake'), 'no model name on the screen');
 
+  // answers written on paper: the photos go along, right after their question; only from the learner's own folder
+  const jpg = await sharp({ create: { width: 900, height: 1200, channels: 3, background: '#fff' } }).jpeg().toBuffer(), P = n => ({ path: 'evidence/u1/NVC/SP900026/gap_' + n + '.jpg', url: 'https://x' });
+  ['a', 'b'].forEach(n => { files[P(n).path] = jpg; }); files['evidence/u2/x.jpg'] = jpg; asked = [];
+  set('progress/us900026_u1', { gaps: { [T]: { at: ts(3000), own: '', ownP: [P('b'), P('gone')], ans: [{ m: 'm01', n: 1, q: 'Which is a weakness?', a: '', p: [P('a'), { path: 'evidence/u2/x.jpg' }] }] } } });
+  r = await W.suggestGap(deps, 'us900026', 'u1', T, { auto: true });
+  assert.deepStrictEqual(asked[0].map(b => b.type), ['text', 'image', 'text', 'image', 'text'], 'another learner\'s file is not opened');
+  assert.match(asked[0][0].text, /Which is a weakness\?\nNew answer: \(written on paper/); assert.match(asked[0][2].text, /In your own words[\s\S]*written on paper/); assert.match(asked[0][4].text, /could not be opened[\s\S]*END OF/);
+  assert.strictEqual(r.result.answers.length, 2); assert.strictEqual(W.forScreen(r).photos, 2); assert.match(W.forScreen(r).warnings[0], /Not every photo/);
+  const og = db.store.get('worksug/' + W.gapId('us900026', 'u1', T)); delete og.photos; await W.suggestGap(deps, 'us900026', 'u1', T); assert.strictEqual(asked.length, 2, 'suggestions made without the photos are made again');
+  await W.suggestGap(deps, 'us900026', 'u1', T); assert.strictEqual(asked.length, 2);
+
   // ---- uploads ----
   const ev = (id, o) => { const e = { uid: 'u1', cid: 'us900026', us: 'SP900026', slot: 'U-PLAN', mid: 'm05', path: 'evidence/u1/' + id + '.' + (o.name.split('.').pop()), type: '', size: 100, studentName: 'Hamzah Docrat', at: ts(5000), title: 'PM project evidence', ...o }; set('evidence/' + id, e); files[e.path] = o.buf || Buffer.from('x'); };
   asked = [];
