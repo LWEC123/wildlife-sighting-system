@@ -58,6 +58,9 @@ const xlsx = async () => { const z = new JSZip();
   const text = sel => pg.textContent(sel), until = (f, a) => pg.waitForFunction(f, a, { timeout: 25000 });
   const has = (sel, re) => until(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re.source]);
 
+  const yes = '#wkBtns .btn.secondary', no = '#wkBtns .btn.danger', go = () => pg.click('#wkGo');
+  const why = () => pg.$$eval('#wkWhy optgroup', g => g.map(x => [x.label, [...x.children].map(o => o.value)]));
+  const pick = re => pg.evaluate(r => { const s = document.getElementById('wkWhy'), o = [...s.options].find(x => new RegExp(r).test(x.value) && !x.disabled); if (!o) throw new Error('no option ' + r); s.value = o.value; s.dispatchEvent(new Event('change')); }, re.source);
   // ---- first sign-in: the tour starts by itself, on the Work to check page ----
   await pg.goto('http://127.0.0.1:8765/LWECCourses.html'); await pg.waitForSelector('#li_email', { state: 'visible', timeout: 30000 });
   await pg.fill('#li_email', 'limpopowt@gmail.com'); await pg.fill('#li_pass', 'secret123'); await pg.click('#li_btn');
@@ -85,13 +88,14 @@ const xlsx = async () => { const z = new JSZip();
   await pg.click('#ckList .ckrow .btn'); await has('#wkSug', /Suggestion: ✔ Gap closed/);
   assert.match(await text('#wkLeft'), /slow on a computer/); assert.strictEqual(await pg.locator('#wkLeft .wkmark .pill').count(), 2);
   await pg.screenshot({ path: OUT + '/item-gap.png' });
-  await pg.click('#wkBtns .btn.secondary'); assert.match(await text('#toast'), /short comment first/);
-  await pg.click('#wkSug .wkuse'); await pg.click('#wkBtns .btn.secondary'); await has('#wkState', /Gap closed/);
+  await pg.click(yes); await go(); assert.match(await text('#toast'), /Choose a comment first/);
+  assert.match(await text('#wkDec'), /Sam will read exactly this/); assert.match(await text('#wkAll'), /complete comment for Sam/);
+  await pg.click('#wkAll button'); await pg.screenshot({ path: OUT + '/gap-close.png' }); await go(); await has('#wkState', /Gap closed/);
   let r; for (let i = 0; i < 20; i++) { r = (await db.doc('results/us900026_' + stu.uid).get()).data(); if (r.gaps) break; await new Promise(z => setTimeout(z, 200)); }
   assert.strictEqual(r.gaps[T].st, 'closed'); assert.match(r.gaps[T].note, /You now explain/); assert.strictEqual(r.gapLog.length, 1);
   // ---- next: an outcome code with a star can be saved too; "try again" ----
   await pg.click('#wkNext'); await has('#wkLeft', /knowing your competitors/); await has('#wkSug', /Gap closed/);
-  await pg.fill('#wkNote', 'Say what you will do with their prices.'); await pg.click('#wkBtns .btn.danger'); await has('#wkState', /Sent back/);
+  await pg.click(no); await pg.fill('#wkNote', 'Say what you will do with their prices.'); await go(); await has('#wkState', /Sent back/);
   for (let i = 0; i < 20; i++) { r = (await db.doc('results/us900026_' + stu.uid).get()).data(); if (r.gaps[T2]) break; await new Promise(z => setTimeout(z, 200)); }
   assert.strictEqual(r.gaps[T2].st, 'again');
   // ---- next: the test opens on the Marking page ----
@@ -107,18 +111,29 @@ const xlsx = async () => { const z = new JSZip();
   assert.match(await text('#wkRight'), /What the task asks: Workplace Phase evidence/); assert.match(await text('#wkSug'), /Ask the learner/);
   await pg.evaluate(() => document.getElementById('toast').classList.remove('show')); await pg.waitForTimeout(400);
   await pg.screenshot({ path: OUT + '/item-word.png' });
-  await pg.click('#wkBtns .btn.danger'); assert.match(await text('#toast'), /tell the learner what to fix/);
-  await pg.click('#wkSug .wkuse'); assert.match(await pg.inputValue('#wkNote'), /Add your income/);
-  await pg.click('#wkBtns .btn.danger'); await has('#wkState', /Sent back/);
+  await pg.click(no); await go(); assert.match(await text('#toast'), /tell the learner what to fix/);
+  const G = await why(); console.log(G.map(g => g[0] + ': ' + g[1].length).join(' | ')); assert.match(G[0][1][0], /Add your income/); assert.match(G[0][1][1], /^Please add or fix this: The income/); assert.match(G[1][0], /Something is missing/);
+  await pick(/Add your income/); await pick(/add your name and the date/); assert.match(await pg.inputValue('#wkNote'), /^Add your income[^\n]*\nPlease add your name and the date\.$/);
+  assert.ok(await pg.$eval('#wkWhy', s => [...s.options].find(o => /Add your income/.test(o.value)).disabled), 'a chosen reason is ticked');
+  // one complete comment, then written again with a fact; the reasons that were added stay
+  await pg.click('#wkAll button'); assert.match(await pg.inputValue('#wkNote'), /^Well done, Sam\. Your day fee[^]*\n2\. The date of your interview\.[^]*\nPlease add your name/); await pg.screenshot({ path: OUT + '/complete.png' });
+  await pg.fill('#wkFact', 'I was the outfitter in this interview.'); await pg.click('#wkFactGo'); await until(() => !/2\. The date of/.test(document.getElementById('wkNote').value)); assert.match(await pg.inputValue('#wkNote'), /^Well done, Sam\.[^]*1\. Your income[^]*\nPlease add your name/); assert.match(await text('#wkSug'), /You added: I was the outfitter/);
+  await pg.fill('#wkNote', 'Add your income and expenditure statement and your trial balance, then upload the file again.\nPlease add your name and the date.');
+  assert.match(await pg.inputValue('#wkFact'), /I was the outfitter/); await pg.fill('#wkFact', 'Another fact.'); await pg.click('#wkFactGo'); await has('#wkSug', /You added: Another fact/); assert.match(await pg.inputValue('#wkNote'), /^Add your income/, 'own words are not lost');
+  // the two decisions keep their own words
+  await pg.click('#wkGoRow button:has-text("Cancel")'); await pg.click(yes); assert.strictEqual(await pg.inputValue('#wkNote'), ''); assert.match((await why())[0][1][0], /worked out clearly/); await pg.click('#wkGoRow button:has-text("Cancel")'); await pg.click(no);
+  await pg.evaluate(() => { const n = document.getElementById('wkNote'); n.value += '\nPhone me if you need help.'; n.dispatchEvent(new Event('input')); }); await pg.screenshot({ path: OUT + '/send-back.png' });
+  await go(); await has('#wkState', /Sent back/);
   await pg.click('#wkNext'); await has('#wkTitle', /Stage 6: Brochure/); await has('#wkRight', /This file must contain/); await pg.waitForSelector('#wkLeft .pg canvas', { timeout: 20000 }); await pg.waitForTimeout(400);
   await pg.screenshot({ path: OUT + '/item-pdf.png' });
-  await has('#wkSug', /In the file/); await pg.click('#wkBtns .btn.secondary'); await has('#wkState', /Accepted/);
+  await has('#wkSug', /In the file/); await pg.click(no); const G2 = await why(); assert.match(G2[1][0], /What this document must contain/); assert.match(G2[G2.length - 1][1][0], /Phone me if you need help/); await pg.click('#wkGoRow button:has-text("Cancel")');
+  await pg.click(yes); await go(); await has('#wkState', /Accepted/);
   await pg.click('#wkNext'); await has('#wkLeft', /Sheet: Day fee/); assert.match(await text('#wkLeft'), /<img src=x/); assert.match(await text('#wkLeft'), /1200/);
-  await pg.click('#wkNext'); await has('#wkSug', /personal or signed document/);
+  await pg.click('#wkNext'); await has('#wkSug', /personal or signed document/); await pg.click(no); assert.match(await text('#wkWhyNote'), /standard ones/); assert.match((await why())[0][0], /Something is missing/); await pg.click('#wkGoRow button:has-text("Cancel")');
   await pg.click('#wkNext'); await has('#wkSug', /not uploaded under a task/); await pg.click('#wkSug button:has-text("Get suggestions")'); await has('#wkSug', /In the file/);
   await pg.click('#wkNext'); await has('#wkSug', /video or sound/);
   const evs = {}; (await db.collection('evidence').get()).docs.forEach(d => { evs[d.id] = (d.data().review || {}).status; });
-  assert.strictEqual(evs.evword, 'redo'); assert.strictEqual(evs.evpdf, 'accepted'); assert.strictEqual(evs.evid, undefined);
+  assert.strictEqual(evs.evword, 'redo'); assert.match((await db.doc('evidence/evword').get()).data().review.comment, /^Add your income.*\nPlease add your name.*\nPhone me/); assert.strictEqual(evs.evpdf, 'accepted'); assert.strictEqual(evs.evid, undefined);
   await pg.click('#wkModal button:has-text("Close")'); assert.ok(await pg.isVisible('#tab-check')); assert.strictEqual(await text('#checkBadge'), '5');
   // the browser cannot read the stored suggestions, and a learner cannot ask for them
   const lctx = await b.newContext(); await lctx.route(/gstatic\.com\/firebasejs\/11\.10\.0\/(.*)$/, x => x.fulfill({ path: FB + '/' + x.request().url().split('/').pop(), contentType: 'text/javascript' }));
@@ -135,10 +150,10 @@ const xlsx = async () => { const z = new JSZip();
   await pg.screenshot({ path: OUT + '/practice.png' }); await pic('check-2', '#ckList .ckrow:nth-of-type(3)', 6);
   await pg.click('#ckList .ckrow:nth-of-type(3) .btn'); await has('#wkSug', /Suggestion: ↩ Send back/);
   await pic('item-1', '#wkLeft', 0, 380); await pic('item-2', '#wkSug', 6, 400);
-  await pg.click('#wkSug .wkuse'); await pic('item-3', '#wkNoteBox', 6); await pic('item-4', '#wkFoot', 0);
-  await pg.click('#wkBtns .btn.danger'); await has('#wkState', /nothing was saved/); await pic('check-3', '#wkState', 6);
-  await pg.click('#wkNext'); await has('#wkTot', /6 \/ 7/); await pic('marking-2', '#wkLeft .mq', 6); await pg.screenshot({ path: OUT + '/practice-test.png' }); await pg.click('#wkBtns .btn.secondary');
-  await pg.click('#wkNext'); await has('#wkLeft', /price my hunts too low/); await pg.click('#wkSug .wkuse'); await pg.click('#wkBtns .btn.secondary'); await has('#wkState', /last one/); await pg.click('#wkNext');
+  await pic('item-3', '#wkFoot', 0); await pg.click(no); await pg.click('#wkAll button'); await pic('item-4', '#wkFoot', 0);
+  await go(); await has('#wkState', /nothing was saved/); await pic('check-3', '#wkState', 6);
+  await pg.click('#wkNext'); await has('#wkTot', /6 \/ 7/); await pic('marking-2', '#wkLeft .mq', 6); await pg.screenshot({ path: OUT + '/practice-test.png' }); await pg.click(yes); await go();
+  await pg.click('#wkNext'); await has('#wkLeft', /price my hunts too low/); await pg.click(yes); await pg.click('#wkAll button'); await go(); await has('#wkState', /last one/); await pg.click('#wkNext');
   assert.strictEqual(await pg.locator('#ckList .ckrow.done').count(), 3);
   await pg.waitForTimeout(800); assert.deepStrictEqual(await all(), before, 'practice writes nothing to the database');
   await pg.click('#ckPrac');
@@ -159,7 +174,7 @@ const xlsx = async () => { const z = new JSZip();
 
   // ---- phone ----
   await pg.evaluate(() => window.showTab('check')); await pg.setViewportSize({ width: 390, height: 800 }); await pg.click('#ckPrac'); await pg.waitForTimeout(300);
-  await pg.screenshot({ path: OUT + '/phone-list.png' }); await pg.click('#ckList .ckrow:nth-of-type(3) .btn'); await pg.waitForTimeout(500); await pg.screenshot({ path: OUT + '/phone-item.png' });
+  await pg.screenshot({ path: OUT + '/phone-list.png' }); await pg.click('#ckList .ckrow:nth-of-type(3) .btn'); await pg.waitForTimeout(500); await pg.click(no); await pg.screenshot({ path: OUT + '/phone-item.png' });
   assert.ok(await pg.evaluate(() => document.getElementById('wkGrid').scrollWidth <= innerWidth + 1), 'fits on a phone');
   // ---- the tour does not come back; a second visit starts on the real list ----
   await pg.setViewportSize({ width: 1280, height: 860 }); await pg.reload(); await pg.waitForSelector('#ckList .ckrow', { timeout: 30000 }); assert.ok(!await pg.isVisible('#tourBox'));

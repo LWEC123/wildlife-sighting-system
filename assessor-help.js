@@ -1,6 +1,7 @@
 /* LWEC Learning Portal: words for new assessors (Zeriah, 26 Dec 2026). Public file: no memos, no real learners.
      WHATDO    the "❓ What do I do here?" steps of every assessor page (pictures in help/assessor/)
      TOUR      the guided tour of "Work to check" (first sign-in; replay from the page)
+     REASONS   the standard comments behind Accept and Send back on the one-item screen, per kind of work
      PRACTICE  the practice learner. Everything here is made up. It lives only in this file and on the
                assessor's screen: nothing is read from or written to the database, so it can never reach a
                record, report, count, email or PoE. */
@@ -14,8 +15,8 @@ export const WHATDO = {
   item: { title: 'Checking one piece of work', steps: [
     ['Read the work on the left.', 'It is already open. Scroll down to see all of it. Click Download if you want it on your own computer.', 'item-1.png'],
     ['Look at the suggestions on the right.', 'They show what is there, what is missing and what you could ask the learner. They can be wrong. You decide.', 'item-2.png'],
-    ['Write your comment.', 'Click a suggested comment to put it in the box, then change it to your own words. The learner sees this comment.', 'item-3.png'],
-    ['Click Accept or Send back.', 'Then click Next item.', 'item-4.png']] },
+    ['Click Accept or Send back.', 'A box opens. Nothing is sent yet.', 'item-3.png'],
+    ['Choose the comment, then send.', 'Use the complete comment, or pick reasons from the list, or type your own. You see exactly what the learner will read, and you can change the words. Then click the button under it, and Next item.', 'item-4.png']] },
   marking: { title: 'Marking a test', steps: [
     ['Click a student\'s name.', 'Only that student\'s tests open.', 'marking-1.png'],
     ['Check each answer.', 'The pre-mark is next to the answer. Click Show memo to see the memo. Change any mark you do not agree with.', 'marking-2.png'],
@@ -41,11 +42,33 @@ export const TOUR = [
   { sel: '#ckList .ckrow .btn', act: 'practice', t: 'Check now', x: 'This button opens the work.' },
   { sel: '#wkLeft', act: 'open', t: 'The learner\'s work', x: 'Read this first. It is already open for you.' },
   { sel: '#wkSug', act: 'open', t: 'The suggestions', x: 'They help you to see what is right and what is missing. They can be wrong. You decide.' },
-  { sel: '#wkNoteBox', act: 'open', t: 'Your comment', x: 'Click a suggested comment to put it here, then change the words. The learner sees it.' },
-  { sel: '#wkBtns', act: 'open', t: 'Accept or Send back', x: 'Accept the work, or send it back with a comment that says what to fix.' },
+  { sel: '#wkBtns', act: 'open', t: 'Accept or Send back', x: 'When you have read the work, click one of these. Nothing is sent yet.' },
+  { sel: '#wkDec', act: 'send', t: 'Choose the comment', x: 'The top button gives you one complete comment. The list has separate reasons. In the big box you see exactly what the learner will read.' },
   { sel: '#wkNext', act: 'open', t: 'Next item', x: 'This opens the next piece of work, until the list is empty.' },
   { sel: '#wkHelp', act: 'open', t: 'Stuck?', x: 'Every assessor page has this button. It shows the steps with pictures.' }
 ];
+
+// Learners read these. Plain words, never an answer from a memo. One sentence or two, so they can be combined.
+export const REASONS = {
+  file: {
+    no: [
+      ['Something is missing', ['Part of the task is missing. Read the task again and add the missing part.', 'Please add your name and the date.', 'Please add the signature of your mentor or facilitator where the form asks for it.', 'Please say where your information comes from: the person, business, book or website, and the date.']],
+      ['More detail or own work', ['Please give more detail. Say how, why and with an example.', 'Please write this in your own words, with an example from your own work or business idea.', 'This looks like the example, not your own work. Please use your own information and figures.', 'Two parts of your work do not agree with each other. Check them and correct the wrong one.']],
+      ['The file itself', ['I cannot open or read this file. Please upload it again as a Word or PDF file.', 'This is the wrong file for this task. Please upload the right one.', 'Some pages are missing or cut off. Please upload the full document.']]],
+    ok: [['Standard comments', ['Your work is complete and clear. Well done.', 'You used your own information and examples. Well done.', 'Your work does what the task asks. Keep this file for your Portfolio of Evidence.', 'Good work. Next time, give a little more detail.']]]
+  },
+  photo: ['The photo', ['The photo is not clear. Please take it again in good light, with the full page in the picture.', 'I cannot see that this is your own work. Please add one line that says what the photo shows, where and when.']],
+  sheet: ['The spreadsheet', ['The figures look like the example. Please fill in your own figures.', 'Some boxes are still empty. Please fill them in and upload the file again.', 'The totals do not look right. Check your figures and upload the file again.', 'Please say where your prices come from.']],
+  media: ['The recording', ['I cannot hear or see the recording clearly. Please record it again in a quiet place.', 'The recording stops too early. Please upload the full recording.']],
+  gap: {
+    no: [['Standard reasons', ['Read that part of the guide again, then answer the question in your own words.', 'Your answer is too short. Say why, and give an example.', 'You answered a different question. Read the question again slowly.', 'Please give an example from your own work or business idea.', 'You have part of it. Think about what else could happen, and add it.']]],
+    ok: [['Standard comments', ['Your new answers show that you understand this now. Well done.', 'Your own example shows that you can use this in your work.', 'You explained this correctly when we talked about it.']]]
+  },
+  test: {
+    no: [['Standard reasons', ['Read the guide again for the questions you missed, then try the test again.', 'Your answers are too short. Say why, and give examples.']]],
+    ok: [['Standard comments', ['Well done. Your answers are clear.', 'Good work. Look again at the questions where you lost marks.']]]
+  }
+};
 
 const DEMO = 'Practice Learner (made up)';
 export const PRACTICE = [
@@ -62,7 +85,8 @@ export const PRACTICE = [
     html: '<h2>My price list: 5-day plains game hunt</h2><table><tr><th>Item</th><th>Price</th></tr><tr><td>Day fee, one hunter</td><td>R4 500 per day</td></tr><tr><td>Observer</td><td>R1 500 per day</td></tr><tr><td>Impala (trophy fee)</td><td>R3 800</td></tr><tr><td>Warthog (trophy fee)</td><td>R4 200</td></tr></table>'
       + '<h3>How I worked out my day fee</h3><p>My costs for one day are: guide R1 200, food R600, vehicle and fuel R900, farm fee R700. That is R3 400. I add R1 100 for profit. So my day fee is R4 500.</p>',
     sug: { status: 'done', result: { summary: 'A one-page price list for a 5-day plains game hunt. It shows how the learner worked out the day fee.',
-      present: ['Price list with day fee, observer fee and two trophy fees', 'Day fee worked out from the daily costs, with profit added'], missing: ['The income and expenditure statement for the month'], recommendation: 'redo',
+      present: ['Price list with day fee, observer fee and two trophy fees', 'Day fee worked out from the daily costs, with profit added'], missing: ['The income and expenditure statement for the month'], recommendation: 'redo', letter_accept: 'Well done. Your day fee is worked out step by step from your real costs.',
+      letter_redo: 'Well done. Your price list is clear, and you worked out your day fee from your real costs.\nTo finish, please add:\n1. Your income and expenditure statement for the month.\nThen upload the file again.',
       comments_accept: ['Your day fee is worked out step by step from your real costs. Well done.'], comments_redo: ['Your price list is clear. Please add your income and expenditure statement for the month, then upload the file again.'],
       oral: ['Which of your daily costs could change the most, and what will you do then?', 'What happens to your profit if the client brings an observer?'], check: '' } } },
   { type: 'test', key: 'p-test', who: DEMO, us: 'Practice', title: 'Module 1 test', days: 1,

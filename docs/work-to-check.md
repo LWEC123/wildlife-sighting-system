@@ -7,6 +7,13 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
 - **One screen per item:** the work on the left (PDF, Word, Excel, PowerPoint, photo, video and sound open in the page),
   suggestions on the right, **Accept** / **Send back**, then **Next item**. Real tests open on the Marking page, which
   already shows the answers next to the pre-mark.
+- **Accept / Send back:** a box opens above the buttons and nothing is sent yet. First **one complete comment** (what is good,
+  a numbered list of only what is missing, where to upload again), then a list with separate reasons: for this learner's
+  own work, standard ones for this kind of work (`REASONS` in `assessor-help.js`), the assessor's own earlier ones and
+  "Other: type my own". The big box shows exactly what the learner will read, and every word can be changed. It also works
+  without suggestions.
+- **Something the work does not show?** The assessor types a fact ("I was the outfitter in this interview") and everything is
+  written again with it. The fact stays with that upload or answer. It can be changed, or emptied to take it away.
 - **Practice learner, "What do I do here?" and the tour:** all words are in `assessor-help.js`, pictures in
   `help/assessor/`. The practice learner lives in that file only. Nothing is read from or written to the database.
 
@@ -25,6 +32,9 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
 - Limits: 20 MB a file, 40 automatic readings per learner per day, 8 per gap.
 - Stored in `worksug/`. No Firestore rule opens it, so no browser can read it. Staff get it through the callable
   `workSuggest`, which checks that they may see that learner and that it is not their own work.
+- Suggestions made before the complete comment existed are made again when an assessor opens the file. When writing again
+  fails, the earlier suggestions stay.
+- An older upload that does not say which document it is, is compared with the list of documents of its task.
 - Task instructions for the server come from `functions/work-briefs.json`. After changing an upload task, run
   `node tools/gen_work_briefs.mjs`. The unit test fails when the file is out of date.
 
