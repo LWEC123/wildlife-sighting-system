@@ -2,21 +2,26 @@
 
 Approved by Zeriah for all courses. Staff land on **📥 Work to check** after signing in.
 
-- **List:** every test, gap answer and upload that waits, oldest first, each with **Check now**. The badge counts only
-  work the signed-in assessor may check. Their own work is left out.
-- **One screen per item:** the work on the left (PDF, Word, Excel, PowerPoint, photo, video and sound open in the page),
-  suggestions on the right, **Accept** / **Send back**, then **Next item**. Real tests open on the Marking page, which
-  already shows the answers next to the pre-mark.
-- **Accept / Send back:** a box opens above the buttons and nothing is sent yet. First **one complete comment** (what is good,
-  a numbered list of only what is missing, where to upload again), then a list with separate reasons: for this learner's
-  own work, standard ones for this kind of work (`REASONS` in `assessor-help.js`), the assessor's own earlier ones and
-  "Other: type my own". The big box shows exactly what the learner will read, and every word can be changed. It also works
-  without suggestions.
+- **List:** one block per student, the longest wait on top, with **Check (name)'s work**. "See each one" opens the separate
+  items. The badge counts only work the signed-in assessor may check. Their own work is left out.
+- **One student at a time:** gap answers, then files in stage order. Tests come last and open on the Marking page.
+- **Three steps, only the buttons of that step:** 1 Read, 2 Decide (Accept / Send back), 3 Send. After that the buttons make way for
+  "Done: sent back to (name)" with **Undo** and **Next**.
+- **Simple view first:** one full sentence about the work, the suggested decision and the ready comment. What the task asks, what is
+  there and missing, points to look at and oral questions are behind **Show details** (open by itself when the suggestion is "Look closely").
+- **Send:** the ready comment is already in the box, and it is exactly what the learner reads. "Change or add something" holds the list
+  of reasons (for this work, standard ones from `REASONS` in `assessor-help.js`, the assessor's own earlier ones). Without
+  suggestions, that part opens by itself.
+- **One message at the end:** every decision and its comment is saved with its own file straight away (that is the PoE record). The last screen makes one
+  message from them and saves it in `enrol.checked`. The student sees it once as a pop-up, next to the college's own pop-up
+  (`enrol.notice`), which is not touched. An earlier message that the student cannot have seen yet stays under the new one.
+- **Undo, 10 minutes** (as with tests): the earlier state comes back, and the entry leaves the gap plan record. If the message was sent, it is written again
+  without that item. Decisions are never emailed. When the student was on the portal in between, the assessor is told so.
+  Undo works until the page is closed or reloaded. After that, open the work on the student's page and decide again.
 - **Easy to read for the learner:** a short opening, one numbered step per line, a space between the parts, and a last line about
   "I'm stuck". The portal adds the spacing, the numbers for reasons chosen from the list, and the last line. The lines stay
   apart on the student's page, on the staff pages and in the printed PoE. The portal names files itself, so a comment never asks for that.
-- **All answers together / The file as a whole:** the overall suggestion and its reason stand right above the buttons. "How do I decide?" opens the
-  rule for gap answers (one right, one partly right), which is also under "What do I do here?".
+- **How do I decide?** opens the rule for gap answers (one right, one partly right), which is also under "What do I do here?".
 - **Something the work does not show?** The assessor types a fact ("I was the outfitter in this interview") and everything is
   written again with it. The fact stays with that upload or answer. It can be changed, or emptied to take it away.
 - **Practice learner, "What do I do here?" and the tour:** all words are in `assessor-help.js`, pictures in
