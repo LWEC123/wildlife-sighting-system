@@ -4307,7 +4307,7 @@ function staffGapHtml(e){
       +(canEdit && g.status==='waiting'? '<p style="margin:8px 0;"><button class="btn small" onclick="wkOpenGap(\''+CID+'\',\''+uid+'\',\''+esc(g.t)+'\')">📖 Open and check</button> <span class="sm">with suggestions</span></p>' : '')
       +(canEdit? '<div style="margin-top:8px;">'+(g.status==='closed'? '<button class="btn small ghost" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'again\')">Reopen</button>'
           : '<select id="gh-'+i+'" style="width:auto;padding:4px;">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'"'+(k===(s&&s.at?'written':'oral')?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'
-            +'<input id="gn-'+i+'" placeholder="Note (what showed the gap is closed, or what to fix)" style="margin-top:4px;width:100%;">'
+            +'<textarea id="gn-'+i+'" rows="4" aria-label="Note for the learner" placeholder="Note (what showed the gap is closed, or what to fix). Line breaks are kept." style="margin-top:4px;width:100%;"></textarea>'
             +'<div style="margin-top:4px;"><button class="btn small" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'closed\')">✔ Gap closed</button> <button class="btn small ghost" onclick="gapMark(\''+uid+'\',\''+esc(g.t)+'\','+i+',\'again\')">↻ Try again</button></div>')+'</div>' : '')+'</div></div></div>';
   });
   return h;

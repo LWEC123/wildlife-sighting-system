@@ -85,11 +85,12 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.screenshot({ path: OUT + '/gap-staff.png' });
   await pg.click('#stuDetail button:has-text("Gap closed")');
   assert.match(await lastToast(pg), /short note/);
-  await pg.fill('#gn-0', 'Both answers now correct; own example shows how she will make up for the weakness.');
+  const note = 'Both answers now correct.\n\n1. Own example is clear.\n2. Shows how she will make up for the weakness.';
+  await pg.fill('#gn-0', note);   // numbered steps keep their lines
   await pg.click('#stuDetail button:has-text("Gap closed")'); 
   await pg.waitForFunction(() => /all closed/.test(document.getElementById('stuDetail').textContent), null, { timeout: 10000 });
   let r; for (let i = 0; i < 20; i++) { r = (await db.doc('results/us900026_' + stu.uid).get()).data(); if (r.gaps) break; await new Promise(z => setTimeout(z, 300)); }   // the page shows the write before the server has it
-  assert.strictEqual(r.gaps['KM01-IAC0201'].st, 'closed'); assert.strictEqual(r.gaps['KM01-IAC0201'].how, 'written'); assert.strictEqual(r.gapLog.length, 1);
+  assert.strictEqual(r.gaps['KM01-IAC0201'].st, 'closed'); assert.strictEqual(r.gaps['KM01-IAC0201'].how, 'written'); assert.strictEqual(r.gapLog.length, 1); assert.strictEqual(r.gaps['KM01-IAC0201'].note, note);
   console.log('assessor closed ✔');
   await sp.waitForFunction(() => /all closed/.test(document.getElementById('gapCard').textContent), null, { timeout: 10000 });
   await sp.locator('#gapCard').screenshot({ path: OUT + '/gap-learner-closed.png' });
