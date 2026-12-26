@@ -214,6 +214,9 @@ function tidyFile(r) {
 // Suggestions from before every suggestion was one firm decision with its doubts (26 Dec 2026) are made again when an assessor opens the work.
 const before = c => !Array.isArray((c.result || {}).doubts);
 
+// A short code for the screen, so that a problem can be found without the server log. Never the message itself.
+function errCode(e) { const m = String((e && e.message) || ''); return /credit|billing/i.test(m) ? 'credit' : /stop|no answer/.test(m) ? 'answer' : e && e.status ? 'E' + (+e.status || 0) : 'other'; }
+
 // ---------- one reading ----------
 // Claims worksug/<id> for this version of the work, so two callers never pay for the same reading twice.
 // auto: started by the learner handing in (limited); otherwise an assessor opened the work.
@@ -232,8 +235,8 @@ async function once(deps, id, base, forAt, opts, work) {
   let out;
   const fact = opts.fact !== undefined ? opts.fact : (claim.old && claim.old.fact) || '';   // what the assessor added stays with this version of the work
   try { out = await work(fact); if (fact) out.fact = fact; }
-  catch (e) { console.error('worksug failed', id, e); out = { status: 'error' };
-    if (claim.old) { await ref.set(claim.old); return Object.assign({}, claim.old, { failed: true }); } }   // keep the suggestions there were
+  catch (e) { console.error('worksug failed', id, e); out = { status: 'error', why: errCode(e) };
+    if (claim.old) { await ref.set(claim.old); return Object.assign({}, claim.old, { failed: true, why: errCode(e) }); } }   // keep the suggestions there were
   const rec = Object.assign({}, base, { forAt, runs: claim.runs }, out, { at: now() });
   await ref.set(rec);
   return rec;

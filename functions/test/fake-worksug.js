@@ -4,6 +4,7 @@ module.exports = async (system, schema, content) => {
   const text = content.map(b => b.type === 'text' ? b.text : '[' + b.type + ' ' + b.source.media_type + ']').join('\n');
   fs.appendFileSync(process.env.WORKSUG_FAKE_LOG || '/tmp/worksug-fake.jsonl', JSON.stringify({ gap: 'verdict' in schema.properties, text }) + '\n');
   const fact = (text.match(/THE ASSESSOR ADDS: (.*)/) || [])[1];
+  if (fact && /BREAK/.test(fact)) throw Object.assign(new Error('no'), { status: 400 });
   if ('verdict' in schema.properties) {
     const n = (text.match(/^New answer: /gm) || []).length;
     return { model: 'fake', result: { verdict: 'closed', reason: 'Both missed questions are now right and the example is the learner\'s own.', doubts: [],

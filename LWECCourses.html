@@ -4232,10 +4232,12 @@ function staffGapHtml(e){
   return h;
 }
 window.gapMark = (uid, t, i, st)=>gapSave(CID, uid, t, st, ($('gh-'+i)||{}).value||'written', String(($('gn-'+i)||{}).value||''));
+const NOTE_MAX=2000;   // never cut off without a word: a learner's numbered steps and the help line must arrive whole (26 Dec 2026)
 async function gapSave(cid, uid, t, st, how, note){
   const e=S.enrol.find(x=>x.uid===uid); if(!e || isOwnWork(e) || staffIsStudent){ toast('This is your own work. Another assessor must do this.'); return false; }
   const g=staffGaps(uid,cid).find(x=>x.t===t); if(!g) return false;
-  note=note.trim().slice(0,500); if(st!=='closed') how='';
+  note=note.trim(); if(note.length>NOTE_MAX){ toast('This comment is too long to save in full ('+note.length+' of '+NOTE_MAX+' characters). Make it a little shorter.'); return false; }
+  if(st!=='closed') how='';
   if(st==='again' && !note && g.status!=='closed'){ toast('Tell the learner what to fix in the note.'); return false; }
   if(st==='closed' && !note){ toast('Add a short note: what showed you the gap is closed?'); return false; }
   const as=assessor(), rec={tag:t, st, how, note: note || (g.status==='closed'?'Reopened':''), pct:g.pct, by:as.name||profile.name||me.email, reg:as.reg||'', byUid:me.uid, at:Timestamp.now()};
@@ -5831,7 +5833,7 @@ let WKMORE=false;           // "Change or add something" is open
 window.wkPick = ok=>{
   const it=wkIt(); if(!it) return; if(ok===null){ wkAt(2); return; } if(WKOK!==ok) WKMORE=false; wkAt(3); WKOK=ok; const who=wkFirst(it), box=$('wkDec'), Who=esc(who[0].toUpperCase()+who.slice(1));
   const head= ok? (it.type==='gap'? '✔ Close this gap' : it.type==='test'? '✔ Competent' : '✔ Accept this work') : it.type==='test'? '✗ Not yet competent' : '↩ Send back';
-  box.innerHTML='<h3 tabindex="-1">'+esc(head)+'</h3><div><label for="wkNote">'+Who+' will read exactly this:</label><textarea id="wkNote" maxlength="'+(it.type==='gap'?500:2000)+'" oninput="wkKeep()">'+esc(WKNOTE[wkNoteKey(it)]||'')+'</textarea><p class="sm" id="wkSay" style="margin:4px 0 0;"></p></div>'
+  box.innerHTML='<h3 tabindex="-1">'+esc(head)+'</h3><div><label for="wkNote">'+Who+' will read exactly this:</label><textarea id="wkNote" maxlength="'+NOTE_MAX+'" oninput="wkKeep()">'+esc(WKNOTE[wkNoteKey(it)]||'')+'</textarea><p class="sm" id="wkSay" style="margin:4px 0 0;"></p></div>'
     +'<details id="wkMore"'+(WKMORE?' open':'')+' ontoggle="wkMoreTog(this.open)"><summary>✏️ Change or add something (you do not have to)</summary><div id="wkAll"></div>'
     +(it.type==='gap'&&ok? '<label for="wkHow">How did you check it?</label><select id="wkHow" style="margin-bottom:8px;">'+Object.entries(GAP_HOW).filter(([k])=>k!=='retest').map(([k,l])=>'<option value="'+k+'"'+(k==='written'?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>' : '')
     +'<label for="wkWhy">'+(ok?'Add a comment from the list':'Add a reason from the list')+'</label><select id="wkWhy" onchange="wkAdd(this)"></select><div id="wkFactBox" hidden><label for="wkFact" style="margin-top:8px;">Is there something the work does not show?</label><div style="display:flex;gap:8px;"><input id="wkFact" maxlength="500" placeholder="e.g. I was the outfitter in this interview" onkeydown="if(event.key===\'Enter\') wkRewrite()"><button class="btn small ghost" id="wkFactGo" onclick="wkRewrite()" style="white-space:nowrap;">Write again</button></div></div></details>';
@@ -5859,7 +5861,7 @@ const wkFixed=(it,l)=>l===WK_HELP || l.endsWith(WK_ASK[it.type]);   // lines the
 // The list: suggestions from this learner's own work first, then standard reasons for this situation, then the assessor's own.
 function wkReasonGroups(it){
   const d=it.sug||WKSUG[it.key], r=d&&d.status==='done'&&d.result, own=[], std=[];
-  const max=it.type==='gap'?500:2000; let all=wkName(it, r? it.type==='gap'? (WKOK? r.note_closed : r.note_again) : WKOK? r.letter_accept : r.letter_redo : ''); all=wkPretty(all); if(!WKOK) all=wkHelp(all, max);
+  const max=NOTE_MAX; let all=wkName(it, r? it.type==='gap'? (WKOK? r.note_closed : r.note_again) : WKOK? r.letter_accept : r.letter_redo : ''); all=wkPretty(all); if(!WKOK) all=wkHelp(all, max);
   if(r&&it.type==='file') own.push(...(WKOK? r.comments_accept||[] : (r.comments_redo||[]).concat((r.missing||[]).map(x=>'Please add or fix this: '+x.replace(/[.\s]+$/,'')+'.')))); own.forEach((x,i)=>{ own[i]=wkName(it,x); });
   if(it.type==='file' && !WKOK){
     const v=(S.evidence||[]).find(x=>x.id===it.id)||{name:it.name}, n=String(v.name||'').toLowerCase(), pt=!it.who&&v.part&&POE_UNITS[v.us]? uploadPart(v,null,POE_UNITS[v.us].ptype) : null;
@@ -5999,7 +6001,7 @@ function wkSugDraw(it, d){
       : d.status==='unread'? esc(WK_WHY[d.why]||WK_WHY['file-type'])
       : d.status==='test'? 'This file belongs to a test. Its pre-mark is on the <b>Marking</b> page.'
       : d.status==='ask'? 'This file was not uploaded under a task, so there are no suggestions yet. Is it the learner\'s work, and not an ID, medical or signed document? Then you can ask for suggestions.</p><p><button class="btn small" onclick="wkAsk(true)">Get suggestions</button>'
-      : 'There are no suggestions right now. Read the work and decide as you always do.</p><p><button class="btn small ghost" onclick="wkAsk()">Try again</button>')+'</p>'+task; wkReasons(); return; }
+      : 'There are no suggestions right now. Read the work and decide as you always do.'+(d.why? ' <span class="sm">(Code for the portal administrator: '+esc(d.why)+'.)</span>' : '')+'</p><p><button class="btn small ghost" onclick="wkAsk()">Try again</button>')+'</p>'+task; wkReasons(); return; }
   const ul=(t,a)=>a&&a.length? '<h4>'+t+'</h4><ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '', gap=it.type==='gap', full=gap? r.reason : r.summary;
   // Always one firm suggestion, with the reason and the doubts by name (Zeriah, 26 Dec 2026). Older ones said "unsure": then what is missing decides.
   const miss=(r.missing||[]).length, weak=(r.answers||[]).filter(x=>x.ok!=='yes').length, un=gap? r.verdict==='unsure' : r.recommendation==='unsure', yes= un? (gap? (r.answers||[]).length>0 && !weak : !miss) : gap? r.verdict==='closed' : r.recommendation==='accept';
@@ -6015,6 +6017,7 @@ function wkSugDraw(it, d){
   if(!gap) more+=ul('✔ In the file', r.present)+(r.missing.length? ul('✗ Missing or not complete', r.missing) : '');
   more+=(d.fact? '<p class="sm"><b>You added:</b> '+esc(d.fact)+'</p>' : '')+ul('🗣️ Ask the learner (to be sure it is their own work)', r.oral)+again;
   box.innerHTML='<b>💬 In short</b><p style="margin-top:4px;">'+esc(one)+'</p><p class="wkdec"><b>Suggested decision:</b> <span class="pill '+V[0]+'">'+V[1]+'</span></p>'+(why? '<p id="wkWhyNow"><b>Why:</b> '+esc(why)+'</p>' : '')
+    +(d.failed? '<p class="sm" id="wkFailed">⚠️ A new suggestion could not be made just now. This is the earlier one.'+(d.why? ' Code for the portal administrator: '+esc(d.why)+'.' : '')+'</p>' : '')
     +(doubts.length? '<div id="wkDoubt"><b>'+(doubts.length>1?'Doubts':'One doubt')+' to check yourself:</b><ul>'+doubts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>' : '')
     +(gap&&(mixed||V[0]!=='ok')? '<p>'+(mixed? '<b>Judge the answers together, not one by one.</b> ' : '')+(V[0]!=='ok'? 'Only something small missing? Ask the learner by phone before you decide. ' : '')+'<a href="#" id="wkHowTo" onclick="whatDo(\'item\');document.querySelector(\'#wdBody .wkpaper\').scrollIntoView();return false;">How do I decide?</a></p>' : '')
     +(ready? '<div class="wkrc"'+(WK&&WK.step>2?' hidden':'')+'><b>Ready comment for '+esc(wkFirst(it))+':</b><p class="wkready">'+esc(ready)+'</p></div>' : '')

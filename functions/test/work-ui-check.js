@@ -105,8 +105,8 @@ const xlsx = async () => { const z = new JSZip();
   await pg.click(yes); assert.match(await pg.inputValue('#wkNote'), /You now explain/); await go(); await has('#wkFoot', /Done/); await res(x => x.gaps[T]);
   // ---- an outcome code with a star can be saved too; "try again"; a box that was emptied stays empty ----
   await pg.click('#wkNext'); await has('#wkLeft', /knowing your competitors/); await has('#wkSug', /Gap closed/); await pg.click('#wkRead');
-  await pg.click(no); await pg.fill('#wkNote', ''); await go(); assert.match(await text('#toast'), /Choose a reason first/); await pg.fill('#wkNote', 'Say what you will do with their prices.'); await go(); await has('#wkFoot', /Done: sent back to Sam/);
-  r = await res(x => x.gaps[T2]); assert.strictEqual(r.gaps[T2].st, 'again');
+  await pg.click(no); await pg.fill('#wkNote', ''); await go(); assert.match(await text('#toast'), /Choose a reason first/); const long = 'Say what you will do with their prices.' + ' Phone three outfitters and write down what each one charges.'.repeat(12) + ' Not sure? Press "I\'m stuck" and we will help you.'; await pg.fill('#wkNote', long); assert.strictEqual(await pg.inputValue('#wkNote'), long); await go(); await has('#wkFoot', /Done: sent back to Sam/);
+  r = await res(x => x.gaps[T2]); assert.strictEqual(r.gaps[T2].st, 'again'); assert.strictEqual(r.gaps[T2].note, long, 'a long comment is saved in full');
 
   // ---- files, in stage order ----
   await pg.click('#wkNext'); await has('#wkTitle', /Stage 6: Brochure/); await pg.waitForSelector('#wkLeft .pg canvas', { timeout: 20000 }); await has('#wkSug', /Suggested decision/); await pg.waitForTimeout(400); await pg.screenshot({ path: OUT + '/item-pdf.png' });
@@ -143,6 +143,8 @@ const xlsx = async () => { const z = new JSZip();
   await pg.click('#wkModal button:has-text("Close")'); await has('#wkDone', /Send Sam one message/); await pg.click('#wkModal button:has-text("Close")'); assert.ok(await pg.isVisible('#tab-check')); await has('#ckUndo', /Just decided/); await pg.screenshot({ path: OUT + '/list-undo.png' }); await pic('check-3', '#ckUndo', 6);
   const evs = {}; (await db.collection('evidence').get()).docs.forEach(d => { evs[d.id] = (d.data().review || {}).status; });
   assert.strictEqual(evs.evword, 'redo'); assert.match((await db.doc('evidence/evword').get()).data().review.comment, /^Add your income.*\nPhone me/); assert.strictEqual(evs.evpdf, 'accepted'); assert.strictEqual(evs.evid, undefined); assert.strictEqual(await text('#checkBadge'), '6');
+  // a reading that fails says so, with a code, and keeps the earlier suggestion
+  await pg.evaluate(id => window.wkOpenEv(id), 'evword'); await has('#wkSug', /Suggested decision/); await db.doc('worksug/ev_evword').update({ fact: 'BREAK' }); await pg.click('#wkInfo summary'); await pg.click('#wkSug button:has-text("Look again")'); await has('#wkFailed', /earlier one.*E400/); await pg.click('#wkModal button:has-text("Close")');
   // the test opens on the Marking page; the next student
   await pg.click('#ckList .ckgrp summary'); await pg.click('#ckList .ckrow .ckrow:has-text("Test") .btn'); await pg.waitForSelector('#tab-marking:not([hidden]) #markList .mksel'); assert.ok(!await pg.isVisible('#wkModal')); await pg.screenshot({ path: OUT + '/marking.png' });
   await pic('marking-3', '#markList .sub-entry .btnrow:has(button:text-is("Not yet competent")), #markList .sub-entry .btnrow:has-text("Not yet competent")', 6);
