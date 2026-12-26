@@ -120,6 +120,19 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .todo-t b{font-size:1rem;}
 .todo-w{display:inline-block; margin-top:4px; background:var(--green-deep); color:var(--gold); border-radius:999px; padding:2px 10px; font-size:.72rem; font-weight:700;}
 .todo-b{flex:0 1 auto; max-width:100%; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;}
+.phst{border:1px solid #e6dcc4; border-left:5px solid #cfc6b0; border-radius:10px; padding:8px 12px; margin:6px 0; background:#fff;}
+.phst,.updoc,#phaseBox,#phaseNext{scroll-margin-top:84px;}
+.phst>summary{cursor:pointer; line-height:1.9;}
+.phst.none,.phst.part{border-left-color:var(--gold-deep);} .phst.in{border-left-color:#d9a441;} .phst.ok{border-left-color:var(--ok); background:#f4faf5;} .phst.fix{border-left-color:var(--danger); background:#fff8f6;}
+.updoc{display:flex; gap:10px; align-items:center; flex-wrap:wrap; border:1px solid var(--sand-deep); border-radius:10px; padding:10px; margin:6px 0; background:#fffdf8;}
+.updoc.fix{border-color:var(--danger);} .updoc.ok{background:#eef6ef; border-color:#b9d9c0;}
+.updoc>div:first-child{flex:1 1 210px;} .updoc b{color:var(--green-deep);}
+.updoc .upf{font-size:.8rem; color:var(--ink); overflow-wrap:anywhere; margin-top:3px;}
+.linkb{border:0; background:none; padding:4px 2px; color:var(--green-deep); text-decoration:underline; font:inherit; font-size:.8rem; cursor:pointer;}
+.nextstep{border:3px solid var(--green-deep); background:#eef6ef; border-radius:14px; padding:12px 14px; margin:10px 0 14px;}
+.nextstep.fix{border-color:var(--danger); background:#fff4f1;}
+.upgot{text-align:center;} .upgot img,.upgot canvas{max-width:100%; max-height:42vh; border:1px solid var(--sand-deep); border-radius:10px; box-shadow:0 2px 10px rgba(30,58,42,.15);}
+.upflash{animation:upflash 2.4s ease-out 1;} @keyframes upflash{0%,60%{outline:4px solid var(--gold-deep);} 100%{outline:4px solid transparent;}}
 .item{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 0; border-bottom:1px dashed #e8e0cd;}
 .item:last-child{border-bottom:none;}
 .item .lbl{font-weight:600; color:var(--green-deep);}
@@ -495,6 +508,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
       <div id="mfCall"></div>
     </div>
+    <div id="phaseNext"></div>
     <div id="aboutBox"></div>
     <div id="extrasBox"></div>
     <div id="poeBox"></div>
@@ -836,6 +850,7 @@ import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDo
 import { POE_SECTIONS, POE_UNITS, POE_FORMS, FB_FORMS, RATE5, stdUnit, addPracItems, DIS_PROOF } from "./poe-defs.js";
 import { PRAC, PRAC_RULES, PRAC_FEEDBACK, TICK_STATES, pracFor } from "./prac-defs.js";
 import { POE_STEPS, GEN_STEPS } from "./poe-steps.js";
+import { phaseState } from "./upload-parts.js";
 import { COURSE_ABOUT } from "./course-about.js";
 import { lpaDocx, saId, lpaCompare, lpaFromContract, lpaCohort, LPA_COHORT } from "./poe-lpa.js";
 import { ADMIN_RULES, adminFind, adminMatch, pickFolder, listFiles, savedRoot, saveRoot } from "./poe-admin.js";
@@ -1473,7 +1488,7 @@ function renderCourse(){
   }).join('');
   // keep a playing video alive: only re-render the list when nothing is playing
   renderStuPoe(); renderAttLearner();
-  { const h=phaseBox(); if($('phaseBox').innerHTML!==h) $('phaseBox').innerHTML=h; }
+  drawPhase();
   keepInputs('gapBox', ()=>{ const h=gapBox(); if($('gapBox').dataset.h!==h){ $('gapBox').innerHTML=h; $('gapBox').dataset.h=h; } });
   if(!anyPlaying()) { flushVideo(); players={}; keepInputs('modList', ()=>{ $('modList').innerHTML=html; });
     if(openMid){ mountPlayer(openMid); if($('af-'+openMid) && !AF[CID+'/'+openMid]) loadForm(openMid); if($('ot-'+openMid)){ if(OT[CID+'/'+openMid]) drawTest(openMid); else loadTest(openMid); } } }
@@ -1618,7 +1633,8 @@ window.gapAllSend = async ()=>{
 };
 /* Workplace Phase box under the last module (Zeriah, 20 Dec 2026: a learner who had already passed Module 8
    could not find the practical inside it). Not a numbered module, so the course stays "8 modules".
-   Shows once the module it follows is open; uploads go to the PoE slot, counted per file. */
+   Shows once the module it follows is open; uploads go to the PoE slot, one
+   button per document (upload-parts.js, 26 Dec 2026), counted per stage. */
 const PHASE={us900026:{after:'m08', slot:'U-WB', min:10, title:'🏕️ Practical NVC',
   intro:'The last part of your course, after the 8 modules. You build your own outfitting business with real figures, spend two days at AES, and present your business plan to a panel. Every stage is compulsory. The full steps and forms are in the Module 8 guide, where this part is called "The Workplace Phase".',
   // [stage name, what you do, what you upload, who helps or signs]
@@ -1633,29 +1649,85 @@ const PHASE={us900026:{after:'m08', slot:'U-WB', min:10, title:'🏕️ Practica
    ['Compliance and what can go wrong','Work through the Compliance and Risk Workbook (Tasks 1 to 4), with the one-page Compliance Roadmap next to you. Open both below. If you get stuck, start with the box "Stuck? Look here first" on page 2 of the workbook.','The workbook with its record page','You do this yourself',[['⚖️ Compliance and Risk Workbook (PDF)','help/nvc/NVC_HO_Outfitter_Compliance_and_Risk_Workbook_v1.1.pdf'],['📝 Workbook (Word, to fill in)','help/nvc/NVC_HO_Outfitter_Compliance_and_Risk_Workbook_v1.1.docx'],['🗺️ Compliance Roadmap (1 page)','help/nvc/NVC_HO_Outfitter_Compliance_Roadmap_v1.1.pdf'],['📝 Roadmap (Word)','help/nvc/NVC_HO_Outfitter_Compliance_Roadmap_v1.1.docx']]],
    ['Write your business plan','Use the 11-section business plan template. Build it from Stages 1 to 8. Look at the Mopane Ridge example business file first, to see what a complete file looks like (use your own figures and words).','Your business plan','You do this yourself',[['📂 Example business file: Mopane Ridge (PDF)','help/nvc/NVC_HO_Example_Business_File_Mopane_Ridge_v1.0.pdf']]],
    ['Panel presentation and client call','Present your plan to the panel for 15 minutes, answer questions for 10 minutes, then take a 10-minute call from an "overseas client" and write a follow-up email in 15 minutes. Bring your business file and marketing pack.','Your slides or pages. The panel and client call records are kept by your assessor','Panel: your facilitator, your assessor and, where possible, a working outfitter']]}};
+// The "I'm stuck" button is made by stuckBtn (its own feature); nothing shows until that is on the portal.
+const phStuck=n=>window.stuckBtn? window.stuckBtn(n) : '';
+// Which stages the student has open: the box is drawn again after every upload and must not fold them shut.
+const PHOPEN=new Set();
+window.phToggle = (n,on)=>{ if(on) PHOPEN.add(n); else PHOPEN.delete(n); };
+function phaseOn(){ const P=PHASE[CID]; if(!P || isMentor) return null; const st=modStatus(P.after); return st==='locked'||st==='soon'||st==='eval'? null : P; }
+function phaseNow(extra){ const ev=(myEvidence||[]).filter(e=>e.slot===PHASE[CID].slot); return phaseState(CID, ev.concat((extra||[]).filter(x=>!ev.some(e=>e.id===x.id))), PL); }
+const PH_PILL={none:'<span class="pill">○ Not started</span>', in:'<span class="pill wait">📥 Handed in</span>', ok:'<span class="pill ok">✔ Accepted</span>', fix:'<span class="pill bad">✎ Fix this</span>'};
+function upFileLine(e){
+  const rv=e.review||{}, lk=!!PL.locked;
+  return '<div class="upf">'+fileIcon(e.type)+' '+(e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a>':esc(e.name))+' <span class="sm">'+fmtD(e.at||Date.now())+'</span>'
+    +(!rv.status && !lk && !e.byStaff? ' <button type="button" class="linkb" onclick="deleteEvidence(\''+e.id+'\')">Remove</button>' : '')
+    +(rv.comment? '<div style="margin-top:2px;'+(rv.status==='redo'?'color:var(--danger);':'')+'"><b>'+(rv.status==='redo'?'✎ Your assessor says:':'Your assessor:')+'</b> '+esc(rv.comment)+'</div>' : '')+'</div>';
+}
+function phStageHTML(P, st, lk){
+  const x=P.stages[st.n-1], up=(part,cls,txt)=>lk? '' : '<button type="button" class="btn small'+cls+'" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\','+st.n+',\''+part+'\')">'+txt+'</button>';
+  const pill= st.s==='part'? '<span class="pill gold">◐ '+st.got+' of '+st.docs.length+' handed in</span>' : PH_PILL[st.s];
+  return '<details class="phst '+st.s+'" id="phst-'+st.n+'"'+(PHOPEN.has(st.n)?' open':'')+' ontoggle="phToggle('+st.n+',this.open)"><summary><b>Stage '+st.n+': '+esc(x[0])+'</b> '+pill+'</summary>'
+    +'<div style="font-size:.86rem;line-height:1.55;margin:8px 0 2px;">'+(x[1].length>350 && !lk? '<p style="margin:2px 0 6px;">Finished the work? <button type="button" class="linkb" onclick="phGo('+st.n+',\''+(st.docs.find(d=>d.s==='fix')||st.docs.find(d=>d.s==='none')||st.docs[0]).key+'\')">Go straight to the upload buttons ⬇️</button></p>' : '')+'<p style="margin:2px 0;"><b>1. What you do:</b> '+esc(x[1])+'</p><p style="margin:4px 0;"><b>Who helps or signs:</b> '+esc(x[3])+'</p>'
+    +(x[4]? '<p style="margin:6px 0 2px;">'+x[4].map(l=>'<a class="btn small secondary" style="margin:2px 0;" href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join(' ')+'</p>' : '')
+    +'<p style="margin:12px 0 4px;"><b>2. What you upload:</b> '+(st.docs.length>1? 'press the button next to each document.' : 'press the button.')+'</p></div>'
+    +st.docs.map(d=>'<div class="updoc '+d.s+'" id="updoc-'+st.n+'-'+d.key+'"><div><b>'+esc(d.name)+'</b> '+PH_PILL[d.s]+'<div class="sm">'+esc(d.hint)+'</div>'+d.files.map(upFileLine).join('')
+      +(!d.files.length && d.s!=='none'? '<div class="upf">📎 In your file with all the documents (below)</div>' : '')+'</div>'
+      +(d.s==='none'? up(d.key,'','⬆️ Upload') : d.s==='fix'? up(d.key,'','⬆️ Upload the fixed one') : up(d.key,' ghost','➕ Add another file'))+'</div>').join('')
+    +(st.all.length? '<div class="updoc"><div><b>One file with all the documents</b>'+st.all.map(upFileLine).join('')+'</div></div>' : '')
+    +(st.docs.length>1 && !lk && !st.all.length? '<p class="sm" style="margin:4px 0;">Is everything for Stage '+st.n+' in one file? <button type="button" class="linkb" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\','+st.n+',\'all\')">Upload that one file here</button></p>' : '')
+    +phStuck(st.n)
+    +'</details>';
+}
+// "Your next step": first anything sent back, then the first document still missing. top = the short one at the top of the course.
+function phaseNextHTML(P, ps, top){
+  const nx=ps.next, go=(n,k,t)=>'<div class="btnrow" style="margin-top:8px;"><button type="button" class="btn" onclick="phGo('+n+',\''+k+'\')">'+t+'</button>'+(top? '' : phStuck(n))+'</div>', head= top? P.title+': your next step' : '👉 Your next step';
+  if(PL.locked) return '';
+  if(!nx) return '<div class="nextstep"><b>'+(ps.accepted===ps.stages.length? '🎉 Every stage of your practical is accepted. Well done!' : '✔ You have handed in every stage.')+'</b>'+(ps.accepted===ps.stages.length? '' : '<div>Your assessor is checking your work. You don\'t have to upload anything now.</div>')+'</div>';
+  const nm='Stage '+nx.stage+': '+P.stages[nx.stage-1][0], st=ps.stages[nx.stage-1];
+  if(nx.fix) return '<div class="nextstep fix"><b>'+head+'</b><div style="margin-top:4px;">Fix your <b>'+esc(nx.doc.name)+'</b> ('+esc(nm)+'), then upload it again.</div>'+(nx.doc.fix.review.comment? '<div style="margin-top:4px;"><b>Your assessor says:</b> '+esc(nx.doc.fix.review.comment)+'</div>' : '')+go(nx.stage,nx.doc.key,'Show me where ➜')+'</div>';
+  return '<div class="nextstep"><b>'+head+'</b><div style="margin-top:4px;">'+(st.got? 'You have handed in '+st.got+' of '+st.docs.length+' documents for <b>'+esc(nm)+'</b>. Now upload: <b>'+esc(nx.doc.name)+'</b>.' : 'Do <b>'+esc(nm)+'</b>. Then upload: <b>'+esc(nx.doc.name)+'</b>'+(st.docs.length>1? ' and '+(st.docs.length-1)+' more.' : '.'))+'</div>'+go(nx.stage, st.got?nx.doc.key:'', 'Go to Stage '+nx.stage+' ➜')+'</div>';
+}
+window.phGo = (n,k)=>{
+  if(!phaseOn()) return; closePoeForm(); PHOPEN.add(n); drawPhase(true);
+  setTimeout(()=>{ const el=(k&&$('updoc-'+n+'-'+k))||$('phst-'+n); if(!el) return; el.scrollIntoView({behavior:'smooth', block:k?'center':'start'}); el.classList.add('upflash'); setTimeout(()=>el.classList.remove('upflash'),2500); }, 60);
+};
+window.phShow = ()=>{ const b=$('phaseBox'); if(b) b.scrollIntoView({behavior:'smooth', block:'start'}); };
+function drawPhase(force){
+  const box=$('phaseBox'), top=$('phaseNext'), P=phaseOn(), h=phaseBox(), t=P? phaseNextHTML(P, phaseNow(), true) : '';
+  if(force || box.dataset.h!==h){ keepInputs('phaseBox', ()=>{ box.innerHTML=h; }); box.dataset.h=h; }
+  if(top.dataset.h!==t){ top.innerHTML=t; top.dataset.h=t; }
+}
+// Files from before the upload lines (or without a stage): still there, still seen by the assessor. The student says what each one is.
+function phLooseHTML(P, ps, lk){
+  if(!ps.loose.length) return '';
+  const opts='<option value="">Which document is this?</option>'+ps.stages.map(st=>'<optgroup label="Stage '+st.n+': '+esc(P.stages[st.n-1][0])+'">'+st.docs.map(d=>'<option value="'+st.n+'.'+d.key+'">Stage '+st.n+': '+esc(d.name)+'</option>').join('')+(st.docs.length>1?'<option value="'+st.n+'.all">Stage '+st.n+': all the documents in one file</option>':'')+'</optgroup>').join('');
+  return '<div class="callout"><b>📎 '+ps.loose.length+' file'+(ps.loose.length>1?'s':'')+' you uploaded before</b><br>We have '+(ps.loose.length>1?'them':'it')+' and your assessor can see '+(ps.loose.length>1?'them':'it')+'.'+(lk?'':' Choose what '+(ps.loose.length>1?'each one':'it')+' is, so it counts for the right stage. You don\'t need to upload it again.')
+    +ps.loose.map(e=>'<div style="margin-top:8px;">'+upFileLine(e)+' '+evReviewPill(e)+(lk?'':'<select id="phs-'+e.id+'" data-fresh="1" onchange="phSort(\''+e.id+'\',this.value)" style="width:100%;margin-top:4px;">'+opts+'</select>')+'</div>').join('')+'</div>';
+}
+window.phSort = async (id,v)=>{
+  if(!/^\d+\.\w+$/.test(v)) return;
+  try{ await setDoc(doc(db,'poeL',poeKey(CID,me.uid)), {uid:me.uid, cid:CID, f:{upPart:{[id]:v}}}, {mergeFields:['uid','cid','f.upPart.'+id]});
+    PL.f=PL.f||{}; PL.f.upPart=Object.assign({}, PL.f.upPart||{}, {[id]:v}); PHOPEN.add(parseInt(v,10)); drawPhase(true); toast('Saved. The file now counts for Stage '+parseInt(v,10)+'.'); }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); }
+};
 function phaseBox(){
-  const P=PHASE[CID]; if(!P || isMentor) return '';
-  const st=modStatus(P.after); if(st==='locked'||st==='soon'||st==='eval') return '';
-  const ev=(myEvidence||[]).filter(e=>e.slot===P.slot), redo=ev.filter(e=>e.review&&e.review.status==='redo').length, n=ev.length-redo, lk=!!PL.locked;
+  const P=phaseOn(); if(!P) return '';
+  const ps=phaseNow(), lk=!!PL.locked, N=ps.stages.length;
   const prac=((((PA||{}).f||{}).plan||{}).v||{}).prac||'';
   let due=''; if(/^\d{4}-\d{2}-\d{2}$/.test(prac)){ const d=new Date(prac+'T12:00:00'); d.setDate(d.getDate()-14); due=d.toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'}); }
   const pd=prac? (/^\d{4}-\d{2}-\d{2}$/.test(prac)? new Date(prac+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : prac) : '';
-  const when='<div class="sm" style="background:#fbf6e9;border-radius:8px;padding:8px 10px;margin:6px 0 10px;"><b>📅 When</b><ul style="margin:4px 0 0 18px;padding:0;">'
+  const when='<details class="sm" style="background:#fbf6e9;border-radius:8px;padding:8px 10px;margin:6px 0 10px;"><summary style="cursor:pointer;"><b>📅 When must I hand in?</b>'+(due? ' Stages 1 to 9 by <b>'+esc(due)+'</b>' : '')+'</summary><ul style="margin:4px 0 0 18px;padding:0;">'
     +'<li>Do the stages <b>in order, 1 to 10</b>. Each stage uses what you did in the one before.</li>'
-    +'<li>Upload each stage <b>as soon as it is done</b>. Don\'t wait to upload everything at the end.</li>'
+    +'<li>Upload each document <b>as soon as it is done</b>. Don\'t wait to upload everything at the end.</li>'
     +(pd? '<li>Your panel: <b>'+esc(pd)+'</b>.'+(due? ' Upload Stages 1 to 9 by <b>'+esc(due)+'</b> (2 weeks before), so your assessor can check them in time.' : ' Upload Stages 1 to 9 at least 2 weeks before it.')+'</li>'
          : '<li>Your assessor sets your panel date. Upload Stages 1 to 9 at least <b>2 weeks before</b> your panel.</li>')
-    +'<li>Stages 1 and 7 need dates from your facilitator: ask for them <b>now</b>, so they are ready when you get there.</li></ul></div>';
-  const stg='<div style="margin:0 0 10px;">'+P.stages.map((x,i)=>'<details style="border:1px solid #e6dcc4;border-radius:8px;padding:6px 10px;margin:4px 0;"><summary style="cursor:pointer;"><b>Stage '+(i+1)+': '+esc(x[0])+'</b></summary>'
-    +'<div class="sm" style="margin:6px 0 2px;"><p style="margin:2px 0;"><b>What you do:</b> '+esc(x[1])+'</p><p style="margin:2px 0;"><b>What you upload:</b> '+esc(x[2])+'</p><p style="margin:2px 0;"><b>Who helps or signs:</b> '+esc(x[3])+'</p>'+(x[4]? '<p style="margin:6px 0 2px;">'+x[4].map(l=>'<a class="btn small secondary" href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join(' ')+'</p>' : '')+'</div></details>').join('')+'</div>';
-  return '<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill '+(n>=P.min?'ok':'gold')+'">'+n+' of '+P.min+' uploaded</span></h2>'
-    +'<p>'+esc(P.intro)+'</p>'+when
-    +'<p class="sm" style="margin:0 0 4px;">Tap a stage to see what to do:</p>'+stg
-    +'<div class="sm" style="margin:0 0 10px;"><b>📤 How to hand in:</b> tap <b>⬆️ Upload a stage</b> below and choose your file (Word, PDF or a clear photo). Name each file with the stage and your name, for example <i>Stage 6 Brochure - Thabo M</i>. Your files appear below this box. Keep the paper copies in your business file for the panel.<br>'
-    +'<b>✅ Who checks:</b> your facilitator initials each stage on your Workplace Phase record, and your assessor marks it Competent or Not yet competent. If a file says <i>Redo</i>, read the comment, fix it and upload it again. At the end, upload the record signed by you.</div>'
-    +'<div class="btnrow">'+(lk?'':'<button class="btn" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\')">⬆️ Upload a stage</button>')
-    +'<button class="btn secondary" onclick="phaseGuide()">📘 Open the Module 8 guide</button>'+TODO_HELP+'</div>'
-    +(ev.length?'<div style="margin-top:8px;">'+ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' '+esc(e.name)+' · '+fmtD(e.at)+' '+evReviewPill(e)+(e.review&&e.review.comment?' <i>'+esc(e.review.comment)+'</i>':'')+'</div>').join('')+'</div>':'')
+    +'<li>Stages 1 and 7 need dates from your facilitator: ask for them <b>now</b>, so they are ready when you get there.</li></ul></details>';
+  return '<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill '+(ps.handed===N?'ok':'gold')+'">'+ps.handed+' of '+N+' stages handed in</span></h2>'
+    +'<p>'+esc(P.intro)+'</p>'+phaseNextHTML(P, ps, false)+when
+    +'<div class="btnrow" style="margin:0 0 10px;"><button type="button" class="btn small" onclick="openHandIn(true)">❓ How do I upload? (pictures)</button><button type="button" class="btn small secondary" onclick="phaseGuide()">📘 Open the Module 8 guide</button></div>'
+    +phLooseHTML(P, ps, lk)
+    +'<p class="sm" style="margin:0 0 4px;">Tap a stage to see what to do and to upload:</p><div style="margin:0 0 10px;">'+ps.stages.map(st=>phStageHTML(P, st, lk)).join('')+'</div>'
+    +'<div class="sm" style="margin:0 0 10px;"><b>What the labels mean:</b> 📥 <b>Handed in</b>: we have it, your assessor still has to check it. ✔ <b>Accepted</b>: finished. ✎ <b>Fix this</b>: read your assessor\'s note, fix it and upload it again. Keep the paper copies in your business file for the panel.</div>'
     +'<div style="margin-top:14px;border-top:1px solid #e6dcc4;padding-top:10px;"><h3 style="margin:0 0 4px;">📓 My pricing journal</h3>'
     +'<p class="sm" style="margin:0 0 6px;">After each stage you upload, write a short entry: what you changed, what you now understand, and what still confuses you. Your assessor answers your questions here. Your journal shows how your business grows, and it goes into your PoE.</p>'
     +'<div class="btnrow">'+(lk?'':'<button class="btn" onclick="pjOpen()">✍️ Add a journal entry</button>')+'<a class="btn secondary" href="'+PJ_QA+'" target="_blank" rel="noopener">❓ Questions other students asked</a></div>'
@@ -1712,7 +1784,7 @@ window.pjSave = async ()=>{
   if([e.ch,e.ln,e.q].some(t=>t.includes('…'))){ toast('Finish your sentence: replace the … with your own words.'); return; }
   const id='j'+Date.now().toString(36);
   try{ await setDoc(doc(db,'poeL',poeKey(CID,me.uid)), {uid:me.uid, cid:CID, f:{pj:{[id]:e}}}, {mergeFields:['uid','cid','f.pj.'+id]});
-    PL.f=PL.f||{}; PL.f.pj=Object.assign({}, PL.f.pj||{}, {[id]:e}); closePoeForm(); $('phaseBox').innerHTML=phaseBox();
+    PL.f=PL.f||{}; PL.f.pj=Object.assign({}, PL.f.pj||{}, {[id]:e}); closePoeForm(); drawPhase(true);
     toast(e.q?'Saved. Your assessor will answer your question here.':'Saved in your journal.'); }
   catch(err){ toast('Could not save: '+(err.code||err.message)); }
 };
@@ -1948,10 +2020,21 @@ const TODO_HELP='<button type="button" class="btn small" onclick="openHandIn()">
 /* "How do I hand in?" (Zeriah, 20 Dec 2026: clear click-by-click steps for EVERY course). Pictures are the real
    portal look (help/hand-in/*.png, made by hand-in-guide/build/shots.py); the "what and when" table is built
    from this course's own to-do steps, so every course gets its own list without extra files. */
+// The short picture guide of the Practical NVC box (pictures: help/hand-in/p*.png, the real box on a phone).
+function phaseHelpHTML(){
+  const step=(n,t,txt,f,alt)=>'<div style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;"><div class="todo-n" style="flex:0 0 34px;">'+n+'</div><div style="flex:1;min-width:0;"><b style="font-size:1.05rem;">'+t+'</b><div>'+txt+'</div><img src="help/hand-in/'+f+'" alt="'+esc(alt)+'" loading="lazy" style="display:block;width:100%;max-width:420px;margin:6px 0 4px;border:1px solid #e8e0cd;border-radius:10px;"></div></div>';
+  return '<p>Four steps, on your phone or on a computer.</p>'
+    +step(1,'Look at "Your next step"','It says what to do now. Press the button: it takes you to the right stage.','p1_next.png','Your next step, with the Go to Stage button')
+    +step(2,'Press ⬆️ Upload next to the document','Every document has its own button. You don\'t have to name the file: the portal does it for you.','p2_upload.png','The documents of a stage, each with its own Upload button')
+    +step(3,'Choose your file','On a phone, choose <b>Camera</b> to take a photo of your page, or <b>Files</b> to pick a Word, PDF or Excel file. Then wait for the green tick and look at the picture. Wrong file? Press <b>Remove it</b> and choose again.','p3_received.png','The message We received it, with a picture of the file')
+    +step(4,'See what your assessor says','📥 <b>Handed in</b>: we have it, just wait. ✔ <b>Accepted</b>: finished. ✎ <b>Fix this</b>: read the note, fix it, and press <b>Upload the fixed one</b>.','p4_fix.png','A document that was sent back, with the note from the assessor')
+    +'<p class="sm">Photos must be sharp and the whole page must show. Black out clients\' personal details. Stuck? Ask your facilitator or email limpopowt@gmail.com.</p>'
+    +'<div class="btnrow"><button type="button" class="btn small ghost" onclick="openHandIn()">Help with the other modules and forms</button></div>';
+}
 function handInHTML(){
   const pic=(f,alt)=>'<img src="help/hand-in/'+f+'" alt="'+esc(alt)+'" loading="lazy" style="display:block;width:100%;max-width:420px;margin:6px 0 4px;border:1px solid #e8e0cd;border-radius:10px;">';
   const step=(n,t,txt,img)=>'<div style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;"><div class="todo-n" style="flex:0 0 34px;">'+n+'</div><div style="flex:1;"><b style="font-size:1.05rem;">'+t+'</b><div>'+txt+'</div>'+(img||'')+'</div></div>';
-  let h='<p>Your proof goes into your <b>Portfolio of Evidence (PoE)</b>. You hand it in on the portal: from your phone or a computer.</p>'
+  let h=(phaseOn()? '<div class="callout"><b>Uploading for Practical NVC?</b> That box has its own short guide. <button type="button" class="btn small" onclick="openHandIn(true)">Show me</button></div>' : '')+'<p>Your proof goes into your <b>Portfolio of Evidence (PoE)</b>. You hand it in on the portal: from your phone or a computer.</p>'
     +'<h3>Upload a file or a photo</h3>'
     +step(1,'Open your course and the module','The <b>✅ My to-do list</b> is at the top of every module. Do the steps from top to bottom.',pic('1_todo_list.png','The to-do list at the top of a module'))
     +step(2,'Find the step with ⬆️ Upload','Read the grey line under it: it says exactly what to hand in. The ⏰ black label says when.',pic('2_press_upload.png','A step with the Upload button'))
@@ -1961,14 +2044,14 @@ function handInHTML(){
     +'<h3>The same Upload button in My Portfolio of Evidence</h3>'
     +step('a','Open 🗂️ My Portfolio of Evidence','It is on your course page. Every item has <b>What to hand in</b>: tap it to read the instructions. Then press <b>⬆️ Upload</b>.',pic('5_poe_item.png','An upload item in My Portfolio of Evidence'))
     +step('b','Links for your mentor (or tourists)','Press <b>Get link</b>, then send it by WhatsApp or email. They fill it in on their phone and sign with a finger. No login needed.',pic('6_get_link.png','The Get link button'))
-    +'<div class="note" style="margin:10px 0;"><b>Name your files</b> with what it is and your name, for example <i>Module 5 Costing - Thabo M.pdf</i> or <i>Stage 6 Brochure - Thabo M.pdf</i>. Photos must be sharp and the whole page must show. Black out clients\' personal details.</div>';
+    +'<div class="note" style="margin:10px 0;"><b>Name your files</b> with what it is and your name, for example <i>Module 5 Costing - Thabo M.pdf</i>. Photos must be sharp and the whole page must show. Black out clients\' personal details.</div>';
   const bases=[...new Set(MIDS.map(baseOf))], rows=[];
   bases.forEach(b=>{ const mid=MIDS.find(m=>baseOf(m)===b); const st=todoSteps(mid).filter(s=>s.t!=='watch');
     if(st.length) rows.push('<tr><td style="white-space:nowrap;vertical-align:top;"><b>'+esc(modTitle(mid).split(':')[0])+'</b></td><td>'+st.map(s=>s.ico+' '+esc(s.what)+' <span class="todo-w">⏰ '+esc(s.when)+'</span>').join('<br>')+'</td></tr>'); });
   if(rows.length) h+='<h3>What to hand in, and when: '+esc(course.title||'')+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>What (from your to-do lists)</th></tr>'+rows.join('')+'</table></div>';
   return h+'<p class="sm" style="margin-top:10px;">✔ green = done. ⏳ hourglass = your assessor does this: just wait. Stuck? Ask your facilitator or email limpopowt@gmail.com.</p>';
 }
-window.openHandIn = ()=>{ $('hiBody').innerHTML=handInHTML(); $('hiModal').hidden=false; $('hiBody').scrollTop=0; };
+window.openHandIn = phase=>{ $('hiBody').innerHTML= phase===true && PHASE[CID]? phaseHelpHTML() : handInHTML(); $('hiModal').hidden=false; $('hiBody').scrollTop=0; };
 function todoSteps(mid){
   if(POE_STEPS[course.code]) return POE_STEPS[course.code][baseOf(mid)]||[];
   const pu=poeUnit(); if(!pu) return [];
@@ -1991,6 +2074,7 @@ function todoState(s, mid, st, ctx){
   if(s.t==='test'){ if(!srcOf(m.sheet) && !otOf(m) && !srcOf(m.test)) return {s:'todo', t:'Not open yet'};
     return st==='passed'? {s:'done', t:'Competent'} : st==='waiting'? {s:'wait', t:'Handed in: waiting for marking'} : st==='nyc'? {s:'part', t:'Fix it and hand in again'} : {s:'todo', t:'Not handed in'}; }
   if(s.t==='log') return {s:'log', t:''};
+  if(s.t==='up' && phaseOn() && s.slot===PHASE[CID].slot){ const ps=phaseNow(), N=ps.stages.length; return ps.next&&ps.next.fix? {s:'part', t:'Stage '+ps.next.stage+': fix this'} : {s:ps.handed===N?'done':ps.handed||ps.stages.some(x=>x.got)?'part':'todo', t:ps.handed+' of '+N+' stages handed in'}; }
   if(s.t==='up'){ const ev=ctx.ev.filter(e=>e.slot===s.slot && (!s.mod || e.mid===mid)); const redo=ev.filter(e=>e.review&&e.review.status==='redo').length, n=ev.length-redo, min=s.min||1;
     if(n>=min) return {s:'done', t:n+' uploaded'}; if(redo && !n) return {s:'part', t:'Needs correction'};
     return n? {s:'part', t:n+' of '+min+' uploaded'} : {s:'todo', t:'Nothing uploaded yet'}; }
@@ -2009,6 +2093,7 @@ function todoBtns(s, mid, st, ctx, locked){
     return x.fb && !x.ack? '<button class="btn small" onclick="openPoeForm(\'modAck\',\''+mid+'\')">✍️ Answer</button>' : ''; }
   if(s.t==='watch'||s.t==='test') return '<span class="sm">⬇️ Below</span>';
   if(s.t==='log') return '<a class="btn small secondary" href="LWECFieldLogbook.html" target="_blank" rel="noopener">📒 Open Field Logbook</a>';
+  if(s.t==='up' && PHASE[CID] && s.slot===PHASE[CID].slot) return '<button class="btn small" onclick="phShow()">🏕️ Go to Practical NVC</button>';
   if(s.t==='up') return locked? '' : '<button class="btn small" onclick="poePickFile(\''+s.slot+'\',\''+mid+'\')">⬆️ Upload</button>';
   if(s.t==='wait') return s.ids.includes('A-ORAL')? olBtn(locked) : '';
   return s.ids.map((id,i)=>{ const it=ctx.u.items.find(x=>x.id===id); if(!it) return ''; const st2=itemStatus(it,ctx), b=stuItemBtns(it, st2, locked);
@@ -6359,6 +6444,11 @@ function itemStatus(it, ctx){
   if(it.id==='L-AGREE') return ctx.ag? {s:'done', t:'Signed '+fmtD(ctx.ag.at)} : {s:'todo', t:'Not signed'};
   if(it.id==='T-FORM'){ const ms=ctx.mids.filter(m=>m!==ctx.mids[ctx.mids.length-1]); const p=(ctx.res&&ctx.res.passed)||{}; const d=ms.filter(m=>p[m]===true).length; return {s:d===ms.length?'done':d?'part':'todo', t:d+' of '+ms.length+' module tests competent'}; }
   if(it.id==='T-SUMM'){ const m=ctx.mids[ctx.mids.length-1]; const p=(ctx.res&&ctx.res.passed)||{}, mk=((ctx.res&&ctx.res.marks)||{})[m]; return p[m]===true? {s:'done', t:'Competent '+fmtD(mk&&mk.at)} : mk&&mk.outcome==='NYC'? {s:'part', t:'Not yet competent: re-assess'} : {s:'todo', t:'Not written yet'}; }
+  // Practical NVC: complete only when every stage is accepted (or, for older files without a stage, enough accepted files).
+  if(it.kind==='upload' && PHASE[ctx.u.cid] && it.id===PHASE[ctx.u.cid].slot){ const P=PHASE[ctx.u.cid], ev=ctx.ev.filter(e=>e.slot===it.id), ps=phaseState(ctx.u.cid, ev, ctx.L), N=ps.stages.length;
+    if(!ev.length) return {s:'todo', t:'Nothing uploaded'};
+    if(ps.accepted===N || ps.loose.filter(e=>e.review&&e.review.status==='accepted').length>=P.min) return {s:'done', t:'All stages accepted'};
+    return {s:'part', t: ps.next&&ps.next.fix? 'Stage '+ps.next.stage+' needs correction' : ps.handed+' of '+N+' stages handed in, '+ps.accepted+' accepted'}; }
   if(it.kind==='upload'){ const ev=ctx.ev.filter(e=>e.slot===it.id); const ok=ev.filter(e=>e.review&&e.review.status==='accepted').length, redo=ev.filter(e=>e.review&&e.review.status==='redo').length;
     return !ev.length? {s:'todo', t:'Nothing uploaded'} : ok? {s:'done', t:ok+' file'+(ok>1?'s':'')+' accepted'} : redo&&redo===ev.length? {s:'part', t:'Needs correction'} : {s:'part', t:ev.length+' uploaded, not reviewed yet'}; }
   if(it.kind==='third'){ const n=ctx.fb.filter(f=>f.type===it.ftype).reduce((a,f)=>a+((ctx.resp[f.id]||[]).length),0);
@@ -6444,6 +6534,7 @@ function stuItemBtns(it, st, locked){
   if(F==='review'){ const rv=Object.keys(((PA.f||{}).review||{}).items||{}).filter(id=>!(((PL.f||{}).revAck||{})[id]||{}).sig); return rv.map(id=>'<button class="btn small" onclick="openPoeForm(\'revAck\',\''+id+'\')">Sign review</button>').join(''); }
   if(F==='oral' && !(((PA.f||{}).oral||{}).sig)) return olBtn(locked);
   if(it.kind==='assessor'){ const o=(fd.scope==='prog'?PAP:PA).f||{}; return o[F]&&o[F].sig? '<button class="btn small ghost" onclick="openPoeForm(\''+F+'\')">View</button>' : ''; }
+  if(it.kind==='upload' && PHASE[CID] && it.id===PHASE[CID].slot) return phaseOn()? '<button class="btn small" onclick="phShow()">🏕️ Go to Practical NVC</button>' : '<span class="sm">Opens with Module 8</span>';
   if(it.kind==='upload') return '<button class="btn small" onclick="poePickFile(\''+it.id+'\')">⬆️ Upload</button>';
   if(it.kind==='third') return '<button class="btn small" onclick="newFbLink(\''+it.ftype+'\')">'+(MYFB.some(f=>f.type===it.ftype)?'Share link':'Get link')+'</button>';
   if(it.id==='T-FORM'||it.id==='T-SUMM') return '';
@@ -6607,7 +6698,7 @@ function renderPreview(){
     return '<div class="mod'+(i?' locked':'')+'"><div class="mh"><b>'+esc(modTitle(mid,cid))+'</b>'+(i? '<span class="pill lock">🔒 Opens after module '+i+'</span>' : '<span class="pill gold">Open</span>')+'</div>'
       +'<div class="mb">'+(ready? rows+'<p class="sm" style="margin-top:6px;">'+(ot? (mid===mids[mids.length-1]? '🎓 Final assessment: online test ('+(ot.vers||[]).length+' versions)' : '📝 Module quiz: online test ('+(ot.vers||[]).length+' versions)') : '📝 Test: answer sheet, answered on screen or handed in')+'</p>' : '<p class="note">Loading…</p>')+'</div></div>';
   }).join('');
-  if(PHASE[cid]){ const P=PHASE[cid]; h+='<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill lock">🔒 Shows once '+esc(modTitle(P.after,cid).split(':')[0])+' is open</span></h2><p>'+esc(P.intro)+'</p><ol style="margin:6px 0 0 18px;">'+P.stages.map(x=>'<li>'+esc(x[0])+'</li>').join('')+'</ol><p class="sm">Students can tap each stage to see what to do, what to upload and who signs, plus when to hand in (2 weeks before their panel date). They get ⬆️ Upload a stage, 📘 Open the Module 8 guide and ❓ How do I hand in? buttons here, and see their uploaded files.</p></div>'; }
+  if(PHASE[cid]){ const P=PHASE[cid]; h+='<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill lock">🔒 Shows once '+esc(modTitle(P.after,cid).split(':')[0])+' is open</span></h2><p>'+esc(P.intro)+'</p><ol style="margin:6px 0 0 18px;">'+P.stages.map(x=>'<li>'+esc(x[0])+'</li>').join('')+'</ol><p class="sm">Students can tap each stage to see what to do, what to upload and who signs, plus when to hand in (2 weeks before their panel date). Every document has its own ⬆️ Upload button, and each stage shows Not started, Handed in, Accepted or Fix this. "Your next step" takes them to the right place, and ❓ How do I upload? shows it in pictures.</p></div>'; }
   $('staffOverview').innerHTML=h;
 }
 setInterval(()=>{ if(isMentor && $('tab-course') && !$('tab-course').hidden && !OV_PREVIEW) renderStaffOverview(); }, 60000);
@@ -7389,19 +7480,82 @@ function prMf(m, A, L, mk){
 /* ---------- uploads into a PoE task slot ---------- */
 let poeSlot=null;
 let poeMid=null;   // set when the upload starts from a module's to-do list
-window.poePickFile = (slot, mid)=>{ poeSlot=slot; poeMid=mid||null; const i=$('poeFile'); i.value=''; i.click(); };
+let poePart=null;  // {stage, part} when the button belongs to one document (upload-parts.js)
+let UPJOB=null;    // files of an upload that stopped, so "Try again" sends only what is still missing
+window.poePickFile = (slot, mid, stage, part)=>{
+  if(UPJOB && UPJOB.busy){ toast('Please wait: your other file is still uploading.'); return; }
+  poeSlot=slot; poeMid=mid||null; poePart=part? {stage:+stage||0, part} : null; const i=$('poeFile'); i.value=''; i.click(); };
+window.addEventListener('beforeunload', e=>{ if(UPJOB && UPJOB.busy){ e.preventDefault(); e.returnValue=''; } });
+// The name the portal gives a file: "Stage 6 Brochure - Student Name.pdf".
+function upName(label, f, k){ const m=/\.[A-Za-z0-9]{1,5}$/.exec(f.name), who=(enrol&&enrol.name)||profile.name||'';
+  return (label.replace(/[:"\/\\?*<>|]+/g,'')+(k?' ('+k+')':'')+(who? ' - '+who : '')).replace(/\s+/g,' ').trim()+(m?m[0].toLowerCase():''); }
 window.poeFileChosen = async input=>{
   const files=[...input.files]; if(!files.length||!poeSlot) return;
   const it=poeUnit().items.find(x=>x.id===poeSlot);
   const big=files.find(f=>f.size>EV_MAX); if(big){ toast(big.name+' is larger than 500 MB.'); return; }
   const odd=files.find(f=>!evType(f)); if(odd){ toast(odd.name+': only photos, PowerPoint, PDF, Word, Excel or video files can be uploaded.'); return; }
-  toast('Uploading… keep this page open.');
-  try{
-    for(let i=0;i<files.length;i++) await putEvidence(me.uid, files[i], Object.assign({title:it.title+(poeMid?' · '+modTitle(poeMid):'')+(files.length>1?' ('+(i+1)+')':''), note:'PoE task', us:course.code, slot:poeSlot, studentName:(enrol&&enrol.name)||profile.name||''}, poeMid? {cid:CID, mid:poeMid} : {}),
-      (g,t)=>{ $('toast').textContent='Uploading '+(i+1)+' of '+files.length+': '+Math.round(g/t*100)+'%'; $('toast').classList.add('show'); });
-    toast('Uploaded. Your assessor can see it now.');
-  }catch(e){ console.warn(e); toast('Upload failed: '+(e.code||e.message)); }
+  const empty=files.find(f=>!f.size); if(empty){ toast(empty.name+' is empty. Open it, save it again and choose it again.'); return; }
+  const meta=Object.assign({note:'PoE task', us:course.code, slot:poeSlot, studentName:(enrol&&enrol.name)||profile.name||''}, poeMid? {cid:CID, mid:poeMid} : {});
+  let label=it.title+(poeMid?' · '+modTitle(poeMid):''), short=it.title, n0=0;
+  if(poePart && PHASE[CID] && poeSlot===PHASE[CID].slot){
+    const st=phaseNow().stages[poePart.stage-1], d=st&&st.docs.find(x=>x.key===poePart.part); if(!st) return;
+    short= d? d.name : 'documents'; label='Stage '+st.n+': '+(d? d.name : 'All documents'); n0=(d? d.files : st.all).length;
+    Object.assign(meta, {stage:st.n, part:poePart.part, partTitle:label}); PHOPEN.add(st.n);
+  }
+  UPJOB={files, i:0, meta, label, short, n0, named:!!meta.part, sent:[], cid:CID, slot:poeSlot, mid:poeMid};
+  await upRun();
 };
+async function upRun(){
+  const J=UPJOB; if(!J) return; J.busy=true;
+  $('pfTitle').textContent='⬆️ Uploading'; $('pfModal').hidden=false;
+  $('pfBody').innerHTML='<p><b>'+esc(J.label)+'</b></p><p id="upTxt">Starting…</p><div class="bar"><i id="upBar" style="width:0%"></i></div><p class="sm" style="margin-top:8px;">Keep this page open until you see the green tick. Big files are faster on Wi-Fi.</p>';
+  const many=J.files.length>1;
+  try{
+    for(; J.i<J.files.length; J.i++){
+      const f=J.files[J.i], k=J.n0+J.i+1, num=J.named? (k>1? k : 0) : (many? J.i+1 : 0);
+      const r=await putEvidence(me.uid, f, Object.assign({title:J.label+(num?' ('+num+')':'')}, J.meta, J.named? {name:upName(J.label, f, num), origName:f.name} : {}),
+        (g,t)=>{ const p=Math.round(g/t*100), x=$('upTxt'), b=$('upBar'); if(x) x.textContent=(many?'File '+(J.i+1)+' of '+J.files.length+': ':'')+p+'%'; if(b) b.style.width=p+'%'; });
+      J.sent.push({id:r.id, f, name:J.named? upName(J.label, f, num) : f.name});
+    }
+    J.busy=false; upReceived(J);
+  }catch(e){ console.warn(e); J.busy=false;
+    $('pfTitle').textContent='⚠️ Not uploaded yet'; $('pfModal').hidden=false;
+    $('pfBody').innerHTML='<p><b>'+esc(J.files[J.i].name)+'</b> did not reach us.'+(J.sent.length? ' The first '+(J.sent.length===1?'file is':J.sent.length+' files are')+' safe.' : '')+'</p><p>This is usually a weak signal. Move to a place with better signal or Wi-Fi, then press Try again. You don\'t have to choose the file again.</p>'
+      +'<div class="btnrow"><button type="button" class="btn" onclick="upRetry()">🔄 Try again</button><button type="button" class="btn ghost" onclick="closePoeForm()">Close</button></div><p class="sm">Code for the office: '+esc(e.code||e.message)+'</p>'; }
+}
+window.upRetry = ()=>{ if(UPJOB && !UPJOB.busy) upRun(); };
+/* "We received it": shown only after the file AND its record are saved on the server. The picture comes from the
+   student's own file, so they can see at once if it was the wrong page or a blurry photo. */
+function upReceived(J){
+  const n=J.sent.length, ph=J.meta.stage && phaseOn() && CID===J.cid? phaseNow(J.sent.map(x=>({id:x.id, stage:J.meta.stage, part:J.meta.part}))) : null, st=ph&&ph.stages[J.meta.stage-1], nx=ph&&ph.next;
+  $('pfTitle').textContent='✅ We received it'; $('pfModal').hidden=false;
+  $('pfBody').innerHTML='<div class="upgot"><p style="font-size:1.15rem;margin:0 0 4px;"><b>✅ We received your '+esc(J.short)+(J.meta.stage?' for Stage '+J.meta.stage:'')+'.</b></p>'
+    +'<p class="note" style="margin:0 0 10px;">'+(n>1? n+' files are' : 'It is')+' saved'+(J.named?' as <b>'+J.sent.map(x=>esc(x.name)).join('</b>, <b>')+'</b>':'')+'. Your assessor will check '+(n>1?'them':'it')+'.'+(st&&st.docs.length>1? ' Stage '+st.n+': '+st.got+' of '+st.docs.length+' documents handed in.' : '')+'</p>'
+    +'<div id="upPrev"></div><p class="sm" id="upLook" hidden>Look at the picture: is it the right page, and can you read every word?</p></div>'
+    +'<div class="btnrow" style="justify-content:center;">'+(nx? '<button type="button" class="btn" onclick="phGo('+nx.stage+',\''+nx.doc.key+'\')">Next: '+(nx.fix?'fix ':'')+esc((nx.stage!==J.meta.stage?'Stage '+nx.stage+', ':'')+nx.doc.name)+' ➜</button>' : '<button type="button" class="btn" onclick="closePoeForm()">✔ Done</button>')
+    +'<button type="button" class="btn ghost" onclick="upMore()">➕ Add another file</button>'+(nx?'<button type="button" class="btn ghost" onclick="closePoeForm()">Finished for now</button>':'')+'</div>'
+    +'<p style="text-align:center;margin:8px 0 0;"><button type="button" class="linkb" onclick="upUndo()">Wrong file? Remove it</button></p>';
+  upPreview(J.sent[0].f, J);
+}
+window.upMore = ()=>{ const J=UPJOB; if(!J||J.busy) return; closePoeForm(); poePickFile(J.slot, J.mid, J.meta.stage, J.meta.part); };
+window.upUndo = async ()=>{
+  const J=UPJOB; if(!J||J.busy) return; const n=J.sent.length;
+  if(!confirm('Remove '+(n>1?'these '+n+' files':'"'+J.sent[0].name+'"')+'?')) return;
+  try{ for(const x of J.sent) await deleteDoc(doc(db,'evidence',x.id)); UPJOB=null; closePoeForm(); toast('Removed. Choose the right file and upload it.'); }
+  catch(e){ toast('Could not remove it: '+(e.code||e.message)); }
+};
+async function upPreview(f, J){
+  const box=()=>UPJOB===J && $('upPrev'), t=typeOf(f), look=()=>{ const l=$('upLook'); if(l) l.hidden=false; };
+  const plain=()=>{ const b=box(); if(b) b.innerHTML='<div style="font-size:3rem;line-height:1.2;">'+(/word/.test(t)?'📝':/sheet|excel/.test(t)?'📊':fileIcon(t))+'</div><div class="sm">'+esc(f.name)+' · '+fmtSize(f.size)+'</div>'; };
+  plain();
+  try{
+    if(t.startsWith('image/')){ const im=new Image(); im.alt='Your photo'; im.onload=()=>{ const b=box(); if(b){ b.innerHTML=''; b.appendChild(im); look(); } setTimeout(()=>URL.revokeObjectURL(im.src),1000); }; im.src=URL.createObjectURL(f); }
+    else if(t==='application/pdf' && f.size<40e6){
+      const lib=await loadPdfJs(), pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise, pg=await pdf.getPage(1), v=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(2,700/v.width)});
+      const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+      const b=box(); if(b){ b.innerHTML=''; b.appendChild(c); if(pdf.numPages>1) b.insertAdjacentHTML('beforeend','<div class="sm">Page 1 of '+pdf.numPages+'</div>'); look(); } }
+  }catch(e){ console.warn('preview',e); }
+}
 
 /* ---------- third-party links ---------- */
 function fbUrl(tok){ return location.origin+location.pathname.replace(/[^/]*$/,'')+'LWECFeedback.html?t='+tok; }
