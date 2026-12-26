@@ -54,7 +54,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP;
     { n: 1, type: 'MC', q: 'Which grass is palatable?', a: 'C) Ngongoni', s: 0, max: 1, tags: ['SO1-AC3'] },
     { n: 10, type: 'WRITTEN', q: 'Explain how fire shapes the savanna.', a: 'Fire burns things.', s: 1, max: 4, tags: ['SO1-AC3', 'SO2-AC1'] },
     { n: 11, type: 'WRITTEN', q: 'Name two grazers.', a: 'Zebra and wildebeest', s: 4, max: 4, tags: ['SO2-AC1'] }] }] } }, { merge: true });
-  await pg.click('#navMonitor'); await pg.waitForTimeout(2500);
+  await pg.evaluate(() => window.showTab('monitor')); await pg.waitForTimeout(2500);
   const tips = await pg.$$eval('#classGrid td.ocell', els => els.map(e => e.title));
   console.log('grid cells:', tips.length, '| first tip:', JSON.stringify(tips[0] || '').slice(0, 400));
   await pg.click('#classGrid td.ocell'); await pg.waitForTimeout(500);

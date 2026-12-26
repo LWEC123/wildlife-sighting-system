@@ -1,6 +1,7 @@
 // Cloud Functions for the LWEC Learning Portal (Firebase project lwec-field-logbook).
 //
 //  premarkOnHandIn  runs when a student hands in a module test (progress/<cid>_<uid> changes)
+//  workSuggestOnUpload, workSuggest   suggestions on gap answers and uploads for the "Work to check" page (worksug.js)
 //  premarkNow       the staff button "Run AI pre-mark again" on the Marking page
 //  dailySummary     07:00 every day: summary email + Student monitor spreadsheet (daily.js)
 //  monitorReports   lets the college computer download the saved spreadsheets (key-protected)
@@ -20,7 +21,7 @@
 //   CALLMEBOT_KEY        CallMeBot WhatsApp key (free, sends only to the assessor's own number)
 //   WHATSAPP_TO          the assessor's WhatsApp number, e.g. 2782...
 
-const { onDocumentWritten } = require('firebase-functions/v2/firestore');
+const { onDocumentWritten, onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const { setGlobalOptions } = require('firebase-functions/v2');
@@ -140,6 +141,43 @@ exports.premarkOnHandIn = onDocumentWritten(Object.assign({ document: 'progress/
       await whatsappAlert(after.cid, after.uid, mid);
     }
   }
+  // Gap plan answers handed in: prepare the assessor's suggestions (worksug.js). A failure here never matters
+  // to the test: the assessor's screen asks again when it is opened.
+  // One page can hand in many outcomes at once: four at a time.
+  const tags = worksug.newGaps(before, after);
+  for (let i = 0; i < tags.length; i += 4) await Promise.all(tags.slice(i, i + 4).map(tag =>
+    worksug.suggestGap(wsDeps(), after.cid, after.uid, tag, { auto: true }).catch(e => console.error('gap suggestion', e.message))));
+});
+
+// ---------- "Work to check": suggestions on gap answers and uploads (worksug.js) ----------
+const worksug = require('./worksug');
+function wsDeps() {
+  const base = { db, bucket, sharp, now: () => FieldValue.serverTimestamp() };
+  // Local test only (Firebase emulator): a stand-in for Claude.
+  if (process.env.FUNCTIONS_EMULATOR === 'true' && process.env.WORKSUG_FAKE === '1') return Object.assign(base, { ask: require('./test/fake-worksug') });
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 4 * 60 * 1000, maxRetries: 1 });
+  return Object.assign(base, { ask: (system, schema, content) => worksug.askReal(client, system, schema, content) });
+}
+const WS_OPTS = { secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 300, memory: '1GiB' };
+exports.workSuggestOnUpload = onDocumentCreated(Object.assign({ document: 'evidence/{id}' }, WS_OPTS), async ev => {
+  const e = ev.data && ev.data.data();
+  if (worksug.autoFile(e)) await worksug.suggestFile(wsDeps(), ev.params.id, { auto: true });
+});
+// The assessor's screen: {cid, uid, tag} for a gap, {id} for an uploaded file. go: true = the assessor asked for
+// a file that is not read by itself; force: true = look again. Staff of that course only, never for their own work.
+exports.workSuggest = onCall(WS_OPTS, async req => {
+  const { cid, uid, tag, id, go, force } = req.data || {}, me = req.auth && req.auth.uid, no = () => new HttpsError('permission-denied', 'Staff only.');
+  if (!me) throw no();
+  const opts = { go: go === true, force: force === true };
+  if (id) {
+    if (!/^[A-Za-z0-9_-]{1,60}$/.test(id)) throw new HttpsError('invalid-argument', 'Bad file.');
+    const e = (await db.doc('evidence/' + id).get()).data() || {};
+    if (e.uid === me || !(await staffFor(me, e.cid || ''))) throw no();
+    return worksug.forScreen(await worksug.suggestFile(wsDeps(), id, opts));
+  }
+  if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || typeof tag !== 'string' || !tag || tag.length > 60) throw new HttpsError('invalid-argument', 'Bad gap.');
+  if (uid === me || !(await staffFor(me, cid))) throw no();
+  return worksug.forScreen(await worksug.suggestGap(wsDeps(), cid, uid, tag, opts));
 });
 
 // ---------- module feedback drafts (modfb.js) ----------

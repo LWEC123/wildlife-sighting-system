@@ -60,9 +60,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   };
   // ---- assessor: To sign drafts the backfill by itself
   const pg = await page(); await login(pg, 'limpopowt@gmail.com');
-  await pg.waitForSelector('#navToSign:not([hidden])', { timeout: 20000 });
+  await pg.waitForSelector('#navToSign:not([hidden])', { state: 'attached', timeout: 20000 });
   await pg.evaluate(() => localStorage.setItem('lwec_assessor', JSON.stringify({ name: 'E.Z. Wessels', reg: '613/A/00337/2020' })));
-  await pg.click('#navToSign');
+  await pg.evaluate(() => window.showTab('tosign'));
   for (let i = 0; i < 40; i++) { const n = (await db.collection('modfb').get()).docs.filter(d => d.data().status === 'done').length; if (n >= 3) break; await sleep(1500); }
   const drafts = (await db.collection('modfb').get()).docs.map(d => d.id + ':' + d.data().source);
   console.log('drafts:', drafts.join(' | '));

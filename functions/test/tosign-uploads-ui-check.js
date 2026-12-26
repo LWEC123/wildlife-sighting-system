@@ -36,8 +36,8 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.waitForSelector('#navToSign:not([hidden])', { state: 'attached', timeout: 20000 });
   await pg.evaluate(() => window.showTab('tosign'));
   await pg.waitForSelector('#tsList .tsup', { timeout: 20000 });
-  // the text and links between one student's name and the next
-  const block = name => pg.evaluate(n => { const h = [...document.querySelectorAll('#tsList > h3')].find(x => x.textContent.includes(n)); if (!h) return null; let s = '', links = []; for (let e = h.nextElementSibling; e && e.tagName !== 'H3' && e.tagName !== 'DETAILS'; e = e.nextElementSibling) { s += e.textContent + '\n'; links.push(...[...e.querySelectorAll('a')].map(a => a.href)); } return { s, links }; }, name);
+  // the text and Open buttons between one student's name and the next
+  const block = name => pg.evaluate(n => { const h = [...document.querySelectorAll('#tsList > h3')].find(x => x.textContent.includes(n)); if (!h) return null; let s = '', links = []; for (let e = h.nextElementSibling; e && e.tagName !== 'H3' && e.tagName !== 'DETAILS'; e = e.nextElementSibling) { s += e.textContent + '\n'; links.push(...[...e.querySelectorAll('button')].filter(x => /Open file/.test(x.textContent)).map(x => x.getAttribute('onclick'))); } return { s, links }; }, name);
   const B = {}; for (const [k, n] of Object.entries(names)) { B[k] = await block(n); console.log('==', n, '\n' + (B[k] ? B[k].s.slice(0, 500) : null), B[k] && B[k].links); }
   assert.match(B.none.s, /Nothing uploaded yet/); assert.match(B.none.s, /No signed agreement uploaded yet/); assert.equal(B.none.links.length, 0);
   assert.match(B.fresh.s, /4 new files, newest uploaded/); assert.match(B.fresh.s, /See all 4/); assert.equal(B.fresh.links.length, 3);
