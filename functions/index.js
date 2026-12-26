@@ -324,6 +324,11 @@ exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Joh
     if (!h.ok) s.subject += ' · ⚠️ website problem';
     if (h.help.count) s.subject += ' · ' + h.help.count + ' help request' + (h.help.count === 1 ? '' : 's');
   } catch (e) { console.error('health check failed', e.message); }
+  // Mondays: where students got stuck last week (the "I'm stuck" button; help.js)
+  if (new Date(now + 2 * 3600000).getUTCDay() === 1) {
+    try { const H = require('./help'), list = await H.stuckWeek(db, now); s.html += H.stuckWeekHtml(list); s.text += '\n\nWhere students got stuck in the last 7 days: ' + (list.map(g => g.place + ' (' + g.students + ')').join('; ') || 'nobody'); }
+    catch (e) { console.error('stuck list failed', e.message); }
+  }
   await tr.sendMail({ from: 'LWEC Learning Portal <' + NOTIFY_FROM + '>', to: NOTIFY_TO, subject: s.subject,
     html: s.html + '<p style="color:#888;font-size:12px;font-family:Arial,sans-serif">Attached for your records: today\'s Student monitor spreadsheet and the staff resources access log (who opened what), the same as the download buttons in the portal.</p>',
     text: s.text + '\n\nAttached: today\'s Student monitor spreadsheet and the staff resources access log.',
@@ -385,7 +390,7 @@ exports.helpChat = onRequest({ secrets: [ANTHROPIC_API_KEY, GMAIL_APP_PASSWORD, 
     }, p))
   };
   const r = await handleChat(deps, req.body, ip);
-  res.status(r.status).json({ reply: r.reply, sid: r.sid, actions: r.actions || [] });
+  res.status(r.status).json({ reply: r.reply, sid: r.sid, actions: r.actions || [], ok: !!r.ok });
 });
 
 // ---------- reminders to students who have not started or have gone quiet (remind.js) ----------
