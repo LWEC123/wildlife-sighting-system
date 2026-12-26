@@ -1122,7 +1122,7 @@ export const POE_FORMS = {
     text:[
       "The programme. Limpopo Wildlife Eco College (LWEC, Africa Expectation Safari's) is accredited by CATHSSETA (accreditation 613/P/00392/2022) to train and assess SAQA 71549. Each unit standard has 12 modules: a learner guide, a narrated video and a test per module, then a final assessment and your Portfolio of Evidence (PoE).",
       "The learning portal. Modules open one at a time, in order. You watch the whole video, then do the module test. The next module opens when your assessor has marked your test competent. All material is view-only and carries your name; you may not copy or share it (your learner agreement).",
-      "How you are assessed. Assessment is competency-based: you are Competent or Not Yet Competent. You need at least 70% in both the multiple-choice part and the written part of a test. Your registered assessor marks every test and makes every decision; an AI tool only suggests marks to the assessor.",
+      "How you are assessed. Assessment is competency-based: you are Competent or Not Yet Competent. You need at least 70% in both the multiple-choice part and the written part of a test. Your registered assessor marks every test and makes every decision.",
       "Your Portfolio of Evidence. Everything is done online: no paper or printer is needed. Each module has a to-do list. You sign forms on the screen with your finger or mouse, and upload photos, videos and documents (up to 500 MB per file).",
       "Practical and workplace. You do workplace activities with a supervisor or mentor, keep the Field Logbook, and guide real tourists while your assessor observes you. Your assessment plan gives the dates and the place.",
       "If you are Not Yet Competent. You get written feedback within 7 days and an agreed action plan. You keep your multiple-choice mark and redo only the written part, or give more evidence, at least 7 days later.",
@@ -1292,6 +1292,11 @@ export const POE_FORMS = {
   decl: {who:'learner', sec:4, title:'Declaration of authenticity', text:["The evidence in this Portfolio of Evidence is my own work.", "Where I used information from books, websites, people or other sources, I have said so.", "I did not copy the work of another learner, and I did not let anyone copy mine.", "The photos, videos and recordings I hand in were taken by me or of me, during my own guiding.", "I understand that false evidence means I will be found Not Yet Competent and may be reported."], sign:'I declare that this is true.'},
   oral: {who:'staff', sec:4, title:'Oral questioning record', special:'oral', intro:'Ask questions to fill gaps and to confirm the work is the learner\'s own. Write what the learner answered in their own words.',
     sign:'Oral questioning conducted by the assessor.'},
+  // The learner answers the oral questions on the portal (Zeriah, 21 Dec 2026): typed, voice or a file.
+  // Open when the course allows it any time, or when the assessor sends them (e.g. during the practical).
+  oralL: {who:'learner', sec:4, title:'Oral questions: my answers', special:'oralL',
+    intro:'Answer each question in your own words. You can type your answer, record a voice answer on your phone, or upload a file (Word, PDF, a photo of your handwriting or a voice note). Your assessor reads or listens to your answers and will still ask you a few questions in person or by phone.',
+    sign:'These answers are my own work. Nobody answered for me.'},
 
   obs: {who:'staff', sec:5, title:'Observed practical: observation checklist', special:'obs',
     meta:[{k:'date', l:'Date', t:'date'}, {k:'site', l:'Site and route', t:'text'}, {k:'clients', l:'Number of clients', t:'num'}, {k:'kind', l:'Clients', t:'sel', o:['Real clients','Role-play clients','Both']},
@@ -1387,7 +1392,7 @@ export const FB_FORMS = {
      done. poeL f.modEval.<mid>.
    All three go into the PoE PDF on the module's page (section 3 or 4). */
 POE_FORMS.modFb = {who:'staff', sec:3, perMod:true, title:'Assessor feedback on the module', special:'modFb',
-  intro:'Written feedback to the learner on this module. The boxes were drafted by the AI from the marked test and your own marking comments: read them, change anything, then sign. Put each point on its own line: the learner sees them as short bullets in coloured panels, and SECTION-6 becomes a button that opens section 6 of the learner guide. Set the date by which the learner must do the next steps (before the resit or the final assessment): the learner sees it on their front page with a reminder, ticks each step when done, and you see the ticks here and in the PoE. The learner sees the feedback only after you sign, then answers it and signs.',
+  intro:'Written feedback to the learner on this module. The boxes were drafted from the marked test and your own marking comments: read them, change anything, then sign. Put each point on its own line: the learner sees them as short bullets in coloured panels, and SECTION-6 becomes a button that opens section 6 of the learner guide. Set the date by which the learner must do the next steps (before the resit or the final assessment): the learner sees it on their front page with a reminder, ticks each step when done, and you see the ticks here and in the PoE. The learner sees the feedback only after you sign, then answers it and signs.',
   fields:[{k:'sum', l:'One-line summary for the learner (optional)', t:'text'},
           {k:'good', l:'What you did well', t:'area', req:true},
           {k:'develop', l:'Areas to keep developing', t:'area'},

@@ -47,7 +47,7 @@ async function runHealth(deps) {
   const add = (name, ok, detail, fix) => items.push({ name, ok, detail: detail || '', fix: fix || '' });
 
   const p = await pageUp(deps.fetch, PORTAL, 'LWEC Learning Portal');
-  add('Learning Portal', p.ok, p.ok ? 'up' : p.detail, p.ok ? '' : 'Open the portal yourself. If it is down for everyone, tell Claude in the project chat.');
+  add('Learning Portal', p.ok, p.ok ? 'up' : p.detail, p.ok ? '' : 'Open the portal yourself. If it is down for everyone, tell the portal administrator.');
 
   const w = await pageUp(deps.fetch, WEBSITE, '');
   add('College website', w.ok, w.ok ? 'up' : w.detail, w.ok ? '' : 'Open limpopowildlifeecocollege.com. If it does not open, contact your web host.');
@@ -57,7 +57,7 @@ async function runHealth(deps) {
   let unverified = [], duplicates = [], oldUnverified = 0;
   if (!wh || wh.error || !wh.mail) {
     add('Website email and sign-ups', false, 'the LWEC helper on the website did not answer' + (wh && wh.error ? ' (' + wh.error + ')' : ''),
-      'WP Admin › Snippets: check that "LWEC helper" is switched on. If it is, tell Claude in the project chat.');
+      'WP Admin › Snippets: check that "LWEC helper" is switched on. If it is, tell the portal administrator.');
   } else {
     const m = wh.mail, lastOk = (m.last_ok || 0) * 1000, lastFail = (m.last_fail || 0) * 1000;
     const failing = (m.test && m.test.sent === false) || (lastFail > 0 && lastFail > lastOk);

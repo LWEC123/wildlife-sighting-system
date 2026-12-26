@@ -35,7 +35,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP;
   await pg.waitForSelector('#tab-marking:not([hidden])', { timeout: 20000 }).catch(() => {});
   await pg.waitForTimeout(4000);
   console.log('badge:', await pg.textContent('#markBadge'));
-  await pg.click('text=Copy the AI feedback into the boxes').catch(e => console.log('no copy btn', e.message));
+  await pg.click('text=Copy the suggested feedback into the boxes').catch(e => console.log('no copy btn', e.message));
   await pg.screenshot({ path: OUT + '/marking.png', fullPage: true });
   console.log('feedback box:', await pg.$eval('[id^="ff-"]', e => e.value).catch(() => 'none'));
   console.log('total:', await pg.$eval('[id^="tot-"]', e => e.textContent).catch(() => 'none'));

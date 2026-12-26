@@ -58,11 +58,11 @@ function buildSummary(data, now) {
       const pre = (data.premarks || {})[key + '_' + mid];
       let ai = 'mark yourself';
       if (pre && pre.forSub === sub) {
-        if (pre.status === 'done') ai = 'AI pre-mark ready' + (pre.result && pre.result.percent != null ? ' (' + pre.result.percent + '%)' : '');
-        else if (pre.status === 'running') ai = 'AI busy';
-        else if (pre.status === 'error') ai = 'AI failed, mark yourself';
-        else if (pre.status === 'no-memo') ai = 'no memo for AI, mark yourself';
-        else if (pre.status === 'no-consent') ai = 'no AI consent, mark yourself';
+        if (pre.status === 'done') ai = 'pre-mark ready' + (pre.result && pre.result.percent != null ? ' (' + pre.result.percent + '%)' : '');
+        else if (pre.status === 'running') ai = 'pre-marking now';
+        else if (pre.status === 'error') ai = 'pre-mark failed, mark yourself';
+        else if (pre.status === 'no-memo') ai = 'no pre-marking memo, mark yourself';
+        else if (pre.status === 'no-consent') ai = 'no pre-mark consent, mark yourself';
         else if (pre.status === 'not-needed') ai = 'auto-marked test';
       }
       waiting.push({ name: nameOf(uid), code: courseInfo(courses, cid).code, mod: modLabel(mid), sub, ai });

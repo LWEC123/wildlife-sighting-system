@@ -347,7 +347,7 @@ add_action('admin_init', function () {
 add_action('admin_notices', function () {
 	if (isset($_GET['lwec_marked'])) {
 		echo $_GET['lwec_marked'] ? '<div class="notice notice-success"><p>✅ Email marked as verified. The student can sign in now.</p></div>'
-			: '<div class="notice notice-error"><p>That did not work. Tell Claude in the project chat.</p></div>';
+			: '<div class="notice notice-error"><p>That did not work. Tell the website administrator.</p></div>';
 	}
 });
 

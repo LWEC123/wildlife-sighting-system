@@ -1,0 +1,105 @@
+    // ---------- Staff course scope (20 Dec 2026) ----------
+    // A staff record with a 'scope' list (mentors/<uid>.scope = ['us12day'], progs = ['PH']) is a
+    // limited staff login: it may only assess the courses in 'scope', and only see students whose
+    // programme is in 'progs'. isMentor() is false for such a login, so every other staff rule above
+    // refuses it; the rules below are the ONLY things it may read or write. A staff record without
+    // 'scope' (Zeriah, Craig, Pieter) keeps full access. Set by rules-live/deploy-scope-rules.sh.
+    function scopeRec() { return get(/databases/$(database)/documents/mentors/$(request.auth.uid)).data; }
+    function scopedStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/mentors/$(request.auth.uid))
+        && scopeRec().get('level', 'full') == 'full'
+        && scopeRec().get('scope', null) is list;
+    }
+    function inScope(cid) { return scopedStaff() && cid in scopeRec().scope; }
+    // A student is in scope when their enrolment's main programme is one of the staff record's progs.
+    function studentInScope(uid) {
+      return scopedStaff()
+        && exists(/databases/$(database)/documents/enrol/$('us335815_' + uid))
+        && get(/databases/$(database)/documents/enrol/$('us335815_' + uid)).data.get('prog', 'SAQA71549') in scopeRec().get('progs', []);
+    }
+    function scopeKey(key) { return inScope(key.split('_')[0]); }
+
+    match /users/{uid} {
+      allow get: if studentInScope(uid);
+      allow update: if scopedStaff() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assessor']);
+    }
+    match /enrol/{key} {
+      // Queries must ask for the programme: where('prog', 'in', progs).
+      allow get, list: if scopedStaff() && resource.data.prog in scopeRec().get('progs', []);
+    }
+    match /agree/{uid} {
+      allow get: if studentInScope(uid);
+    }
+    match /sig/{uid} {
+      allow get: if scopedStaff()
+        && (studentInScope(uid) || exists(/databases/$(database)/documents/mentors/$(uid)));
+    }
+    match /courses/{cid}/modules/{mid} {
+      allow get, list: if inScope(cid);
+    }
+    // Lists must ask for the course: where('cid', 'in', scope) or where('cid', '==', ...).
+    match /results/{key} {
+      allow get: if scopeKey(key);
+      allow list: if inScope(resource.data.cid);
+      allow create, update: if scopeKey(key) && request.resource.data.cid == key.split('_')[0];
+    }
+    match /progress/{key} {
+      allow get: if scopeKey(key);
+      allow list: if inScope(resource.data.cid);
+    }
+    match /choice/{key} {
+      allow get: if scopeKey(key);
+      allow list: if inScope(resource.data.cid);
+      allow create, update: if scopeKey(key) && request.resource.data.cid == key.split('_')[0];
+    }
+    match /tests/{id} {
+      allow get, list: if inScope(resource.data.cid);
+    }
+    match /testkeys/{id} {
+      allow get: if scopeKey(id) || (id.split('_')[0] == 'oral' && inScope(id.split('_')[1]));
+    }
+    match /attempts/{key} {
+      allow get: if scopeKey(key);
+      allow list: if inScope(resource.data.cid);
+    }
+    match /answers/{key} {
+      allow get: if scopeKey(key);
+      allow list: if inScope(resource.data.cid);
+    }
+    match /poeA/{key} {
+      allow get: if scopeKey(key) || (key.split('_')[0] == 'prog' && studentInScope(key.split('_')[1]));
+      allow list: if inScope(resource.data.cid);
+      allow create, update: if scopeKey(key) && request.resource.data.cid == key.split('_')[0];
+    }
+    match /poeL/{key} {
+      allow get: if scopeKey(key) || (key.split('_')[0] == 'prog' && studentInScope(key.split('_')[1]));
+      allow list: if inScope(resource.data.cid);
+    }
+    match /evidence/{id} {
+      allow get, list: if inScope(resource.data.cid);
+      allow update: if inScope(resource.data.cid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['review']);
+    }
+    match /premarks/{id} {
+      allow get, list: if inScope(resource.data.cid);
+    }
+    match /modfb/{id} {
+      allow get, list: if inScope(resource.data.cid);
+    }
+    match /memos/{id} {
+      allow get: if scopeKey(id);
+      allow list: if inScope(resource.data.cid);
+    }
+    match /staffdocs/{id} {
+      allow get, list: if inScope(resource.data.cid)
+        && !exists(/databases/$(database)/documents/enrol/$('us335815_' + request.auth.uid))
+        && (resource.data.tier == 'fac' || scopeRec().get('role', 'facilitator') in ['assessor', 'moderator']);
+    }
+    match /staffviews/{id} {
+      allow create: if scopedStaff() && inScope(request.resource.data.cid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'cid', 'tier', 'title', 'path', 'at']);
+    }

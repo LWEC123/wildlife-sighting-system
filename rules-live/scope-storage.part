@@ -1,0 +1,24 @@
+    // Staff course scope (20 Dec 2026): a staff record with a 'scope' list (e.g. ['us12day']) may open
+    // only those courses' files and the evidence of students on its 'progs'. isCourseStaff() and
+    // staffOk() are false for it, so it gets nothing else. Set by rules-live/deploy-scope-rules.sh.
+    function scopeRec() { return firestore.get(/databases/(default)/documents/mentors/$(request.auth.uid)); }
+    function scopedOk(m) {
+      return m != null && m.data.get('level', 'full') == 'full' && m.data.get('scope', null) is list;
+    }
+    function inScope(cid) { return signedIn() && scopedOk(scopeRec()) && cid in scopeRec().data.scope; }
+    function studentInScope(uid) {
+      let e = firestore.get(/databases/(default)/documents/enrol/$('us335815_' + uid));
+      return signedIn() && scopedOk(scopeRec()) && e != null
+        && e.data.get('prog', 'SAQA71549') in scopeRec().data.get('progs', []);
+    }
+    match /course/{cid}/{rest=**} {
+      allow read: if inScope(cid);
+    }
+    match /evidence/{uid}/{rest=**} {
+      allow read: if studentInScope(uid);
+    }
+    match /staff/{cid}/{tier}/{file} {
+      allow read: if inScope(cid) && (tier == 'fac' || tier == 'conf')
+        && !firestore.exists(/databases/(default)/documents/enrol/$('us335815_' + request.auth.uid))
+        && (tier == 'fac' || scopeRec().data.get('role', 'facilitator') in ['assessor', 'moderator']);
+    }

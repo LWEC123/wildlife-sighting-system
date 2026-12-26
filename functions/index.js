@@ -61,11 +61,11 @@ const OPTS = { secrets: [ANTHROPIC_API_KEY, GMAIL_APP_PASSWORD, CALLMEBOT_KEY, W
 
 // ---------- email to the assessor, one per pre-marked hand-in ----------
 const SUBJECT = {
-  done: 'AI pre-mark ready to check',
-  'no-consent': 'Test handed in: please mark it yourself (no AI consent)',
-  'no-memo': 'Test handed in: please mark it yourself (no memo uploaded for AI)',
-  'nothing-to-read': 'Test handed in: please check it yourself (nothing the AI could read)',
-  error: 'Test handed in: AI pre-mark failed, please mark it yourself'
+  done: 'Pre-mark ready to check',
+  'no-consent': 'Test handed in: please mark it yourself (no pre-mark consent)',
+  'no-memo': 'Test handed in: please mark it yourself (no memo uploaded for pre-marking)',
+  'nothing-to-read': 'Test handed in: please check it yourself (nothing the pre-mark could read)',
+  error: 'Test handed in: pre-mark failed, please mark it yourself'
 };
 function escH(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
@@ -89,19 +89,19 @@ async function notify(cid, uid, mid) {
     if (pm.testAtt) { try { parts = await onlineParts(db, cid, uid, mid, pm.testAtt, r); } catch (e) { console.error('parts', e.message); } }
   }
   if (p.status === 'done' && parts) {
-    body += '<p>Multiple choice <b>' + parts.mc.s + ' / ' + parts.mc.max + ' (' + parts.mc.pct + '%)</b> · written (AI) <b>' + parts.wr.s + ' / ' + parts.wr.max + ' (' + parts.wr.pct + '%)</b> · pass mark ' + parts.pass + '% in each part.</p>'
-      + '<p>Suggested result: <b>' + REC[parts.outcome] + '</b>' + (parts.redo.length ? ' (redo the ' + parts.redo.join(' and ') + ' part)' : '') + (r.recommendation === 'UNSURE' ? '. The AI was unsure about the written answers: check them.' : '') + '</p>'
+    body += '<p>Multiple choice <b>' + parts.mc.s + ' / ' + parts.mc.max + ' (' + parts.mc.pct + '%)</b> · written (pre-mark) <b>' + parts.wr.s + ' / ' + parts.wr.max + ' (' + parts.wr.pct + '%)</b> · pass mark ' + parts.pass + '% in each part.</p>'
+      + '<p>Suggested result: <b>' + REC[parts.outcome] + '</b>' + (parts.redo.length ? ' (redo the ' + parts.redo.join(' and ') + ' part)' : '') + (r.recommendation === 'UNSURE' ? '. The pre-mark was unsure about the written answers: check them.' : '') + '</p>'
       + (r.notes ? '<p>Check: ' + escH(r.notes) + '</p>' : '')
-      + '<p>Nothing counts until you confirm it. Open the test below and click <b>Confirm the AI result</b>, or change anything first.</p>';
+      + '<p>Nothing counts until you confirm it. Open the test below and click <b>Confirm the pre-mark</b>, or change anything first.</p>';
   } else if (p.status === 'done') {
-    body += '<p>AI suggestion: <b>' + r.total + ' / ' + r.max_total + ' (' + r.percent + '%)</b>, recommendation <b>' + escH(REC[r.recommendation] || r.recommendation) + '</b>.</p>'
+    body += '<p>Pre-mark suggestion: <b>' + r.total + ' / ' + r.max_total + ' (' + r.percent + '%)</b>, recommendation <b>' + escH(REC[r.recommendation] || r.recommendation) + '</b>.</p>'
       + (r.notes ? '<p>Check: ' + escH(r.notes) + '</p>' : '')
       + ((p.warnings || []).length ? '<p>' + p.warnings.map(escH).join('<br>') + '</p>' : '')
-      + '<p>Nothing counts until you confirm it. Open the test below and click <b>Confirm the AI result</b>, or change anything first.</p>';
-  } else if (p.status === 'error') body += '<p>The AI could not pre-mark it (' + escH(p.error) + '). Please mark it yourself.</p>';
-  else if (p.status === 'no-consent') body += '<p>The student has not agreed to AI pre-marking, so the AI did not read it. Please mark it yourself.</p>';
-  else if (p.status === 'no-memo') body += '<p>There is no memo for this module for the AI yet. Upload it on the Marking page (Memos for AI pre-marking), then click "Run AI pre-mark" on the student\'s test.</p>';
-  else body += '<p>' + ((p.warnings || []).map(escH).join('<br>') || 'The AI found no file it could read.') + '</p>';
+      + '<p>Nothing counts until you confirm it. Open the test below and click <b>Confirm the pre-mark</b>, or change anything first.</p>';
+  } else if (p.status === 'error') body += '<p>It could not be pre-marked (' + escH(p.error) + '). Please mark it yourself.</p>';
+  else if (p.status === 'no-consent') body += '<p>The student has not agreed to pre-marking, so it was not pre-marked. Please mark it yourself.</p>';
+  else if (p.status === 'no-memo') body += '<p>There is no pre-marking memo for this module yet. Upload it on the Marking page (Memos for pre-marking), then click "Run pre-mark" on the student\'s test.</p>';
+  else body += '<p>' + ((p.warnings || []).map(escH).join('<br>') || 'The pre-mark found no file it could read.') + '</p>';
   body += '<p><a href="' + PORTAL + '-' + cid + '-' + uid + '-' + mid + '">' + (p.status === 'done' ? 'Open this test and confirm' : 'Open the Marking page') + '</a></p><p style="color:#888;font-size:12px">LWEC Learning Portal · this email has no marks for the student; only your confirmed decision counts.</p>';
   const tr = nodemailer.createTransport({ service: 'gmail', auth: { user: NOTIFY_FROM, pass: pass.replace(/\s+/g, '') } });
   try {
@@ -162,7 +162,7 @@ exports.modFeedbackOnResult = onDocumentWritten(Object.assign({ document: 'resul
   for (const mid of modfb.newlyDone(before, after)) await modfb.draftOne(fbDeps(), cid, uid, mid);
 });
 exports.modFeedbackDraft = onCall(FB_OPTS, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid, (req.data || {}).all ? '' : (req.data || {}).cid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { cid, uid, mid, all } = req.data || {};
   if (all) return modfb.draftMissing(fbDeps());
   if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
@@ -171,7 +171,7 @@ exports.modFeedbackDraft = onCall(FB_OPTS, async req => {
 
 // The learner's questions on the module feedback: the AI drafts the assessor's written answer (nothing stored).
 exports.ackReplyDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid, (req.data || {}).cid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { cid, uid, mid } = req.data || {};
   if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
   const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 170 * 1000 });
@@ -198,13 +198,35 @@ exports.inductAnswerDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSecond
   return induct.draftInductAnswer(client, d);
 });
 
+// Assessor report: the AI looks at the learner's record and suggests comments for the dropdowns
+// (nothing stored; see repcomments.js).
+const repc = require('./repcomments');
+exports.repCommentSuggest = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 180, memory: '512MiB' }, async req => {
+  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  const d = req.data || {};
+  if (!Array.isArray(d.rows) || !d.rows.length) throw new HttpsError('invalid-argument', 'No evidence rows.');
+  if (process.env.FUNCTIONS_EMULATOR === 'true' && process.env.REPC_FAKE === '1') return require('./test/fake-repc')(d);
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 170 * 1000, maxRetries: 1 });
+  try { return await repc.suggestRepComments(client, d); } catch (e) { throw new HttpsError('internal', e.message); }
+});
+
 async function isFullMentor(uid) {
   const m = await db.doc('mentors/' + uid).get();
   return m.exists && (m.data().level || 'full') === 'full';
 }
+// Staff course scope (20 Dec 2026): a staff record with a 'scope' list (e.g. Johann Roos: ['us12day']) may use the
+// helpers only for those courses, and never the ones that work across all students (reminders, free courses, "draft
+// all"). cid omitted = needs full staff. Same limit as the database rules (rules-live/scope-firestore.part).
+async function staffFor(uid, cid) {
+  const m = await db.doc('mentors/' + uid).get();
+  if (!m.exists || (m.data().level || 'full') !== 'full') return false;
+  const scope = m.data().scope;
+  if (!Array.isArray(scope)) return true;
+  return !!cid && scope.includes(cid);
+}
 
 exports.premarkNow = onCall(OPTS, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid, (req.data || {}).cid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { cid, uid, mid } = req.data || {};
   if (!/^[a-z0-9]+$/.test(cid || '') || !/^[A-Za-z0-9]+$/.test(uid || '') || !/^m\d\d[a-j]?$/.test(mid || '')) throw new HttpsError('invalid-argument', 'Bad module.');
   const r = await premark(deps(), cid, uid, mid, { force: true });
@@ -428,7 +450,7 @@ exports.studentReminders = onSchedule({ schedule: '0 9 * * *', timeZone: 'Africa
 });
 
 exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   const { uid, preview } = req.data || {};
   const note = String((req.data || {}).note || '').trim().slice(0, 1500);
   if (!/^[A-Za-z0-9]+$/.test(uid || '')) throw new HttpsError('invalid-argument', 'Bad student.');
@@ -455,7 +477,7 @@ exports.sendReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 6
 const personal = require('./personal');
 const { saDay, inBreak } = require('./offdays');
 exports.personalReminderDraft = onCall({ secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120, memory: '512MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   const d = req.data || {};
   // This morning's draft, when there is one (not for "Write again" or another language).
   if (!d.fresh && d.lang !== 'af' && /^[A-Za-z0-9]+$/.test(d.uid || '')) {
@@ -494,7 +516,7 @@ exports.morningReminderDrafts = onSchedule({ schedule: '30 6 * * 1-5', timeZone:
   console.log('morning reminder drafts', JSON.stringify(await runMorningDrafts(Date.now(), f => personal.draftPersonal(client, f))));
 });
 exports.sendPersonalReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 60, memory: '256MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   const d = req.data || {}, uid = d.uid;
   if (!/^[A-Za-z0-9]+$/.test(uid || '')) throw new HttpsError('invalid-argument', 'Bad student.');
   const text = String(d.text || '').trim();
@@ -519,7 +541,7 @@ exports.sendPersonalReminder = onCall({ secrets: [GMAIL_APP_PASSWORD], timeoutSe
 // (wordpress/lwec-helper.php, action free-courses) for each course's students, progress and
 // certificates. Nothing is stored in Firestore; the website stays the only record.
 exports.freeCourses = onCall({ timeoutSeconds: 60, memory: '256MiB' }, async req => {
-  if (!req.auth || !(await isFullMentor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
+  if (!req.auth || !(await staffFor(req.auth.uid))) throw new HttpsError('permission-denied', 'Staff only.');
   try {
     const r = await makeWp()('free-courses', {});
     return { at: r.at || Math.floor(Date.now() / 1000), courses: Array.isArray(r.courses) ? r.courses : [] };
