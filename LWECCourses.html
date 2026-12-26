@@ -1380,7 +1380,7 @@ function startStudent(){
   $('nav').hidden=true; $('navEvidence').hidden=false; showTab('course');
   $('agreeText').innerHTML=agreeText().map(p=>'<p>'+esc(p)+'</p>').join('');
   unsubs.push(onSnapshot(query(collection(db,'evidence'), where('uid','==',me.uid)), s=>{
-    myEvidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderMyEvidence(); if(CID) renderCourse(); else renderStuPoe();
+    myEvidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderMyEvidence(); if(CID) renderCourse(); else renderStuPoe(); upAskNow();
   }, e=>console.warn('evidence',e)));
   unsubs.push(onSnapshot(doc(db,'agree',me.uid), s=>{ agreed=s.exists()?s.data():false; renderCourse(); }, e=>{ console.warn('agree',e); agreed=false; renderCourse(); }));
   unsubs.push(onSnapshot(doc(db,'enrol',PK+'_'+me.uid), async s=>{
@@ -1705,7 +1705,7 @@ function upFileLine(e){
   const rv=e.review||{}, lk=!!PL.locked;
   return '<div class="upf">'+fileIcon(e.type)+' '+(e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a>':esc(e.name))+' <span class="sm">'+fmtD(e.at||Date.now())+'</span>'
     +(!rv.status && !lk && !e.byStaff? ' <button type="button" class="linkb" onclick="deleteEvidence(\''+e.id+'\')">Remove</button>' : '')
-    +(rv.comment? '<div style="margin-top:2px;'+(rv.status==='redo'?'color:var(--danger);':'')+'"><b>'+(rv.status==='redo'?'✎ Your assessor says:':'Your assessor:')+'</b> '+esc(rv.comment)+'</div>' : '')+'</div>';
+    +(rv.comment? '<div style="margin-top:2px;'+(rv.status==='redo'?'color:var(--danger);':'')+'"><b>'+(rv.status==='redo'?'✎ Your assessor says:':'Your assessor:')+'</b> '+esc(rv.comment)+'</div>' : '')+(upAsked(e)? upAskHTML(e) : '')+'</div>';
 }
 function phStageHTML(P, st, lk){
   const x=P.stages[st.n-1], up=(part,cls,txt)=>lk? '' : '<button type="button" class="btn small'+cls+'" onclick="poePickFile(\''+P.slot+'\',\''+P.after+'\','+st.n+',\''+part+'\')">'+txt+'</button>';
@@ -1737,7 +1737,7 @@ window.phGo = (n,k)=>{
 };
 window.phShow = ()=>{ const b=$('phaseBox'); if(b) b.scrollIntoView({behavior:'smooth', block:'start'}); };
 function drawPhase(force){
-  const box=$('phaseBox'), top=$('phaseNext'), P=phaseOn(), h=phaseBox(), t=P? phaseNextHTML(P, phaseNow(), true) : '';
+  const box=$('phaseBox'), top=$('phaseNext'), P=phaseOn(), h=phaseBox(), t=(myEvidence||[]).filter(e=>e.cid===CID && upAsked(e)).map(e=>upAskHTML(e, true)).join('')+(P? phaseNextHTML(P, phaseNow(), true) : '');
   if(force || box.dataset.h!==h){ keepInputs('phaseBox', ()=>{ box.innerHTML=h; }); box.dataset.h=h; }
   if(top.dataset.h!==t){ top.innerHTML=t; top.dataset.h=t; }
 }
@@ -2184,6 +2184,24 @@ function todoBtns(s, mid, st, ctx, locked){
 }
 const TODO_MARK={done:'✔', wait:'⏳'};
 /* ---------- one line per document, every course (upload-parts.js; Practical NVC has its own box) ---------- */
+/* "Is it the right file?": the server reads a new upload once (functions/worksug.js) and sets fileCheck 'ask' when it is
+   clearly another document. The student swaps it or keeps it. The upload counts either way, and the assessor decides. */
+function upAsked(e){ return e.fileCheck==='ask' && PL_CID===CID && !(e.review||{}).status && e.uid===(me&&me.uid) && !e.byStaff && !PL.locked && !((PL.f||{}).upKeep||{})[e.id]; }
+function upAskHTML(e, name){
+  const nm=String(e.partTitle||'').replace(/^Stage \d+: /,''), all=e.part==='all';
+  return '<div class="nextstep fix upask"><b>🤔 Is it the right file?</b><div style="margin-top:4px;">'+(name?'<b>'+esc(e.name)+'</b><br>':'')
+    +'This doesn\'t look like '+(e.stage&&all? 'your documents' : 'your <b>'+esc(nm)+'</b>')+(e.stage?' for Stage '+(+e.stage):'')+'.'+(e.origName?' You chose the file "'+esc(e.origName)+'".':'')+' If you chose the wrong file, swap it now. If it is right, keep it.</div>'
+    +'<div class="btnrow" style="margin-top:8px;"><button type="button" class="btn small" onclick="upSwap(\''+e.id+'\')">🔄 Choose the right file</button><button type="button" class="btn small ghost" onclick="upKeep(\''+e.id+'\')">✔ It is right, keep it</button></div></div>';
+}
+// On the "We received it" screen, while it is still open.
+function upAskNow(){ const b=$('upAsk'), J=UPJOB; if(!b||!J||J.busy) return; b.innerHTML=J.sent.map(x=>myEvidence.find(e=>e.id===x.id)).filter(e=>e&&upAsked(e)).map(e=>upAskHTML(e, J.sent.length>1)).join(''); }
+window.upKeep = async id=>{
+  try{ await setDoc(doc(db,'poeL',poeKey(CID,me.uid)), {uid:me.uid, cid:CID, f:{upKeep:{[id]:true}}}, {mergeFields:['uid','cid','f.upKeep.'+id]});
+    PL.f=PL.f||{}; PL.f.upKeep=Object.assign({}, PL.f.upKeep||{}, {[id]:true}); upAskNow(); renderCourse(); toast('Thank you. We keep this file and your assessor will check it.'); }
+  catch(err){ toast('Could not save: '+(err.code||err.message)); }
+};
+// The old file goes only after the new one has reached us.
+window.upSwap = id=>{ const e=myEvidence.find(x=>x.id===id); if(e) poePickFile(e.slot, e.mid||'', e.stage||0, e.part, id); };
 // The documents and files of one upload task. only = count just the files sent from this module.
 function upTask(slot, mid, ctx, only){
   const b=mid? baseOf(mid) : '', it=ctx.u.items.find(x=>x.id===slot), ps=slotParts(ctx.u.code, slot, b, ctx.u.ptype, it&&it.title); if(!ps) return null;
@@ -7846,10 +7864,11 @@ function prMf(m, A, L, mk){
 let poeSlot=null;
 let poeMid=null;   // set when the upload starts from a module's to-do list
 let poePart=null;  // {stage, part} when the button belongs to one document (upload-parts.js)
+let poeSwap=null;  // the wrong file that the next upload replaces (upSwap)
 let UPJOB=null;    // files of an upload that stopped, so "Try again" sends only what is still missing
-window.poePickFile = (slot, mid, stage, part)=>{
+window.poePickFile = (slot, mid, stage, part, swap)=>{
   if(UPJOB && UPJOB.busy){ toast('Please wait: your other file is still uploading.'); return; }
-  poeSlot=slot; poeMid=mid||null; poePart=part? {stage:+stage||0, part} : null; const i=$('poeFile'); i.value=''; i.click(); };
+  poeSlot=slot; poeMid=mid||null; poeSwap=swap||null; poePart=part? {stage:+stage||0, part} : null; const i=$('poeFile'); i.value=''; i.click(); };
 window.addEventListener('beforeunload', e=>{ if(UPJOB && UPJOB.busy){ e.preventDefault(); e.returnValue=''; } });
 // The name the portal gives a file: "Stage 6 Brochure - Student Name.pdf".
 function upName(label, f, k){ const m=/\.[A-Za-z0-9]{1,5}$/.exec(f.name), who=(enrol&&enrol.name)||profile.name||'';
@@ -7864,15 +7883,15 @@ window.poeFileChosen = async input=>{
   let label=it.title+(poeMid?' · '+modTitle(poeMid):''), short=it.title, n0=0;
   if(poePart && PHASE[CID] && poeSlot===PHASE[CID].slot){
     const st=phaseNow().stages[poePart.stage-1], d=st&&st.docs.find(x=>x.key===poePart.part); if(!st) return;
-    short= d? d.name : 'documents'; label='Stage '+st.n+': '+(d? d.name : 'All documents'); n0=(d? d.files : st.all).length;
+    short= d? d.name : 'documents'; label='Stage '+st.n+': '+(d? d.name : 'All documents'); n0=(d? d.files : st.all).filter(e=>e.id!==poeSwap).length;
     Object.assign(meta, {stage:st.n, part:poePart.part, partTitle:label}); PHOPEN.add(st.n);
   } else {
     const ps=slotParts(course.code, poeSlot, poeMid? baseOf(poeMid) : '', poeUnit().ptype, it.title)||[], d=poePart? ps.find(p=>p[0]===poePart.part) : ps.length===1? ps[0] : null, nm= d? d[1] : it.title.split(/[:(]/)[0].trim();
     short= d? nm : 'documents'; label=(poeMid? modTitle(poeMid).split(':')[0]+' ' : '')+nm;
-    const part= d? d[0] : 'all'; n0=(myEvidence||[]).filter(e=>e.slot===poeSlot && e.us===course.code && e.part===part && (e.mid||'')===(poeMid||'')).length;
+    const part= d? d[0] : 'all'; n0=(myEvidence||[]).filter(e=>e.slot===poeSlot && e.us===course.code && e.part===part && (e.mid||'')===(poeMid||'') && e.id!==poeSwap).length;
     Object.assign(meta, {part, partTitle:nm});
   }
-  UPJOB={files, i:0, meta, label, short, n0, named:true, sent:[], cid:CID, slot:poeSlot, mid:poeMid};
+  UPJOB={files, i:0, meta, label, short, n0, named:true, sent:[], cid:CID, slot:poeSlot, mid:poeMid, swap:poeSwap};
   await upRun();
 };
 async function upRun(){
@@ -7887,6 +7906,7 @@ async function upRun(){
         (g,t)=>{ const p=Math.round(g/t*100), x=$('upTxt'), b=$('upBar'); if(x) x.textContent=(many?'File '+(J.i+1)+' of '+J.files.length+': ':'')+p+'%'; if(b) b.style.width=p+'%'; });
       J.sent.push({id:r.id, f, name:J.named? upName(J.label, f, num) : f.name});
     }
+    if(J.swap){ const id=J.swap; J.swap=null; try{ await deleteDoc(doc(db,'evidence',id)); }catch(e){ console.warn('swap',e); toast('Your new file is safe. The old one could not be removed: your assessor may have opened it already.'); } }
     J.busy=false; upReceived(J);
   }catch(e){ console.warn(e); J.busy=false;
     $('pfTitle').textContent='⚠️ Not uploaded yet'; $('pfModal').hidden=false;
@@ -7904,11 +7924,11 @@ function upReceived(J){
   $('pfTitle').textContent='✅ We received it'; $('pfModal').hidden=false;
   $('pfBody').innerHTML='<div class="upgot"><p style="font-size:1.15rem;margin:0 0 4px;"><b>✅ We received your '+esc(J.short)+(J.meta.stage?' for Stage '+J.meta.stage:'')+'.</b></p>'
     +'<p class="note" style="margin:0 0 10px;">'+(n>1? n+' files are' : 'It is')+' saved'+(J.named?' as <b>'+J.sent.map(x=>esc(x.name)).join('</b>, <b>')+'</b>':'')+'. Your assessor will check '+(n>1?'them':'it')+'.'+(st&&st.docs.length>1? ' Stage '+st.n+': '+st.got+' of '+st.docs.length+' documents handed in.' : '')+(tk&&tk.docs.length>1? ' '+tk.got+' of '+tk.need+' documents handed in.' : '')+'</p>'
-    +'<div id="upPrev"></div><p class="sm" id="upLook" hidden>Look at the picture: is it the right page, and can you read every word?</p></div>'
+    +'<div id="upPrev"></div><p class="sm" id="upLook" hidden>Look at the picture: is it the right page, and can you read every word?</p></div><div id="upAsk"></div>'
     +'<div class="btnrow" style="justify-content:center;">'+(nx? '<button type="button" class="btn" onclick="phGo('+nx.stage+',\''+nx.doc.key+'\')">Next: '+(nx.fix?'fix ':'')+esc((nx.stage!==J.meta.stage?'Stage '+nx.stage+', ':'')+nx.doc.name)+' ➜</button>' : tn? '<button type="button" class="btn" onclick="upGo(\''+J.slot+'.'+(J.mid? baseOf(J.mid) : '')+'.'+tn.key+'\')">Next: '+(tn.s==='fix'?'fix ':'')+esc(tn.name)+' ➜</button>' : '<button type="button" class="btn" onclick="closePoeForm()">✔ Done</button>')
     +'<button type="button" class="btn ghost" onclick="upMore()">➕ Add another file</button>'+(nx||tn?'<button type="button" class="btn ghost" onclick="closePoeForm()">Finished for now</button>':'')+'</div>'
     +'<p style="text-align:center;margin:8px 0 0;"><button type="button" class="linkb" onclick="upUndo()">Wrong file? Remove it</button></p>';
-  upPreview(J.sent[0].f, J);
+  upPreview(J.sent[0].f, J); upAskNow();
 }
 window.upMore = ()=>{ const J=UPJOB; if(!J||J.busy) return; closePoeForm(); poePickFile(J.slot, J.mid, J.meta.stage, J.meta.part); };
 window.upUndo = async ()=>{
