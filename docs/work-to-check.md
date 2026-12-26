@@ -12,6 +12,9 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
   own work, standard ones for this kind of work (`REASONS` in `assessor-help.js`), the assessor's own earlier ones and
   "Other: type my own". The big box shows exactly what the learner will read, and every word can be changed. It also works
   without suggestions.
+- **Easy to read for the learner:** a short opening, one numbered step per line, a space between the parts, and a last line about
+  "I'm stuck". The portal adds the spacing, the numbers for reasons chosen from the list, and the last line. The lines stay
+  apart on the student's page, on the staff pages and in the printed PoE. The portal names files itself, so a comment never asks for that.
 - **All answers together / The file as a whole:** the overall suggestion and its reason stand right above the buttons. "How do I decide?" opens the
   rule for gap answers (one right, one partly right), which is also under "What do I do here?".
 - **Something the work does not show?** The assessor types a fact ("I was the outfitter in this interview") and everything is

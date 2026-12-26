@@ -382,9 +382,10 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
 #wkLeft .pg{box-shadow:0 1px 5px rgba(0,0,0,.25);} #wkLeft img.wkimg{display:block; max-width:100%; margin:0 auto; border-radius:6px;} #wkLeft iframe{display:block; width:100%; height:100%; min-height:60vh; border:0; background:#fff; border-radius:6px;}
 .wkpaper{background:#fff; border-radius:8px; padding:16px 18px; margin-bottom:12px; line-height:1.55; overflow-wrap:anywhere;} .wkpaper h2{font-size:1.15rem; margin-bottom:8px;} .wkpaper h3{font-size:1rem; margin:12px 0 4px;}
 .wkpaper table{border-collapse:collapse; margin:6px 0; font-size:.88rem;} .wkpaper td,.wkpaper th{border:1px solid #d9d3c2; padding:4px 8px; text-align:left; vertical-align:top;}
-.wksheet{overflow-x:auto;}
+.wkpaper{overflow-x:auto;} .wkpaper td,.wkpaper th{overflow-wrap:break-word;}
+.wksheet{overflow-x:auto;} .wksheet table{width:max-content;} .wksheet td{min-width:70px; max-width:260px; white-space:pre-line;}
 #wkSug{background:#f3f7fc; border:1px solid #cfdff0; border-radius:10px; padding:12px 14px; font-size:.92rem; line-height:1.5;} #wkSug h4{margin:12px 0 3px; font-size:.88rem; color:var(--green-deep);} #wkSug ul{margin:0; padding-left:20px;} #wkSug p{margin:0 0 6px;}
-#wkDec{flex:1 1 100%; display:grid; gap:6px 16px; grid-template-columns:minmax(0,2fr) minmax(0,3fr); max-height:58vh; overflow:auto;} #wkDec[hidden]{display:none;} #wkAllTog{flex:1 1 100%; background:#fff; border:1px solid #cfdff0; border-radius:10px; padding:8px 12px; font-size:.9rem; line-height:1.45; max-height:22vh; overflow:auto;} #wkAllTog[hidden]{display:none;} #wkDec h3{grid-column:1/-1; margin:0; font-size:1.05rem;} #wkDec label{margin-top:0;} #wkDec select{width:100%;} #wkNote{min-height:190px; margin:0;} #wkGoRow{display:flex; gap:12px; flex:1 1 100%;} #wkGoRow[hidden]{display:none;} #wkGo{flex:1; font-size:1.02rem; padding:13px 16px;} .pl{white-space:pre-line;}
+#wkDec{flex:1 1 100%; display:grid; gap:6px 16px; grid-template-columns:minmax(0,2fr) minmax(0,3fr); max-height:58vh; overflow:auto;} #wkDec[hidden]{display:none;} #wkAllTog{flex:1 1 100%; background:#fff; border:1px solid #cfdff0; border-radius:10px; padding:8px 12px; font-size:.9rem; line-height:1.45; max-height:22vh; overflow:auto;} #wkAllTog[hidden]{display:none;} #wkDec h3{grid-column:1/-1; margin:0; font-size:1.05rem;} #wkDec label{margin-top:0;} #wkDec select{width:100%;} #wkNote{min-height:215px; margin:0;} #wkGoRow{display:flex; gap:12px; flex:1 1 100%;} #wkGoRow[hidden]{display:none;} #wkGo{flex:1; font-size:1.02rem; padding:13px 16px;} .pl{white-space:pre-line;}
 #wkFoot{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid #e3ddcc; background:var(--sand);} #wkBtns{display:flex; gap:12px; flex:1 1 320px;} #wkBtns[hidden]{display:none;} #wkBtns .btn{flex:1; font-size:1.02rem; padding:13px 16px;}
 @media (max-width:820px){ #wkGrid{display:block; overflow:auto;} #wkLeft,#wkRight{overflow:visible; border-left:0;} #wkLeft iframe{height:70vh;} #wkFoot{padding:8px 10px;} #wkModal .vhead b{flex:1 1 100%; font-size:.95rem;} #wkBtns .btn{font-size:.92rem; padding:11px 8px;} #wkDec{grid-template-columns:minmax(0,1fr); max-height:60vh;} #wkAllTog:has(+ #wkDec:not([hidden])){display:none;} }
 .wdbtn{float:right; margin:0 0 6px 10px;}
@@ -1551,7 +1552,7 @@ function gapBox(){
   gs.forEach(g=>{
     const isOpen=GAPOPEN===g.t && g.status!=='closed' && g.status!=='waiting';
     h+='<div class="sub-entry" style="margin:8px 0;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><span><b>'+esc(gapWords(g.t))+'</b> <span class="sm">('+esc(g.t)+' · '+light(g.pct)+' '+g.pct+'% in your test)</span></span>'+GAP_PILL[g.status]+'</div>';
-    if(g.status==='closed') h+='<p class="sm" style="margin:4px 0 0;">Closed on '+fmtD(g.c.at)+' by '+esc(g.c.by||'your assessor')+' ('+esc(GAP_HOW[g.c.how]||g.c.how||'')+')'+(g.c.note?': '+esc(g.c.note):'')+'</p>';
+    if(g.status==='closed') h+='<p class="sm" style="margin:4px 0 0;">Closed on '+fmtD(g.c.at)+' by '+esc(g.c.by||'your assessor')+' ('+esc(GAP_HOW[g.c.how]||g.c.how||'')+')'+(g.c.note?': '+'<span style="white-space:pre-line">'+esc(g.c.note)+'</span>':'')+'</p>';
     else if(g.status==='waiting') h+='<p class="sm" style="margin:4px 0 0;">You handed this in on '+fmtDT(g.s.at)+'. Your assessor will check it. You don\'t need to do anything now.</p>';
     else {
       if(g.status==='again') h+='<div class="callout" style="margin:6px 0;">Your assessor asks you to try again'+(g.c.note?': <b class="pl">'+esc(g.c.note)+'</b>':'.')+'</div>';
@@ -3771,7 +3772,7 @@ function evCard(e, staff){
     +'<div class="sm" style="margin-top:4px;">'+esc(e.name)+' · '+fmtSize(e.size||0)+' · '+(e.byStaff?'added by '+esc(e.uploadedByName||'the assessor')+' ':'uploaded ')+fmtDT(e.at)+'</div>'
     +(e.note?'<div class="answer">'+esc(e.note)+'</div>':'')
     +(e.type&&e.type.startsWith('image/')&&e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener"><img src="'+esc(e.url)+'" alt="" loading="lazy" style="max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;"></a>':'')
-    +(r.comment?'<p class="note" style="margin-top:6px;"><b>Assessor:</b> '+esc(r.comment)+' <span class="sm">('+esc(r.by||'')+', '+fmtD(r.at)+')</span></p>':'')
+    +(r.comment?'<p class="note" style="margin-top:6px;"><b>Assessor:</b> '+'<span style="white-space:pre-line">'+esc(r.comment)+'</span>'+' <span class="sm">('+esc(r.by||'')+', '+fmtD(r.at)+')</span></p>':'')
     +'<div class="btnrow">'+(staff? '<button class="btn small" onclick="wkOpenEv(\''+esc(e.id)+'\')">📖 Open and check</button>' : e.url?'<a class="btn small secondary" href="'+esc(e.url)+'" target="_blank" rel="noopener">Open</a>':'')
     +(staff? '<input id="evc-'+e.id+'" placeholder="Comment for the student (optional)" style="flex:1 1 200px;width:auto;">'
         +'<button class="btn small secondary" onclick="reviewEvidence(\''+e.id+'\',\'accepted\')">✔ Accept for PoE</button>'
@@ -4214,7 +4215,7 @@ function staffGapHtml(e){
     const ans= s&&s.at? '<details'+(g.status==='waiting'?' open':'')+'><summary class="sm">Handed in '+fmtDT(s.at)+(s.tries>1?' (try '+s.tries+')':'')+(s.decl?' · ✍️ declared own work':'')+(s.onePage?' · one-page re-assessment':'')+'</summary>'
         +(s.ans||[]).map(a=>'<div style="margin:10px 0;"><b>'+esc(modTitle(a.m).split(':')[0])+' Q'+esc(a.n)+':</b> '+esc(cut(a.q,200))+'<div style="margin-top:4px;">'+ansHTML(a.a)+'</div></div>').join('')
         +'<div style="margin:10px 0;"><b>'+esc(gapOwnQ(g.t))+'</b><div style="margin-top:4px;">'+ansHTML(s.own)+'</div></div></details>' : '<span class="sm">Nothing handed in yet</span>';
-    const rec= c? '<div class="sm" style="margin-top:4px;">'+(c.st==='closed'?'✔ Closed':'↻ Try again')+' '+fmtD(c.at)+' by '+esc(c.by||'')+(c.how&&c.st==='closed'?' · '+esc(GAP_HOW[c.how]||c.how):'')+(c.note?': '+esc(c.note):'')+'</div>' : '';
+    const rec= c? '<div class="sm" style="margin-top:4px;">'+(c.st==='closed'?'✔ Closed':'↻ Try again')+' '+fmtD(c.at)+' by '+esc(c.by||'')+(c.how&&c.st==='closed'?' · '+esc(GAP_HOW[c.how]||c.how):'')+(c.note?': '+'<span style="white-space:pre-line">'+esc(c.note)+'</span>':'')+'</div>' : '';
     h+='<div class="mq"><div class="mqh"><div><div class="mqq">'+esc(gapWords(g.t))+'</div><div class="mqs">'+esc(g.t)+'</div></div><div class="mqm"><button class="btn small ghost" onclick="showOutcome(\''+uid+'\',\''+esc(g.t)+'\')" title="Open the test">'+light(g.pct)+' '+g.pct+'%</button></div></div>'
       +'<div class="mqg"><div class="mqb"><h4>Learner\'s answers</h4>'+ans+'</div><div class="mqb"><h4>Status</h4>'+GAP_PILL[g.status]+rec
       +(canEdit && g.status==='waiting'? '<p style="margin:8px 0;"><button class="btn small" onclick="wkOpenGap(\''+CID+'\',\''+uid+'\',\''+esc(g.t)+'\')">📖 Open and check</button> <span class="sm">with suggestions</span></p>' : '')
@@ -4253,7 +4254,7 @@ function gapPoePage(uid){
   const r=S.res[CID+'_'+uid]||{}, gs=staffGaps(uid), log=(r.gapLog||[]).slice().sort((a,b)=>ms(a.at)-ms(b.at));
   if(!gs.length && !log.length) return '';
   let b='<p style="font-size:9.5pt;">Outcomes where the learner scored below '+GAP_PCT+'% in the latest marked online test of the module. Each gap is closed with evidence (written answers, oral questioning or practical observation) before the final competent decision.</p>';
-  if(gs.length) b+='<table class="pr"><tr><th>Outcome</th><th>Test</th><th>Status</th><th>Closed by, how and why</th></tr>'+gs.map(g=>'<tr><td>'+esc(tagLabel(g.t))+'</td><td>'+g.pct+'%</td><td>'+(g.status==='closed'?'Closed':g.status==='waiting'?'Handed in, to check':g.status==='again'?'Try again':'Open')+'</td><td>'+(g.c&&g.c.st==='closed'? esc(g.c.by)+(g.c.reg?' (reg. '+esc(g.c.reg)+')':'')+', '+fmtD(g.c.at)+' · '+esc(GAP_HOW[g.c.how]||g.c.how||'')+(g.c.note?': '+esc(g.c.note):'') : '')+'</td></tr>').join('')+'</table>';
+  if(gs.length) b+='<table class="pr"><tr><th>Outcome</th><th>Test</th><th>Status</th><th>Closed by, how and why</th></tr>'+gs.map(g=>'<tr><td>'+esc(tagLabel(g.t))+'</td><td>'+g.pct+'%</td><td>'+(g.status==='closed'?'Closed':g.status==='waiting'?'Handed in, to check':g.status==='again'?'Try again':'Open')+'</td><td>'+(g.c&&g.c.st==='closed'? esc(g.c.by)+(g.c.reg?' (reg. '+esc(g.c.reg)+')':'')+', '+fmtD(g.c.at)+' · '+esc(GAP_HOW[g.c.how]||g.c.how||'')+(g.c.note?': '+'<span style="white-space:pre-line">'+esc(g.c.note)+'</span>':'') : '')+'</td></tr>').join('')+'</table>';
   if(log.length) b+='<h3>Gap plan record</h3><table class="pr"><tr><th>Date</th><th>Outcome</th><th>Decision</th><th>By</th><th>Note</th></tr>'+log.map(x=>'<tr><td>'+fmtD(x.at)+'</td><td>'+esc(x.tag)+'</td><td>'+(x.st==='closed'?'Closed ('+esc(GAP_HOW[x.how]||x.how||'')+')':'Try again / reopened')+'</td><td>'+esc(x.by||'')+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')+'</table>';
   return b;
 }
@@ -5703,7 +5704,7 @@ function wkDraw(){
   WKOK=null;
   $('wkRight').innerHTML='<div id="wkState"></div>'+(it.type==='file'? wkTask(it,v) : '')
     +'<div id="wkSug"></div>';
-  $('wkState').innerHTML= v&&v.review&&v.review.status? '<p>'+evReviewPill(v)+(v.review.comment?' <span class="sm">'+esc(v.review.comment)+' ('+esc(v.review.by||'')+', '+fmtD(v.review.at)+')</span>':'')+'</p>' : '';
+  $('wkState').innerHTML= v&&v.review&&v.review.status? '<p>'+evReviewPill(v)+(v.review.comment?' <span class="sm">'+'<span style="white-space:pre-line">'+esc(v.review.comment)+'</span>'+' ('+esc(v.review.by||'')+', '+fmtD(v.review.at)+')</span>':'')+'</p>' : '';
   $('wkLeft').scrollTop=0; $('wkRight').scrollTop=0; $('wkGrid').scrollTop=0;
   if(it.type==='gap') wkGapLeft(it); else if(it.type==='test') wkTestLeft(it); else if(P) $('wkLeft').innerHTML='<div class="wkpaper"><p class="sm">📄 '+esc(it.name)+'</p>'+it.html+'</div>'; else wkFileLeft(v);
   if(it.type==='test'){ $('wkSug').innerHTML='<b>📝 Pre-mark</b><p style="margin-top:6px;">The suggested mark is already in each box. Change any mark you do not agree with.</p><p id="wkTot"></p><p class="sm">Real tests open on the Marking page. It works the same way.</p>'; wkTotal(); }
@@ -5728,10 +5729,24 @@ window.wkPick = ok=>{
   wkReasons(); $('wkWhy').focus();
 };
 const wkName=(it,x)=>it.who? String(x||'').replace(/,? ?\[learner\]/g,'') : String(x||'').replace(/\[learner\]( \[learner\])*/g, wkFirst(it));
+/* Easy to read (Zeriah, 26 Dec 2026): a short opening, one numbered step per line, a space between the parts, and where to get help. */
+const WK_HELP='Not sure? Press "I\'m stuck" on your course page and we will help you.';
+const WK_ASK={gap:'Please think about this, then answer again:', file:'Please do this:', test:'Before you try again:'};
+const wkBare=l=>l.replace(/^\d+[.)]\s*/,'').trim();
+function wkPretty(t){ const out=[]; let was=null; String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>{ const n=/^\d+[.)]\s/.test(x); if(was!==null && (n!==was || (!n && x===WK_HELP))) out.push(''); out.push(x); was=n; }); return out.join('\n'); }
+function wkHelp(t, max){ if(!t || /I.m stuck/i.test(t)) return t; const x=wkPretty(t+'\n'+WK_HELP); return x.length<=max? x : t; }
+// Adds one step at the end of the numbered list, but before a last step that says "upload it again"; without a list yet, it starts one.
+function wkStep(it, t, v){
+  const L=t.split('\n'), at=L.map((x,i)=>/^\s*\d+[.)]\s/.test(x)? i : -1).filter(i=>i>=0);
+  if(at.length){ const last=at[at.length-1], up=at.length>1 && /^\s*\d+[.)]\s*(then |please )?upload /i.test(L[last]); L.splice(up? last : last+1, 0, '0. '+v);
+    let n=0; return wkPretty(L.map(x=>/^\s*\d+[.)]\s/.test(x)? (++n)+'. '+wkBare(x) : x).join('\n')); }
+  return wkPretty((t.trim()||('Hello'+(it.who?'':' '+wkFirst(it))+'. '+WK_ASK[it.type]))+'\n1. '+v);
+}
+const wkFixed=(it,l)=>l===WK_HELP || l.endsWith(WK_ASK[it.type]);   // lines the portal wrote around the steps
 // The list: suggestions from this learner's own work first, then standard reasons for this situation, then the assessor's own.
 function wkReasonGroups(it){
   const d=it.sug||WKSUG[it.key], r=d&&d.status==='done'&&d.result, own=[], std=[];
-  const all=wkName(it, r? it.type==='gap'? (WKOK? r.note_closed : r.note_again) : WKOK? r.letter_accept : r.letter_redo : '');
+  const max=it.type==='gap'?500:2000; let all=wkName(it, r? it.type==='gap'? (WKOK? r.note_closed : r.note_again) : WKOK? r.letter_accept : r.letter_redo : ''); all=wkPretty(all); if(!WKOK) all=wkHelp(all, max);
   if(r&&it.type==='file') own.push(...(WKOK? r.comments_accept||[] : (r.comments_redo||[]).concat((r.missing||[]).map(x=>'Please add or fix this: '+x.replace(/[.\s]+$/,'')+'.')))); own.forEach((x,i)=>{ own[i]=wkName(it,x); });
   if(it.type==='file' && !WKOK){
     const v=(S.evidence||[]).find(x=>x.id===it.id)||{name:it.name}, n=String(v.name||'').toLowerCase(), pt=!it.who&&v.part&&POE_UNITS[v.us]? uploadPart(v,null,POE_UNITS[v.us].ptype) : null;
@@ -5741,19 +5756,23 @@ function wkReasonGroups(it){
     else if(/^(video|audio)\//.test(v.type||'') || /\.(mp4|mov|webm|mp3|m4a)$/.test(n)) std.push(REASONS.media);
   }
   std.push(...REASONS[it.type][WKOK?'ok':'no']);
-  const known=new Set(own.concat(all.split('\n'), ...std.map(x=>x[1]))), mine=sugMine(wkOwnKey(it)).filter(x=>!known.has(x));
+  const known=new Set(own.concat(all.split('\n').map(wkBare), ...std.map(x=>x[1]))), mine=sugMine(wkOwnKey(it)).filter(x=>!known.has(x));
   return {all, own:own.filter(Boolean), std, mine, known, wait:!d&&it.type!=='test'};
 }
 function wkReasons(){
   const it=wkIt(), sel=$('wkWhy'); if(!it||!sel||WKOK===null) return;
-  const g=wkReasonGroups(it), txt=$('wkNote').value, grp=(l,a)=>a.length? '<optgroup label="'+esc(l)+'">'+a.map(x=>{ const on=txt.includes(x); return '<option value="'+esc(x)+'"'+(on?' disabled':'')+'>'+(on?'✔ ':'')+esc(cut(x,130))+'</option>'; }).join('')+'</optgroup>' : '';
+  const g=wkReasonGroups(it), txt=$('wkNote').value, used=!!g.all&&txt.includes(g.all.split('\n')[0]), grp=(l,a)=>a.length? '<optgroup label="'+esc(l)+'">'+a.map(x=>{ const on=txt.includes(x); return '<option value="'+esc(x)+'"'+(on?' disabled':'')+'>'+(on?'✔ ':'')+esc(cut(x,130))+'</option>'; }).join('')+'</optgroup>' : '';
   sel.innerHTML='<option value="">'+(txt.trim()? '➕ Add another…' : '💬 Click here to choose…')+'</option>'+grp('💬 For this learner\'s work', g.own)+g.std.map(([l,a])=>grp(l,a)).join('')+grp('⭐ My own earlier comments', g.mine)+'<option value="'+SUG_OTHER+'">✏️ Other: type my own</option>';
-  $('wkAll').innerHTML=g.all? '<button class="btn" type="button" style="width:100%;margin-bottom:8px;" onclick="wkAllUse()"'+(txt.includes(g.all)?' disabled':'')+'>'+(txt.includes(g.all)? '✔ Complete comment used' : '📝 Use the complete comment for '+esc(wkFirst(it)))+'</button>' : '';
+  $('wkAll').innerHTML=g.all? '<button class="btn" type="button" style="width:100%;margin-bottom:8px;" onclick="wkAllUse()"'+(used?' disabled':'')+'>'+(used? '✔ Complete comment used' : '📝 Use the complete comment for '+esc(wkFirst(it)))+'</button>' : '';
   $('wkFactBox').hidden=!g.all; $('wkWhyNote').textContent= g.all||g.own.length||it.type==='test'? '' : g.wait? '⏳ The suggestions for this work are still getting ready. They will be added to the list.' : 'There are no suggestions for this work. These are the standard ones.';
 }
 window.wkSend = ()=>{ if(WKOK!==null) wkDecide(WKOK); };
-// One complete comment: goes in front of anything already in the box.
-window.wkAllUse = ()=>{ const it=wkIt(), n=$('wkNote'), all=wkReasonGroups(it).all, t=all+(n.value.trim()? '\n'+n.value.trim() : '');
+// The complete comment, with anything else that is already in the box kept: as extra steps, or as extra lines when accepting.
+function wkMerge(it, all, was, cur){
+  const old=new Set(String(was||'').split('\n').map(wkBare)), extra=cur.split('\n').map(wkBare).filter(x=>x && !old.has(x) && !wkFixed(it,x));
+  return extra.reduce((t,x)=>WKOK? t+'\n'+x : wkStep(it,t,x), all);
+}
+window.wkAllUse = ()=>{ const it=wkIt(), n=$('wkNote'), t=wkMerge(it, wkReasonGroups(it).all, '', n.value);
   if(t.length>n.maxLength){ toast('The comment is full. Make it shorter first.'); return; } n.value=t; wkKeep(); n.scrollTop=0; n.focus({preventScroll:true}); n.setSelectionRange(0,0); };
 // The assessor adds a fact the work does not show: the suggestions and the complete comment are written again.
 window.wkRewrite = async ()=>{
@@ -5764,17 +5783,17 @@ window.wkRewrite = async ()=>{
   try{ d=(await httpsCallable(fns,'workSuggest',{timeout:290000})(Object.assign(it.type==='gap'? {cid:it.c, uid:it.uid, tag:it.t} : {id:it.id}, {go:true, fact}))).data||{}; }catch(e){ console.warn('workSuggest',e); }
   const good=d.status==='done'&&!d.failed; if(good) WKSUG[it.key]=d;
   if(wkIt()!==it) return;
-  if(good){ const cur=WKNOTE[nk]||'', keep=WKOK; WKOK=ok; const now=wkReasonGroups(it).all; WKOK=keep;
+  if(good){ const cur=WKNOTE[nk]||'', keep=WKOK; WKOK=ok; const now=wkReasonGroups(it).all, have=new Set(cur.split('\n').map(wkBare));
     // an untouched complete comment is replaced; words the assessor changed are never lost
-    const swap=!cur.trim() || (was&&cur.includes(was)); if(swap) WKNOTE[nk]= cur.trim()? cur.replace(was,()=>now) : now;
+    const swap=!cur.trim() || (!!was && was.split('\n').map(wkBare).every(x=>!x||have.has(x))); if(swap) WKNOTE[nk]=wkMerge(it, now, was, cur); WKOK=keep;
     wkSugDraw(it,d); if(WKOK!==null) wkPick(WKOK);
     toast(swap? 'The comment is written again. Read it before you send it.' : 'There is a new complete comment. Your own words are still in the box.'); }
   else { toast('It could not be written again now. Try again, or change the words yourself.'); if($('wkFactGo')){ $('wkFactGo').disabled=false; $('wkFactGo').textContent='Write again'; } }
 };
 window.wkAdd = sel=>{
-  const v=sel.value, n=$('wkNote'); sel.value=''; if(!v) return;
+  const it=wkIt(), v=sel.value, n=$('wkNote'); sel.value=''; if(!v||!it) return;
   if(v===SUG_OTHER){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); return; }
-  const t=(n.value.trim()? n.value.trim()+'\n' : '')+v; if(t.length>n.maxLength){ toast('The comment is full. Make it shorter first.'); return; }
+  const one=!WKOK && !/\n/.test(v), t= one? (n.value.trim()? wkStep(it,n.value.trim(),v) : wkHelp(wkStep(it,'',v), n.maxLength)) : (n.value.trim()? n.value.trim()+'\n' : '')+v; if(t.length>n.maxLength){ toast('The comment is full. Make it shorter first.'); return; }
   n.value=t; wkKeep(); n.scrollTop=n.scrollHeight;
 };
 function wkTask(it, v){
@@ -5799,6 +5818,9 @@ window.wkTotal = ()=>{ let s=0,m=0; document.querySelectorAll('#wkLeft .wkm').fo
 /* ---------- the learner's file on the left ---------- */
 const wkLibs={};
 function wkLib(src, name){ return window[name]? Promise.resolve(window[name]) : wkLibs[src]||(wkLibs[src]=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>res(window[name]); s.onerror=()=>{ delete wkLibs[src]; rej(new Error('viewer could not load')); }; document.head.appendChild(s); })); }
+// A learner's sheet often has empty columns between the filled ones: leave them out, so that the words have room.
+const wkTight=rows=>{ const used=[]; rows.forEach(r=>r.forEach((c,i)=>{ if(String(c==null?'':c).trim()) used[i]=1; }));
+  const cols=[...used.keys()].filter(i=>used[i]); return rows.map(r=>cols.map(i=>r[i]==null?'':r[i])); };
 async function wkFileLeft(v){
   const box=$('wkLeft'), tok=++WK.tok, live=()=>WK && WK.tok===tok, ext=extOf(v.path||'')||extOf(v.name||''), type=v.type||'';
   const url=safeUrl(v.url)||'', dl= url? '<p style="margin:0 0 10px;"><a class="btn small ghost" style="background:#fff;" href="'+esc(url)+'" target="_blank" rel="noopener">⬇️ Download or open in a new tab</a></p>' : '';
@@ -5829,7 +5851,7 @@ async function wkFileLeft(v){
     } else {
       const zip=await wkLib('lib/jszip-3.10.2.min.js','JSZip'), O=await wkLib('functions/office-text.js','LWECOfficeText');
       if(ext==='xlsx'){ const sh=await O.xlsx(zip,buf);
-        put(sh.map((s,i)=>'<details class="wkpaper"'+(i?'':' open')+'><summary><b>Sheet: '+esc(s.name)+'</b></summary><div class="wksheet"><table>'+s.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'+(s.more?'<p class="sm">More rows: download the file to see all of them.</p>':'')+'</details>').join('') || '<div class="wkpaper">This workbook is empty.</div>'); }
+        put(sh.map((s,i)=>'<details class="wkpaper"'+(i?'':' open')+'><summary><b>Sheet: '+esc(s.name)+'</b></summary><div class="wksheet"><table>'+wkTight(s.rows).map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'+(s.more?'<p class="sm">More rows: download the file to see all of them.</p>':'')+'</details>').join('') || '<div class="wkpaper">This workbook is empty.</div>'); }
       else { const sl=await O.pptx(zip,buf); put('<div class="wkpaper"><p class="sm">These are the words on the slides. Click Download to see the slides with their pictures.</p></div>'+sl.map(s=>'<div class="wkpaper"><h3 style="margin-top:0;">Slide '+s.n+'</h3><div style="white-space:pre-wrap;">'+(esc(s.text)||'<i class="sm">No words on this slide</i>')+'</div></div>').join('')); }
     }
   }catch(e){ console.warn('work file',e); say('The file could not be shown here. Click <b>Download</b> to open it on your computer.'); }
@@ -5887,7 +5909,7 @@ window.wkDecide = async ok=>{
   else { const saved= it.type==='gap'? await gapSave(it.c, it.uid, it.t, ok?'closed':'again', ok?$('wkHow').value:'', note) : await evReviewSave(it.id, ok?'accepted':'redo', note);
     if(!saved){ btns.forEach(b=>b.disabled=false); return; } delete WKNOTE[nk];
     // lines the assessor typed or changed are kept for next time, on this computer only
-    note.split('\n').map(x=>x.trim()).filter(x=>x.length>14 && !g.known.has(x)).forEach(x=>sugKeep(ok2, x)); }
+    note.split('\n').map(wkBare).filter(x=>x.length>14 && !g.known.has(x) && !wkFixed(it,x)).forEach(x=>sugKeep(ok2, x)); }
   if(!WK || wkIt()!==it) return;
   (P? WKP.done : WK.done)[it.key]=word; wkPick(null);
   $('wkState').innerHTML='<div class="ckprac"><b>✔ '+word+'.</b> '+(P?'(Practice: nothing was saved.) ':'')+(wkLeftOver()? 'Click <b>Next item</b>.' : 'That was the last one.')+'</div>';
@@ -6957,7 +6979,7 @@ function stuItemExtra(it, ctx){
   if(it.kind==='upload'){
     const ev=ctx.ev.filter(e=>e.slot===it.id);
     return '<details style="margin-top:4px;"><summary class="sm" style="cursor:pointer;">What to hand in</summary><div class="answer">'+it.brief.map(esc).join('\n')+'</div></details>'
-      +(PHASE[CID] && it.id===PHASE[CID].slot? ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' '+esc(e.name)+' · '+fmtD(e.at)+' '+evReviewPill(e)+(e.review&&e.review.comment?' <i>'+esc(e.review.comment)+'</i>':'')+'</div>').join('') : poeUpLines(it, ctx));
+      +(PHASE[CID] && it.id===PHASE[CID].slot? ev.map(e=>'<div class="sm">'+fileIcon(e.type)+' '+esc(e.name)+' · '+fmtD(e.at)+' '+evReviewPill(e)+(e.review&&e.review.comment?' <i>'+'<span style="white-space:pre-line">'+esc(e.review.comment)+'</span>'+'</i>':'')+'</div>').join('') : poeUpLines(it, ctx));
   }
   if(it.kind==='third'){
     const fs=ctx.fb.filter(f=>f.type===it.ftype);
@@ -9936,7 +9958,7 @@ window.printPoE = async uid=>{
     if(olv.length) b+='<h3>Oral questions: the learner\'s own answers on the portal</h3><table class="pr"><tr><th>Question</th><th>Learner\'s answer</th><th>Voice or file</th></tr>'+olv.map(a=>'<tr><td>'+esc(a.q)+'</td><td style="white-space:pre-wrap;">'+esc(a.t||'')+'</td><td>'+(a.f||[]).map(f=>esc(f.name)).join('<br>')+'</td></tr>').join('')+'</table><p class="prnote">The recordings and files are in the learner\'s evidence file.</p>'+sigHtml(L.oralL.sig,'NOT SIGNED');
     const ups=U.items.filter(it=>it.kind==='upload');
     b+='<h3>Tasks handed in (uploaded)</h3><table class="pr"><tr><th>Task</th><th>Outcomes</th><th>Files</th><th>Assessor</th></tr>'+ups.map(it=>{ const ev=ctx.ev.filter(v=>v.slot===it.id);
-      return '<tr><td><b>'+esc(it.title)+'</b></td><td>'+esc((it.codes||[]).join(', '))+'</td><td>'+(ev.map(v=>esc(v.name)+' ('+fmtD(v.at)+')').join('<br>')||'—')+'</td><td>'+(ev.map(v=>v.review&&v.review.status==='accepted'?'Accepted, '+esc(v.review.by||'')+' '+fmtD(v.review.at)+(v.review.comment?': '+esc(v.review.comment):''):v.review&&v.review.status==='redo'?'Needs correction: '+esc(v.review.comment||''):'Not reviewed').join('<br>')||'')+'</td></tr>'; }).join('')+'</table>';
+      return '<tr><td><b>'+esc(it.title)+'</b></td><td>'+esc((it.codes||[]).join(', '))+'</td><td>'+(ev.map(v=>esc(v.name)+' ('+fmtD(v.at)+')').join('<br>')||'—')+'</td><td>'+(ev.map(v=>v.review&&v.review.status==='accepted'?'Accepted, '+esc(v.review.by||'')+' '+fmtD(v.review.at)+(v.review.comment?': '+'<span style="white-space:pre-line">'+esc(v.review.comment)+'</span>':''):v.review&&v.review.status==='redo'?'Needs correction: '+'<span style="white-space:pre-line">'+esc(v.review.comment||'')+'</span>':'Not reviewed').join('<br>')||'')+'</td></tr>'; }).join('')+'</table>';
     h+=prPage('4. Summative assessment', sub, b);
     // 5. Practical and workplace
     const ob=(A.obs||{}).v;
@@ -9984,7 +10006,7 @@ window.printPoE = async uid=>{
   const ev=S.evidence.filter(v=>v.uid===uid && v.us===course.code && (!v.review || v.review.status!=='redo'));
   if(ev.length){
     h+=prPage('Evidence file', sub, '<table class="pr"><tr><th>Evidence</th><th>File</th><th>Added</th><th>Assessor</th></tr>'
-      +ev.sort((a,b)=>ms(a.at)-ms(b.at)).map(v=>'<tr><td><b>'+esc(v.title)+'</b>'+(v.note?'<br>'+esc(v.note):'')+'</td><td>'+esc(v.name)+'<br>'+fmtSize(v.size||0)+'</td><td>'+fmtD(v.at)+(v.byStaff?'<br>by the assessor':'<br>by the learner')+'</td><td>'+(v.review&&v.review.status==='accepted'?'Accepted, '+esc(v.review.by||'')+' '+fmtD(v.review.at)+(v.review.comment?'<br>'+esc(v.review.comment):''):'Not reviewed yet')+'</td></tr>').join('')
+      +ev.sort((a,b)=>ms(a.at)-ms(b.at)).map(v=>'<tr><td><b>'+esc(v.title)+'</b>'+(v.note?'<br>'+esc(v.note):'')+'</td><td>'+esc(v.name)+'<br>'+fmtSize(v.size||0)+'</td><td>'+fmtD(v.at)+(v.byStaff?'<br>by the assessor':'<br>by the learner')+'</td><td>'+(v.review&&v.review.status==='accepted'?'Accepted, '+esc(v.review.by||'')+' '+fmtD(v.review.at)+(v.review.comment?'<br>'+'<span style="white-space:pre-line">'+esc(v.review.comment)+'</span>':''):'Not reviewed yet')+'</td></tr>').join('')
       +'</table>'+ev.filter(v=>(v.type||'').startsWith('image/')&&v.url).map(v=>'<div style="display:inline-block;width:47%;margin:3mm 1%;vertical-align:top;page-break-inside:avoid;"><img src="'+esc(v.url)+'" style="width:100%;max-height:85mm;object-fit:contain;border:1px solid #999;"><div style="font-size:8.5pt;">'+esc(v.title)+' · '+fmtD(v.at)+'</div></div>').join(''));
   }
   $('slips').innerHTML=h;
