@@ -63,8 +63,8 @@ const ts = n => ({ toMillis: () => n });
   assert.match(head, /income and expenditure statement/); assert.match(head, /\[learner\] trial balance\.pptx/); assert.ok(!/Hamzah|Docrat/.test(head), 'no name sent'); assert.match(asked[0][1].text, /Day fee \| {2}\| 1234\.5/);
   r = await W.suggestFile(deps, 'e2'); assert.strictEqual(asked[1].filter(b => b.type === 'image').length, 1, 'pictures in the slides are looked at');
   // one complete comment, and written again with a fact from the assessor
-  assert.match(r.result.letter_redo, /please add:\n1\. Your income[^\n]*\n2\. The date/); assert.match(asked[1][0].text, /WHERE THE LEARNER UPLOADS IT AGAIN: under "/);
-  r = await W.suggestFile(deps, 'e2', { force: true, fact: 'Hamzah Docrat interviewed me.' }); assert.match(asked[2][0].text, /THE ASSESSOR ADDS: \[learner\] \[learner\] interviewed me/); assert.ok(!/2\. The date/.test(r.result.letter_redo)); assert.match(W.forScreen(r).fact, /interviewed me/);
+  assert.match(r.result.letter_redo, /please do this:\n1\. Add your income[^\n]*\n2\. Add the date/); assert.match(asked[1][0].text, /WHERE THE LEARNER UPLOADS IT AGAIN: under "/);
+  r = await W.suggestFile(deps, 'e2', { force: true, fact: 'Hamzah Docrat interviewed me.' }); assert.match(asked[2][0].text, /THE ASSESSOR ADDS: \[learner\] \[learner\] interviewed me/); assert.ok(!/2\. Add the date/.test(r.result.letter_redo)); assert.match(W.forScreen(r).fact, /interviewed me/);
   await W.suggestFile(deps, 'e2', { force: true }); assert.match(asked[3][0].text, /interviewed me/, 'the fact stays when the assessor looks again');
   await W.suggestFile(deps, 'e2', { force: true, fact: '' }); assert.ok(!/ASSESSOR ADDS/.test(asked[4][0].text), 'and it can be taken away');
   const good = deps.ask; deps.ask = async () => { throw new Error('down'); }; r = await W.suggestFile(deps, 'e2', { force: true, fact: 'More.' }); assert.ok(r.failed && r.result.letter_redo && db.store.get('worksug/ev_e2').status === 'done', 'a failed rewrite keeps the old suggestions'); deps.ask = good;

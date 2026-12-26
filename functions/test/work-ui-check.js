@@ -115,11 +115,11 @@ const xlsx = async () => { const z = new JSZip();
   await pg.screenshot({ path: OUT + '/item-word.png' });
   await pg.click(no); await go(); assert.match(await text('#toast'), /tell the learner what to fix/);
   const G = await why(); console.log(G.map(g => g[0] + ': ' + g[1].length).join(' | ')); assert.match(G[0][1][0], /Add your income/); assert.match(G[0][1][1], /^Please add or fix this: The income/); assert.match(G[1][0], /Something is missing/);
-  await pick(/Add your income/); await pick(/add your name and the date/); assert.match(await pg.inputValue('#wkNote'), /^Add your income[^\n]*\nPlease add your name and the date\.$/);
+  await pick(/Add your income/); await pick(/add your name and the date/); assert.match(await pg.inputValue('#wkNote'), /^Hello Sam\. Please do this:\n\n1\. Add your income[^\n]*\n2\. Please add your name and the date\.\n\nNot sure\? Press "I'm stuck"/);
   assert.ok(await pg.$eval('#wkWhy', s => [...s.options].find(o => /Add your income/.test(o.value)).disabled), 'a chosen reason is ticked');
   // one complete comment, then written again with a fact; the reasons that were added stay
-  await pg.click('#wkAll button'); assert.match(await pg.inputValue('#wkNote'), /^Well done, Sam\. Your day fee[^]*\n2\. The date of your interview\.[^]*\nPlease add your name/); await pg.screenshot({ path: OUT + '/complete.png' });
-  await pg.fill('#wkFact', 'I was the outfitter in this interview.'); await pg.click('#wkFactGo'); await until(() => !/2\. The date of/.test(document.getElementById('wkNote').value)); assert.match(await pg.inputValue('#wkNote'), /^Well done, Sam\.[^]*1\. Your income[^]*\nPlease add your name/); assert.match(await text('#wkSug'), /You added: I was the outfitter/);
+  await pg.click('#wkAll button'); assert.match(await pg.inputValue('#wkNote'), /^Well done, Sam\. Your day fee is clear\.\nTo finish, please do this:\n\n1\. Add[^\n]*\n2\. Add the date of your interview\.\n3\. Add your income[^\n]*\n4\. Please add your name[^\n]*\n5\. Upload[^\n]*\n\nNot sure\?[^\n]*$/); await pg.screenshot({ path: OUT + '/complete.png' });
+  await pg.fill('#wkFact', 'I was the outfitter in this interview.'); await pg.click('#wkFactGo'); await until(() => !/2\. Add the date of/.test(document.getElementById('wkNote').value)); assert.match(await pg.inputValue('#wkNote'), /^Well done, Sam\.[^]*1\. Add your income[^\n]*\n2\. Add your income[^\n]*\n3\. Please add your name[^\n]*\n4\. Upload[^\n]*\n\nNot sure/); assert.match(await text('#wkSug'), /You added: I was the outfitter/);
   await pg.fill('#wkNote', 'Add your income and expenditure statement and your trial balance, then upload the file again.\nPlease add your name and the date.');
   assert.match(await pg.inputValue('#wkFact'), /I was the outfitter/); await pg.fill('#wkFact', 'Another fact.'); await pg.click('#wkFactGo'); await has('#wkSug', /You added: Another fact/); assert.match(await pg.inputValue('#wkNote'), /^Add your income/, 'own words are not lost');
   // the two decisions keep their own words
@@ -137,6 +137,16 @@ const xlsx = async () => { const z = new JSZip();
   const evs = {}; (await db.collection('evidence').get()).docs.forEach(d => { evs[d.id] = (d.data().review || {}).status; });
   assert.strictEqual(evs.evword, 'redo'); assert.match((await db.doc('evidence/evword').get()).data().review.comment, /^Add your income.*\nPlease add your name.*\nPhone me/); assert.strictEqual(evs.evpdf, 'accepted'); assert.strictEqual(evs.evid, undefined);
   await pg.click('#wkModal button:has-text("Close")'); assert.ok(await pg.isVisible('#tab-check')); assert.strictEqual(await text('#checkBadge'), '5');
+  // the lines stay apart in the printed PoE and on the student's own page
+  const steps = 'Well done, Sam.\nPlease do this:\n\n1. Add your trial balance.\n2. Upload it again.\n\nNot sure? Press "I\'m stuck".';
+  await db.doc('evidence/evpdf').update({ 'review.status': 'redo', 'review.comment': steps }); await db.doc('results/us900026_' + stu.uid).update({ passed: { m01: true, m02: true } });
+  const apart = p => p.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = []; for (let n; (n = w.nextNode());) if (/1\. Add your trial balance/.test(n.data) && n.parentElement.tagName !== 'TEXTAREA') out.push(getComputedStyle(n.parentElement).whiteSpace); return out; });
+  await pg.evaluate(u => { window.print = () => {}; window.showTab('monitor'); window.stuCourse(u, 'us900026'); }, stu.uid); await pg.waitForSelector('#stuDetail:not([hidden])'); await pg.waitForTimeout(2000); await pg.evaluate(u => window.printPoE(u), stu.uid); await pg.waitForTimeout(1500);
+  const pr = await apart(pg); console.log('printed PoE:', pr); assert.ok(pr.length && pr.every(x => /pre-line/.test(x))); await pg.evaluate(() => { document.getElementById('slips').innerHTML = ''; window.closeStu(); window.showTab('check'); });
+  const sctx = await b.newContext({ viewport: { width: 900, height: 1000 } }); await sctx.route(/gstatic\.com\/firebasejs\/11\.10\.0\/(.*)$/, x => x.fulfill({ path: FB + '/' + x.request().url().split('/').pop(), contentType: 'text/javascript' }));
+  const sp = await sctx.newPage(); await sp.goto('http://127.0.0.1:8765/LWECCourses.html'); await sp.waitForSelector('#li_email', { state: 'visible', timeout: 30000 }); await sp.fill('#li_email', stu.email); await sp.fill('#li_pass', 'secret123'); await sp.click('#li_btn');
+  await sp.waitForTimeout(5000); const st = await apart(sp); console.log('student page:', st); await sp.screenshot({ path: OUT + '/student.png', fullPage: true }); assert.ok(st.length && st.every(x => /pre/.test(x))); await sctx.close();
+  await db.doc('results/us900026_' + stu.uid).update({ passed: { m01: true } }); await pg.waitForTimeout(800);
   // the browser cannot read the stored suggestions, and a learner cannot ask for them
   const lctx = await b.newContext(); await lctx.route(/gstatic\.com\/firebasejs\/11\.10\.0\/(.*)$/, x => x.fulfill({ path: FB + '/' + x.request().url().split('/').pop(), contentType: 'text/javascript' }));
   const lp = await lctx.newPage(); await lp.goto('http://127.0.0.1:8765/404.html');
