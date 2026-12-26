@@ -132,6 +132,7 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .nextstep{border:3px solid var(--green-deep); background:#eef6ef; border-radius:14px; padding:12px 14px; margin:10px 0 14px;}
 .nextstep.fix{border-color:var(--danger); background:#fff4f1;}
 .upgot{text-align:center;} .upgot img,.upgot canvas{max-width:100%; max-height:42vh; border:1px solid var(--sand-deep); border-radius:10px; box-shadow:0 2px 10px rgba(30,58,42,.15);}
+.btn.stuckb{background:#fff; color:#a3341f; border:2px solid #a3341f;} .btn.stuckb:hover{background:#fff1ed;}
 .upflash{animation:upflash 2.4s ease-out 1;} @keyframes upflash{0%,60%{outline:4px solid var(--gold-deep);} 100%{outline:4px solid transparent;}}
 .item{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 0; border-bottom:1px dashed #e8e0cd;}
 .item:last-child{border-bottom:none;}
@@ -506,6 +507,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <div class="bar"><i id="cProgBar" style="width:0%"></i></div>
       <p class="note" style="margin-top:10px;">Work through the modules in order. The next module opens once your assessor marks your test as <b>competent</b>.</p>
       <p class="sm" id="aiLine" style="margin-top:6px;"></p>
+      <div class="btnrow" style="margin-top:8px;"><button type="button" class="btn small stuckb" onclick="imStuck({top:1})">🆘 I'm stuck</button></div>
       <div id="mfCall"></div>
     </div>
     <div id="phaseNext"></div>
@@ -2016,7 +2018,36 @@ const HELP_BTN='<div class="btnrow" style="margin-top:4px;"><a class="btn small 
    Shows the student WHAT to do for their PoE in this module, HOW (a few words) and WHEN, with a
    tick that comes from what the portal already stores (watch time, test status, uploads, signed
    forms, feedback links). It saves nothing of its own. */
-const TODO_HELP='<button type="button" class="btn small" onclick="openHandIn()">❓ How do I hand in? (step by step)</button>';
+const TODO_HELP='<button type="button" class="btn small" onclick="openHandIn()">❓ How do I hand in? (step by step)</button> <button type="button" class="btn small stuckb" onclick="imStuck()">🆘 I\'m stuck</button>';
+/* "🆘 I'm stuck" (Zeriah, 26 Dec 2026), for every course: the button here, everything behind it in help/stuck.js (screen),
+   functions/stuck-answers.js (checked answers) and functions/help.js (the assistant, and passing it on to the college).
+   stuckBtn(3) = stage 3 of the practical phase; stuckBtn({mid:'m03',step:1}) = that to-do step.
+   lwecPlace is all that help/stuck.js may see: where the student is, nothing about marks or answers. */
+window.stuckBtn = at=>{ const o= typeof at==='number'? {stage:at} : at; return '<div class="btnrow" style="margin-top:8px;"><button type="button" class="btn small stuckb" onclick="imStuck('+esc(JSON.stringify(o))+')">🆘 I\'m stuck here</button></div>'; };
+window.lwecPlace = {
+  now(at){
+    if(!me || isMentor || !CID || !course || !course.code || !enrol || !enrol.active) return null;
+    at=at||{}; const P=phaseOn(), n=P && P.stages[at.stage-1]? at.stage : 0, x=n? P.stages[n-1] : null;
+    const mid= n||at.other? '' : at.mid&&MIDS.includes(at.mid)? at.mid : openMid && MIDS.includes(openMid) && !isSlot(openMid)? openMid : '';
+    const all= mid? todoSteps(mid).concat(MF_STEPS) : [], s= mid && at.step!=null? all[at.step] : null, mod= mid? modTitle(mid) : '';
+    return { code:course.code, cid:CID, course:course.title||course.code, stage:n, mid, step:s? at.step : null, modName:mod,
+      where: x? P.title.replace(/^[^A-Za-z]+/,'')+', Stage '+n+': '+x[0] : mod? mod+(s? ', step: '+s.what : '') : 'My course page',
+      stepText: s? {t:s.t, slot:s.slot||'', what:s.what, how:s.how||'', when:s.when||'', min:s.min||1} : null,
+      stageText: x? {what:x[1], upload:x[2], who:x[3]} : null,
+      stages: P && !mid? P.stages.map(y=>y[0]) : [], steps: s? [] : all.map((y,i)=>({i, ico:y.ico, what:y.what})),
+      links: P? P.stages.flatMap(y=>y[4]||[]) : [], hasGuide:!!P,
+      canUpload: !PL.locked && !!(n || (s && s.t==='up')),
+      test: Object.values(OT).some(o=>o && o.phase==='doing') };
+  },
+  token(){ return auth.currentUser? auth.currentUser.getIdToken().catch(()=>'') : Promise.resolve(''); },
+  act(name, p){
+    if(name==='upload') return p.stage? phGo(p.stage) : p.stepText && p.stepText.slot? poePickFile(p.stepText.slot, p.mid) : undefined;
+    if(name==='handin') return openHandIn(!!p.stage);
+    if(name==='guide') return phaseGuide();
+    if(name==='journal') return pjOpen();
+    if(name==='logbook') window.open('LWECFieldLogbook.html','_blank','noopener');
+  }
+};
 /* "How do I hand in?" (Zeriah, 20 Dec 2026: clear click-by-click steps for EVERY course). Pictures are the real
    portal look (help/hand-in/*.png, made by hand-in-guide/build/shots.py); the "what and when" table is built
    from this course's own to-do steps, so every course gets its own list without extra files. */
@@ -9602,6 +9633,8 @@ window.exportCSV = ()=>{
   a.download='LWEC-student-monitor-'+(course.code||'')+'-'+(STAFF_PROG? progLabel().replace(/\s+/g,'-')+'-' : '')+new Date().toISOString().slice(0,10)+'.csv'; a.click();
 };
 </script>
-<script src="help/lwec-help-chat.js?v=2" defer></script>
+<script src="help/lwec-help-chat.js?v=3" defer></script>
+<script src="functions/stuck-answers.js?v=1" defer></script>
+<script src="help/stuck.js?v=1" defer></script>
 </body>
 </html>
