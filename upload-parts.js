@@ -87,10 +87,80 @@ export function phaseState(cid, files, L){
 }
 
 /* For staff screens: which document an upload is and what it should contain, or null for an older file. */
-export function partOf(e, L){
+export function partOf(e, L, ptype){
   if(!e) return null;
   const k = phaseKey(e, L), defs = PHASE_PARTS[e.cid || (e.us === 'SP900026' ? 'us900026' : '')], d = k && defs && defs[k.stage - 1];
-  if(!d) return e.part ? {stage:null, part:e.part, title:e.partTitle || '', expect:[]} : null;
+  if(!d){ // other courses: ptype = the unit standard's practical type (poeUnit().ptype)
+    if(!e.part) return null;
+    const ps = slotParts(e.us, e.slot, String(e.mid || '').slice(0, 3), ptype) || [], hit = e.part === 'all' ? ps : ps.filter(x => x[0] === e.part);
+    return {stage:null, part:e.part, title:e.partTitle || '', expect: hit.map(x => x[1] + (x[2] ? ': ' + x[2] : ''))}; }
   const list = k.part === 'all' ? d : d.filter(x => x[0] === k.part);
   return {stage:k.stage, part:k.part, title: 'Stage ' + k.stage + ': ' + (k.part === 'all' ? 'all documents in one file' : (list[0] || [])[1] || ''), expect: list.map(x => x[1] + ': ' + x[2])};
+}
+
+/* ---------- Every other course: the documents of each PoE upload task ----------
+   Same lines as the Practical NVC box, in the module's to-do list and in My Portfolio of Evidence. A task that is
+   one document has one line. [key, name, hint, optional]. An older upload without a part counts as the whole task,
+   so nothing a student already finished opens again. */
+const PLAN = ['plan','Plan or itinerary','Date, site, route, start and end times, what you do at each stop, your clients and permits.'];
+const RISK = ['risk','Risk assessment','Each hazard, who it could harm, how you prevent it, emergency numbers and the nearest clinic or hospital.'];
+const EQUIP = ['equip','Equipment list','Everything you take with you.'];
+const HUNT = [['plan','Hunt plan','Date, farm or area, quarry, client wishes, permits, route, weapon and ammunition, your briefing, and your backup professional hunter.'],
+  ['risk','Risk assessment','Firearms, dangerous animals, heat, vehicle and fire risks, emergency numbers, and the follow-up plan for a wounded animal.'], EQUIP];
+const DESK = [['tasks','Completed workbook tasks','The tasks for this unit standard, with the documents or data you used. Black out personal details.'],
+  ['show','What I will show my assessor','A few lines: what you will show and explain.']];
+// U-PLAN by practical type (poe-defs.js STD_TYPE_PLAN has the full instructions)
+const PLAN_PARTS = {
+  hunt:HUNT, dg:HUNT, dgplan:HUNT, instruct:HUNT, hethics:HUNT, hlang:DESK, stats:DESK, business:DESK, special:DESK,
+  trophy:[['plan','Trophy handling plan','The mount, skinning or caping method, treatment, marking and storage.'],['docs','Trophy documents','The trophy register, export or dip-and-pack documents and taxidermy instructions.'],EQUIP],
+  measure:[['plan','Judging and measuring plan','The species and trophies, and the Rowland Ward and SCI score sheets and minimums.']],
+  weapons:[['plan','Weapon plan','Rifle, calibre and ammunition for three quarries and why, your licence or permission, and the range booked.'],['log','Range log','Your earlier practice on the range.']],
+  wildlife:[['plan','Field plan','The area and route, the species you expect, and the data sheet or logbook format.'],['risk','Risk assessment','Dangerous animals, heat and the emergency numbers.']],
+  huntlaw:[['plan','Legal checklist','For a foreign client\'s hunt in your province, with the date you checked each Act and list.']],
+  ohs:[['risk','Hazard and risk assessment for the camp','Each hazard and how you prevent it.'],['records','Incident register and training records','Black out personal details.']],
+  arrival:[['plan','Arrival and departure plan','Client list, flights, transport, firearm import and the information you will give.']],
+  team:[['plan','Team task plan','The task, the team members, their roles, and how you will review it.']],
+  research:[['plan','Research plan or design','With the map, inventory or itinerary you will present.'],['sources','Sources and decisions','Your sources, the decisions you made, and what you will show your assessor.']],
+  dgwalk:[['assess','Pre-walk assessment and equipment checklist','The terrain and conditions, and what you take with you.'],['route','Route plan','Map, distance, time, hazards, escape routes and pick-up points.'],['area','Dangerous animals of the area','Your outline.'],['brochure','Guest information brochure','What your guests must know.'],['plan','Emergency plan for this walk','Contacts, roles, GPS of pick-up points, procedures and evacuation route.']],
+  emergency:[['plan','Site emergency plan','Alarm, roles, numbers, evacuation route, assembly point and equipment check.'],['drill','Drill scenario','As agreed with your assessor, with who plays the casualty and guests.']]
+};
+const SLOT_PARTS = {
+  US335815:{
+    'U-PLAN':[['plan','Tour plan','Date, site, route, times, what you interpret at each stop, at least 4 clients, permits.'],['route','Route map','A sketch or printed map with the stops numbered.'],RISK,['equip','Equipment list','First-aid kit, water, communication, field guides, binoculars.']],
+    'U-BRIEF':[['script','Welcome and safety talk','One page: the words you will say. You may add a voice note.']],
+    'U-FILE':[['file','Biome file','One Word or PDF file.']],
+    'U-SIGNS':[['signs','Animal sign or sound','A sharp photo or a recording. Say where and when you found it.']],
+    'U-VIDEO':[['video','Guiding video','5 to 10 minutes, a phone video is fine.']] },
+  US335802:{
+    'U-SITE':[['file','Site research report','One Word or PDF file.']],
+    'U-GROUP':[['file','Target group profile','At least 4 clients, and what this means for your visit.']],
+    'U-ITIN':[['file','Itinerary','Day, time, place and activity, with a Plan B.']],
+    'U-BRIEF':[['script','Briefing script','The words you will say before the visit. You may add a voice note.'],['risk','Risk check table','Hazard, who could be harmed, prevention, responsible person, emergency contacts.']],
+    'U-VIDEO':[['video','Guiding video','5 to 10 minutes, a phone video is fine.']] },
+  SP900026:{
+    'U-PLAN':{
+      m03:[['self','Self-assessment form','Completed.'],['ideas','My 3 business ideas','With the pros and cons of each.'],['roleplay','Role-play notes','What you did and what you learned.']],
+      m05:[['calc','Calculator with my prices','The Excel file or printouts.'],['clients','Client tasks','From the PM-02 project guide.'],['income','Income and expenditure statement','With your own figures.'],['ledger','Ledger accounts and trial balance','One file or clear photos.']] } }
+};
+const WB = [['workbook','Workplace workbook','Every task done and signed by your mentor.'],['proof','Photos, logs or recordings','If your workbook asks for them. You may choose several files at once.',true]];
+/* The documents of one task. mid = module base such as 'm05' (only NVC U-PLAN differs per module; null there without mid).
+   ptype = the unit standard's practical type (poe-defs.js). title = the PoE item's title, for a task not listed here. */
+export function slotParts(code, slot, mid, ptype, title){
+  let p = (SLOT_PARTS[code] || {})[slot];
+  if(p && !Array.isArray(p)) p = p[mid] || null;
+  else if(!p && slot === 'U-PLAN') p = PLAN_PARTS[ptype] || [PLAN, RISK, EQUIP];
+  else if(!p && slot === 'U-WB') p = WB;
+  else if(!p) p = [['file', String(title || 'My document').split(/[:(]/)[0].trim(), '']];
+  return p;
+}
+export function slotMids(code, slot){ const p = (SLOT_PARTS[code] || {})[slot]; return p && !Array.isArray(p) ? Object.keys(p) : null; }
+
+/* Status of one task: docs as in phaseState, all = files that hold the whole task (part 'all', or an older upload). */
+export function taskState(parts, files){
+  const known = f => f.part && f.part !== 'all' && parts.some(p => p[0] === f.part);
+  const all = files.filter(f => !known(f)).sort(byAt);
+  const docs = parts.map(([key, name, hint, opt]) => { const own = files.filter(f => f.part === key).sort(byAt); return Object.assign({key, name, hint, opt:!!opt, files:own}, docState(own.concat(all))); });
+  const must = docs.filter(d => !d.opt || d.s === 'fix'), c = s => must.filter(d => d.s === s).length, got = must.length - c('none');
+  return {docs, all, got, need:must.length, s: c('fix') ? 'fix' : !got ? (docs.some(d => d.s !== 'none') ? 'part' : 'none') : got < must.length ? 'part' : c('ok') === must.length ? 'ok' : 'in',
+    next: docs.find(d => d.s === 'fix') || docs.find(d => d.s === 'none' && !d.opt) || null};
 }

@@ -1098,7 +1098,7 @@ export function stdUnit(d){
   if(d.noClient){ const k=items.findIndex(x=>x.id==='X-CLIENT'); if(k>=0) items.splice(k,1); }
   // Optional per-unit wording (e.g. the QCTO NVC curriculum): retitle = {itemId: {title, brief}}.
   if(d.retitle) items.forEach(x=>{ const r=d.retitle[x.id]; if(r){ if(r.title) x.title=r.title; if(r.brief) x.brief=r.brief; } });
-  return {cid:d.cid, code:d.code, title:d.title, credits:d.credits, nqf:d.nqf, choice:d.choice||'Site', outcomes:d.outcomes, items, obs:d.obs, logRule:d.logRule, std:true, auto:!!d.auto, noChoice:!!d.noChoice};
+  return {cid:d.cid, code:d.code, title:d.title, credits:d.credits, nqf:d.nqf, choice:d.choice||'Site', outcomes:d.outcomes, items, obs:d.obs, logRule:d.logRule, std:true, ptype:d.type||'', auto:!!d.auto, noChoice:!!d.noChoice};
 }
 Object.values(Object.assign({}, UNITS_MORE, UNITS_NVC, UNITS_DG)).forEach(d=>{ if(!POE_UNITS[d.code]) POE_UNITS[d.code]=stdUnit(d); });
 
