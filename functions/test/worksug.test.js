@@ -71,7 +71,7 @@ const ts = n => ({ toMillis: () => n });
   await W.suggestFile(deps, 'e2', { force: true }); assert.match(asked[3][0].text, /interviewed me/, 'the fact stays when the assessor looks again');
   await W.suggestFile(deps, 'e2', { force: true, fact: '' }); assert.ok(!/ASSESSOR ADDS/.test(asked[4][0].text), 'and it can be taken away');
   const good = deps.ask; deps.ask = async () => { throw new Error('down'); }; r = await W.suggestFile(deps, 'e2', { force: true, fact: 'More.' }); assert.ok(r.failed && r.result.letter_redo && db.store.get('worksug/ev_e2').status === 'done', 'a failed rewrite keeps the old suggestions'); deps.ask = good;
-  const o1 = db.store.get('worksug/ev_e1'); delete o1.result.letter_redo; r = await W.suggestFile(deps, 'e1'); assert.ok(r.result.letter_redo, 'suggestions from before the complete comment are made again'); assert.strictEqual(asked.length, 6);
+  const o1 = db.store.get('worksug/ev_e1'); delete o1.result.doubts; r = await W.suggestFile(deps, 'e1'); assert.ok(r.result.letter_redo, 'suggestions from before the complete comment are made again'); assert.strictEqual(asked.length, 6);
   assert.match(W.briefText({ us: 'SP900026', slot: 'U-WB' }), /did not say which document[\s\S]*Stage 1, Interview notes/);
   set('users/u1', { name: 'Hamzah Docrat' }); await W.suggestGap(deps, 'us900026', 'u1', T, { force: true, fact: 'Hamzah explained it to me.' }); assert.match(asked[6][0].text, /ADDS: \[learner\] explained it/);
   asked = [];
@@ -88,6 +88,10 @@ const ts = n => ({ toMillis: () => n });
   deps.ask = async () => { throw new Error('down'); }; ev('d', { name: 'plan.pdf' });
   assert.strictEqual((await W.suggestFile(deps, 'd')).status, 'error'); deps.ask = ask;
   assert.strictEqual((await W.suggestFile(deps, 'd')).status, 'done', 'an assessor who opens it again gets a new try');
+
+  // one firm decision, with the reason and the doubts; the size of a photo goes along
+  assert.deepStrictEqual([W.FILE_SCHEMA.properties.recommendation.enum, W.GAP_SCHEMA.properties.verdict.enum], [['accept', 'redo'], ['closed', 'again']]);
+  asked = []; ev('ph', { name: 'spoor.png', type: 'image/png', buf: img }); r = await W.suggestFile(deps, 'ph'); assert.match(asked[0][0].text, /PHOTO SIZE: \d+ x \d+ pixels/); assert.match(r.result.why, /not in the file/); assert.strictEqual(r.result.doubts.length, 1);
 
   // ---- "Is it the right file?" straight after the learner's upload ----
   asked = []; const get = id => db.store.get('evidence/' + id), up = async (id, o) => { ev(id, { slot: 'U-WB', stage: 2, part: 'prices', partTitle: 'Stage 2: Prices', type: 'image/png', buf: img, ...o }); return W.checkUpload(deps, id, get(id)); };

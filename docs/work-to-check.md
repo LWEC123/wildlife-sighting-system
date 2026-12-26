@@ -8,7 +8,11 @@ Approved by Zeriah for all courses. Staff land on **📥 Work to check** after s
 - **Three steps, only the buttons of that step:** 1 Read, 2 Decide (Accept / Send back), 3 Send. After that the buttons make way for
   "Done: sent back to (name)" with **Undo** and **Next**.
 - **Simple view first:** one full sentence about the work, the suggested decision and the ready comment. What the task asks, what is
-  there and missing, points to look at and oral questions are behind **Show details** (open by itself when the suggestion is "Look closely").
+  there and missing, points to look at and oral questions are behind **Show details**.
+- **Always one firm suggestion** with "Why", and at most two doubts by name (never "it can go either way"). Suggestions from before 26 Dec that say
+  "unsure" follow what is missing, and are made again when an assessor opens the work.
+- **Figures and photos:** figures inside a file are compared with each other (totals, a special against the normal price). The pixel size of a photo
+  goes along, so a likely screenshot or crop is named as a doubt. It is never a reason on its own to send work back.
 - **Send:** the ready comment is already in the box, and it is exactly what the learner reads. "Change or add something" holds the list
   of reasons (for this work, standard ones from `REASONS` in `assessor-help.js`, the assessor's own earlier ones). Without
   suggestions, that part opens by itself.
