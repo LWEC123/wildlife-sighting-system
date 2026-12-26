@@ -61,6 +61,10 @@ const deps = { db, auth, now: () => Date.now(), wp: async () => ({}), whatsapp: 
   await press(pg, 'another question'); await press(pg, 'hand in'); await press(pg, 'Upload now'); await pg.waitForTimeout(600); assert.ok(!(await pg.locator('#lwh-box.open').count())); assert.ok(await pg.locator('#phst-2[open]').count());
   await pg.evaluate(() => { imStuck({ top: 1 }); }); await pg.waitForTimeout(300); assert.strictEqual(await pg.locator('.lwh-bs button', { hasText: /^Stage/ }).count(), 10); await shot(pg, '6-where');
   await press(pg, 'Stage 7'); await press(pg, "waiting for someone"); assert.match(await last(pg), /two days at AES/);
+  // a module step with several documents: "Upload now" shows the document's own button
+  await pg.locator('#lwh-x').click(); await pg.evaluate(() => toggleMod('m03')); await pg.waitForSelector('#todo-m03 .stuckb', { timeout: 10000 });
+  await pg.evaluate(() => imStuck({ mid: 'm03', step: 1 })); await pg.waitForTimeout(300); await press(pg, 'hand in'); await press(pg, 'Upload now'); await pg.waitForTimeout(500);
+  assert.strictEqual(await pg.locator('#todo-m03 .updoc.upflash').count(), 1);
   assert.deepStrictEqual(pg.errs, []);
 
   // ---------- another course on a computer, from the to-do list ----------

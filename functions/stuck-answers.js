@@ -158,7 +158,7 @@
   const HOWTO = {
     watch: ['1. Open the module and scroll to 🎬 Module video. Press "Load the video".', '2. Watch it to the end. You need at least 90% before the test opens.', '3. You can pause and go back as often as you like.'],
     test: ['1. Watch the whole video first and read the learner guide.', '2. Scroll down to the test in this module.', '3. Tap your choice for A, B, C, D questions and type the long answers. They save by themselves.', '4. Tick the box that it is your own work, then press Hand in for marking.'],
-    up: ['1. Do the work: Word, PDF or a clear photo of your page.', '2. Press ⬆️ Upload next to this step in your to-do list and choose your file.', '3. Wait for "Uploaded".'],
+    up: ['1. Do the work: Word, PDF or a clear photo of your page.', '2. In your to-do list, press ⬆️ Upload next to the document and choose your file.', '3. Wait until the portal says it received your file.'],
     items: ['1. Press the button next to this step in your to-do list.', '2. Fill in every box.', '3. Sign with your finger or your mouse, then save.'],
     third: ['1. Press "Get link" next to this step.', '2. Send the link by WhatsApp or email.', '3. They fill it in on their own phone. They don\'t need a login.'],
     wait: ['You don\'t have to do anything on the portal for this step. Your assessor starts it.', 'Get ready by reading your learner guide again.'],

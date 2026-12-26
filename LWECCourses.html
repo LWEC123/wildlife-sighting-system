@@ -2032,7 +2032,7 @@ window.lwecPlace = {
     const all= mid? todoSteps(mid).concat(MF_STEPS) : [], s= mid && at.step!=null? all[at.step] : null, mod= mid? modTitle(mid) : '';
     return { code:course.code, cid:CID, course:course.title||course.code, stage:n, mid, step:s? at.step : null, modName:mod,
       where: x? P.title.replace(/^[^A-Za-z]+/,'')+', Stage '+n+': '+x[0] : mod? mod+(s? ', step: '+s.what : '') : 'My course page',
-      stepText: s? {t:s.t, slot:s.slot||'', what:s.what, how:s.how||'', when:s.when||'', min:s.min||1} : null,
+      stepText: s? {t:s.t, slot:s.slot||'', mod:!!s.mod, what:s.what, how:s.how||'', when:s.when||'', min:s.min||1} : null,
       stageText: x? {what:x[1], upload:x[2], who:x[3]} : null,
       stages: P && !mid? P.stages.map(y=>y[0]) : [], steps: s? [] : all.map((y,i)=>({i, ico:y.ico, what:y.what})),
       links: P? P.stages.flatMap(y=>y[4]||[]) : [], hasGuide:!!P,
@@ -2041,7 +2041,15 @@ window.lwecPlace = {
   },
   token(){ return auth.currentUser? auth.currentUser.getIdToken().catch(()=>'') : Promise.resolve(''); },
   act(name, p){
-    if(name==='upload') return p.stage? phGo(p.stage) : p.stepText && p.stepText.slot? poePickFile(p.stepText.slot, p.mid) : undefined;
+    if(name==='upload'){
+      if(p.stage) return phGo(p.stage);
+      const s=p.stepText, slot=s && s.slot; if(!slot) return;
+      if(PHASE[CID] && slot===PHASE[CID].slot) return phShow();
+      const x=upTask(slot, p.mid, stuCtx(), s.mod); if(!x) return poePickFile(slot, p.mid);
+      if(x.docs.length===1) return poePickFile(slot, p.mid, 0, x.docs[0].key);   // one document: straight to choosing the file
+      const d=x.docs.find(y=>y.s==='fix')||x.docs.find(y=>y.s==='none')||x.docs[0];   // several: show the one that comes next
+      return upGo(slot+'.'+baseOf(p.mid)+'.'+d.key);
+    }
     if(name==='handin') return openHandIn(!!p.stage);
     if(name==='guide') return phaseGuide();
     if(name==='journal') return pjOpen();
