@@ -20,6 +20,7 @@ trustworthy evidence. Data: Firestore `qmschange/<auto id>`, kind `open` or `don
 
 ## Switch it on (Cloud Shell, signed in as limpopowt@gmail.com)
 ```bash
-cd ~ && rm -rf wss && git clone -q https://github.com/LWEC123/wildlife-sighting-system.git wss && bash wss/rules-live/deploy-qmschange-rules.sh
+rm -rf /tmp/wss && git clone -q --depth 1 https://github.com/LWEC123/wildlife-sighting-system /tmp/wss && bash /tmp/wss/rules-live/deploy-qmschange-rules.sh
 ```
+It runs in `/tmp` because the Cloud Shell home disk is almost full.
 Until the rules are live, the change log shows "permission-denied" and nothing else is affected.
