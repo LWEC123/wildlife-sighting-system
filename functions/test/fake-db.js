@@ -4,6 +4,7 @@ module.exports = function fakeDb() {
   const docRef = path => ({
     id: path.split('/').pop(), path,
     get: async () => ({ exists: store.has(path), id: path.split('/').pop(), data: () => store.get(path) }),
+    update: async v => { if (!store.has(path)) throw new Error('not found'); store.set(path, Object.assign({}, store.get(path), v)); },
     set: async (v, o) => { store.set(path, o && o.merge ? Object.assign({}, store.get(path) || {}, v) : v); }
   });
   const db = {

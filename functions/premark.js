@@ -300,7 +300,10 @@ async function premark(deps, cid, uid, mid, opts = {}) {
         db.collection('answers').where('cid', '==', cid).where('uid', '==', uid).where('mid', '==', mid).where('att', '==', pm.testAtt).get()]);
       const paper = p.data() || { questions: [] }, keys = (k.data() || {}).keys || {};
       const written = (paper.questions || []).filter(q => q.type === 'WRITTEN');
-      if (!written.length) { await put({ forSub: sub, status: 'not-needed', source }); return { status: 'not-needed' }; }
+      // A resit of only the multiple-choice part: the written part was not asked and its mark is kept (27 Dec 2026).
+      const mk = ((((await db.doc('results/' + cid + '_' + uid).get()).data() || {}).marks) || {})[mid];
+      const mcOnly = (resitOnly(mk, pm.testAtt) || (att.data() || {}).only) === 'multiple-choice';
+      if (!written.length || mcOnly) { await put({ forSub: sub, status: 'not-needed', source }); return { status: 'not-needed' }; }
       const ans = {}; as.docs.forEach(d => { ans[d.data().n] = d.data().a; });
       memo = { kind: 'text', name: 'online test version ' + ver + ' (written questions only)', text: testMemoText(Object.assign({}, paper, { questions: written }), keys, ver) };
       work = [{ type: 'text', text: 'Online test, version ' + ver + '. The learner typed these answers:\n\n' + written.map(q => 'Q' + q.n + ': ' + (ans[q.n] == null ? '(not answered)' : ans[q.n])).join('\n\n') }];
@@ -353,6 +356,7 @@ function partsOutcome(mc, wr, pass) {
   const redo = [!okMc && 'multiple-choice', !okWr && 'written'].filter(Boolean);
   return { outcome: okMc && okWr ? 'C' : 'NYC', redo };
 }
+const resitOnly = (prev, att) => prev && prev.outcome === 'NYC' && prev.att === att - 1 && (prev.redo || []).length === 1 && prev.keep ? prev.redo[0] : null;
 async function onlineParts(db, cid, uid, mid, att, result) {
   const a = (await db.doc('attempts/' + cid + '_' + uid + '_' + mid + '_' + att).get()).data() || {};
   const tk = cid + '_' + mid + '_' + (a.ver || 'A');
@@ -360,7 +364,7 @@ async function onlineParts(db, cid, uid, mid, att, result) {
     db.collection('answers').where('cid', '==', cid).where('uid', '==', uid).where('mid', '==', mid).where('att', '==', att).get()]);
   // A resit of one part only: the other part is kept from the mark before (see LWECCourses.html resitPart).
   const prev = ((((await db.doc('results/' + cid + '_' + uid).get()).data() || {}).marks) || {})[mid];
-  const only = prev && prev.outcome === 'NYC' && prev.att === att - 1 && (prev.redo || []).length === 1 && prev.keep ? prev.redo[0] : null;
+  const only = resitOnly(prev, att);
   const partOf = q => q.type === 'WRITTEN' ? 'written' : 'multiple-choice';
   const qs = ((paper.data() || {}).questions || []).filter(q => !only || partOf(q) === only), k = (keys.data() || {}).keys || {}, A = {};
   ans.docs.forEach(x => { A[x.data().n] = x.data().a; });

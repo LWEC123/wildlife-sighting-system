@@ -29,6 +29,22 @@
   link, at most 5 a day. Nothing is ever deleted.
 - The subject line gets "⚠️ website problem" when something is wrong.
 
+**🆘 I'm stuck** (Learning Portal, every course; 26 Dec 2026)
+- Buttons: every Practical NVC stage, "Your next step", every module's to-do list, and the top of the course page. They open
+  the same 💬 Help box, now called "LWEC Office Assistant" (automatic help).
+- The student picks WHERE and WHAT; the answer is a checked text (`functions/stuck-answers.js`), shown at once and free.
+  Then "Did this help?". "Something else" goes to the assistant, which gets the place and the checked guide.
+- "Ask a person": email to the college AND to Pieter Steyn's staff login address (read from the database, not in the code),
+  with the course, the place and the whole chat; reply-to = the student. Name and email come from the portal sign-in. 5 a day.
+- While a student is busy with a test only portal help is offered.
+- Monday's 07:00 email ends with "Where students got stuck in the last 7 days" (`helpstuck/`, server only, no rules change).
+- **New course:** nothing to do. The answers are built from its to-do steps (`poe-steps.js`; a unit standard without its own
+  list uses GEN_STEPS). **New practical phase:** works from the stage text; add checked answers per stage to PHASES in
+  `functions/stuck-answers.js`. If a stage's steps or documents change, change its answer there too.
+- Deploy after a change to the answers or help.js: `firebase deploy --only functions:helpChat,functions:dailySummary --project lwec-field-logbook`
+- Tests: `node functions/test/stuck.test.js` (every choice in every course has an answer and every linked file exists),
+  `functions/test/stuck-ui-check.js` (emulator, phone and computer).
+
 ## How the website and the portal trust each other (no password)
 The website endpoints (`/?rest_route=/lwec/v1/...`) accept only a Google-signed identity token of
 the `lwec-field-logbook` Cloud Functions service account, for the audience

@@ -19,6 +19,11 @@ online test of its module. It works for every course that tags its test question
 2. **Answer again**: the questions on that outcome where marks were lost (with the assessor's tip, never the memo),
    plus one "in your own words, with an example" question. Saved in `progress/<cid>_<uid>.gaps.<tag>`.
 
+**On paper (26 Dec 2026):** under every answer the learner can press **📷 Upload a photo of my written answer** (up to 4 photos),
+instead of typing or next to it. A photo counts as the answer. It is made smaller on the phone (2400 pixels, no location data),
+goes straight to the learner's evidence folder, and stays with the answer when the page is closed before **Hand in**.
+Saved as `ans[i].p` and `ownP` (`[{path, url}]`). Online tests stay typed.
+
 ## Assessor (Student monitor › learner › Outcomes)
 - Table of gaps with the learner's answers. **✔ Gap closed** (how: written answers, oral, practical observation,
   other evidence; a note is required) or **↻ Try again** (note to the learner). Saved in `results/<cid>_<uid>.gaps.<tag>`
@@ -33,3 +38,7 @@ No rules or Cloud Functions to deploy: learners already write their own progress
 
 ## Test
 `functions/test/gap-ui-check.js` (emulators, a copy of the portal wired to them on 127.0.0.1:8765).
+
+`functions/test/gap-photo-ui-check.js` does the same for photos of written answers.
+
+Since 26 Dec 2026 assessors check gap answers on the "Work to check" page, with suggestions: see `docs/work-to-check.md`.

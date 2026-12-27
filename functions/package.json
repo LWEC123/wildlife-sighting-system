@@ -10,12 +10,14 @@
     "test": "node test/premark.test.js",
     "test:help": "node test/help.test.js",
     "test:remind": "node test/personal.test.js && node test/remind.test.js && node test/daily.test.js && node test/weekly.test.js && node test/signqueue.test.js && node test/feedback.test.js",
+    "test:worksug": "node test/worksug.test.js",
     "test:modfb": "node test/modfb.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",
     "firebase-admin": "14.5.1",
     "firebase-functions": "7.4.0",
+    "jszip": "3.10.2",
     "mammoth": "1.13.0",
     "nodemailer": "10.6.1",
     "sharp": "0.35.5"

@@ -44,7 +44,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   pg.on('dialog', d => d.accept());
   await pg.goto('http://127.0.0.1:8765/LWECCourses.html'); await pg.waitForSelector('#li_email', { state: 'visible', timeout: 30000 });
   await pg.fill('#li_email', 'limpopowt@gmail.com'); await pg.fill('#li_pass', 'secret123'); await pg.click('#li_btn');
-  await pg.waitForSelector('#navToSign:not([hidden])', { timeout: 20000 }); await pg.waitForTimeout(2500);
+  await pg.waitForSelector('#navToSign:not([hidden])', { state: 'attached', timeout: 20000 }); await pg.waitForTimeout(2500);
   await pg.evaluate(uid => window.tsOpen('us335815', uid, 'rep', null), stu.uid);
   await pg.waitForSelector('#pfModal:not([hidden]) #rpAiLine', { timeout: 20000 });
   const sels = await pg.$$eval('select.rpsug', s => s.map(x => ({ id: x.id, n: x.options.length, txt: [...x.options].map(o => o.textContent) })));
