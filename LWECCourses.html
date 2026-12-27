@@ -5584,7 +5584,10 @@ window.bulkUpload = async ()=>{
 /* ---------- AI pre-marking (suggestions only; the assessor decides) ---------- */
 // Same hand-in when the times are within 2 minutes: a test handed in by the timer can be saved twice
 // a moment apart, and the AI result was then wrongly called "for an earlier hand-in" (13 Dec 2026).
-function preFor(c,uid,m,pm){ const p=S.pre[c+'_'+uid+'_'+m]; if(!p) return {status:'none'}; if(pm && Math.abs((+p.forSub||0)-ms(pm.submittedAt))>120000) return Object.assign({},p,{status:'old'}); return p; }
+// A resit of only the multiple-choice part has no written answers, so a pre-mark of it would count them all as
+// empty (27 Dec 2026: 0/34 and "Not yet competent" for a student with 93%). The portal marks such a test itself.
+const mcResit=(c,uid,m,pm)=>!!(pm && pm.testAtt) && (((AN[attKey(c,uid,m,pm.testAtt)]||{}).attempt||{}).only || resitPart(prevMarkFor(c,uid,m,pm.testAtt), pm.testAtt))==='multiple-choice';
+function preFor(c,uid,m,pm){ if(mcResit(c,uid,m,pm)) return {status:'not-needed'}; const p=S.pre[c+'_'+uid+'_'+m]; if(!p) return {status:'none'}; if(pm && Math.abs((+p.forSub||0)-ms(pm.submittedAt))>120000) return Object.assign({},p,{status:'old'}); return p; }
 const AI_REC={C:'<span class="pill ok">Pre-mark suggests: Competent</span>', NYC:'<span class="pill bad">Pre-mark suggests: Not yet competent</span>', UNSURE:'<span class="pill wait">Pre-mark unsure: check carefully</span>'};
 const AI_CONF={high:'', medium:' <span class="pill wait">check</span>', low:' <span class="pill bad">check carefully</span>'};
 function aiBox(c,uid,m,pm,id){
@@ -6202,6 +6205,7 @@ function markNext(it, ai){
   if(ai.has(e.uid+'|'+c+'|'+m)) return ['ok','📝 Pre-marked. Check the marks, then confirm or change them'];
   if(p.status==='running') return ['wait','📝 Pre-marking now (1 to 3 minutes)'];
   if(p.status==='done' && p.result) return ['wait','📝 Pre-marked, but '+(w?'something needs checking':'the pre-mark is not sure')+'. Check each answer, then decide'];
+  if(p.status==='not-needed') return ['wait','✔ Marked by the portal. Check the total, then decide'];
   return ['wait','✍️ Mark it yourself: no pre-mark'];
 }
 function markWho(items){
