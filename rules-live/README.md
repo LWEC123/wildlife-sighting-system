@@ -24,6 +24,8 @@ does nothing the second time.
 - `deploy-test-order-rules.sh`: online tests may start with a version other than A (the tests doc with `first: true`, set by
   Course setup › module › "Versions in use, in order"). Old attempts keep the paper they were written on.
 - `delete-nvc-duplicate-signoffs-18dec.sh`: one-off, deletes the duplicate NVC sign-offs of 18 Dec 2026 (keeps the latest). Asks first.
+- `deploy-qmschange-rules.sh` + `qmschange-firestore.part`: Feedback change log ("you said, we did") on the To sign tab
+  (qmschange: create only, staff read). See docs/feedback-change-log.md.
 - `deploy-support-rules.sh` + `support-firestore.part`: Learner support log (contactlog: reminder
   emails and logged calls). See docs/student-reminders.md.
 - `deploy-modfb-rules.sh` + `modfb-firestore.part`: module feedback drafts (modfb, staff read only,
