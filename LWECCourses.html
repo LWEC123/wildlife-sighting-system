@@ -94,6 +94,7 @@ input.code{text-transform:uppercase; letter-spacing:2px; font-weight:700; font-f
 .pill.bad{background:#fbeae7; color:var(--danger);}
 .pill.lock{background:var(--green-deep); color:var(--gold);}
 .rpsug{display:block; width:100%; margin-top:4px; font-size:.74rem; color:var(--muted);}
+.rpsug.mksug{font-size:1rem; min-height:44px; color:var(--ink); margin:0 0 6px; text-overflow:ellipsis;}   /* Marking page: easy to tap on a phone */
 .pill.live{background:#7ec98f; color:#0f3a1d;}
 .statgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:8px;}
 .stat{background:var(--sand); border-radius:10px; padding:12px; text-align:center;}
@@ -3529,13 +3530,56 @@ window.sumMark = id=>{
     const n=i=>i.id.slice(('sc-'+id+'-').length), withAi=t+todo.reduce((a,i)=>a+(+ai[n(i)]||0),0), haveAi=todo.some(i=>ai[n(i)]!=null);
     nb.innerHTML= todo.length? '⚠️ <b>'+todo.length+' question'+(todo.length>1?'s are':' is')+' not marked yet</b> ('+todo.reduce((a,i)=>a+(+i.max||0),0)+' marks), so this is the total so far.'
       +(haveAi? ' With the pre-mark\'s marks for those: <b>'+withAi+' / '+mx+' ('+Math.round(withAi/mx*100)+'%)</b>. Click "1. Put the pre-marks in the boxes" to fill them in.' : '') : ''; }
-  renderImprove(id);
+  renderImprove(id); mkSugFill(id);
   // A part with empty mark boxes is not "below 70%" yet: it is not marked yet.
   const pe=$('parts-'+id); if(pe){ const x=testParts(id), open=w=>todo.some(i=>(i.dataset.w==='1')===w);
     pe.innerHTML=[['Multiple choice',x.mc,false],['Written',x.wr,true]].filter(r=>r[1].max).map(r=>r[0]+': <b>'+r[1].s+' / '+r[1].max+' ('+r[1].pct+'%)</b> '+(r[1].pct>=x.pass?'✔': open(r[2])?'<span class="pill wait">not marked yet</span>':'<span class="pill bad">below '+x.pass+'%</span>')).join(' · '); }
 };
 /* ---------- "What to improve" on the Marking page: the assessor checks the lines the student will see ---------- */
 window.TIPS=window.TIPS||{};
+/* Suggested feedback on the Marking page (Zeriah, 28 Dec 2026: "a drop down list with suggested feedback ... click on
+   one of the options to actually use it"). The same list as on the other assessor boxes (sugFill / sugPick): lines from
+   this test's marks and pre-mark first, then standard lines, then the assessor's own earlier lines. */
+function mkSug(id, box){ return '<select class="rpsug mksug" id="sg-'+box+'-'+id+'" aria-label="Suggested feedback" data-target="'+box+'-'+id+'" data-key="mark:'+box+'" onchange="sugPick(this)"></select>'; }
+const MK_GOOD=['Well done. Your answers show that you understand this module.','Your answers are clear and in your own words.','You used good examples from nature or from your own work.','You used the correct terms and explained them well.'];
+const MK_BETTER='Good improvement since your last attempt. Keep it up.';   // resits only
+const MK_FIX=['Read each question carefully and answer every part of it.','Give more detail: name the point, then explain it in your own words.','Give an example for each point.','Use the correct terms from the learner guide.','Some questions were not answered. Try every question, even if you are not sure.','Go through the learner guide and the presentation again before the next attempt.'];
+const MK_ALLRIGHT='Nothing to correct. Well done.';
+function qList(ns){ const a=ns.map(n=>'Q'+n); return a.length>1? a.slice(0,-1).join(', ')+' and '+a[a.length-1] : a[0]; }
+// The lines that come from this learner's test, as it is marked right now.
+function mkSugOwn(id){
+  const [c,uid,m]=id.split('-'), qs=cardQs(id), done=qs.filter(q=>q.s!=null), good=[], fix=[], PP=paperMarks(id);
+  const pre=preFor(c,uid,m,((S.prog[c+'_'+uid]||{}).mods||{})[m]||{}), r=pre.status==='done' && pre.result || {};
+  if($('pass-'+id)){ const x=testParts(id);
+    // Only a part asked in this attempt, fully marked and at the pass mark.
+    [['0','mc','multiple-choice'],['1','wr','written']].forEach(([w,k,l])=>{ const part=qs.filter(q=>q.w===w), o=x[k];
+      if(part.length && (PP[k] || part.every(q=>q.s!=null)) && o.max && o.pct>=x.pass) good.push('Well done on the '+l+' part: '+o.s+' / '+o.max+' ('+Math.round(o.pct)+'%).'); }); }
+  const full=done.filter(q=>q.max>1 && q.s===q.max).map(q=>q.n); if(full.length && full.length<=8) good.push('Full marks for '+qList(full)+'.');
+  fbBullets(r.good).slice(0,6).forEach(t=>good.push(t));
+  const rows=improveRows(id, qs), secs={};
+  rows.forEach(x=>{ if(x.sec) (secs[x.sec]=secs[x.sec]||[]).push(x.n); });
+  Object.keys(secs).slice(0,6).forEach(k=>fix.push((/^Section /.test(k)? 'Read '+k+' again' : 'Go back over '+k.replace(/[.\s]+$/,''))+' ('+qList(secs[k])+').'));
+  rows.filter(x=>x.tip!==defaultTip(false,true)).slice(0,10).forEach(x=>fix.push('Q'+x.n+': '+x.tip));
+  const plain=rows.filter(x=>x.tip===defaultTip(false,true)).map(x=>x.n); if(plain.length && plain.length<=12) fix.push(plain.length>1? 'The answers to '+qList(plain)+' were not correct. Find the right answers in the learner guide.' : 'The answer to '+qList(plain)+' was not correct. Find the right answer in the learner guide.');
+  const late=endedTip((window.ENDED||{})[id]); if(late) fix.push(late);
+  const fx=fixItems(r.fix); (fx? [fx.intro, ...fx.items.map(x=>'Q'+x.n+': '+x.t), fx.outro] : fbBullets(r.fix)).filter(Boolean).slice(0,8).forEach(t=>fix.push(t));
+  const right=qs.length>0 && done.length===qs.length && !rows.length && !PP.wr && !PP.mc;
+  const u=a=>[...new Set(a.map(t=>String(t).trim()).filter(Boolean))];
+  return {good:u(good), fix:right? [MK_ALLRIGHT] : u(fix)};
+}
+function mkSugFill(id){
+  if(!$('sg-fg-'+id)) return;
+  const o=mkSugOwn(id);
+  const [c,uid,m]=id.split('-'), again=+(((S.prog[c+'_'+uid]||{}).mods||{})[m]||{}).testAtt>1;
+  sugFill($('sg-fg-'+id), o.good, again? MK_GOOD.concat(MK_BETTER) : MK_GOOD, 'fb'); sugFill($('sg-ff-'+id), o.fix, MK_FIX, 'fb');
+}
+// After a mark is saved: keep the assessor's own general lines for next time. Lines about one question, a mark, a date
+// or the learner by name are not kept, because they would be wrong for the next learner.
+function mkSugKeep(id, name, good, fix){
+  const o=mkSugOwn(id), names=String(name||'').toLowerCase().split(/\s+/).filter(x=>x.length>2);
+  [['mark:fg',good,o.good.concat(MK_GOOD, MK_BETTER)],['mark:ff',fix,o.fix.concat(MK_FIX)]].forEach(([k,t,known])=>
+    String(t||'').split('\n').map(x=>x.replace(/^\s*[-•*]\s+/,'').trim()).filter(x=>x.length>=12 && !/\d/.test(x) && !known.includes(x) && !names.some(n=>x.toLowerCase().includes(n))).reverse().forEach(x=>sugKeep(k,x)));
+}
 function defaultTip(written, answered){
   if(!answered) return 'No answer was found for this question.';
   return written? 'Not all the points needed were given. Go back over this part of the module.' : 'The answer chosen was not correct. Go back over this part of the module.';
@@ -6254,8 +6298,8 @@ function renderMarking(){
       +(pm.paper?'<p class="note" style="margin-top:6px;">📄 Student says the answer sheet was handed in on paper.</p>':'')
       +'<div id="ai-'+id+'">'+aiBox(c,e.uid,m,pm,id)+'</div>'
       +'<div id="wi-'+id+'"></div>'
-      +'<label>Assessor feedback: what was done well</label><textarea id="fg-'+id+'" class="fbta" oninput="wiGrow(this)" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
-      +'<label>Assessor feedback: what needs correction</label><textarea id="ff-'+id+'" class="fbta" oninput="wiGrow(this);fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
+      +'<label>Assessor feedback: what was done well</label>'+mkSug(id,'fg')+'<textarea id="fg-'+id+'" class="fbta" oninput="wiGrow(this)" placeholder="e.g. Correct identification of all biome features in questions 1 to 6."></textarea>'
+      +'<label>Assessor feedback: what needs correction</label>'+mkSug(id,'ff')+'<textarea id="ff-'+id+'" class="fbta" oninput="wiGrow(this);fixPrev(\''+id+'\')" placeholder="e.g. Question 7: explain the role of fire in the grassland biome. Resubmit by ..."></textarea><div id="fp-'+id+'"></div>'
       +'<label>Reassessment date (used only if Not yet competent)</label><input type="date" id="rd-'+id+'" value="'+reassessDefault()+'" style="max-width:220px;">'
       +paperBox(id, pm)
       +ovrBox(c,e.uid,m,pm,id)
@@ -6269,6 +6313,7 @@ function renderMarking(){
   document.querySelectorAll('#markList textarea.fbta').forEach(t=>{ if(t.value){ wiGrow(t); if(t.id.startsWith('ff-')) fixPrev(t.id.slice(3)); } });
   document.querySelectorAll('#markList [id^="mk-"]').forEach(b=>fillMark(b.dataset.c, b.dataset.u, b.dataset.m, +b.dataset.a));
   document.querySelectorAll('#markList [id^="ai-"] [id^="tot-"]').forEach(t=>sumMark(t.id.slice(4)));
+  shown.forEach(({e,c,m})=>mkSugFill(c+'-'+e.uid+'-'+m));
   if(MARK_JUMP && $('card-'+MARK_JUMP)){ $('card-'+MARK_JUMP).scrollIntoView({behavior:'smooth'}); MARK_JUMP=''; }
   renderRecent(); renderMemos();
 }
@@ -6398,6 +6443,7 @@ window.mark = async (c,uid,m,outcome,opts)=>{
     const subMs=ms(pm.submittedAt)||Date.now();
     const evs=S.evidence.filter(v=>v.uid===uid && v.mid===m && (!v.cid || v.cid===c) && v.kind==='sheet' && !(v.review&&v.review.status) && ms(v.at)<=subMs+60000);
     await Promise.all(evs.map(v=>updateDoc(doc(db,'evidence',v.id), {review:{status:'accepted', comment:'Assessed with the '+modTitle(m,c)+' test: '+(outcome==='C'?'competent':'not yet competent'), by:as.name, reg:as.reg, at:serverTimestamp(), withTest:true}}).catch(e=>console.warn('evidence review',e))));
+    if(!opts.viaAI) mkSugKeep(id, stu&&stu.name, good, fix);
     if(!opts.quiet) toast((outcome==='C'?'Marked competent. The next module is open for the student.':'Marked not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
     else if(opts.viaAI && !confirmAllRunning()) toast((outcome==='C'?'Pre-mark confirmed: competent. The next module is open.':'Pre-mark confirmed: not yet competent.')+' Wrong one? Undo it under Recently marked (10 minutes).');
     return true;
@@ -9829,13 +9875,13 @@ const SUG_OTHER='__other__';
 function sugMine(key){ try{ return JSON.parse(localStorage.getItem('lwec_sug_'+key)||'[]'); }catch(e){ return []; } }
 function sugKeep(key, txt){ txt=String(txt||'').trim(); if(!key||!txt||txt.length>600) return;
   try{ const a=sugMine(key).filter(x=>x!==txt); a.unshift(txt); localStorage.setItem('lwec_sug_'+key, JSON.stringify(a.slice(0,8))); }catch(e){} }
-function sugFill(sel, ai, std){
+function sugFill(sel, ai, std, kind){   // kind 'fb': feedback on a marked test
   if(!sel) return;
   const key=sel.dataset.key, o=s=>'<option value="'+esc(s)+'">'+esc(s.length>110? s.slice(0,107)+'…' : s)+'</option>';
   const known=new Set([...(ai||[]), ...std]), mine=key? sugMine(key).filter(x=>!known.has(x)) : [];
-  sel.innerHTML='<option value="">💬 Suggested comments…</option>'
-    +(ai&&ai.length? '<optgroup label="Comment suggestions (from this learner\'s results)">'+ai.map(o).join('')+'</optgroup>' : '')
-    +'<optgroup label="Standard comments">'+std.map(o).join('')+'</optgroup>'
+  sel.innerHTML='<option value="">💬 '+(kind==='fb'? 'Suggested feedback: tap to choose…' : 'Suggested comments…')+'</option>'
+    +(ai&&ai.length? '<optgroup label="'+(kind==='fb'? 'From this test' : 'Comment suggestions (from this learner\'s results)')+'">'+ai.map(o).join('')+'</optgroup>' : '')
+    +'<optgroup label="Standard '+(kind==='fb'?'feedback':'comments')+'">'+std.map(o).join('')+'</optgroup>'
     +(mine.length? '<optgroup label="⭐ My own earlier comments">'+mine.map(o).join('')+'</optgroup>' : '')
     +'<option value="'+SUG_OTHER+'">✏️ Other: type my own comment</option>';
   sel.dataset.known=JSON.stringify([...known]);
@@ -9843,8 +9889,11 @@ function sugFill(sel, ai, std){
 }
 window.sugPick = sel=>{ const v=sel.value, el=$(sel.dataset.target); sel.value=''; if(!v||!el) return;
   if(v===SUG_OTHER){ el.placeholder='Type your own comment here. It is kept under "My own earlier comments" for next time.'; el.focus(); if(el.select && !el.value) el.select(); toast('Type your own comment in the box.'); return; }
+  if(el.tagName==='TEXTAREA' && el.value.split('\n').some(l=>l.trim()===v)){ toast('That line is already in the box.'); return; }
   if(el.tagName==='TEXTAREA' && el.value.trim() && el.value.trim()!==v) el.value=el.value.trim()+'\n'+v; else el.value=v;
-  if(el.tagName==='TEXTAREA') wiGrow(el); el.focus(); };
+  if(el.tagName==='TEXTAREA') wiGrow(el);
+  if(sel.classList.contains('mksug')){ el.dispatchEvent(new Event('input')); toast('Added. Change the words in the box if you like, or choose another line.'); return; }   // no focus: on a phone the keyboard would cover the list
+  el.focus(); };
 // On save: whatever the assessor typed (not a standard or assistant comment) is kept for that box.
 function sugKeepAll(){ document.querySelectorAll('#pfBody select.rpsug[data-key]').forEach(sel=>{ const el=$(sel.dataset.target); if(!el) return;
   let known=[]; try{ known=JSON.parse(sel.dataset.known||'[]'); }catch(e){}
