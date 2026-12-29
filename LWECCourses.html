@@ -8000,7 +8000,7 @@ function fbTicks(L, mid){ const s=((((L||{}).f||{}).modSteps)||{})[mid]; return 
 function fbDaysLeft(by){ if(!/^\d{4}-\d{2}-\d{2}$/.test(by||'')) return null; const t=new Date(); t.setHours(0,0,0,0); return Math.round((new Date(by+'T00:00:00')-t)/864e5); }
 function fbDueTxt(by){ const d=new Date(by+'T12:00:00'); return isNaN(d)? '' : d.toLocaleDateString('en-ZA',{weekday:'short', day:'numeric', month:'short', year:'numeric'}); }
 // Feedback signed before the date existed gets one automatically, counted from the day it was signed.
-function fbV(fb, cid, mk){ const v=(fb&&fb.v)||{}; if(v.by || !fb || !fb.sig) return v; return Object.assign({}, v, {by:fbAutoBy(cid, mk, ms(fb.sig.at)||Date.now()).by}); }
+function fbV(fb, cid, mk){ const v=(fb&&fb.v)||{}; if(v.by || !fb || !fb.sig) return v; return Object.assign({}, v, {by:fbAutoBy(cid, mk, ms(fb.sig.at)||Date.now(), true).by}); }
 // "How the feedback is given": the old choices offered a call; everything is now in writing (Zeriah, 13 Dec 2026).
 function fbHow(t){ const o=(formDef('modFb').fields.find(f=>f.k==='how')||{}).o||[]; t=String(t||''); return o.includes(t)||!t? t : /^Online/i.test(t)? o[0] : (o[1]||t); }
 function fbDuePill(by, allDone){
@@ -8011,11 +8011,13 @@ function fbDuePill(by, allDone){
 }
 // Filled in automatically (Zeriah, 13 Dec 2026: "Could the complete-by date be filled in automatically?"); the
 // assessor can change it. 12-Day PH (a short course in progress): 2 days. Not yet competent: 7 days, before the
-// resit. Otherwise 14 days. Long courses count from the end of a college break and never land inside one.
-function fbAutoBy(cid, mk, from){
+// resit. Otherwise 14 days. The days count from today, also in the student holiday (29 Dec 2026: "01 Mar" was way too
+// long). waitBreak = true keeps the older rule (count from the end of a college break) for feedback that was signed
+// without a date, so a learner's old steps do not suddenly show as late.
+function fbAutoBy(cid, mk, from, waitBreak){
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const add=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
-  const brk=d=>{ const k=iso(d); return (COLLEGE_BREAKS||[]).find(b=>k>=b[0] && k<=b[1]); };
+  const brk=d=>{ const k=iso(d); return !waitBreak? null : (COLLEGE_BREAKS||[]).find(b=>k>=b[0] && k<=b[1]); };
   const nyc=!!(mk && mk.outcome && mk.outcome!=='C');
   const now=from? new Date(from) : new Date();
   if(cid==='us12day') return {by:iso(add(now,2)), why:'2 days: the 12-Day course is short, so the steps are done before the next modules and the final assessment.'};
@@ -8172,7 +8174,7 @@ async function mfStaffHtml(uid, mid, rec, ro){
     const d=await mfDraft(CID, uid, mid);
     if(!v){ v=Object.assign({how:formDef('modFb').fields.find(f=>f.k==='how').o[0]}, (d&&d.result)||{}); }
     if(v.how && fbHow(v.how)!==v.how) v=Object.assign({}, v, {how:fbHow(v.how)});
-    if(!v.by){ const a=fbAutoBy(CID, mk, rec.sig&&ms(rec.sig.at)||null); v=Object.assign({}, v, {by:a.by}); PF_BYWHY='📅 The "Complete the next steps by" date was filled in automatically: '+a.why+' Change it if you like.'; } else PF_BYWHY='';
+    if(!v.by){ const a=fbAutoBy(CID, mk, rec.sig&&ms(rec.sig.at)||null, !!rec.sig); v=Object.assign({}, v, {by:a.by}); PF_BYWHY='📅 The "Complete the next steps by" date was filled in automatically: '+a.why+' Change it if you like.'; } else PF_BYWHY='';
     h+='<div class="callout" style="margin-bottom:8px;">'+(d? (d.status==='running'? '⏳ Drafting this feedback (about a minute). Close this and open it again shortly.' : (MF_SRC[d.status==='error'?'error':d.source]||'')) : '📋 No draft yet. Write the feedback yourself, or click "Make a draft".')
       +(rec.v? '<br><span class="sm">These boxes show what you saved earlier.</span>' : '')
       +'<div class="btnrow" style="margin-top:6px;"><button type="button" class="btn ghost small" onclick="mfRedraft(\''+CID+'\',\''+uid+'\',\''+mid+'\')">📝 '+(d?'Make a new draft':'Make a draft')+'</button></div></div>';
