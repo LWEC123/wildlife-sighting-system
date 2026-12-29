@@ -141,7 +141,7 @@
 <body>
 
 <header>
-  <img class="hLogo" src="icons/lweclogo.png" alt="LWEC logo" onerror="this.style.display='none'">
+  <img class="hLogo" src="icons/small/lweclogo.webp" alt="LWEC logo" onerror="this.style.display='none'">
   <div>
     <h1>📷 Wildlife Photo Tutor</h1>
     <div class="sub">Limpopo Wildlife Eco College — Field Photography Training</div>
@@ -354,15 +354,15 @@ const SCENES = [
    name:"🦅 Bearded Vulture portrait", emoji:"🦅", ev:13, reqT:1/250, iso_ok:1600,
    sky:["#9aa5a8","#cfd6d4"], ground:"🌿🌿🌾🌿", subjectY:"-6%",
    note:"Soft overcast light — nail the focus on that red eye."},
-  {id:"elenursery", img:"elephantnursery.jpg", focus:{x:50,y:52,rx:42,ry:40},
+  {id:"elenursery", img:"photos/elephantnursery-1200.jpg", focus:{x:50,y:52,rx:42,ry:40},
    name:"🐘 Elephant nursery", emoji:"🐘", ev:13, reqT:1/250, iso_ok:1600,
    sky:["#c9b8a2","#e6d9c4"], ground:"🌾🌾🌳🌾", subjectY:"4%",
    note:"Dusty morning light, calves on the move — keep the shutter up."},
-  {id:"giraffe", img:"giraffewithcalf.jpg", focus:{x:55,y:45,rx:42,ry:36},
+  {id:"giraffe", img:"photos/giraffewithcalf-1200.jpg", focus:{x:55,y:45,rx:42,ry:36},
    name:"🦒 Giraffe & calf, golden hour", emoji:"🦒", ev:12, reqT:1/250, iso_ok:1600,
    sky:["#f2b463","#f8dcae"], ground:"🌳🌾🌾🌳", subjectY:"2%",
    note:"Warm evening light on a tender moment."},
-  {id:"hyena", img:"hyena.jpg", focus:{x:48,y:48,rx:40,ry:38},
+  {id:"hyena", img:"photos/hyena-1200.jpg", focus:{x:48,y:48,rx:40,ry:38},
    name:"🐾 Hyena den at midday", emoji:"🐺", ev:14, reqT:1/250, iso_ok:800,
    sky:["#d8cdb8","#efe7d4"], ground:"🌾🌾🌾🌿", subjectY:"4%",
    note:"Hard midday sun — watch those bright highlights."},
@@ -378,7 +378,7 @@ const SCENES = [
    name:"🦁 Shy lion cub", emoji:"🦁", ev:10, reqT:1/125, iso_ok:3200,
    sky:["#8a6f4d","#b39066"], ground:"🌳🌳🌾🌳", subjectY:"0%",
    note:"Deep shade — light is scarce, but the cub is sitting still."},
-  {id:"lioncubs", img:"lioncubs.jpg", focus:{x:40,y:52,rx:40,ry:36},
+  {id:"lioncubs", img:"photos/lioncubs-1200.jpg", focus:{x:40,y:52,rx:40,ry:36},
    name:"🦁 Cubs at the kill", emoji:"🦁", ev:10, reqT:1/250, iso_ok:3200,
    sky:["#6f7a68","#9aa58e"], ground:"🌿🌳🌿🌳", subjectY:"2%",
    note:"Dawn shade and constant movement — a tough, real exposure."}
@@ -1253,6 +1253,9 @@ function renderProgramme(){
 const GALLERY_KEY = "lwec-gallery-cache-v1";
 const GALLERY_API = "https://api.github.com/repos/LWEC123/wildlife-sighting-system/contents/";
 const IMG_RE = /\.(jpe?g|png|webp|gif)$/i;
+// Small copies (photos/) for the gallery tiles; tapping a tile still opens the full photo.
+const G_SMALL = ["elephantnursery.jpg","giraffewithcalf.jpg","hyena.jpg","lioncubs.jpg"];
+const tileSrc = f => G_SMALL.includes(f) ? "photos/" + f.replace(/\.jpg$/, "-900.jpg") : f;
 function prettyName(f){ return f.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "); }
 function drawGallery(files){
   const grid = document.getElementById("galleryGrid");
@@ -1260,7 +1263,7 @@ function drawGallery(files){
   files.forEach(f=>{
     const d = document.createElement("div");
     d.className = "gItem";
-    d.innerHTML = `<img loading="lazy" src="${f}" alt="${prettyName(f)}"><div class="gName">${prettyName(f)}</div>`;
+    d.innerHTML = `<img loading="lazy" src="${tileSrc(f)}" alt="${prettyName(f)}"><div class="gName">${prettyName(f)}</div>`;
     d.onclick = ()=>openLightbox(f);
     grid.appendChild(d);
   });
@@ -1351,8 +1354,9 @@ function resetProgress(){
 /* ================= INIT ================= */
 renderLevels();
 renderScenes();
-SCENES.forEach(photoReady);
 updateSim();
+// The other scenes' photos load only after the page is open, so they never hold it up.
+window.addEventListener("load", ()=>setTimeout(()=>SCENES.forEach(photoReady), 300));
 </script>
 </body>
 </html>
