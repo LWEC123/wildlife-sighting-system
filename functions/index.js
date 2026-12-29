@@ -297,7 +297,7 @@ const REPORTS = 'reports/';
 // <folder>/<file>.csv as saved below; the only names the download endpoint serves.
 const REPORT_NAME = /^(student-monitor\/US\d+\/LWEC-student-monitor-US\d+|staff-access-log\/LWEC-staff-access-log)-\d{4}-\d{2}-\d{2}\.csv$/;
 
-exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], timeoutSeconds: 120, memory: '512MiB', retryCount: 1 }, async () => {
+exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Johannesburg', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD, CALLMEBOT_KEY, WHATSAPP_TO], timeoutSeconds: 120, memory: '512MiB', retryCount: 1 }, async () => {
   const now = Date.now();
   const data = await loadData(db, now);
   try { data.field = await loadSightingsForDaily(db, now); } catch (e) { console.error('sightings for daily summary failed', e.message); }
@@ -331,10 +331,16 @@ exports.dailySummary = onSchedule({ schedule: '0 7 * * *', timeZone: 'Africa/Joh
     try { const H = require('./help'), list = await H.stuckWeek(db, now); s.html += H.stuckWeekHtml(list); s.text += '\n\nWhere students got stuck in the last 7 days: ' + (list.map(g => g.place + ' (' + g.students + ')').join('; ') || 'nobody'); }
     catch (e) { console.error('stuck list failed', e.message); }
   }
-  await tr.sendMail({ from: 'LWEC Learning Portal <' + NOTIFY_FROM + '>', to: NOTIFY_TO, subject: s.subject,
-    html: s.html + '<p style="color:#888;font-size:12px;font-family:Arial,sans-serif">Attached for your records: today\'s Student monitor spreadsheet and the staff resources access log (who opened what), the same as the download buttons in the portal.</p>',
-    text: s.text + '\n\nAttached: today\'s Student monitor spreadsheet and the staff resources access log.',
-    attachments: sheets.map(f => ({ filename: f.name, content: f.csv, contentType: 'text/csv; charset=utf-8' })) });
+  try {
+    await tr.sendMail({ from: 'LWEC Learning Portal <' + NOTIFY_FROM + '>', to: NOTIFY_TO, subject: s.subject,
+      html: s.html + '<p style="color:#888;font-size:12px;font-family:Arial,sans-serif">Attached for your records: today\'s Student monitor spreadsheet and the staff resources access log (who opened what), the same as the download buttons in the portal.</p>',
+      text: s.text + '\n\nAttached: today\'s Student monitor spreadsheet and the staff resources access log.',
+      attachments: sheets.map(f => ({ filename: f.name, content: f.csv, contentType: 'text/csv; charset=utf-8' })) });
+  } catch (e) {
+    // An email cannot report that email is broken: say it on WhatsApp, then fail as before (one retry).
+    await require('./mailalert').mailAlert({ db, now: () => now, whatsapp: t => sendWhatsApp(CALLMEBOT_KEY.value(), WHATSAPP_TO.value(), t) }, e);
+    throw e;
+  }
 });
 
 // ---------- the college computer fetches the saved spreadsheets into its OneDrive folder ----------

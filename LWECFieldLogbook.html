@@ -5,6 +5,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/lwec-192.png">
 <link rel="apple-touch-icon" href="icons/lwec-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Fetch the program files together with the page, not one after the other (speed, 29 Dec 2026). -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
 <title>LWEC Field Logbook — Portfolio of Evidence</title>
 <meta name="theme-color" content="#1e3a2a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
@@ -150,7 +157,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
 <div id="boot"><div class="spin"></div><div>Opening your Field Logbook…</div></div>
 
 <header>
-  <img src="icons/lweclogo.png" alt="LWEC logo" onerror="this.style.display='none'">
+  <img src="icons/small/lweclogo.webp" alt="LWEC logo" onerror="this.style.display='none'">
   <div class="t"><b>LWEC Field Logbook</b><span>Limpopo Wildlife Eco College — Practical Record &amp; Portfolio of Evidence</span></div>
   <div class="who" id="whoBox" hidden>
     <span class="dot" id="syncDot" title="Connected"></span>
@@ -164,7 +171,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
   <div class="authbox">
 
     <div class="card" id="authLogin">
-      <img src="icons/rondavel.png" alt="" style="display:block;margin:0 auto 8px;width:104px;border-radius:14px;">
+      <img src="icons/small/rondavel.webp" loading="lazy" alt="" style="display:block;margin:0 auto 8px;width:104px;border-radius:14px;">
       <h2>Sign in 🐾</h2>
       <p class="sub">Your logbook follows your account — sign in on any phone or computer.</p>
       <form onsubmit="doLogin(event)">
@@ -232,7 +239,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
 <!-- DASHBOARD -->
 <section id="tab-dash">
   <div class="card">
-    <img src="icons/paw-badge.png" alt="" style="float:right;width:58px;border-radius:10px;margin:0 0 6px 10px;">
+    <img src="icons/small/paw-badge.webp" loading="lazy" alt="" style="float:right;width:58px;border-radius:10px;margin:0 0 6px 10px;">
     <h2 id="dashHello">Welcome to your Field Logbook 🐾</h2>
     <p class="note">Every field day, trail walk and dangerous-game encounter you log here builds your verified practical record. Signed entries are locked and form part of your <b>Portfolio of Evidence</b> on your student file at Limpopo Wildlife Eco College.</p>
     <p class="note" id="profileSummary" style="margin-top:8px;"></p>
@@ -258,11 +265,11 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
     <h2><svg class="fi" aria-hidden="true"><use href="#i-crown"/></svg> This Week — the Friday Awards</h2>
     <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px;">
       <figure style="margin:0;text-align:center;">
-        <img src="icons/king-lion.png" alt="King of the Bush — the crowned lion" style="height:128px;width:auto;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18);">
+        <img src="icons/small/king-lion.webp" loading="lazy" alt="King of the Bush — the crowned lion" style="height:128px;width:auto;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18);">
         <figcaption class="note" style="margin-top:4px;">🦁 King of the Bush</figcaption>
       </figure>
       <figure style="margin:0;text-align:center;">
-        <img src="icons/ostrich-sand.png" alt="The Ostrich — head in the sand" style="height:128px;width:auto;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18);">
+        <img src="icons/small/ostrich-sand.webp" loading="lazy" alt="The Ostrich — head in the sand" style="height:128px;width:auto;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18);">
         <figcaption class="note" style="margin-top:4px;">🪶 The Ostrich</figcaption>
       </figure>
     </div>
@@ -394,7 +401,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
 <!-- MY DETAILS -->
 <section id="tab-student" hidden>
   <div class="card">
-    <img src="icons/bush-hat.png" alt="" style="float:right;width:94px;border-radius:14px;margin:0 0 8px 10px;">
+    <img src="icons/small/bush-hat.webp" loading="lazy" alt="" style="float:right;width:94px;border-radius:14px;margin:0 0 8px 10px;">
     <h2><svg class="fi" aria-hidden="true"><use href="#i-hat"/></svg> My details</h2>
     <p class="note">These details print on the cover of your Portfolio of Evidence pack.</p>
     <label>Account email</label><input id="p_email" readonly>
@@ -434,7 +441,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
     <div class="btnrow"><button class="btn" onclick="migrateLocal()" id="migrateBtn">Move them into my account</button></div>
   </div>
   <div class="card">
-    <img src="icons/journal-seal.png" alt="" style="float:right;width:84px;border-radius:14px;margin:0 0 8px 10px;">
+    <img src="icons/small/journal-seal.webp" loading="lazy" alt="" style="float:right;width:84px;border-radius:14px;margin:0 0 8px 10px;">
     <h2><svg class="fi" aria-hidden="true"><use href="#i-poe"/></svg> Portfolio of Evidence pack</h2>
     <p class="note">Builds your complete PoE in seconds: a cover page with your details and declaration, a summary of totals, and every entry in chronological order with its recorded mentor signatures. <b>No binder needed:</b> choose “Save as PDF” in the print screen — the electronic PoE (PDF with recorded mentor sign-offs) is accepted by our assessor. Generate it fresh whenever it's needed; it is always complete and up to date.</p>
     <div class="btnrow"><button class="btn" onclick="printMyPoE()">Generate PoE pack (print or save as PDF)</button></div>
@@ -495,7 +502,7 @@ h2 .fi{width:1.25em;height:1.25em;margin-right:5px;}
 <script src="functions/signqueue.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword,
          sendPasswordResetEmail, signOut, onAuthStateChanged
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -513,7 +520,8 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// Same sign-in memory as getAuth(), without the Google pop-up helper that phones otherwise wait for (email + password only).
+const auth = initializeAuth(app, {persistence:[indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence]});
 let db;
 try{
   db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });

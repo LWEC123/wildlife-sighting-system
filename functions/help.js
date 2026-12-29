@@ -141,6 +141,7 @@ async function runTool(deps, ctx, name, input) {
       if (ctx.escalations >= LIMITS.escalationsPerChat) return done({ status: 'already', result: 'Already passed to the college in this chat.' });
       ctx.escalations++;
       const id = await escalate(deps, ctx, input);
+      if (!ctx.mailed && !ctx.alerted) return done({ status: 'error', result: 'It could not be sent to the college right now. Tell the student so, and ask them to email ' + STAFF_EMAIL + ' themselves.' });
       return done({ status: 'ok', result: 'Passed to the college (reference ' + id.slice(-6).toUpperCase() + '). They usually reply within one working day by email' + (input.student_phone ? ' or WhatsApp' : '') + '.' });
     }
     return done({ status: 'error', result: 'Unknown tool.' });
@@ -177,7 +178,12 @@ async function escalate(deps, ctx, input) {
     ctx.mailed = true;
   } catch (e) { console.error('help escalation email', e.message); }
   // WhatsApp: no student names or contact details (POPIA), only that there is a request.
-  try { await deps.whatsapp('LWEC: a student asked the help chat for help (' + (ctx.site === 'website' ? 'website' : 'portal') + (rec.urgent ? ', urgent' : '') + '). Details are in your email. Ref ' + ref.id.slice(-6).toUpperCase()); }
+  // If the email failed, the message says so (the request is kept in helpdesk/), and ctx.alerted tells the chat somebody knows.
+  try {
+    const w = await deps.whatsapp('LWEC: a student asked the help chat for help (' + (ctx.site === 'website' ? 'website' : 'portal') + (rec.urgent ? ', urgent' : '') + '). '
+      + (ctx.mailed ? 'Details are in your email.' : 'The portal email is NOT working, so you got no email. The request is saved: ask the portal administrator for it.') + ' Ref ' + ref.id.slice(-6).toUpperCase());
+    ctx.alerted = !!(w && w.ok);
+  }
   catch (e) { console.error('help whatsapp', e.message); }
   return ref.id;
 }

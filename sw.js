@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wildlife-sighting-v37';
+const CACHE_NAME = 'wildlife-sighting-v38';
 const urlsToCache = [
   './',
   './index.html',
@@ -19,7 +19,14 @@ const urlsToCache = [
   './lwec-bar.js',
   './update-banner.js',
   './manifest.json',
-  './icons/lwec-logo.png',
+  './icons/small/lwec-logo.webp',
+  './icons/small/lweclogo.webp',
+  './icons/small/king-lion.webp',
+  './icons/small/ostrich-sand.webp',
+  './icons/small/rondavel.webp',
+  './icons/small/paw-badge.webp',
+  './icons/small/bush-hat.webp',
+  './icons/small/journal-seal.webp',
   './icons/icon-192x192.png',
   'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js',

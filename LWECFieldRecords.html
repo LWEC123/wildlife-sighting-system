@@ -5,6 +5,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/lwec-192.png">
 <link rel="apple-touch-icon" href="icons/lwec-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Fetch the program files together with the page, not one after the other (speed, 29 Dec 2026). -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
 <title>LWEC Field Records — Wildlife sightings</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1e3a2a">
@@ -75,7 +82,7 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
 <div id="boot"><div class="spin"></div><div>Opening your field records…</div></div>
 
 <header>
-  <img src="icons/lwec-logo.png" alt="LWEC">
+  <img src="icons/small/lwec-logo.webp" alt="LWEC">
   <div class="t"><b>LWEC Field Records</b><span>Wildlife sightings from the Wildlife Sighting App</span></div>
   <div class="who" id="whoBox" hidden><span id="whoName"></span><a href="LWECCourses.html">Learning Portal</a><button id="logoutBtn">Sign out</button></div>
 </header>
@@ -220,7 +227,7 @@ input,select,textarea{width:100%; padding:9px 10px; border:1px solid #cfc7b3; bo
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, collection, query, where
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -234,7 +241,8 @@ const firebaseConfig = {
   appId: "1:67985548748:web:a541ff7e7dba59ae7a6969"
 };
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// Same sign-in memory as getAuth(), without the Google pop-up helper that phones otherwise wait for (email + password only).
+const auth = initializeAuth(app, {persistence:[indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence]});
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
