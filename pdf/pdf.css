@@ -1,0 +1,35 @@
+:root{--green-deep:#1e3a2a;--green:#2d5741;--sand:#f4efe4;--sand-deep:#e8e0cd;--gold-deep:#c4a054;--ink:#25301f;--muted:#5c6653;--bad:#9b2c1f}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--sand);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:1.9rem;line-height:1.2;color:var(--green-deep)}
+.lead{margin:6px 0 20px;color:var(--muted);max-width:60ch}
+#drop{background:#fff;border:2px dashed var(--gold-deep);border-radius:10px;padding:40px 16px;text-align:center}
+#drop.over{border-style:solid;background:#fbf6e8}
+.big{font-size:1.15rem;font-weight:600;margin-bottom:12px}
+.btn{font:inherit;font-weight:600;background:var(--green-deep);color:#fff;border:1px solid var(--green-deep);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--green)}
+.btn.quiet{background:#fff;color:var(--green-deep)}
+.btn.quiet:hover{background:var(--sand)}
+:focus-visible{outline:3px solid var(--gold-deep);outline-offset:2px}
+.lang{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:14px 0 4px;font-size:.95rem}
+select,input[type=password]{font:inherit;padding:8px 10px;min-height:44px;border:1px solid #b9b49f;border-radius:8px;background:#fff;color:inherit}
+#list{list-style:none;margin:12px 0}
+#list>li{background:#fff;border:1px solid var(--sand-deep);border-radius:10px;padding:14px 16px;margin-top:10px}
+.top{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.name{font-weight:600;overflow-wrap:anywhere;flex:1 1 220px}
+.say{color:var(--muted);font-size:.95rem}
+.err .say{color:var(--bad)}
+progress{width:100%;height:8px;margin-top:8px;accent-color:var(--green)}
+.notes{margin:8px 0 0 20px;font-size:.95rem}
+.notes li+li{margin-top:4px}
+details{margin-top:24px;border-top:1px solid #d5ccb4;padding-top:14px}
+summary{cursor:pointer;font-weight:600;color:var(--green-deep);padding:4px 0}
+details ul{margin:8px 0 0 20px}
+details li+li{margin-top:6px}
+.link{font:inherit;background:none;border:0;color:var(--green);text-decoration:underline;cursor:pointer;margin-top:18px;min-height:44px}
+dialog{margin:auto;border:0;border-radius:10px;padding:22px;max-width:min(420px,92vw)}
+dialog::backdrop{background:rgba(20,40,28,.5)}
+dialog input{width:100%;margin:10px 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}

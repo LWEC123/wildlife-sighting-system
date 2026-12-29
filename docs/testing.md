@@ -5,6 +5,7 @@
 | Offline tests (`functions/test/*.test.js`, `*.test.mjs`) | `cd functions && npm ci && npm test` | nothing else |
 | Browser, emulator and access-rules checks (`functions/test/*-check.js`, `*.mjs`) | `node functions/test/run-checks.js` | Java 21, Playwright; downloads the emulators the first time |
 | Website snippet | `php wordpress/test/token-test.php` | PHP |
+| PDF to Word program (`pdf/`) | `node functions/test/pdf-word-check.js` | Playwright |
 
 `run-checks.js` makes its own copy of the portal wired to the emulators, starts fresh emulators for every
 check and never touches the live portal. Names pick single checks: `node functions/test/run-checks.js gap-ui repc-ui`.
