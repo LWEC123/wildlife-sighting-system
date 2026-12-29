@@ -7543,10 +7543,10 @@ function dutyRows(){
   const ev=[]; S.enrol.filter(e=>e.active!==false).forEach(e=>{ S.evidence.filter(v=>v.uid===e.uid && !(v.review&&v.review.status) && v.kind!=='sheet').forEach(v=>ev.push({d:dDays(v.at), t:(e.name||e.email)+' · '+(v.name||'file'), uid:e.uid})); });
   add('✍️ Assessor', assessors, 'Evidence to accept or return', ev, 3);
   if(TS.ready===3){
-    const f=[]; tsAll({ass:true, mod:false}).forEach(({e,rows:r})=>r.forEach(x=>f.push({d:0, t:(e.name||e.email)+' · '+x.title+(x.urgent?' (blocks the student)':''), urgent:x.urgent, go:'tosign'})));
+    const f=[]; tsAll({ass:true, mod:false}).forEach(({e,rows:r})=>r.forEach(x=>f.push({d:0, t:(e.name||e.email)+' · '+x.title+(x.urgent?' (blocks the student)':''), urgent:x.urgent, go:'tosign', ts:{cid:x.cid, uid:e.uid, F:x.F, sub:x.sub||''}})));
     add('✍️ Assessor', assessors, 'PoE forms to sign (🖊️ To sign)', f, 999);
     if(f.some(x=>x.urgent)) rows[rows.length-1].warn=true;
-    const m=[]; tsAll({ass:false, mod:true}).forEach(({e,rows:r})=>r.forEach(x=>m.push({d:0, t:(e.name||e.email)+' · '+x.title, go:'tosign'})));
+    const m=[]; tsAll({ass:false, mod:true}).forEach(({e,rows:r})=>r.forEach(x=>m.push({d:0, t:(e.name||e.email)+' · '+x.title, go:'tosign', ts:{cid:x.cid, uid:e.uid, F:x.F, sub:x.sub||''}})));
     add('🔎 Moderator', moderators, 'Unit standards to moderate', m, 999);
   }
   // Facilitators: quiet students, by facilitator. Days in a college break (the student holiday) are
@@ -7603,7 +7603,10 @@ const DUTY_WHY={'Tests to mark':'should be marked within 3 days', 'Evidence to a
 function dutyItemBtns(i, late){
   const b=[];
   if(i.go==='marking') b.push('<button class="btn small secondary" onclick="'+(i.uid?'markOpen(\''+i.uid+'\')':'showTab(\'marking\')')+'">✍️ Mark</button>');
-  if(i.go==='tosign') b.push('<button class="btn small secondary" onclick="showTab(\'tosign\')">🖊️ Sign</button>');
+  // Opens the form itself, to read before anything is signed (Zeriah, 29 Dec 2026: "Shouldn't I be able to look at it
+  // before signing?"). The button used to say "Sign" and only went to the To sign list.
+  if(i.go==='tosign') b.push(i.ts? '<button class="btn small secondary" onclick="tsOpen(\''+i.ts.cid+'\',\''+i.ts.uid+'\',\''+i.ts.F+'\''+(i.ts.sub?',\''+i.ts.sub+'\'':'')+')">👁 '+(i.ts.F==='lpaA'?'Open the agreement':'Read, then sign')+'</button>'
+    : '<button class="btn small secondary" onclick="showTab(\'tosign\')">🖊️ Open the list</button>');
   if(i.rem && i.uid) b.push('<button class="btn small secondary" onclick="remOpen(\''+i.uid+'\','+late+')">✉️ Send reminder</button>');
   if(i.uid) b.push('<button class="btn small ghost" onclick="dutyOpenStu(\''+i.uid+'\')">📊 Open student</button>');
   if(i.fac && i.uid) b.push('<select id="dfac'+(late?'L':'')+'-'+i.uid+'" style="width:auto;display:inline-block;padding:4px;"><option value="">'+(i.noFac?'Give a facilitator…':'Change facilitator…')+'</option>'+STAFF_NAMES.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'
@@ -7622,7 +7625,7 @@ function dutyBlock(r, late){
     +(r.oldest? ' <span class="sm">oldest '+r.oldest+' day'+(r.oldest===1?'':'s')+'</span>' : '')+(r.warn?' ⚠️'+why:'')
     +(r.what===DUTY_QUIET && remHoliday()? '<div class="sm" style="margin-top:3px;">🏖️ Students are on holiday '+esc(remHoliday().text)+'. The portal still sends its automatic reminder emails in the holiday, except from 24 December to 3 January. A personal reminder from you helps most.</div>' : '')+'</summary>'
     +'<div class="sm" style="margin:6px 0 0 14px;">'+r.items.slice().sort((a,b)=>b.d-a.d).slice(0,60).map(i=>{ const btn=dutyItemBtns(i, late);
-      return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e8e0cd;"><span'+(i.uid?' style="cursor:pointer;text-decoration:underline dotted;" title="Open this student" onclick="dutyOpenStu(\''+i.uid+'\')"':'')+'>'+esc(i.t)+(i.d?' · '+i.d+' d':'')+'</span>'+(btn? '<span>'+btn+'</span>' : '')+'</div>'+(i.rem && REM.uid===i.uid && REM.late===late? remPanel(i.uid) : ''); }).join('')
+      return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e8e0cd;"><span'+(i.uid?' style="cursor:pointer;text-decoration:underline dotted;" title="Open this student" onclick="dutyOpenStu(\''+i.uid+'\')"':'')+'>'+esc(i.t)+(i.d?' · '+i.d+' d':'')+'</span>'+(btn? '<span>'+btn+'</span>' : '')+(i.ts && i.ts.F==='lpaA'? '<div style="flex:1 1 100%;">'+tsAgrHtml(i.ts.uid)+'</div>' : '')+'</div>'+(i.rem && REM.uid===i.uid && REM.late===late? remPanel(i.uid) : ''); }).join('')
     +(r.items.length>60?'<div>…</div>':'')+'</div></details>';
 }
 window.dutyOpenWaiting = ()=>{ DUTY.focus=true; showTab('duties'); };
@@ -7833,7 +7836,7 @@ function tsAgrHtml(uid){
   if(!S.evLoaded) return '';
   const v=tsUps(uid).all.find(x=>(x.review||{}).status!=='redo' && TS_AGR.test([x.title,x.name,x.note].join(' ').replace(/_/g,' ')));
   return '<div class="sm tsagr" style="margin-top:4px;">'+(v? '<span class="pill wait" style="white-space:normal;">📄 The student uploaded what may be the agreement, '+fmtD(v.at)+'</span> '+esc(v.name||'')+tsOpenBtn(v)
-      +'<div>If it is the signed agreement, save it and upload it with the yellow button. This line then goes away.</div>'
+      +'<div>If it is the signed agreement, save it and upload it with the button on this line. This line then goes away.</div>'
     : '<span class="pill">No signed agreement uploaded yet</span>')+'</div>';
 }
 function renderToSign(){
@@ -7848,7 +7851,7 @@ function renderToSign(){
   const blockA= roles.ass? regBlock(a.name||profile.name,'ass') : '', blockM= roles.mod? regBlock(a.name||profile.name,'mod') : '';
   let h=(blockA||blockM)? '<p class="callout">⚠️ '+esc([blockA,blockM].filter(Boolean).join(' '))+'</p>' : '';
   const noQ=roles.ass && !blockA? tsInductNoQ() : [];
-  if(noQ.length) h+='<div class="callout">🖊️ <b>'+noQ.length+' induction'+(noQ.length===1?'':'s')+' with no questions</b> waiting for your countersignature: '+noQ.map(x=>esc(x.e.name||x.e.email)).join(', ')
+  if(noQ.length) h+='<div class="callout">🖊️ <b>'+noQ.length+' induction'+(noQ.length===1?'':'s')+' with no questions</b> waiting for your countersignature: '+noQ.map(x=>'<a href="#" title="Read this induction first" onclick="tsOpen(\''+(courseIds(true).find(c=>allowedFor(x.e,c))||CID)+'\',\''+x.e.uid+'\',\'inductA\');return false;">'+esc(x.e.name||x.e.email)+'</a>').join(', ')+'. <span class="sm">Click a name to read it first.</span>'
     +'<div class="btnrow"><button type="button" class="btn small" onclick="tsSignInducts()">✍️ Sign all '+noQ.length+' with my saved signature</button></div></div>';
   // Module feedback: AI drafts for completed modules that have none yet (the backfill runs once by itself)
   const miss=roles.ass? mfMissing() : [];
