@@ -6,6 +6,28 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/lwec-192.png">
 <link rel="apple-touch-icon" href="icons/lwec-192.png">
+<!-- Fetch the program files together with the page, not one after the other (speed, 29 Dec 2026). -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js">
+<link rel="modulepreload" href="poe-defs.js">
+<link rel="modulepreload" href="prac-units.js">
+<link rel="modulepreload" href="nvc-units.js">
+<link rel="modulepreload" href="dg-units.js">
+<link rel="modulepreload" href="prac-defs.js">
+<link rel="modulepreload" href="poe-steps.js">
+<link rel="modulepreload" href="assessor-help.js">
+<link rel="modulepreload" href="upload-parts.js">
+<link rel="modulepreload" href="course-about.js">
+<link rel="modulepreload" href="poe-lpa.js">
+<link rel="modulepreload" href="poe-admin.js">
+<link rel="modulepreload" href="poe-workplace.js">
+<link rel="modulepreload" href="attendance.js">
 <title>LWEC Learning Portal</title>
 <meta name="theme-color" content="#1e3a2a">
 <style>
@@ -426,7 +448,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <div id="boot"><div class="spin"></div><div>Opening the LWEC Learning Portal…</div></div>
 
 <header>
-  <img src="icons/lwec-logo.png" alt="LWEC">
+  <img src="icons/small/lwec-logo.webp" alt="LWEC">
   <div class="t"><b>LWEC Learning Portal</b><span>Limpopo Wildlife Eco College · online courses</span></div>
   <div class="who" id="whoBox" hidden><span id="whoName"></span><a class="whoLink app" id="appLink" href="index.htm" title="Record wildlife sightings in the field (works without signal)">🦓 Wildlife App</a><a class="whoLink" href="LWECFieldRecords.html" title="Your wildlife sightings from the Wildlife Sighting App">🔭 Field records</a><button onclick="doLogout()">Sign out</button></div>
 </header>
@@ -522,7 +544,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
     <div id="stepsCard"></div>
     <div id="courseCards"></div>
     <a class="fieldBtn" id="appCard" href="index.htm" aria-label="Open the Wildlife Sighting App">
-      <span class="fbLogo"><img src="icons/lweclogo.png" alt=""></span>
+      <span class="fbLogo"><img src="icons/small/lweclogo.webp" alt=""></span>
       <span class="fbTxt"><small>Out in the bush?</small><b>Record a sighting</b><span>LWEC Wildlife Sighting App · works without signal</span></span>
       <span class="fbGo" aria-hidden="true">🐾</span>
     </a>
@@ -887,11 +909,11 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <div class="pmodal" id="ntModal" hidden style="z-index:330;"><div class="pbox" style="max-width:560px;"><div class="phead"><b>📣 A message from the college</b></div><div class="pbody"><div id="ntBody" style="font-size:1.05em;line-height:1.5;"></div><div class="btnrow" style="margin-top:14px;"><button class="btn" type="button" onclick="noticeRead()">OK, I have read it</button></div></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" title="Tap to close" onclick="this.classList.remove('show')"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="functions/signqueue.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
+<script src="functions/signqueue.js" defer></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword,
          sendPasswordResetEmail, signOut, onAuthStateChanged
        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where,
@@ -921,7 +943,8 @@ const firebaseConfig = {
   appId: "1:67985548748:web:a541ff7e7dba59ae7a6969"
 };
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// Same sign-in memory as getAuth(), without the Google pop-up helper that phones otherwise wait for (email + password only).
+const auth = initializeAuth(app, {persistence:[indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence]});
 const db = getFirestore(app);
 const storage = getStorage(app);
 // AI pre-marking runs in a Cloud Function (functions/ in the repo). Region must match functions/index.js.
@@ -1167,7 +1190,38 @@ let curStu=null;
 let myEvidence=[];
 let PL_CID=null;    // student: the unit standard whose poeL has loaded (module evaluation gate waits for it)
 
+/* ---------- Speed (Zeriah, 29 Dec 2026: every button under half a second) ----------
+   The staff pages add up every student on every unit standard. These helpers only save repeated work, they never
+   change an answer:
+   - CDEF keeps a course's worked-out details until its course doc is replaced (treat what cdef() returns as read-only);
+   - perRun() remembers an answer only until the code that is running now has finished;
+   - byUid() sorts a list per student once for each new list from the database (the lists are always replaced, never changed);
+   - soon() draws once when several lists arrive together, instead of once for every list. */
+const CDEF=new Map();
+let RUN=null, RUN_ON=[];
+function perRun(key, make){
+  const on=[courses, enrol, isMentor, staffScope, S.prog, S.res, S.sessions, S.evidence, S.choice];   // new data: start again
+  if(!RUN || on.some((x,i)=>x!==RUN_ON[i])){ if(!RUN) queueMicrotask(()=>{ RUN=null; }); RUN=new Map(); RUN_ON=on; }
+  if(!RUN.has(key)) RUN.set(key, make());
+  return RUN.get(key);
+}
+const BYUID=new WeakMap();
+function byUid(list, uid){
+  let m=BYUID.get(list);
+  if(!m){ m=new Map(); list.forEach(x=>{ const l=m.get(x.uid); if(l) l.push(x); else m.set(x.uid,[x]); }); BYUID.set(list, m); }
+  return m.get(uid)||[];
+}
+const SOON=new Set(); let soonT=null;
+function soon(...draws){
+  draws.forEach(f=>SOON.add(f));
+  if(soonT===null) soonT=setTimeout(()=>{ soonT=null; const l=[...SOON]; SOON.clear(); l.forEach(f=>{ try{ f(); }catch(e){ console.error(e); } }); }, 40);
+}
 function cdef(cid){
+  const src=courses[cid], had=CDEF.get(cid);
+  if(had && had.src===src) return had.o;
+  const o=cdefMake(cid); CDEF.set(cid, {src, o}); return o;
+}
+function cdefMake(cid){
   const d=courses[cid]||{}, n=cid.replace(/^us/i,'');
   const base={title: cid===PK? 'US 335815: Conduct a guided biome experience' : 'US '+n, code:'US'+n, nmods: cid===PK?12:10, titles:[], published: cid===PK};
   const o=Object.assign({}, base, d);
@@ -1199,7 +1253,8 @@ function isSlot(mid, cid){ const ch=choiceOf(cid||CID); return !!ch && mid===ch.
 function optName(mid, cid){ const ch=choiceOf(cid||CID); if(!ch || mid.length<4) return ''; return (ch.options||[])[LETTERS.indexOf(mid[3])]||''; }
 let myChoice={};   // student: cid -> option letter
 function useCourse(cid){ CID=cid; course=cdef(cid); MIDS= isMentor? midsOf(cid) : stuMids(cid, myChoice[cid]); NMODS=MIDS.length; }
-function courseIds(all){ return [...new Set([PK, ...Object.keys(courses)])].filter(c=>(all || cdef(c).published!==false) && (isMentor || allowedFor(enrol, c)) && inStaffScope(c)).sort((a,b)=>cdef(a).order-cdef(b).order || a.localeCompare(b)); }
+function courseIds(all){ return perRun(all?'ids-all':'ids', ()=>courseIdsMake(all)).slice(); }
+function courseIdsMake(all){ return [...new Set([PK, ...Object.keys(courses)])].filter(c=>(all || cdef(c).published!==false) && (isMentor || allowedFor(enrol, c)) && inStaffScope(c)).sort((a,b)=>cdef(a).order-cdef(b).order || a.localeCompare(b)); }
 function modTitle(mid, cid){
   cid=cid||CID; const c=cdef(cid), n=parseInt(mid.slice(1,3),10);
   if(mid.length>3){ const o=optName(mid,cid), t=(c.otitles||{})[mid]; return 'Module '+n+': '+(o||'Option '+mid[3].toUpperCase())+(t&&t!==o? ' · '+t : ''); }
@@ -1242,6 +1297,7 @@ window.doReset = async ev=>{
 window.doLogout = async ()=>{ if(confirm('Sign out of the Learning Portal on this device?')){ await endSession(); await clearMedia(); await signOut(auth); } };
 
 function stopAll(){
+  SOON.clear();
   unsubs.forEach(u=>{try{u();}catch(e){}}); unsubs=[];
   Object.values(resUnsubs).forEach(u=>{try{u();}catch(e){}}); resUnsubs={};
   if(progUnsub){ progUnsub(); progUnsub=null; } if(modUnsub){ modUnsub(); modUnsub=null; } if(classUnsub){ classUnsub(); classUnsub=null; }
@@ -1301,7 +1357,7 @@ function listenCourses(){
   unsubs.push(onSnapshot(collection(db,'courses'), s=>{
     courses={}; s.docs.forEach(d=>courses[d.id]=d.data());
     if(CID) useCourse(CID);
-    if(isMentor){ firstProgFit(); fillStaffCourses(); renderMonitor(); renderMarking(); if(!$('tab-setup').hidden && !setupDirty) renderSetup(); renderReview(); }
+    if(isMentor){ firstProgFit(); fillStaffCourses(); soon(renderMonitor, renderMarking); if(!$('tab-setup').hidden && !setupDirty) renderSetup(); renderReview(); }
     else { syncResults(); renderCourse(); }
   }, e=>console.warn('courses',e)));
 }
@@ -3983,21 +4039,21 @@ function startStaff(){
   useCourse(PK); firstProgFit(); fillStaffCourses(); listenModules();
   showTab('check');
   const a=assessor(); $('asName').value=a.name; $('asReg').value=a.reg;
-  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); renderMonitor(); renderMarking(); renderToSign(); }, e=>console.warn('enrol',e)));
-  unsubs.push(onSnapshot(collection(db,'progress'), s=>{ S.prog={}; s.docs.forEach(d=>S.prog[d.id]=d.data()); renderMonitor(); renderMarking(); }, e=>console.warn('progress',e)));
-  unsubs.push(onSnapshot(collection(db,'results'), s=>{ S.res={}; s.docs.forEach(d=>S.res[d.id]=d.data()); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('results',e)));
+  unsubs.push(onSnapshot(query(collection(db,'enrol'), where('cid','==',PK)), s=>{ S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||'')); soon(renderMonitor, renderMarking, renderToSign); }, e=>console.warn('enrol',e)));
+  unsubs.push(onSnapshot(collection(db,'progress'), s=>{ S.prog={}; s.docs.forEach(d=>S.prog[d.id]=d.data()); soon(renderMonitor, renderMarking); }, e=>console.warn('progress',e)));
+  unsubs.push(onSnapshot(collection(db,'results'), s=>{ S.res={}; s.docs.forEach(d=>S.res[d.id]=d.data()); S.resLoaded=true; soon(renderMonitor, renderMarking, renderToSign); backfillEvReviews(); }, e=>console.warn('results',e)));
   unsubs.push(onSnapshot(query(collection(db,'invites'), where('cid','==',PK)), s=>{ S.invites=s.docs.map(d=>Object.assign({code:d.id},d.data())); S.invites.sort((a,b)=>ms(b.createdAt)-ms(a.createdAt)); renderCodes(); }, e=>console.warn('invites',e)));
-  unsubs.push(onSnapshot(collection(db,'choice'), s=>{ S.choice={}; s.docs.forEach(d=>S.choice[d.id]=d.data()); renderMonitor(); renderMarking(); renderToSign(); }, e=>console.warn('choice',e)));
-  unsubs.push(onSnapshot(collection(db,'agree'), s=>{ S.agree={}; s.docs.forEach(d=>S.agree[d.id]=d.data()); renderMonitor(); }, e=>console.warn('agree',e)));
+  unsubs.push(onSnapshot(collection(db,'choice'), s=>{ S.choice={}; s.docs.forEach(d=>S.choice[d.id]=d.data()); soon(renderMonitor, renderMarking, renderToSign); }, e=>console.warn('choice',e)));
+  unsubs.push(onSnapshot(collection(db,'agree'), s=>{ S.agree={}; s.docs.forEach(d=>S.agree[d.id]=d.data()); soon(renderMonitor); }, e=>console.warn('agree',e)));
   const since=Timestamp.fromMillis(Date.now()-90*86400000);
   unsubs.push(onSnapshot(query(collection(db,'sessions'), where('start','>=',since)), s=>{
-    S.sessions=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderMonitor();
+    S.sessions=s.docs.map(d=>Object.assign({id:d.id},d.data())); soon(renderMonitor);
   }, e=>console.warn('sessions',e)));
-  unsubs.push(onSnapshot(collection(db,'evidence'), s=>{ S.evidence=evDocs(s); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); }, e=>console.warn('evidence',e)));
+  unsubs.push(onSnapshot(collection(db,'evidence'), s=>{ S.evidence=evDocs(s); S.evLoaded=true; soon(renderMonitor, renderMarking, renderToSign); backfillEvReviews(); }, e=>console.warn('evidence',e)));
   if(mentorLevel==='full'){
-    unsubs.push(onSnapshot(collection(db,'premarks'), s=>{ S.pre={}; s.docs.forEach(d=>S.pre[d.id]=d.data()); renderMarking(); renderMonitor(); }, e=>console.warn('premarks',e)));
+    unsubs.push(onSnapshot(collection(db,'premarks'), s=>{ S.pre={}; s.docs.forEach(d=>S.pre[d.id]=d.data()); soon(renderMarking, renderMonitor); }, e=>console.warn('premarks',e)));
     unsubs.push(onSnapshot(collection(db,'memos'), s=>{ S.memos={}; s.docs.forEach(d=>S.memos[d.id]=d.data()); renderMemos(); }, e=>console.warn('memos',e)));
-    unsubs.push(onSnapshot(collection(db,'contactlog'), s=>{ S.clog=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.clog.sort((a,b)=>ms(a.at)-ms(b.at)); renderMonitor(); }, e=>console.warn('contactlog',e)));
+    unsubs.push(onSnapshot(collection(db,'contactlog'), s=>{ S.clog=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.clog.sort((a,b)=>ms(a.at)-ms(b.at)); soon(renderMonitor); }, e=>console.warn('contactlog',e)));
   }
   if(location.hash.startsWith('#marking')){ MARK_JUMP=location.hash.slice(9); showTab('marking'); }
   unsubs.push(()=>clearInterval(monTimer));
@@ -4022,15 +4078,15 @@ function startScopedStaff(){
     S.enrol=s.docs.map(d=>Object.assign({id:d.id},d.data())); S.enrol.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     // The learner agreement is read one student at a time (the rules allow only students on this login's programmes).
     S.enrol.forEach(e=>{ if(e.uid && !agreeUnsubs[e.uid]){ agreeUnsubs[e.uid]=1;
-      unsubs.push(onSnapshot(doc(db,'agree',e.uid), d=>{ if(d.exists()) S.agree[e.uid]=d.data(); else delete S.agree[e.uid]; renderMonitor(); }, err=>console.warn('agree',err))); } });
-    renderMonitor(); renderMarking(); renderToSign();
+      unsubs.push(onSnapshot(doc(db,'agree',e.uid), d=>{ if(d.exists()) S.agree[e.uid]=d.data(); else delete S.agree[e.uid]; soon(renderMonitor); }, err=>console.warn('agree',err))); } });
+    soon(renderMonitor, renderMarking, renderToSign);
   });
   else { S.enrol=[]; }
-  w('progress', scopeQ('progress'), s=>{ S.prog=byId({}, s); renderMonitor(); renderMarking(); });
-  w('results', scopeQ('results'), s=>{ S.res=byId({}, s); S.resLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
-  w('choice', scopeQ('choice'), s=>{ S.choice=byId({}, s); renderMonitor(); renderMarking(); renderToSign(); });
-  w('evidence', scopeQ('evidence'), s=>{ S.evidence=evDocs(s); S.evLoaded=true; renderMonitor(); renderMarking(); renderToSign(); backfillEvReviews(); });
-  w('premarks', scopeQ('premarks'), s=>{ S.pre=byId({}, s); renderMarking(); renderMonitor(); });
+  w('progress', scopeQ('progress'), s=>{ S.prog=byId({}, s); soon(renderMonitor, renderMarking); });
+  w('results', scopeQ('results'), s=>{ S.res=byId({}, s); S.resLoaded=true; soon(renderMonitor, renderMarking, renderToSign); backfillEvReviews(); });
+  w('choice', scopeQ('choice'), s=>{ S.choice=byId({}, s); soon(renderMonitor, renderMarking, renderToSign); });
+  w('evidence', scopeQ('evidence'), s=>{ S.evidence=evDocs(s); S.evLoaded=true; soon(renderMonitor, renderMarking, renderToSign); backfillEvReviews(); });
+  w('premarks', scopeQ('premarks'), s=>{ S.pre=byId({}, s); soon(renderMarking, renderMonitor); });
   w('memos', scopeQ('memos'), s=>{ S.memos=byId({}, s); renderMemos(); });
   S.sessions=[]; S.invites=[]; S.clog=[];
   if(location.hash.startsWith('#marking')){ MARK_JUMP=location.hash.slice(9); showTab('marking'); }
@@ -4124,10 +4180,11 @@ window.pickStaffCourse = cid=>{
   renderMonitor(); if(!$('tab-setup').hidden) renderSetup();
 };
 
-function stuSummary(e, cid){
-  cid=cid||CID; const chosen=S.choice[cid+'_'+e.uid]||null, mids=stuMids(cid, chosen&&chosen.opt);
+function stuSummary(e, cid){ cid=cid||CID; return perRun('sum '+cid+' '+e.uid, ()=>stuSummaryMake(e, cid)); }
+function stuSummaryMake(e, cid){
+  const chosen=S.choice[cid+'_'+e.uid]||null, mids=stuMids(cid, chosen&&chosen.opt);
   const p=S.prog[cid+'_'+e.uid]||{}, r=S.res[cid+'_'+e.uid]||{}, passed=r.passed||{}, marks=r.marks||{};
-  const allSess=S.sessions.filter(s=>s.uid===e.uid);
+  const allSess=byUid(S.sessions, e.uid);
   // Visits with less than a minute of active use (quick reloads, a phone reopening the tab) are not counted as sessions.
   const sess=allSess.filter(s=>(s.sec||0)>=60);
   const lastSeen=Math.max(...allSess.map(s=>ms(s.last)), ...courseIds(true).map(c=>ms((S.prog[c+'_'+e.uid]||{}).lastSeen)), 0);
@@ -4139,7 +4196,7 @@ function stuSummary(e, cid){
   const cur=p.current||null;
   // A test's own uploads count as assessed once that test has been marked (they are part of it).
   const testDone=v=>{ if(v.kind!=='sheet'||!v.mid) return false; const mk=((S.res[(v.cid||cid)+'_'+e.uid]||{}).marks||{})[v.mid]; return !!(mk && ms(mk.at)>=ms(v.at)); };
-  const newEv=S.evidence.filter(v=>v.uid===e.uid && !(v.review&&v.review.status) && !testDone(v)).length;
+  const newEv=byUid(S.evidence, e.uid).filter(v=>!(v.review&&v.review.status) && !testDone(v)).length;
   return {cid, mids, chosen, newEv, p, r, sess, lastSeen, weekSec, totalSec:p.totalSec||0, allSec, done, waiting, cur, online: lastSeen && Date.now()-lastSeen<ONLINE_MS};
 }
 // The student's progress on the other unit standards, so the selected one is not mistaken for all.
@@ -5911,7 +5968,7 @@ window.wkTests = ()=>{ const it=WK.list.find(x=>x.type==='test'); if(it) wkGoTes
 window.wkStudent = uid=>{ const l=wkSort(wkItems().filter(x=>x.uid===uid)); wkShut(); if(l.length) wkStart(l,0,false); else renderCheck(); };
 window.wkToList = ()=>{ wkShut(); renderCheck(); showTab('check'); };
 window.wkNoMsg = ()=>{ wkUnsent().forEach(x=>{ x.sent='no'; }); wkFinish(); };
-const wkSeenAt=uid=>Math.max(0, ...(S.sessions||[]).filter(x=>x.uid===uid).map(x=>ms(x.last)||0), ...courseIds(true).map(c=>ms((S.prog[c+'_'+uid]||{}).lastSeen)||0));
+const wkSeenAt=uid=>Math.max(0, ...byUid(S.sessions||[], uid).map(x=>ms(x.last)||0), ...courseIds(true).map(c=>ms((S.prog[c+'_'+uid]||{}).lastSeen)||0));
 // enrol.checked = {id, text, by, at}: shown by showNotice() like the college's own pop-up, and separate from it.
 async function wkPutMsg(uid, text){
   const checked= text? {id:'c'+Date.now().toString(36), text, by:assessor().name||profile.name||'', at:Timestamp.now()} : null;
@@ -7288,10 +7345,10 @@ let TS={A:{}, L:{}, D:null, ready:0};
 function tsRoles(){ const a=assessor(); return {ass: staffRole==='assessor' || !!a.reg, mod: staffRole==='moderator' || !!a.mreg}; }
 function startToSign(){
   const r=tsRoles(); $('navToSign').hidden=!(r.ass||r.mod); if(!(r.ass||r.mod)) return;
-  const w=(c,k)=>unsubs.push(onSnapshot(scoped()? scopeQ(c) : collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); renderToSign(); }, e=>console.warn('tosign '+c,e)));
+  const w=(c,k)=>unsubs.push(onSnapshot(scoped()? scopeQ(c) : collection(db,c), s=>{ TS[k]={}; s.docs.forEach(d=>TS[k][d.id]=d.data()); TS.ready|=(k==='A'?1:2); soon(renderToSign); }, e=>console.warn('tosign '+c,e)));
   w('poeA','A'); w('poeL','L');
   // module feedback drafts (staff only); before the rules for modfb/ are published this just stays empty
-  unsubs.push(onSnapshot(scoped()? scopeQ('modfb') : collection(db,'modfb'), s=>{ TS.D={}; s.docs.forEach(d=>TS.D[d.id]=d.data()); renderToSign(); }, e=>{ console.warn('modfb',e); TS.D=TS.D||{}; }));
+  unsubs.push(onSnapshot(scoped()? scopeQ('modfb') : collection(db,'modfb'), s=>{ TS.D={}; s.docs.forEach(d=>TS.D[d.id]=d.data()); soon(renderToSign); }, e=>{ console.warn('modfb',e); TS.D=TS.D||{}; }));
 }
 // Did the signed-in person assess this learner on this unit standard (marks or the report)?
 function tsAssessedBy(uid, cid, A){
@@ -8496,7 +8553,7 @@ window.wplaceRefill = ()=>{
    letter or an EEA1 self-declaration, uploaded by the learner or by staff as evidence us:'ADMIN', slot
    ADM-DIS. The rules already let only full staff and the learner read evidence (never other learners or
    workplace mentors). The upload button sits under the Proof box. */
-function disUps(uid){ return (isMentor? (S.evidence||[]) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-DIS'); }
+function disUps(uid){ return (isMentor? byUid(S.evidence||[], uid) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-DIS'); }
 function disUpList(uid){ const ups=disUps(uid);
   return ups.length? 'Proof on file: '+ups.map(e=>'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.name)+'</a>').join(', ') : 'No proof uploaded yet.'; }
 function disSetup(uid, ro){
@@ -8537,7 +8594,7 @@ window.disUpload = ()=>{
   };
   i.click();
 };
-function lpaUps(uid){ return (isMentor? (S.evidence||[]) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-LPA'); }
+function lpaUps(uid){ return (isMentor? byUid(S.evidence||[], uid) : (myEvidence||[])).filter(e=>e.uid===uid && e.slot==='ADM-LPA'); }
 async function lpaDefaults(uid){
   const e=S.enrol.find(x=>x.uid===uid)||{}; let u={};
   try{ const x=await getDoc(doc(db,'users',uid)); u=x.exists()?x.data():{}; }catch(err){}
@@ -8724,7 +8781,7 @@ window.lpaUpload = ()=>{
    us:'ADMIN', slot ADM-LPA). That upload ticks "Learning programme agreement". ADM-ID and ADM-QUAL
    (certified ID, highest qualification) tick their boxes the same way if they are ever uploaded. */
 const ADM_UP={ 'ADM-ID':{t:'Certified copy of ID', k:'id'}, 'ADM-QUAL':{t:'Certified copy of highest qualification (matric or better)', k:'entry'}, 'ADM-LPA':{t:'Signed learning programme agreement (CATHSSETA, Annexure A)', k:'lpa'} };
-function admEv(uid){ return (isMentor? (S.evidence||[]) : (myEvidence||[])).filter(e=>e.uid===uid && ADM_UP[e.slot]); }
+function admEv(uid){ return (isMentor? byUid(S.evidence||[], uid) : (myEvidence||[])).filter(e=>e.uid===uid && ADM_UP[e.slot]); }
 // Staff: upload the scan of the signed agreement from the admin form.
 window.admLpaUpload = ()=>{
   const A=PF&&PF.adm; if(!A) return; const e=S.enrol.find(x=>x.uid===A.uid)||{};

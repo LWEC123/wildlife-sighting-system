@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/lwec-192.png">
+<!-- Fetch the program files together with the page, not one after the other (speed, 29 Dec 2026). -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
+<link rel="modulepreload" href="poe-defs.js">
 <title>LWEC Feedback</title>
 <meta name="theme-color" content="#1e3a2a">
 <style>
@@ -37,7 +44,7 @@ canvas{width:100%; height:150px; border:1.5px dashed var(--green); border-radius
 <script src="lwec-bar.js" defer></script>
 </head>
 <body>
-<header><img src="icons/lwec-logo.png" alt="LWEC"><div><b>Limpopo Wildlife Eco College</b><span>Learner assessment feedback</span></div></header>
+<header><img src="icons/small/lwec-logo.webp" alt="LWEC"><div><b>Limpopo Wildlife Eco College</b><span>Learner assessment feedback</span></div></header>
 <main>
   <div class="card" id="loading"><p class="note">Opening the form…</p></div>
   <div class="card" id="bad" hidden><h1>This link does not work</h1><p class="note" id="badTxt">The link may be incomplete or closed. Please ask the learner to send it again.</p></div>
