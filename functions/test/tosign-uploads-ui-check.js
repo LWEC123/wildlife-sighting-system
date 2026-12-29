@@ -49,6 +49,18 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.screenshot({ path: OUT + '/tosign.png', fullPage: true });
   // live: a new upload changes the label by itself
   await ev('late', 'none', {}); await pg.waitForFunction(() => [...document.querySelectorAll('#tsList > h3')].find(x => x.textContent.includes('Anna')).nextElementSibling.textContent.includes('New file uploaded'), null, { timeout: 10000 });
+  // Who must do what: every line to sign opens the document itself, and nothing is signed by opening it (29 Dec 2026)
+  await pg.evaluate(() => window.showTab('duties'));
+  await pg.waitForFunction(() => /Open the agreement/.test(document.getElementById('dutyList').textContent), null, { timeout: 20000 });
+  const duty = await pg.evaluate(() => { const L = document.getElementById('dutyList'); return { old: [...L.querySelectorAll('button')].filter(x => /Sign$/.test(x.textContent.trim())).length, text: L.textContent, file: [...L.querySelectorAll('.tsagr button')].length }; });
+  assert.equal(duty.old, 0, 'no bare Sign button'); assert.match(duty.text, /No signed agreement uploaded yet/); assert.match(duty.text, /may be the agreement/); assert.ok(duty.file >= 1, 'the uploaded agreement can be opened here');
+  await pg.evaluate(() => { document.querySelectorAll('#dutyList details').forEach(d => { d.open = true; }); });
+  await pg.screenshot({ path: OUT + '/duties.png', fullPage: true });
+  await pg.evaluate(() => [...document.querySelectorAll('#dutyList button')].find(x => /Open the agreement/.test(x.textContent) && x.getAttribute('onclick').includes("'none'")).click());
+  await pg.waitForFunction(() => !document.getElementById('pfModal').hidden && /Anna Nothing/.test(document.getElementById('pfTitle').textContent), null, { timeout: 20000 });
+  await pg.waitForTimeout(500); await pg.screenshot({ path: OUT + '/agreement.png' });
+  assert.ok(!(((await db.doc('poeA/prog_none').get()).data() || {}).f || {}).lpaA, 'opening it saves and signs nothing');
+  await pg.evaluate(() => { document.getElementById('pfModal').hidden = true; window.showTab('tosign'); });
   await pg.setViewportSize({ width: 390, height: 900 }); await pg.waitForTimeout(500);
   const wide = await pg.evaluate(() => [...document.querySelectorAll('.tsup *, .tsagr *')].filter(e => e.getBoundingClientRect().right > document.getElementById('tsList').getBoundingClientRect().right + 1).map(e => e.textContent));
   const page = await pg.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 6).map(e => e.tagName + '.' + e.className + '#' + e.id + ' ' + e.textContent.slice(0, 60)));
