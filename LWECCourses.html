@@ -5752,15 +5752,31 @@ async function confirmAIOne(c,uid,m,quiet){
 window.confirmAI = (c,uid,m)=>confirmAIOne(c,uid,m,false);
 function aiBulkItems(items){ return items.filter(({e,c,m,pm})=>{ const p=preFor(c,e.uid,m,pm); return !isOwnWork(e) && aiCanConfirm(p,pm) && !(p.warnings||[]).length && !(pm.testAtt && p.result.recommendation==='UNSURE'); }); }
 let MARK_ITEMS=[];
-function confirmAllRunning(){ return !!($('aiAllBtn') && $('aiAllBtn').disabled); }
+let AI_ALL=false;   // "confirm all" is busy (the button itself is redrawn after every saved mark)
+function confirmAllRunning(){ return AI_ALL; }
+const aiWait=async (ok,max)=>{ for(const t=Date.now(); Date.now()-t<max; ){ if(ok()) return true; await new Promise(z=>setTimeout(z,100)); } return !!ok(); };
 window.confirmAllAI = async ()=>{
   const list=aiBulkItems(MARK_ITEMS);
   if(!list.length){ toast('No pre-marks to confirm right now.'); return; }
   if(!confirm('Confirm the pre-mark for '+list.length+' test'+(list.length>1?'s':'')+' as your own assessor decision?')) return;
-  $('aiAllBtn').disabled=true; let ok=0;
-  for(const {e,c,m} of list){ if(await confirmAIOne(c,e.uid,m,true)) ok++; }
+  // The mark and feedback boxes are only on the page for the student who is open, so open each student in turn
+  // (29 Dec 2026: from the student list nothing was saved). What was typed for the open student is put back after.
+  const sel0=MARK_SEL, typed=[...document.querySelectorAll('#markList input[id],#markList textarea[id],#markList select[id]')].filter(i=>i.type!=='file').map(i=>[i.id, /^(checkbox|radio)$/.test(i.type)?'checked':'value', /^(checkbox|radio)$/.test(i.type)?i.checked:i.value]);
+  const waiting=(c,uid,m)=>MARK_ITEMS.some(it=>it.c===c && it.e.uid===uid && it.m===m);
+  AI_ALL=true; let ok=0;
+  try{
+    for(const {e,c,m,pm} of list.slice().sort((a,b)=>(b.e.uid===sel0)-(a.e.uid===sel0) || a.e.uid.localeCompare(b.e.uid))){
+      if(!waiting(c,e.uid,m)) continue;   // decided in the meantime
+      const id=c+'-'+e.uid+'-'+m;
+      if(MARK_SEL!==e.uid || !$('card-'+id)){ MARK_SEL=e.uid; renderMarking(); }
+      if(!await aiWait(()=>$('card-'+id) && (!pm.testAtt || $('pass-'+id)), 20000)) continue;
+      if(await confirmAIOne(c,e.uid,m,true)){ ok++; await aiWait(()=>!waiting(c,e.uid,m), 5000); }
+    }
+  } finally {
+    AI_ALL=false; MARK_SEL= MARK_ITEMS.some(it=>it.e.uid===sel0)? sel0 : ''; renderMarking();
+    typed.forEach(([i,k,v])=>{ const el=$(i); if(el) el[k]=v; });
+  }
   toast('Confirmed '+ok+' of '+list.length+'. Check the rest yourself. Wrong? Undo under Recently marked (10 minutes).');
-  if($('aiAllBtn')) $('aiAllBtn').disabled=false;
 };
 window.runPremark = async (c,uid,m)=>{
   toast('Pre-marking it now. This takes 1 to 3 minutes; you can carry on.');
@@ -6335,11 +6351,11 @@ function renderMarking(){
   items.sort((a,b)=>ms(a.pm.submittedAt)-ms(b.pm.submittedAt));
   MARK_ITEMS=items; renderCheck();
   if(MARK_JUMP){ const it=items.find(({e,c,m})=>c+'-'+e.uid+'-'+m===MARK_JUMP); if(it) MARK_SEL=it.e.uid; }
-  if(MARK_SEL && !items.some(it=>it.e.uid===MARK_SEL)){ if(MARK_SEL!=='?') toast('All tests for that student are marked.'); MARK_SEL=''; }
+  if(MARK_SEL && !items.some(it=>it.e.uid===MARK_SEL)){ if(MARK_SEL!=='?' && !confirmAllRunning()) toast('All tests for that student are marked.'); MARK_SEL=''; }
   const find=($('mkFind')||{}).value||'';
   const shown= MARK_SEL? items.filter(it=>it.e.uid===MARK_SEL) : [];
   const nAI=aiBulkItems(items).length;
-  $('aiAll').innerHTML= nAI? '<div class="card"><p class="note">📝 <b>'+nAI+'</b> test'+(nAI>1?'s':'')+' pre-marked with no problems found. You can accept all of its results as your decision in one click, or check them one by one below. Tests where the pre-mark was unsure stay for you to check.</p><div class="btnrow"><button class="btn" id="aiAllBtn" onclick="confirmAllAI()">✔ Confirm all '+nAI+' pre-marks</button></div></div>' : '';
+  $('aiAll').innerHTML= nAI? '<div class="card"><p class="note">📝 <b>'+nAI+'</b> test'+(nAI>1?'s':'')+' pre-marked with no problems found. You can accept all of its results as your decision in one click, or check them one by one below. Tests where the pre-mark was unsure stay for you to check.</p><div class="btnrow"><button class="btn" id="aiAllBtn"'+(confirmAllRunning()?' disabled':'')+' onclick="confirmAllAI()">'+(confirmAllRunning()?'Confirming, please wait…':'✔ Confirm all '+nAI+' pre-marks')+'</button></div></div>' : '';
   keepInputs('markList', ()=>{ $('markList').innerHTML = !items.length? '<div class="card"><p class="note">Nothing to mark right now. 🎉</p></div>'
     : !MARK_SEL? markWho(items)
     : '<div class="card mksel"><button class="btn small ghost" onclick="markOpen(\'\')">← All students</button> <button class="btn small ghost" onclick="showTab(\'check\')">📥 Work to check</button> <b>'+esc(shown[0].e.name||shown[0].e.email)+'</b> <span class="pill gold">'+shown.length+' test'+(shown.length>1?'s':'')+' to mark</span></div>'
