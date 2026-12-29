@@ -6,14 +6,16 @@
 //  - After that no more automatic emails: the daily summary asks the assessor to phone them.
 //  - The assessor can also send one from the Student monitor ("Send reminder"), with a note, and
 //    log a phone call, WhatsApp or conversation (kind 'note', written by the portal).
-//  - Never on weekends, SA public holidays or college breaks; days in a break do not count as
-//    inactive days, so nobody gets a reminder the day they come back from the holiday.
+//  - Never on weekends, SA public holidays or from 24 December to 3 January (Zeriah, 19 Dec 2026:
+//    reminders DO go out in the rest of the student holiday). Days in that pause do not count as
+//    quiet days. Students on the 12-Day Professional Hunter course only (prog 'PH') get no
+//    automatic reminders: it is a short class course, not a self-paced online course.
 //  - Every email is kept in contactlog/<auto id> (the learner's "Learner support and
 //    communication" log in the PoE), with the date, the full text and whether the learner
 //    came back afterwards. Only Cloud Functions write it; staff read it.
 // planReminders() and buildEmail() are pure functions, tested offline in test/remind.test.js.
 
-const { saDay, offReason, daysOutsideBreaks } = require('./offdays');
+const { saDay, reminderOffReason, reminderIdleDays } = require('./offdays');
 
 const FIRST_DAYS = 7, SECOND_DAYS = 14, GAP_DAYS = 7, MAX_PER_RUN = 40;
 const PORTAL = 'https://lwec123.github.io/wildlife-sighting-system/LWECCourses.html';
@@ -50,13 +52,16 @@ function whereText(w, data) {
   return code + ' Module ' + (parseInt(w.mid.slice(1, 3), 10) || w.mid) + (t ? ': ' + t : '');
 }
 
+// Only on the 12-Day Professional Hunter course (a class course, no online reminders).
+function phOnly(e) { return e.prog === 'PH' && !(Array.isArray(e.extra) && e.extra.some(p => p && p !== 'PH')); }
+
 /**
- * data = { enrol:[{uid,name,email,active,remindOff,at}], progress:{'cid_uid':{lastSeen,current}},
+ * data = { enrol:[{uid,name,email,active,remindOff,at,prog,extra}], progress:{'cid_uid':{lastSeen,current}},
  *          sessions:[{uid,start,last}], log:[{id,uid,kind,at,back,status}], courses, modTitles }
  * Returns { today, off, due:[{uid,name,email,step,started,where,lastSeen}], flagged:[...], returns:[{id,back}] }
  */
 function planReminders(data, now) {
-  const today = saDay(now), off = offReason(today);
+  const today = saDay(now), off = reminderOffReason(today);
   const log = (data.log || []).filter(l => l.status !== 'failed');
   const due = [], flagged = [], returns = [];
   // Learners who came back after a reminder: the first time they were active after it.
@@ -69,12 +74,13 @@ function planReminders(data, now) {
   });
   (data.enrol || []).forEach(e => {
     if (!e.uid || e.active === false) return;
+    if (phOnly(e)) return;
     const last = lastActive(e.uid, data), since = last || ms(e.at);
     if (!since) return;
     const after = log.filter(l => l.uid === e.uid && ms(l.at) > since).sort((a, b) => ms(a.at) - ms(b.at));
     const autos = after.filter(l => l.kind === 'auto');
     const lastMail = after.length ? ms(after[after.length - 1].at) : 0;
-    const idle = daysOutsideBreaks(since, now);
+    const idle = reminderIdleDays(since, now);
     const w = whereNow(e.uid, data);
     const row = { uid: e.uid, name: e.name || e.email || '', email: e.email || '', started: !!(last && w), where: whereText(w, data), cid: w ? w.cid : '', mid: w ? w.mid : '', lastSeen: last, idle };
     if (autos.length >= 2) {
@@ -84,7 +90,7 @@ function planReminders(data, now) {
       return;
     }
     if (e.remindOff || !e.email) return;
-    const rested = !lastMail || daysOutsideBreaks(lastMail, now) >= GAP_DAYS;
+    const rested = !lastMail || reminderIdleDays(lastMail, now) >= GAP_DAYS;
     if (autos.length === 0 && idle >= FIRST_DAYS && rested) due.push(Object.assign(row, { step: 1 }));
     else if (autos.length === 1 && idle >= SECOND_DAYS && rested) due.push(Object.assign(row, { step: 2 }));
   });
@@ -138,4 +144,4 @@ function buildEmail(r, kind, note, by) {
   return { subject, text, html };
 }
 
-module.exports = { planReminders, buildEmail, lastActive, whereNow, whereText, FIRST_DAYS, SECOND_DAYS, GAP_DAYS, PORTAL };
+module.exports = { phOnly, planReminders, buildEmail, lastActive, whereNow, whereText, FIRST_DAYS, SECOND_DAYS, GAP_DAYS, PORTAL };

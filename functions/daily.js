@@ -151,7 +151,7 @@ function buildSummary(data, now) {
 
   h.push('<h3 style="margin-bottom:2px">👥 Worked in the last 24 hours: ' + activeToday.length + ' of ' + rows.length + '</h3>');
   if (activeToday.length) h.push(li(activeToday.map(r => esc(r.name) + (r.mins ? ' (' + r.mins + ' min)' : '') + ' · ' + esc(r.prog))));
-  if (quiet.length) h.push('<p style="margin:0 0 2px"><b>Quiet for ' + QUIET_DAYS + '+ days</b> (the portal emails them a reminder after 7 and 14 days, except on weekends, public holidays and the student holiday):</p>' + li(quiet.map(r => esc(r.name) + ' · last seen ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
+  if (quiet.length) h.push('<p style="margin:0 0 2px"><b>Quiet for ' + QUIET_DAYS + '+ days</b> (the portal emails them a reminder after 7 and 14 days, except on weekends, public holidays and 24 December to 3 January):</p>' + li(quiet.map(r => esc(r.name) + ' · last seen ' + agoText(r.last, now) + ' · ' + esc(r.prog))));
 
   if (mailed.length || away.length || data.remDrafts) {
     h.push('<h3 style="margin-bottom:2px">📨 Reminder emails to students: ' + mailed.length + ' sent' + (away.length ? ', ' + away.length + ' still away' : '') + '</h3>');
