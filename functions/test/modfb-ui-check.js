@@ -27,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await db.doc('agree/' + u.uid).set({ uid: u.uid, name: nm, at: t(40 * D) });
   }
   await db.doc('courses/us335815').set({ code: 'US335815', title: 'Conduct a guided biome experience', nmods: 12, published: true });
-  for (const m of ['m01', 'm02', 'm03']) await db.doc('courses/us335815/modules/' + m).set({ title: 'Module ' + m, prev: m === 'm01' ? '' : 'm0' + (+m[2] - 1) });
+  for (const m of ['m01', 'm02', 'm03']) await db.doc('courses/us335815/modules/' + m).set({ title: 'Module ' + m, guide: 'storage:courses/us335815/' + m + '/guide.pdf', prev: m === 'm01' ? '' : 'm0' + (+m[2] - 1) });
   const mk = (n, extra) => Object.assign({ outcome: 'C', by: 'E.Z. Wessels', reg: '613/A/00337/2020', at: t(n * D), good: 'Good answers on the food web.', total: 17, max: 20 }, extra || {});
   // Johann: modules 1 and 2 competent, module 3 already started (before the evaluation rule)
   await db.doc('results/us335815_' + stu.uid).set({ uid: stu.uid, cid: 'us335815', passed: { m01: true, m02: true },
@@ -49,6 +49,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const login = async (pg, email) => { await pg.goto('http://127.0.0.1:8765/LWECCourses.html'); await pg.waitForSelector('#li_email', { state: 'visible', timeout: 30000 });
     await pg.fill('#li_email', email); await pg.fill('#li_pass', 'secret123'); await pg.click('#li_btn'); };
 
+  // wait until the page says it: records arrive one by one, and a busy computer needs longer than any fixed pause
+  const shows = (p, sel, re) => p.waitForFunction(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re.source], { timeout: 30000 });
   const sign = async (p, name) => {
     await p.waitForSelector('#sigModal:not([hidden])');
     if (await p.$eval('#sg_drawBox', e => e.hidden)) await p.click('#sg_drawBtn');
@@ -67,9 +69,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const drafts = (await db.collection('modfb').get()).docs.map(d => d.id + ':' + d.data().source);
   console.log('drafts:', drafts.join(' | '));
   assert.strictEqual(drafts.length, 3);
-  await pg.waitForTimeout(2500);
-  const list = await pg.textContent('#tsList');
-  assert.match(list, /Module feedback: Module 1[\s\S]*Draft ready/);
+  await shows(pg, '#tsList', /Module feedback: Module 1[\s\S]*Draft ready/);
   await pg.locator('#tab-tosign').screenshot({ path: OUT + '/mf-tosign.png' });
   // open Johann's module 1 feedback, change a word, sign
   await pg.evaluate(uid => window.tsOpen('us335815', uid, 'modFb', 'm01'), stu.uid);
@@ -85,9 +85,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---- Pero: module 2 waits for the evaluation of module 1
   const p2 = await page(); await login(p2, 'pero@test.local');
   await p2.waitForSelector('#courseCards button', { timeout: 20000 }); await p2.click('#courseCards button');
-  await p2.waitForSelector('#mod-m02', { timeout: 20000 }); await p2.waitForTimeout(2000);
-  assert.match(await p2.textContent('#mod-m02'), /Evaluate the module before first/);
-  assert.match(await p2.textContent('#mfCall'), /1 to do/);
+  await p2.waitForSelector('#mod-m02', { timeout: 20000 });
+  await shows(p2, '#mod-m02', /Evaluate Module 1 first/);
+  await shows(p2, '#mfCall', /1 to do/);
   await p2.click('#mod-m02 .mh');
   await p2.waitForSelector('#pf-r1', { timeout: 10000 });
   for (const k of ['r1', 'r2', 'r3', 'r4', 'r5']) await p2.selectOption('#pf-' + k, '4');
@@ -101,15 +101,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---- Johann: module 3 stays open; feedback on module 1 to answer
   const p1 = await page(); await login(p1, 'johann@test.local');
   await p1.waitForSelector('#courseCards button', { timeout: 20000 }); await p1.click('#courseCards button');
-  await p1.waitForSelector('#mod-m03', { timeout: 20000 }); await p1.waitForTimeout(2000);
-  assert.doesNotMatch(await p1.textContent('#mod-m03'), /Evaluate the module before/);
+  await p1.waitForSelector('#mod-m03', { timeout: 20000 });
+  await shows(p1, '#mod-m03', /Open(?![\s\S]*Evaluate Module \d+ first)/);   // started before the rule, so it stays open
+  await shows(p1, '#mfCall', /4 to do/);
   const call = await p1.textContent('#mfCall'); console.log('johann callout:', call.replace(/\s+/g, ' '));
-  assert.match(call, /3 to do/);   // two evaluations + one feedback answer
-  await p1.click('#mod-m01 .mh'); await p1.waitForTimeout(2500);
-  await p1.locator('#mod-m01').screenshot({ path: OUT + '/mf-student-module.png' });
-  assert.match(await p1.textContent('#mod-m01'), /grasses and log two guided walks/);
+  // 4 to do = two evaluations + one feedback answer + the next step of module 1
+  await p1.click('#mod-m01 .mh'); await shows(p1, '#mod-m01', /grasses and log two guided walks/);
+  await p1.screenshot({ path: OUT + '/mf-student-module.png', fullPage: true });
   await p1.click('#mfCall button:has-text("Answer the feedback")');
   await p1.waitForSelector('#pf-clear'); await p1.selectOption('#pf-clear', { index: 1 }); await p1.fill('#pf-note', 'Thank you, I will.');
+  for (const x of await p1.locator('#pfBody .ackb').all()) await x.locator('button', { hasText: 'Understood' }).click();   // every point needs an answer before signing
   await p1.locator('#pfModal .pbox').screenshot({ path: OUT + '/mf-ack-form.png' });
   await p1.click('#pfBody button:has-text("Save and sign")');
   await sign(p1, 'Johann Test');
@@ -123,9 +124,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await pg.waitForFunction(() => /1<\/b> evaluations so far/.test(document.getElementById('pfBody').innerHTML), null, { timeout: 15000 });
   await pg.locator('#pfModal .pbox').screenshot({ path: OUT + '/mf-summary.png' });
   await pg.click('#pfModal button:has-text("Close")');
-  await pg.click('nav button[data-tab="monitor"]').catch(() => {});
-  await pg.waitForTimeout(1500);
-  await pg.locator('#monTable tr.click', { hasText: 'Johann' }).click(); await pg.waitForTimeout(1500);
+  await pg.evaluate(() => window.showTab('monitor')); await pg.waitForSelector('#tab-monitor:not([hidden])');   // the menu is grouped in drop-downs since 20 Dec
+  await pg.locator('#monTable tr.click', { hasText: 'Johann' }).click(); await pg.waitForSelector('#stuDetail button:has-text("Full PoE (PDF)")', { timeout: 20000 });
   await pg.evaluate(() => { window.print = () => { window.__printed = true; }; });
   await pg.click('#stuDetail button:has-text("Full PoE (PDF)")');
   await pg.waitForFunction(() => window.__printed, null, { timeout: 30000 });

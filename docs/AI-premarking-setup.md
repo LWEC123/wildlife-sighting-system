@@ -85,11 +85,10 @@ which no browser can read; only the function reads them.
 ## Testing locally
 ```bash
 cd functions && npm ci && cd ..
-PREMARK_FAKE=1 firebase emulators:exec --config firebase.test.json --project demo-lwec \
-  --only functions,firestore,storage "node functions/test/emulator-check.js"
+node functions/test/run-checks.js emulator ui
 ```
-`PREMARK_FAKE=1` swaps Claude for `functions/test/fake-claude.js`, so tests cost nothing.
-`functions/test/ui-check.js` drives a copy of the portal wired to the emulators with Playwright.
+`emulator` is the pre-marking itself (a stand-in for Claude, so it costs nothing); `ui` is the Marking page.
+See `docs/testing.md`.
 
 ## WhatsApp alerts (optional)
 

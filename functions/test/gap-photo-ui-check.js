@@ -33,7 +33,7 @@ const page = (lines, w = 3000, h = 4000) => sharp(Buffer.from('<svg xmlns="http:
 
   // ---- the learner, on a phone ----
   const sp = await open('sam@test.local', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await sp.waitForFunction(() => typeof window.openCourse === 'function'); await sp.waitForTimeout(2500); await sp.evaluate(() => window.openCourse('us900026')); await sp.waitForSelector('#gapCard');
+  await sp.waitForFunction(() => typeof window.openCourse === 'function'); await sp.waitForSelector('#courseCards button', { timeout: 30000 }); await sp.evaluate(() => window.openCourse('us900026')); await sp.waitForSelector('#gapCard');
   const ph = k => '[data-ph="' + k + '"]', add = async (k, bufs) => { const [fc] = await Promise.all([sp.waitForEvent('filechooser'), sp.click(ph(k) + ' button:has-text("📷")')]); await fc.setFiles(bufs.map((x, i) => ({ name: 'IMG_' + i + '.jpg', mimeType: 'image/jpeg', buffer: x }))); };
   const shots = (k, n) => sp.waitForFunction(([s, m]) => { const l = [...document.querySelectorAll(s + ' img')]; return l.length === m && l.every(i => i.complete && i.naturalWidth > 0); }, [ph(k), n], { timeout: 25000 });
   await sp.locator('#gapCard .sub-entry', { hasText: 'strengths and weaknesses' }).getByRole('button', { name: /Answer the questions again/ }).click(); await sp.waitForSelector('#gq-own');
@@ -52,7 +52,7 @@ const page = (lines, w = 3000, h = 4000) => sharp(Buffer.from('<svg xmlns="http:
   // add one more and take it away; a reload keeps the photos
   await add('q:m01#1', [big]); await shots('q:m01#1', 2); await sp.click(ph('q:m01#1') + ' span:nth-child(2) button'); await shots('q:m01#1', 1);
   await sp.locator(ph('q:m01#1')).scrollIntoViewIfNeeded(); await sp.screenshot({ path: OUT + '/3-phone-photo.png' }); assert.ok(await wide(sp) <= 0, 'fits on the phone');
-  await sp.reload(); await sp.waitForFunction(() => typeof window.openCourse === 'function'); await sp.waitForTimeout(2500); await sp.evaluate(() => window.openCourse('us900026')); await sp.waitForSelector('#gapCard'); await sp.evaluate(x => window.gapToggle(x), T1); await shots('q:m01#1', 1); await shots('o:' + T1, 1);
+  await sp.reload(); await sp.waitForFunction(() => typeof window.openCourse === 'function'); await sp.waitForSelector('#courseCards button', { timeout: 30000 }); await sp.evaluate(() => window.openCourse('us900026')); await sp.waitForSelector('#gapCard'); await sp.evaluate(x => window.gapToggle(x), T1); await shots('q:m01#1', 1); await shots('o:' + T1, 1);
   await sp.click('#gapCard button:has-text("Hand in")'); let p = await prog(x => x.gaps && x.gaps[T1]), g = p.gaps[T1];
   assert.strictEqual(g.ans[0].a, ''); assert.strictEqual(g.ans[0].p.length, 1); assert.strictEqual(g.ownP.length, 1); assert.match(g.ownP[0].path, new RegExp('^evidence/' + stu.uid + '/NVC/SP900026/gap_\\w+\\.jpg$'));
   const m = await sharp((await bucket.file(g.ans[0].p[0].path).download())[0]).metadata(); assert.strictEqual(Math.max(m.width, m.height), 2400); console.log('one gap handed in ✔');
@@ -75,7 +75,7 @@ const page = (lines, w = 3000, h = 4000) => sharp(Buffer.from('<svg xmlns="http:
   await pg.fill('#wkNote', 'I cannot read your answer on the photo. Please take it again.'); await pg.click('#wkGo'); await has(pg, '#wkFoot', /Done/);
   // suggestions that were made without looking at the photos are not shown
   const other = await db.collection('worksug').where('tag', '==', T2).get(); await other.docs[0].ref.update({ photos: 0 }); await pg.click('#wkNext'); await has(pg, '#wkLeft', /competitors/); await has(pg, '#wkSug', /no suggestions for the photo right now/);
-  await pg.evaluate(() => window.wkClose()); await pg.evaluate(u => { window.showTab('monitor'); window.pickStaffCourse('us900026'); }, 0); await pg.waitForTimeout(1500); await pg.evaluate(u => window.stuCourse(u, 'us900026'), stu.uid); await has(pg, '#stuDetail', /Written on paper/); await pg.locator('#stuDetail img[alt^="Photo"]').first().scrollIntoViewIfNeeded(); await pg.screenshot({ path: OUT + '/6-student-page.png' });
+  await pg.evaluate(() => window.wkClose()); await pg.evaluate(() => window.showTab('monitor')); await pg.waitForFunction(() => /[1-9]\d*\s*students with access/.test(document.getElementById('monStats').textContent), null, { timeout: 30000 }); await pg.evaluate(() => window.pickStaffCourse('us900026')); await pg.waitForSelector('#monTable tr.click', { timeout: 30000 }); await pg.evaluate(u => window.stuCourse(u, 'us900026'), stu.uid); await has(pg, '#stuDetail', /Written on paper/); await pg.locator('#stuDetail img[alt^="Photo"]').first().scrollIntoViewIfNeeded(); await pg.screenshot({ path: OUT + '/6-student-page.png' });
   // ---- sent back: the learner sees the earlier photos and can replace one ----
   await sp.waitForFunction(() => /try again/.test((document.getElementById('gapCard') || {}).textContent)); await sp.evaluate(x => window.gapToggle(x), T1); await shots('q:m01#1', 1); await sp.click(ph('q:m01#1') + ' span button'); await add('q:m01#1', [big]); await shots('q:m01#1', 1); await sp.click('#gapCard button:has-text("Hand in")');
   p = await prog(x => x.gaps[T1].tries === 2); assert.notStrictEqual(p.gaps[T1].ans[0].p[0].path, g.ans[0].p[0].path); assert.strictEqual(p.gaps[T1].ownP[0].path, g.ownP[0].path);
