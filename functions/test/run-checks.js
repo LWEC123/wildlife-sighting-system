@@ -42,16 +42,12 @@ function copy() {
 function wired() {
   let h = fs.readFileSync(path.join(ROOT, 'LWECCourses.html'), 'utf8');
   const swap = (a, b) => { if (h.split(a).length !== 2) throw new Error('LWECCourses.html changed: expected exactly one "' + a + '"'); h = h.replace(a, () => b); };
-  swap('import { getAuth, ', 'import { connectAuthEmulator, getAuth, ');
-  swap('import { getFirestore, ', 'import { connectFirestoreEmulator, getFirestore, ');
-  swap('import { getStorage, ', 'import { connectStorageEmulator, getStorage, ');
-  swap('import { getFunctions, ', 'import { connectFunctionsEmulator, getFunctions, ');
   swap('projectId: "lwec-field-logbook"', 'projectId: "demo-lwec"');
   swap('storageBucket: "lwec-field-logbook.firebasestorage.app"', 'storageBucket: "demo-lwec.appspot.com"');
-  swap('const auth = getAuth(app);', 'const auth = getAuth(app); connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });');
-  swap('const db = getFirestore(app);', 'const db = getFirestore(app); connectFirestoreEmulator(db, "127.0.0.1", 8080);');
-  swap('const storage = getStorage(app);', 'const storage = getStorage(app); connectStorageEmulator(storage, "127.0.0.1", 9199);');
-  swap('const fns = getFunctions(app, FN_REGION);', 'const fns = getFunctions(app, FN_REGION); connectFunctionsEmulator(fns, "127.0.0.1", 5001);');
+  const cdn = (names, file) => 'import { ' + names + ' } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-' + file + '.js";\n';
+  swap('import { initializeApp } from ', cdn('connectAuthEmulator', 'auth') + cdn('connectFirestoreEmulator', 'firestore') + cdn('connectStorageEmulator', 'storage') + cdn('connectFunctionsEmulator', 'functions') + 'import { initializeApp } from ');
+  swap('const fns = getFunctions(app, FN_REGION);', 'const fns = getFunctions(app, FN_REGION);\n'
+    + 'connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); connectFirestoreEmulator(db, "127.0.0.1", 8080); connectStorageEmulator(storage, "127.0.0.1", 9199); connectFunctionsEmulator(fns, "127.0.0.1", 5001);');
   swap("const STORE_HOST = 'https://firebasestorage.googleapis.com';", "const STORE_HOST = 'http://127.0.0.1:9199';");
   // pictures come from the storage emulator, which has no https
   swap("return /^https:\\/\\//i.test(u) ? u : '';", "return /^(https:\\/\\/|http:\\/\\/127\\.0\\.0\\.1:9199\\/)/i.test(u) ? u : '';");
