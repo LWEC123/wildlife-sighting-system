@@ -43,7 +43,7 @@ PW=$(printf %s "$PW" | tr -d '[:space:]')
 [ ${#PW} -eq 16 ] || { echo "STOPPED: that is ${#PW} letters, not 16. Nothing was changed."; exit 1; }
 if ! (cd functions && PW="$PW" node -e "
 require('nodemailer').createTransport({service:'gmail',auth:{user:'limpopowt@gmail.com',pass:process.env.PW}}).verify().then(()=>console.log('Gmail accepts this password.'),e=>{console.error(e.message);process.exit(1)})"); then
-  echo "STOPPED: Gmail refused this password. Nothing was changed."; exit 1
+  echo "STOPPED: Gmail did not accept this password (reason above). Nothing was changed."; exit 1
 fi
 printf %s "$PW" | $FB functions:secrets:set GMAIL_APP_PASSWORD --data-file - --force --project $P
 unset PW
