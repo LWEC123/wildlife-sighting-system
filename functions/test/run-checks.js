@@ -21,6 +21,7 @@ const CHECKS = {
   'remind-ui': { only: ALL, env: { REMIND_FAKE: '1' } },
   'repc-ui': { only: ALL, env: { REPC_FAKE: '1' } },
   'resit-ui': { only: ALL, env: {} },
+  'confirm-all-ui': { only: 'firestore,auth', env: {} },
   'stuck-ui': { only: 'firestore,auth', env: {} },
   'tosign-uploads-ui': { only: ALL, env: {} },
   'work-ui': { only: ALL, env: { WORKSUG_FAKE: '1' } },
