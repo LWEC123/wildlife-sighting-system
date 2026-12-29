@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "LWEC PDF to Word",
+  "short_name": "LWEC PDF",
+  "description": "Turn a PDF into a Word document. The PDF stays on this computer.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4efe4",
+  "theme_color": "#1e3a2a",
+  "icons": [
+    { "src": "../icons/lwec-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icons/lwec-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "file_handlers": [{ "action": "./", "accept": { "application/pdf": [".pdf"] } }]
+}

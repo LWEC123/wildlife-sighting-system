@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This page may only talk to its own website, so a document that is opened here cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>LWEC PDF to Word</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e3a2a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="../icons/lwec-192.png">
+<link rel="stylesheet" href="pdf.css">
+<script src="../lwec-bar.js" defer></script>
+<script src="../lib/jszip-3.10.2.min.js" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <h1>PDF to Word</h1>
+  <p class="lead">Turn a PDF into a Word document you can edit. The PDF stays on this computer and is never uploaded.</p>
+
+  <div id="drop">
+    <p class="big">Drop your PDFs here</p>
+    <button type="button" class="btn" id="pick">Choose PDFs</button>
+    <input type="file" id="file" accept=".pdf,application/pdf" multiple hidden>
+  </div>
+
+  <label class="lang">Language of scanned pages
+    <select id="lang"><option value="auto">English and Afrikaans</option><option value="eng">English only</option><option value="afr">Afrikaans</option></select>
+  </label>
+
+  <ul id="list" aria-live="polite"></ul>
+
+  <details>
+    <summary>What the Word document won't copy exactly</summary>
+    <ul>
+      <li><b>Lines and pages can break in slightly different places.</b> A full page may run a line or two onto the next one.</li>
+      <li><b>Letter types.</b> Word uses the same letter type only if this computer has it.</li>
+      <li><b>Drawings and charts</b> become pictures, so the words inside them can't be edited.</li>
+      <li><b>Scanned pages</b> are read letter by letter. A clean scan comes out nearly word perfect, but a dark, blurred or skew one can lose a quarter of its words or more. Check names, ID numbers, account numbers, dates, amounts and ticked boxes against the PDF. Bold and coloured letters come out plain.</li>
+      <li><b>Handwriting</b> is not read. It stays as a picture, and so do stamps and signatures.</li>
+      <li><b>Forms.</b> Boxes to fill in and tick stay usable in Word, but sums and checks built into the PDF form don't come along.</li>
+      <li><b>Digital signatures</b> don't carry over. The Word document is a new, unsigned document.</li>
+    </ul>
+  </details>
+  <button type="button" class="link" id="install" hidden>Put this program on this computer</button>
+</main>
+<dialog id="pass"><form method="dialog">
+  <label for="pw" id="passMsg">This PDF is locked. Type its password to open it.</label>
+  <input type="password" id="pw" autocomplete="off">
+  <div class="row"><button class="btn" value="ok">Open</button><button class="btn quiet" value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+</body>
+</html>
