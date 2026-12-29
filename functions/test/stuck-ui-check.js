@@ -37,41 +37,44 @@ const deps = { db, auth, now: () => Date.now(), wp: async () => ({}), whatsapp: 
     await pg.goto('http://127.0.0.1:8765/LWECCourses.html'); await pg.waitForSelector('#li_email', { state: 'visible', timeout: 30000 });
     await pg.click('#lwh-btn'); assert.strictEqual(await pg.locator('#lwh-chips button', { hasText: 'stuck' }).count(), 0, 'not offered before sign-in'); await pg.click('#lwh-x');
     await pg.fill('#li_email', email); await pg.fill('#li_pass', 'secret123'); await pg.click('#li_btn');
-    await pg.waitForFunction(() => !document.getElementById('courseList').hidden, null, { timeout: 20000 }); await pg.waitForTimeout(800);
-    await pg.evaluate(c => window.openCourse(c), cid); await pg.waitForTimeout(1500); return pg; };
+    await pg.waitForSelector('#courseCards button', { timeout: 30000 });
+    await pg.evaluate(c => window.openCourse(c), cid); await pg.waitForSelector('#courseView:not([hidden])', { timeout: 20000 }); return pg; };
   const last = pg => pg.locator('#lwh-log .lwh-m').last().textContent();
+  // the answer comes a moment later: wait for it instead of guessing how long it takes
+  const says = (pg, re) => pg.waitForFunction(r => new RegExp(r).test(([...document.querySelectorAll('#lwh-log .lwh-m')].pop() || {}).textContent || ''), re.source, { timeout: 15000 });
   const press = async (pg, txt) => { await pg.locator('#lwh-log .lwh-bs button', { hasText: txt }).first().click(); await pg.waitForTimeout(250); };
   const shot = (pg, n) => pg.screenshot({ path: OUT + '/stuck-' + n + '.png' });
 
   // ---------- NVC on a phone, from the button in Stage 2 ----------
   let pg = await open('hamzah@test.local', 'us900026', { width: 390, height: 800 });
-  await pg.waitForSelector('#phst-2', { state: 'attached' }); await pg.evaluate(() => window.phGo(2)); await pg.waitForTimeout(800);
+  await pg.waitForSelector('#phst-2', { state: 'attached' }); await pg.evaluate(() => window.phGo(2)); await pg.waitForSelector('#phst-2[open] .stuckb', { timeout: 15000 });
   const sb = pg.locator('#phst-2 .stuckb'); assert.strictEqual(await sb.count(), 1); await sb.scrollIntoViewIfNeeded(); await shot(pg, '1-button'); await sb.click(); await pg.waitForTimeout(300);
-  assert.match(await last(pg), /Stage 2: Get real prices/); await shot(pg, '2-choices');
-  await press(pg, "I don't know what to do here"); assert.match(await last(pg), /Pricing Preparation[\s\S]*Did this help/); await shot(pg, '3-answer');
-  const [pop] = await Promise.all([pg.waitForEvent('popup'), pg.locator('.lwh-bs button', { hasText: 'Pricing Preparation' }).click()]); assert.match(pop.url(), /Pricing_Preparation_v[\d.]+\.pdf/); await pop.close();
-  await press(pg, 'still stuck'); await shot(pg, '4-still'); await press(pg, 'Choose another'); await press(pg, 'calculator'); await press(pg, 'LOSS or MARGINAL'); assert.match(await last(pg), /Red LOSS/);
+  await says(pg, /Stage 2: Get real prices/); await shot(pg, '2-choices');
+  await press(pg, "I don't know what to do here"); await says(pg, /Pricing Preparation[\s\S]*Did this help/); await shot(pg, '3-answer');
+// the popup's own address is not a safe thing to read: it is empty until the PDF starts to open, and stays empty where the browser downloads PDFs
+  const [pop, pdf] = await Promise.all([pg.waitForEvent('popup'), pg.context().waitForEvent('response', { predicate: r => /Pricing_Preparation_v[\d.]+\.pdf/.test(r.url()), timeout: 15000 }), pg.locator('.lwh-bs button', { hasText: 'Pricing Preparation' }).click()]); assert.strictEqual(pdf.status(), 200); await pop.close();
+  await press(pg, 'still stuck'); await shot(pg, '4-still'); await press(pg, 'Choose another'); await press(pg, 'calculator'); await press(pg, 'LOSS or MARGINAL'); await says(pg, /Red LOSS/);
   await press(pg, 'still stuck'); await press(pg, 'Ask a person');
-  pg.offline = true; await pg.fill('#lwh-in', 'My tab 3 stays red.'); await pg.click('#lwh-send'); await pg.waitForTimeout(500); assert.match(await last(pg), /NOT sent/); assert.strictEqual(mails.length, 0);
-  pg.offline = false; await press(pg, 'Try again'); await pg.waitForTimeout(1200); assert.match(await last(pg), /Sent/); await shot(pg, '5-sent');
+  pg.offline = true; await pg.fill('#lwh-in', 'My tab 3 stays red.'); await pg.click('#lwh-send'); await says(pg, /NOT sent/); assert.strictEqual(mails.length, 0);
+  pg.offline = false; await press(pg, 'Try again'); await says(pg, /Sent/); await shot(pg, '5-sent');
   assert.strictEqual(mails.length, 1); assert.strictEqual(mails[0].to, 'limpopowt@gmail.com, pieter@test.local'); assert.strictEqual(mails[0].rt, 'hamzah@test.local'); assert.match(mails[0].html, /My tab 3 stays red/); assert.match(mails[0].html, /LOSS or MARGINAL/);
   require('fs').writeFileSync(OUT + '/stuck-mail.html', mails[0].html);
-  await press(pg, 'another question'); await press(pg, 'a word'); await press(pg, 'Type the word'); await pg.fill('#lwh-in', 'floor price'); await pg.click('#lwh-send'); await pg.waitForTimeout(1200);
-  assert.match(await last(pg), /lowest price[\s\S]*Did this help/); assert.match(asked[0].system[1].text, /Stage 2 \(THE STUDENT IS HERE\)/); await press(pg, 'Yes, thank you'); assert.match(await last(pg), /Well done/);
-  await press(pg, 'another question'); await press(pg, 'hand in'); await press(pg, 'Upload now'); await pg.waitForTimeout(600); assert.ok(!(await pg.locator('#lwh-box.open').count())); assert.ok(await pg.locator('#phst-2[open]').count());
-  await pg.evaluate(() => { imStuck({ top: 1 }); }); await pg.waitForTimeout(300); assert.strictEqual(await pg.locator('.lwh-bs button', { hasText: /^Stage/ }).count(), 10); await shot(pg, '6-where');
-  await press(pg, 'Stage 7'); await press(pg, "waiting for someone"); assert.match(await last(pg), /two days at AES/);
+  await press(pg, 'another question'); await press(pg, 'a word'); await press(pg, 'Type the word'); await pg.fill('#lwh-in', 'floor price'); await pg.click('#lwh-send');
+  await says(pg, /lowest price[\s\S]*Did this help/); assert.match(asked[0].system[1].text, /Stage 2 \(THE STUDENT IS HERE\)/); await press(pg, 'Yes, thank you'); await says(pg, /Well done/);
+  await press(pg, 'another question'); await press(pg, 'hand in'); await press(pg, 'Upload now'); await pg.waitForSelector('#lwh-box.open', { state: 'detached' }); await pg.waitForSelector('#phst-2[open]');
+  await pg.evaluate(() => { imStuck({ top: 1 }); }); await says(pg, /Where are you stuck/); assert.strictEqual(await pg.locator('.lwh-bs button', { hasText: /^Stage/ }).count(), 10); await shot(pg, '6-where');
+  await press(pg, 'Stage 7'); await press(pg, "waiting for someone"); await says(pg, /two days at AES/);
   // a module step with several documents: "Upload now" shows the document's own button
   await pg.locator('#lwh-x').click(); await pg.evaluate(() => toggleMod('m03')); await pg.waitForSelector('#todo-m03 .stuckb', { timeout: 10000 });
-  await pg.evaluate(() => imStuck({ mid: 'm03', step: 1 })); await pg.waitForTimeout(300); await press(pg, 'hand in'); await press(pg, 'Upload now'); await pg.waitForTimeout(500);
-  assert.strictEqual(await pg.locator('#todo-m03 .updoc.upflash').count(), 1);
+  await pg.evaluate(() => imStuck({ mid: 'm03', step: 1 })); await pg.waitForTimeout(300); await press(pg, 'hand in'); await press(pg, 'Upload now');
+  await pg.waitForSelector('#todo-m03 .updoc.upflash', { timeout: 15000 });
   assert.deepStrictEqual(pg.errs, []);
 
   // ---------- another course on a computer, from the to-do list ----------
   pg = await open('thandi@test.local', 'us335815', { width: 1200, height: 850 });
   await pg.click('#mod-m01 .mh'); await pg.waitForSelector('#todo-m01 .stuckb', { timeout: 10000 }); await pg.waitForTimeout(600);
-  await pg.locator('#todo-m01 .stuckb').last().click(); await pg.waitForTimeout(300); assert.match(await last(pg), /Where are you stuck/); await shot(pg, '7-course-where');
-  await press(pg, 'Photo 1 animal sign'); await press(pg, 'hand in'); assert.match(await last(pg), /track, dung, nest or call/); await shot(pg, '8-course-answer');
+  await pg.locator('#todo-m01 .stuckb').last().click(); await pg.waitForTimeout(300); await says(pg, /Where are you stuck/); await shot(pg, '7-course-where');
+  await press(pg, 'Photo 1 animal sign'); await press(pg, 'hand in'); await says(pg, /track, dung, nest or call/); await shot(pg, '8-course-answer');
   const [fc] = await Promise.all([pg.waitForEvent('filechooser', { timeout: 5000 }), press(pg, 'Upload now')]); assert.ok(fc);
   assert.strictEqual(await pg.locator('.phst').count(), 0); assert.deepStrictEqual(pg.errs, []);
   await pg.waitForTimeout(800); console.log(JSON.stringify(await stuckWeek(db, Date.now())));

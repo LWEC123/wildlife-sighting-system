@@ -46,7 +46,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
 
   // ---- learner ----
   const sp = await mkPage(); await login(sp, 'hamzah@test.local');
-  await sp.waitForFunction(() => typeof window.openCourse === 'function', null, { timeout: 20000 }); await sp.waitForTimeout(2500);
+  await sp.waitForFunction(() => typeof window.openCourse === 'function', null, { timeout: 20000 }); await sp.waitForSelector('#courseCards button', { timeout: 30000 });
   await sp.evaluate(() => window.openCourse('us900026'));
 
   await sp.waitForSelector('#gapCard', { timeout: 20000 });
@@ -74,8 +74,9 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
 
   // ---- assessor ----
   const pg = await mkPage(); await login(pg, 'limpopowt@gmail.com');
-  await pg.waitForSelector('#navMonitor', { state: 'attached', timeout: 20000 }); await pg.waitForTimeout(4000); await pg.waitForTimeout(2500);
-  await pg.evaluate(() => { window.showTab('monitor'); window.pickStaffCourse('us900026'); }); await pg.waitForTimeout(2000);   // staff land on Work to check
+  await pg.waitForSelector('#navMonitor', { state: 'attached', timeout: 20000 }); await pg.waitForSelector('#tab-check:not([hidden])', { timeout: 20000 });
+  await pg.evaluate(() => window.showTab('monitor')); await pg.waitForFunction(() => /[1-9]\d*\s*students with access/.test(document.getElementById('monStats').textContent), null, { timeout: 30000 });   // the students have arrived
+  await pg.evaluate(() => window.pickStaffCourse('us900026')); await pg.waitForSelector('#monTable tr.click', { timeout: 30000 });   // staff land on Work to check
   await pg.evaluate(uid => window.stuCourse(uid, 'us900026'), stu.uid);
   await pg.waitForSelector('#stuDetail:not([hidden])', { timeout: 10000 });
   await pg.waitForFunction(() => /Gap plan: 1 outcome/.test(document.getElementById('stuDetail').textContent), null, { timeout: 10000 });

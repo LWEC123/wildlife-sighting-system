@@ -1,7 +1,7 @@
 // node test/worksug.test.js : "Work to check" suggestions (worksug.js) with an in-memory database, no Claude.
 const assert = require('assert'), JSZip = require('jszip'), sharp = require('sharp');
 const fakeDb = require('./fake-db'), W = require('../worksug'), office = require('../office-text');
-process.env.WORKSUG_FAKE_LOG = '/tmp/worksug-test.jsonl';
+process.env.WORKSUG_FAKE_LOG = require('path').join(require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'worksug-')), 'log.jsonl');   // its own file, so two runs at once cannot mix
 const ts = n => ({ toMillis: () => n });
 (async () => {
   // ---- what may be read ----

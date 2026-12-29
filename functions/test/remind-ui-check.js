@@ -30,6 +30,9 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   const FB = process.env.FBJS;
   const ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } });
   await ctx.route(/gstatic\.com\/firebasejs\/11\.10\.0\/(.*)$/, r => r.fulfill({ path: FB + '/' + r.request().url().split('/').pop(), contentType: 'text/javascript' }));
+  // wait until the page says it: records arrive one by one, and a busy computer needs longer than any fixed pause
+  const shows = (p, sel, re) => p.waitForFunction(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re.source], { timeout: 30000 });
+  const until = async (f, what) => { for (let i = 0; i < 100; i++) { const x = await f(); if (x) return x; await new Promise(z => setTimeout(z, 250)); } throw new Error('Not saved in 25 seconds: ' + what); };
   const pg = await ctx.newPage();
   pg.on('pageerror', e => console.log('pageerror:', e.message));
   pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 200)); });
@@ -38,12 +41,10 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.fill('#li_email', 'limpopowt@gmail.com'); await pg.fill('#li_pass', 'secret123'); await pg.click('#li_btn');
   await pg.waitForSelector('#tab-check:not([hidden])', { timeout: 20000 }); await pg.evaluate(() => window.showTab('monitor'));   // staff land on Work to check
   await pg.waitForSelector('#tab-monitor:not([hidden])', { timeout: 20000 });
-  await pg.waitForTimeout(3000);
+  await shows(pg, '#monTable', /reminded 2 days ago/);
   const row = await pg.textContent('#monTable');
   console.log('monitor row:', row.replace(/\s+/g, ' ').slice(0, 300));
-  assert.match(row, /reminded 2 days ago/);
-  await pg.click('#monTable tr.click'); await pg.waitForTimeout(1500);
-  assert.ok(!(await pg.$eval('#stuSupport', e => e.hidden)));
+  await pg.click('#monTable tr.click'); await pg.waitForSelector('#stuSupport:not([hidden])', { timeout: 20000 });
   await pg.fill('#sup_note', 'Your practical is booked for Friday. Please finish Module 4 before then.');
   await pg.click('#stuSupport button:has-text("Preview the email")');
   await pg.waitForSelector('#stuSupport button:has-text("Send it to")', { timeout: 30000 });
@@ -57,7 +58,8 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.selectOption('#sup_ch', 'phone');
   await pg.fill('#sup_text', 'Phoned Kyle. He was ill last week and will continue on Monday.');
   await pg.click('#stuSupport button:has-text("Save in the log")');
-  await pg.waitForTimeout(2000);
+  await shows(pg, '#stuSupport', /Log \(3\)/);
+  await until(async () => (await db.collection('contactlog').where('uid', '==', stu.uid).get()).size >= 3, 'the phone call in the log');   // the page shows the write before the server has it
   const log = (await db.collection('contactlog').where('uid', '==', stu.uid).get()).docs.map(d => d.data());
   console.log('log:', log.map(l => l.kind + '/' + l.channel + '/' + (l.status || '') + '/' + (l.by || '')).join(' | '));
   assert.deepStrictEqual(log.map(l => l.kind).sort(), ['auto', 'manual', 'note']);
@@ -67,8 +69,8 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   assert.match(tbl, /Log \(3\)/); assert.match(tbl, /Phone call/); assert.match(tbl, /Reminder sent by E\.Z\. Wessels/);
   await pg.locator('#stuSupport').screenshot({ path: OUT + '/support-log.png' });
   // automatic reminders switch
-  await pg.click('#stuSupport button:has-text("Switch off")'); await pg.waitForTimeout(1500);
-  assert.strictEqual(((await db.doc('enrol/us335815_' + stu.uid).get()).data()).remindOff, true);
+  await pg.click('#stuSupport button:has-text("Switch off")');
+  await until(async () => (await db.doc('enrol/us335815_' + stu.uid).get()).data().remindOff === true, 'automatic reminders switched off');
   // the PoE page
   await pg.evaluate(() => { window.print = () => { window.__printed = true; }; });
   await pg.click('#stuDetail button:has-text("Full PoE (PDF)")');
@@ -83,7 +85,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   const c2 = await b.newContext(); await c2.route(/gstatic\.com\/firebasejs\/11\.10\.0\/(.*)$/, r => r.fulfill({ path: FB + '/' + r.request().url().split('/').pop(), contentType: 'text/javascript' }));
   const sp = await c2.newPage();
   await sp.goto('http://127.0.0.1:8765/LWECCourses.html'); await sp.waitForSelector('#li_email', { state: 'visible', timeout: 30000 });
-  await sp.fill('#li_email', 'kyle@test.local'); await sp.fill('#li_pass', 'secret123'); await sp.click('#li_btn'); await sp.waitForTimeout(3000);
+  await sp.fill('#li_email', 'kyle@test.local'); await sp.fill('#li_pass', 'secret123'); await sp.click('#li_btn'); await sp.waitForSelector('#whoBox:not([hidden])', { timeout: 30000 });   // signed in: a refusal must be about this student, not about nobody
   const denied = await sp.evaluate(async () => {
     const F = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
     const A = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
