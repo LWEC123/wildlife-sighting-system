@@ -53,7 +53,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.evaluate(() => window.showTab('duties'));
   await pg.waitForFunction(() => /Open the agreement/.test(document.getElementById('dutyList').textContent), null, { timeout: 20000 });
   const duty = await pg.evaluate(() => { const L = document.getElementById('dutyList'); return { old: [...L.querySelectorAll('button')].filter(x => /Sign$/.test(x.textContent.trim())).length, text: L.textContent, file: [...L.querySelectorAll('.tsagr button')].length }; });
-  assert.equal(duty.old, 0, 'no bare Sign button'); assert.match(duty.text, /No signed agreement uploaded yet/); assert.match(duty.text, /may be the agreement/); assert.ok(duty.file >= 1, 'the uploaded agreement can be opened here');
+  assert.equal(duty.old, 0, 'no bare Sign button'); assert.doesNotMatch(duty.text, /signed in black ink/, 'an agreement still to sign does not read as signed'); assert.match(duty.text, /No signed agreement uploaded yet/); assert.match(duty.text, /may be the agreement/); assert.ok(duty.file >= 1, 'the uploaded agreement can be opened here');
   await pg.evaluate(() => { document.querySelectorAll('#dutyList details').forEach(d => { d.open = true; }); });
   await pg.screenshot({ path: OUT + '/duties.png', fullPage: true });
   await pg.evaluate(() => [...document.querySelectorAll('#dutyList button')].find(x => /Open the agreement/.test(x.textContent) && x.getAttribute('onclick').includes("'none'")).click());

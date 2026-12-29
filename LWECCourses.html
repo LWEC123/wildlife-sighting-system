@@ -7403,7 +7403,7 @@ function tsItems(e, cid, roles){
       if((L.appeal||{}).sig && !(A.appealDec||{}).sig && (roles.ass||roles.mod)) now.push({F:'appealDec', title:'Appeal decision', why:TS_WHY.appealDec, urgent:true});
       return;
     }
-    if(F==='lpaA'){ if(!lpaUps(uid).length && roles.ass) now.push({F, title:it.title, why:TS_WHY.lpaA, prog:true}); return; }
+    if(F==='lpaA'){ if(!lpaUps(uid).length && roles.ass) now.push({F, title:it.title.replace(/: pre-filled.*$/, ': to print, sign in ink and upload'), why:TS_WHY.lpaA, prog:true}); return; }   // the PoE title reads as if it were signed already
     if(it.kind!=='assessor' || F==='review' || F==='modFb' || signed(F)) return;
     const isMod= F==='mod';
     if(isMod? !roles.mod : !roles.ass) return;
