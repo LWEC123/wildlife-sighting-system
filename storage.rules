@@ -19,7 +19,7 @@ service firebase.storage {
     // Nature Site Guide unit standards are not part of SAQA 71549. Keep these lists the same
     // as PROGS in LWECCourses.html.
     function progAllows(p, cid) {
-      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026', 'us335799d', 'us246740d', 'us335801d', 'us255914d', 'us8478d', 'us8440d', 'us8460d', 'us12day']))
+      return (p == 'SAQA71549' && !(cid in ['us8478', 'us8440', 'us8460', 'us8478c', 'us8438', 'us900026', 'us335799d', 'us246740d', 'us335801d', 'us255914d', 'us8478d', 'us8440d', 'us8460d', 'us12day', 'us246415', 'us246417']))
         || (p == 'NSG2' && cid in ['us8478', 'us8440', 'us8460'])
         || (p == 'NSG4' && cid in ['us335799', 'us246740', 'us335801', 'us255914', 'us335815', 'us335814', 'us335803'])
         || (p == 'CSG2' && cid in ['us8478c', 'us8438'])
@@ -27,7 +27,8 @@ service firebase.storage {
         || (p == 'NVC' && cid in ['us900026'])
         || (p == 'DGSG4' && cid in ['us335797', 'us335799d', 'us246740d', 'us335801d', 'us255914d'])
         || (p == 'DGSG2' && cid in ['us335797', 'us8478d', 'us8440d', 'us8460d'])
-        || (p == 'PH' && cid in ['us12day']);
+        || (p == 'PH' && cid in ['us12day'])
+        || (p == 'PHDG' && cid in ['us335797', 'us246415', 'us246417']);
     }
     // A second programme for one login (18 Dec 2026): staff may set enrol.extra, a list of programme keys.
     // Keep the same as progExtras()/allowedFor() in LWECCourses.html.
@@ -36,7 +37,7 @@ service firebase.storage {
         || ('NSG4' in l && progAllows('NSG4', cid)) || ('CSG2' in l && progAllows('CSG2', cid))
         || ('CSG4' in l && progAllows('CSG4', cid)) || ('NVC' in l && progAllows('NVC', cid))
         || ('DGSG4' in l && progAllows('DGSG4', cid)) || ('DGSG2' in l && progAllows('DGSG2', cid))
-        || ('PH' in l && progAllows('PH', cid));
+        || ('PH' in l && progAllows('PH', cid)) || ('PHDG' in l && progAllows('PHDG', cid));
     }
     function enrolledIn(cid) {
       let e = firestore.get(/databases/(default)/documents/enrol/$('us335815_' + request.auth.uid));
