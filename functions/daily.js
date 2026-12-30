@@ -5,7 +5,7 @@
 //   - tests waiting to be marked (oldest first) and whether the AI pre-mark is ready
 //   - new evidence uploads (last 24 hours) and evidence still to review
 //   - who worked yesterday, who has gone quiet (7+ days), and each student's progress
-//   - reminders before deadlines (e.g. the Google Cloud free trial)
+//   - reminders before deadlines (REMINDERS below, none at the moment)
 //
 // It only READS: no Firestore write, no Storage access, and it never opens memos/, testkeys/
 // or any marks/feedback text. buildSummary() is a pure function so it can be tested offline.
@@ -16,16 +16,17 @@ const PK = 'us335815';
 const { planReminders } = require('./remind');
 
 // Dates Zeriah must act on. Each shows from `from` days before, as a reminder line.
-const REMINDERS = [
-  { date: '2027-02-24', from: 30, text: 'Google Cloud free trial ends. Click Upgrade to a paid account in Firebase, or the portal stops working.', how: 'console.firebase.google.com › lwec-field-logbook › Upgrade' }
-];
+// { date: '2027-02-24', from: 30, text: 'What ends and what to do.', how: 'where to do it' }
+const REMINDERS = [];
 
 function ms(t) { if (!t) return 0; if (typeof t.toMillis === 'function') return t.toMillis(); if (t instanceof Date) return t.getTime(); if (typeof t === 'object' && t._seconds != null) return t._seconds * 1000; return +t || 0; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function sast(t) { return new Date(t + 2 * 3600000); }   // South Africa: UTC+2, no daylight saving
 function fmtDay(t) { const d = sast(t); return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]; }
 function daysAgo(t, now) { return Math.floor((now - t) / DAY); }
-function agoText(t, now) { if (!t) return 'never'; const d = daysAgo(t, now); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+// Calendar days in South Africa, so 28 Dec is "2 days ago" on 30 Dec, whatever the hour.
+function calDays(t, now) { return Math.floor(sast(now).getTime() / DAY) - Math.floor(sast(t).getTime() / DAY); }
+function agoText(t, now) { if (!t) return 'never'; const d = calDays(t, now); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
 
 function courseInfo(courses, cid) {
   const d = courses[cid] || {}, n = cid.replace(/^us/i, '');
@@ -250,7 +251,7 @@ const ITEM_LABELS = { guide: 'Learner guide', slides: 'Presentation', video: 'Mo
 const TZ = 'Africa/Johannesburg';
 function csvDate(t) { return new Date(t).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ }); }
 function csvDateTime(t) { return new Date(t).toLocaleString('en-ZA', { timeZone: TZ }); }
-function csvAgo(t, now) { const x = ms(t); if (!x) return 'never'; const d = (now - x) / 1000; if (d < 90) return 'just now'; if (d < 3600) return Math.round(d / 60) + ' min ago'; if (d < 86400) return Math.round(d / 3600) + ' h ago'; return Math.round(d / 86400) + ' days ago'; }
+function csvAgo(t, now) { const x = ms(t); if (!x) return 'never'; const d = (now - x) / 1000; if (d < 90) return 'just now'; if (d < 3600) return Math.round(d / 60) + ' min ago'; if (d < 86400) return Math.round(d / 3600) + ' h ago'; return agoText(x, now); }
 function ymd(t) { return sast(t).toISOString().slice(0, 10); }
 
 // Unit standards to export: US 335815 and every course switched to published.

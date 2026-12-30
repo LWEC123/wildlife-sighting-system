@@ -7,7 +7,7 @@ assessor (limpopowt@gmail.com) one short summary of the LWEC Learning Portal:
 - **Evidence**: files uploaded in the last 24 hours, and how many still need Accept / Needs correction
 - **Students**: who worked in the last 24 hours (minutes and modules competent), who has been quiet for 7+ days
 - **Reminder emails to students**: sent in the last 24 hours, and who is still away after two (please phone; see student-reminders.md)
-- **Reminders**: dates to act on (now: the Google Cloud free trial ends 24 Feb 2027; shown from 30 days before)
+- **Reminders**: dates to act on (the `REMINDERS` list in `functions/daily.js`; none at the moment)
 
 Attached to the email, and saved every day in Storage `reports/` (no browser can read it), are two
 spreadsheets for CATHSSETA monitoring evidence:
