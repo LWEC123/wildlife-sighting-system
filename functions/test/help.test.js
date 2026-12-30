@@ -26,6 +26,14 @@ function deps(extra) {
   assert.strictEqual(normEmail(' Kyle@Example.COM '), 'kyle@example.com');
   assert.strictEqual(normEmail('not an email'), null);
 
+  // 30 Dec 2026: a student on a website short course was sent to the Learning Portal to look for the certificate.
+  // What the assistant is told (the whole system prompt of a website chat) must cover those courses.
+  { let sys = ''; const c = deps({ claude: async (...x) => { sys = JSON.stringify(x); return fakeClaude(...x); } }).d;
+    await handleChat(c, { site: 'website', sid: 'abcdefgh99', messages: [{ role: 'user', content: 'Have I finished the course and the certificate?' }] }, '1.2.3.9');
+    assert.match(sys, /Today the student is using: the college website/);
+    assert.match(sys, /Never send them to the Learning Portal for a website course/);
+    assert.match(sys, /Download Certificate/); assert.match(sys, /first give the certificate steps/); }
+
   // plain answer
   let { d, sent } = deps();
   let r = await handleChat(d, { site: 'portal', sid: 'abcdefgh12', messages: [{ role: 'user', content: 'I forgot my password' }] }, '1.2.3.4');

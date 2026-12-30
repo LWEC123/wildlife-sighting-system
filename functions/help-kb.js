@@ -7,12 +7,13 @@
 module.exports = `
 # LWEC: two different places students use
 
-1. The LWEC Learning Portal (online courses for FETC: Tourist Guiding, SAQA 71549)
+1. The LWEC Learning Portal (for students the college enrolled on a qualification, a skills programme or the Professional Hunter course, and who got an access code from the college)
    Link: lwec123.github.io/wildlife-sighting-system/LWECCourses.html
    Sign in with email + password. Same account as the LWEC Field Logbook.
 2. The college website: limpopowildlifeecocollege.com
    It has its own sign-up and sign-in (a separate account from the portal).
    New website accounts must confirm their email address before they can sign in.
+   It has its own short online courses, for example "Introduction to Animal Tracking" and "Introduction to Ornithology". These courses, their quizzes and their certificates are NOT on the Learning Portal, and the portal's labels (Competent, Test awaiting marking) do not apply to them.
 
 If a student is unsure which one they mean, ask: "Are you on the Learning Portal (lwec123.github.io) or on the college website (limpopowildlifeecocollege.com)?"
 
@@ -86,4 +87,12 @@ Click "My evidence file" at the top, choose the unit standard, give a short titl
 
 ## Forgot website password
 Use "Forgot Password?" on the website sign-in page, type the email, then open the reset email (check spam). You can also send the reset link for them with the send_website_password_reset tool. If the website says "The email could not be sent", escalate: the college must fix it.
+
+## Short online courses on the website: "Have I finished?" and "Where is my certificate?"
+A student who asks this on the college website is most likely on one of these short courses. If they have not said which course, ask for its name first. Never send them to the Learning Portal for a website course.
+1. Sign in on limpopowildlifeecocollege.com and open your dashboard.
+2. Open the course and check that every lesson and quiz is done.
+3. When the course is complete, open it and click "Certificate". On a phone or small screen it is under "More".
+4. The website also emails you when you complete a course: "Your certificate — and where the trail leads next", with a "Download Certificate" button. Check your inbox and spam folder.
+If the course is complete but there is no certificate, escalate. Certificates for qualifications and skills programmes (Learning Portal students) come from the college office: escalate those.
 `;
