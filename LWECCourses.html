@@ -1121,10 +1121,12 @@ function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function val(id){ return $(id).value.trim(); }
 function ms(t){ if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t instanceof Date) return t.getTime(); return +t||0; }
-function fmtDur(sec){ sec=Math.round(sec||0); if(sec<60) return sec? '<1 min':'0 min'; const h=Math.floor(sec/3600), m=Math.round((sec%3600)/60); return h? h+' h '+m+' min' : m+' min'; }
+function fmtDur(sec){ sec=Math.round(sec||0); if(sec<60) return sec? '<1 min':'0 min'; const t=Math.round(sec/60), h=Math.floor(t/60), m=t%60; return h? h+' h '+m+' min' : m+' min'; }
 function fmtDT(t){ const x=ms(t); if(!x) return '—'; return new Date(x).toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
 function fmtD(t){ const x=ms(t); if(!x) return '—'; return new Date(x).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}); }
-function ago(t){ const x=ms(t); if(!x) return 'never'; const d=(Date.now()-x)/1000; if(d<90) return 'just now'; if(d<3600) return Math.round(d/60)+' min ago'; if(d<86400) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago'; }
+// Calendar days in South Africa (UTC+2), the same count as the morning email (functions/daily.js).
+function calDays(a,b){ const D=86400000, Z=7200000; return Math.floor((b+Z)/D)-Math.floor((a+Z)/D); }
+function ago(t){ const x=ms(t); if(!x) return 'never'; const d=(Date.now()-x)/1000; if(d<90) return 'just now'; if(d<3600) return Math.round(d/60)+' min ago'; if(d<86400) return Math.round(d/3600)+' h ago'; const n=calDays(x,Date.now()); return n===1?'yesterday':n+' days ago'; }
 function safeUrl(u){ u=String(u||'').trim(); return /^https:\/\//i.test(u) ? u : ''; }
 function normCode(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function fmtCode(c){ c=normCode(c); return c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8); }

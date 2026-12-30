@@ -1,6 +1,6 @@
 // Offline test of the daily summary: node test/daily.test.js
 const assert = require('assert');
-const { buildSummary, buildMonitorCsv, monitorCids } = require('../daily');
+const { buildSummary, buildMonitorCsv, monitorCids, REMINDERS } = require('../daily');
 
 const now = Date.parse('2027-02-10T05:00:00Z');       // 07:00 in South Africa
 const H = 3600000, D = 24 * H;
@@ -32,6 +32,7 @@ const data = {
   sessions: [{ uid: 'a1', last: now - 3 * H, start: now - 4 * H, sec: 1800 }],
   courses: {}
 };
+REMINDERS.push({ date: '2027-02-24', from: 30, text: 'Example deadline.', how: 'where' });
 const s = buildSummary(data, now);
 console.log(s.subject + '\n\n' + s.text + '\n');
 assert.deepStrictEqual(s.counts, { waiting: 2, newEvidence: 2, toReview: 2, active: 1, quiet: 1, students: 3, mailed: 0, away: 0, sightings: 0, toSign: 0 });
@@ -39,9 +40,11 @@ assert.match(s.text, /Anet Scheepers, US335815 M01 · handed in 2 days ago · pr
 assert.match(s.text, /M02 · handed in today · mark yourself/);          // pre-mark was for an older hand-in
 assert.match(s.text, /Shaun Vrey · 3 days ago · US335815 1\/12/);
 assert.match(s.text, /Quiet for 7\+ days[\s\S]*Kyle Talbot/);
-assert.match(s.text, /14 days left: Google Cloud free trial ends/);
+assert.match(s.text, /14 days left: Example deadline/);
 assert.doesNotMatch(s.text, /Paused Person/);
-assert.ok(!buildSummary(data, Date.parse('2026-12-01T05:00:00Z')).text.includes('free trial'));   // >30 days before
+assert.ok(!buildSummary(data, Date.parse('2026-12-01T05:00:00Z')).text.includes('Example deadline'));   // >30 days before
+REMINDERS.pop();
+assert.ok(!REMINDERS.some(x => /free trial/.test(x.text)), 'the Google Cloud account was upgraded on 29 Dec 2026');
 { // open student suggestions show in Who must do what
   const f = buildSummary(Object.assign({}, data, { feedback: [{ at: now - 4 * 86400000, status: 'open' }, { at: now - 3600000, status: 'open' }] }), now).text;
   assert.ok(f.includes('Course staff: 2 student suggestions to answer (1 new), 1 waiting 3+ days (oldest 4 days)'), f.slice(0, 600));
