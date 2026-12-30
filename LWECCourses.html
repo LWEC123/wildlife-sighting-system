@@ -69,6 +69,8 @@ header .t span{font-size:.75rem; color:var(--gold);}
 @media (max-width:560px){ header img{height:36px;} header .t span{display:none;} header .t b{white-space:nowrap;} header .who{flex-basis:100%; justify-content:flex-end; flex-wrap:wrap;} #whoName{max-width:40vw;} }
 nav{display:flex; overflow-x:auto; background:var(--green); position:sticky; top:0; z-index:40;}
 nav button{flex:0 0 auto; background:none; border:none; color:#dfe9e0; padding:12px 16px; font-size:.9rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap;}
+nav a#navGuide{flex:0 0 auto; color:#dfe9e0; padding:12px 16px; font-size:.9rem; text-decoration:none; border-bottom:3px solid transparent; white-space:nowrap;}
+@media(max-width:480px){ nav:has(#navGuide:not([hidden])) > *{padding-left:9px !important; padding-right:9px !important; font-size:.84rem !important;} }
 nav button.active{color:#fff; border-bottom-color:var(--gold); background:rgba(255,255,255,.06);}
 nav button .badge{background:var(--gold); color:var(--green-deep); border-radius:999px; padding:0 7px; font-size:.72rem; font-weight:700; margin-left:5px;}
 /* Staff menu in groups (Zeriah, 20 Dec 2026): each group button opens a drop-down of its pages. */
@@ -318,6 +320,7 @@ table.aft th, table.aft td{border:1px solid #e3ddcc; padding:5px 7px; text-align
 .authbox h2{text-align:center;}
 .authbox .sub{text-align:center; font-size:.8rem; color:var(--muted); margin-bottom:8px;}
 .authlinks{margin-top:16px; text-align:center; font-size:.82rem;}
+.guideBtn{display:block; margin-top:18px; padding:12px 14px; border:2px solid var(--green); border-radius:12px; text-align:center; text-decoration:none; color:var(--green); font-weight:700;} .guideBtn small{display:block; font-weight:400; font-size:.78rem; margin-top:2px;}
 .authlinks a{color:var(--green); font-weight:700; cursor:pointer; text-decoration:underline;}
 .err{display:none; background:#fbeae7; color:var(--danger); border-radius:8px; padding:10px 12px; font-size:.82rem; margin-top:12px; line-height:1.45;}
 .err.show{display:block;}
@@ -459,6 +462,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <button data-tab="check" id="navCheck" hidden>📥 Work to check <span class="badge" id="checkBadge" hidden></span></button>
   <button data-tab="class" id="navClass" hidden>🏫 Teaching in class</button>
   <button data-tab="evidence" id="navEvidence" hidden>📁 My evidence file</button>
+  <a id="navGuide" href="help/portal-guide.html" target="_blank" rel="noopener" hidden>📖 Hulp / Help</a>
   <button data-tab="monitor" id="navMonitor" hidden>📊 Student monitor</button>
   <button data-tab="bulk" id="navBulk" hidden>📦 Bulk upload</button>
   <button data-tab="marking" id="navMarking" hidden>✍️ Marking <span class="badge" id="markBadge" hidden></span></button>
@@ -484,6 +488,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <div class="btnrow"><button class="btn wide" id="li_btn">Sign in</button></div>
       <div class="err" id="li_err"></div>
       <div class="authlinks"><a onclick="authMode('reg')">New here? Create your account with your access code</a><br><br><a onclick="authMode('reset')">Forgot your password?</a></div>
+      <a class="guideBtn" href="help/portal-guide.html">📖 Hulp / Help<small>Prentegids in Afrikaans · Picture guide in English</small></a>
     </form>
     <form class="card" id="authReg" onsubmit="doRegister(event)" hidden>
       <h2>Create your account</h2>
@@ -496,6 +501,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
       <div class="btnrow"><button class="btn wide" id="rg_btn">Create account</button></div>
       <div class="err" id="rg_err"></div>
       <div class="authlinks"><a onclick="authMode('login')">I already have an account</a></div>
+      <a class="guideBtn" href="help/portal-guide.html">📖 Hulp / Help<small>Prentegids in Afrikaans · Picture guide in English</small></a>
     </form>
     <form class="card" id="authReset" onsubmit="doReset(event)" hidden>
       <h2>Reset password</h2>
@@ -1452,7 +1458,7 @@ function showTab(t){
    STUDENT
    ========================================================= */
 function startStudent(){
-  $('nav').hidden=true; $('navEvidence').hidden=false; showTab('course');
+  $('nav').hidden=true; $('navEvidence').hidden=false; $('navGuide').hidden=false; showTab('course');
   $('agreeText').innerHTML=agreeText().map(p=>'<p>'+esc(p)+'</p>').join('');
   unsubs.push(onSnapshot(query(collection(db,'evidence'), where('uid','==',me.uid)), s=>{
     myEvidence=s.docs.map(d=>Object.assign({id:d.id},d.data())); renderMyEvidence(); if(CID) renderCourse(); else renderStuPoe(); upAskNow();

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Built by help/guide-source/portal-guide/build.py. Change steps.py or page.html there, not this file. -->
+<html lang="af">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LWEC Learning Portal: Hulp / Help</title>
+<style>
+:root{--green:#1e3a2a;--mid:#2f5a40;--gold:#e9c87b;--cream:#f4eee2;--ink:#20251f;--pink:#d6249f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.5 Inter,"Segoe UI",Roboto,Arial,sans-serif}
+#lang{position:sticky;top:0;z-index:5;background:var(--green);padding:10px 12px;display:flex;gap:10px;justify-content:center;align-items:center}
+#lang button{flex:1;max-width:220px;min-height:48px;border:2px solid var(--gold);background:none;color:#fff;font:700 18px/1 inherit;font-family:inherit;border-radius:999px;cursor:pointer}
+#lang button[aria-pressed=true]{background:var(--gold);color:var(--green)}
+#lang button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+main[hidden]{display:none}
+.top{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.top a{flex:1 1 200px;text-align:center;text-decoration:none;background:#fff;color:var(--green);border:2px solid var(--mid);border-radius:12px;padding:10px;font-weight:700}
+.cover,.step{background:#fff;border-radius:16px;padding:20px 18px;margin:0 0 16px}
+.logo{width:84px;height:84px;object-fit:contain;display:block;margin:0 0 8px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;color:var(--green)}
+h2{font-size:24px;line-height:1.25;margin:0 0 10px;color:var(--green);display:flex;gap:12px;align-items:flex-start}
+.n{flex:0 0 42px;height:42px;border-radius:50%;background:var(--green);color:var(--gold);display:grid;place-items:center;font-size:21px;margin-top:-4px}
+.lead{margin:0 0 12px}
+.need{background:var(--cream);border-radius:12px;padding:12px 14px}
+.need ul{margin:4px 0 0;padding-left:22px}
+.part{margin:0 0 8px;font-size:15px;font-weight:700;color:#6b5a2b}
+ol,ul{margin:0 0 12px;padding-left:28px}
+li{margin:0 0 7px}
+.one{list-style:none;padding:0}
+.ui{font-weight:700;background:var(--cream);border:1px solid #d6caa9;border-radius:7px;padding:1px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pic{display:block;width:100%;height:auto;border:1px solid #cfc6b0;border-radius:12px;margin:6px 0 12px}
+.tip{background:#fff6dd;border:1px solid #ead9a5;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:17px}
+.toc{display:grid;gap:8px;margin-top:14px}
+.toc a{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 12px;background:var(--green);color:#fff;border-radius:12px;text-decoration:none;font-weight:700}
+.toc span{color:var(--gold)}
+a{color:#1c5a8a;font-weight:700;overflow-wrap:anywhere}
+.foot{text-align:center;font-weight:700;color:var(--green);margin:16px 0 0}
+@page{margin:0}
+@media print{
+  body{background:#fff;font-size:12.5pt;line-height:1.38}
+  #lang,.top{display:none!important}
+  main{max-width:none;padding:0}
+  .cover,.step{margin:0;border-radius:0;height:219.5mm;padding:7mm 7mm 6mm;break-after:page;break-inside:avoid;display:flex;flex-direction:column;overflow:hidden}
+  .step.help{break-after:auto}
+  .cover,.step{border-top:3mm solid var(--green)}
+  .pic{flex:0 1 auto;min-height:0;object-fit:contain;object-position:top;border:0;width:100%}
+  h1{font-size:23pt} h2{font-size:17pt} .part{font-size:10.5pt} .tip{font-size:11.5pt}
+  h2,ol,ul,.tip,.part,.need,.toc,.lead,.logo{flex:none}
+}
+</style>
+</head>
+<body>
+<div id="lang"><button type="button" data-l="af" lang="af">Afrikaans</button><button type="button" data-l="en" lang="en">English</button></div>
+<main id="af" lang="af">
+<div class="top"><a href="../LWECCourses.html">← Leerportaal</a><a href="portal-guide/LWEC-Leerportaal-Gids-Afrikaans.pdf">Laai die gids af (PDF)</a></div>
+{{af}}
+</main>
+<main id="en" lang="en" hidden>
+<div class="top"><a href="../LWECCourses.html">← Learning Portal</a><a href="portal-guide/LWEC-Learning-Portal-Guide-English.pdf">Download the guide (PDF)</a></div>
+{{en}}
+</main>
+<script>
+// Language: the link (?lang=af or ?lang=en), then the last choice on this device, then the phone's own language.
+(function(){
+  var KEY='lwec_guide_lang', q=/[?&]lang=(af|en)\b/.exec(location.search), s=null;
+  try{ s=localStorage.getItem(KEY); }catch(e){}
+  function show(l, keep){
+    ['af','en'].forEach(function(x){ document.getElementById(x).hidden= x!==l; });
+    document.querySelectorAll('#lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
+    document.documentElement.lang=l; document.title= l==='af'? 'So werk die LWEC-leerportaal' : 'How the LWEC Learning Portal works';
+    if(keep) try{ localStorage.setItem(KEY,l); }catch(e){}
+  }
+  // Changing the language keeps the reader at the same step.
+  function change(l){
+    var from=document.querySelector('main:not([hidden])'), a=[].slice.call(from.querySelectorAll('.cover,.step')), i=0;
+    a.forEach(function(e,k){ if(e.getBoundingClientRect().top<innerHeight/3) i=k; });
+    show(l, true); if(from.id!==l && i) document.getElementById(l).querySelectorAll('.cover,.step')[i].scrollIntoView({behavior:'instant'});
+  }
+  document.querySelectorAll('#lang button').forEach(function(b){ b.addEventListener('click', function(){ change(b.dataset.l); }); });
+  show(q? q[1] : (s==='af'||s==='en')? s : /^af/i.test(navigator.language||'')? 'af' : 'en', !!q);
+})();
+</script>
+</body>
+</html>
