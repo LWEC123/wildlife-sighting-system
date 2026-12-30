@@ -23,6 +23,7 @@ const CHECKS = {
   'resit-ui': { only: ALL, env: {} },
   'stuck-ui': { only: 'firestore,auth', env: {} },
   'tosign-uploads-ui': { only: ALL, env: {} },
+  'viewer-head-ui': { only: 'auth', env: {} },
   'work-ui': { only: ALL, env: { WORKSUG_FAKE: '1' } },
   'ui': { only: ALL, env: {} },
   'emulator': { only: 'functions,firestore,storage', env: { PREMARK_FAKE: '1' } },

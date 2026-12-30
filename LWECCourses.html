@@ -382,6 +382,7 @@ body.ot-on{padding-top:var(--otH,52px);} body.ot-on nav{top:var(--otH,52px);}
 .vhead{background:var(--green-deep); color:#fff; padding:10px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
 .vhead b{flex:1; min-width:0;}
 .vhead .sm{color:#dfe9e0;}
+@media (max-width:760px){ #viewer .vhead{padding:8px 12px; gap:4px 10px;} #viewer .vhead b{font-size:.95rem; line-height:1.3; overflow-wrap:anywhere;} #viewer .vhead .sm{order:3; flex:1 0 100%; font-size:.75rem; line-height:1.3;} #viewer .vhead .sm:empty{display:none;} }
 #vBody{flex:1; overflow:auto; padding:12px; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
 .pg{background:#fff; margin:0 auto 12px; max-width:1000px; box-shadow:0 2px 10px rgba(0,0,0,.4); position:relative;}
 .pg canvas{display:block; width:100%; height:auto;}
