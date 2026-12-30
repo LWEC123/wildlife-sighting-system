@@ -17,6 +17,8 @@ does nothing the second time.
   TG/DANGAMSITEGD/4/0044: 335797 shared with 71549, plus DG versions us335799d, us246740d, us335801d, us255914d) and
   NQF 2 (DGSG2, TG/DANGAMSITEGD/2/0043: 335797 plus DG versions us8478d, us8440d, us8460d), and creates the eight hidden
   portal courses with their module titles. Run after `deploy-nvc-rules.sh`. Safe to run again (adds NQF 2 if only NQF 4 is live).
+- `deploy-phdg-rules.sh`: adds the Professional Hunter: Dangerous Game skills programme (PHDG, CATHSSETA HUNT/PROFHUNTDANG/4/0060:
+  335797 shared with 71549, plus us246415 and us246417) and creates those two hidden portal courses. Run after `deploy-extra-rules.sh`.
 - `deploy-extra-rules.sh`: a second programme for one login (enrol.extra, set by staff in the Student monitor:
   "Add another programme"). The access code's programme stays the main one. Run after `deploy-ph-rules.sh`.
 - `deploy-review-void-rules.sh`: lets the New material tab's 🗑️ Remove button add a `void` record to the sign-off register
