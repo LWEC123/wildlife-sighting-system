@@ -135,6 +135,18 @@ function deps(extra) {
   html = healthHtml(h, now);
   assert.match(html, /CANNOT send email/); assert.match(html, /Could not authenticate/); assert.match(html, /error 404/);
   // helper not installed
+  // 31 Dec 2026: the host answered the check with a web page (status 200): ask again, and never blame the helper.
+  { const { makeWp } = require('../wpclient');
+    const site = pages => { const c = { posts: 0, waits: [] };
+      c.wp = makeWp(async url => { if (/metadata/.test(url)) return { ok: true, text: async () => 'token' }; c.posts++;
+        return { ok: true, status: 200, text: async () => c.posts <= pages ? '<html><title>One moment</title></html>' : JSON.stringify({ mail: { last_ok: now / 1000 - 3600, last_fail: 0 }, unverified: [], duplicates: [] }) }; }, async t => { c.waits.push(t); });
+      return c; };
+    const run = c => runHealth({ fetch: okFetch, wp: c.wp, db: fakeDb(), now: () => now, mail: async () => {} });
+    let c = site(2), x = await run(c);
+    assert.ok(x.ok, healthHtml(x, now)); assert.strictEqual(c.posts, 3); assert.strictEqual(c.waits.length, 2);
+    c = site(99); x = await run(c);
+    assert.ok(!x.ok); assert.strictEqual(c.posts, 3); assert.match(healthHtml(x, now), /could not be checked today/); assert.doesNotMatch(healthHtml(x, now), /Snippets/);
+    c = site(99); await assert.rejects(c.wp('reset', { email: 'a@b.co' })); assert.strictEqual(c.posts, 1, 'a reset is never sent twice'); }
   h = await runHealth({ fetch: okFetch, wp: async () => { throw new Error('website answered 404 rest_no_route'); }, db: fakeDb(), now: () => now, mail: async () => {} });
   assert.match(healthHtml(h, now), /did not answer/);
 

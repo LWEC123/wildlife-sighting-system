@@ -53,9 +53,12 @@ async function runHealth(deps) {
   add('College website', w.ok, w.ok ? 'up' : w.detail, w.ok ? '' : 'Open limpopowildlifeecocollege.com. If it does not open, contact your web host.');
 
   let wh = null;
-  try { wh = await deps.wp('health', {}); } catch (e) { wh = { error: String(e.message || e).slice(0, 120) }; }
+  try { wh = await deps.wp('health', {}); } catch (e) { wh = { error: String(e.message || e).slice(0, 120), blocked: !!e.blocked }; }
   let unverified = [], duplicates = [], oldUnverified = 0;
-  if (!wh || wh.error || !wh.mail) {
+  if (wh && wh.blocked) {
+    add('Website email and sign-ups', false, 'could not be checked today: the website answered three times with a web page, not with the check\'s data (most likely the host\'s robot check). This does not mean that website email or sign-ups are broken',
+      'Nothing today. If this line is here again tomorrow, tell the portal administrator.');
+  } else if (!wh || wh.error || !wh.mail) {
     add('Website email and sign-ups', false, 'the LWEC helper on the website did not answer' + (wh && wh.error ? ' (' + wh.error + ')' : ''),
       'WP Admin › Snippets: check that "LWEC helper" is switched on. If it is, tell the portal administrator.');
   } else {
