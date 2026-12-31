@@ -18,6 +18,7 @@ const CHECKS = {
   'gap-ui': { only: ALL, env: {} },
   'gap-photo-ui': { only: ALL, env: { WORKSUG_FAKE: '1' } },
   'modfb-ui': { only: ALL, env: { MODFB_FAKE: '1' } },
+  'ov-students-ui': { only: ALL, env: {} },
   'remind-ui': { only: ALL, env: { REMIND_FAKE: '1' } },
   'repc-ui': { only: ALL, env: { REPC_FAKE: '1' } },
   'resit-ui': { only: ALL, env: {} },

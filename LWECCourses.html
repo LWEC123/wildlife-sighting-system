@@ -7499,7 +7499,11 @@ function renderStaffOverview(){
   box.innerHTML=h;
   openM.forEach(k=>{ const d=box.querySelector('details[data-mkey="'+CSS.escape(k)+'"]'); if(d) d.open=true; });
 }
-window.ovMonitor = cid=>{ useCourse(cid); listenModules(); fillStaffCourses(); showTab('monitor'); };
+window.ovMonitor = cid=>{
+  // The button stands next to a count of ALL students on this unit standard. If the remembered Programme box would hide
+  // some of them, show all programmes (the remembered choice itself is kept for the next visit).
+  if(STAFF_PROG && !scoped() && S.enrol.some(e=>e.active!==false && allowedFor(e,cid) && !isOwnWork(e) && !onStaffProg(e))) STAFF_PROG='';
+  useCourse(cid); listenModules(); fillStaffCourses(); showTab('monitor'); };
 let OV_BACK=null;   // the unit standard the Student monitor showed before "View as student"
 window.ovPreview = cid=>{ if(!OV_PREVIEW) OV_BACK=CID; OV_PREVIEW=cid; useCourse(cid); listenModules(); fillStaffCourses(); renderStaffOverview(); window.scrollTo({top:0}); };
 window.ovClosePreview = ()=>{ OV_PREVIEW=null; if(OV_BACK && OV_BACK!==CID){ useCourse(OV_BACK); listenModules(); fillStaffCourses(); } OV_BACK=null; renderStaffOverview(); };
@@ -7521,7 +7525,7 @@ function renderPreview(){
     const rows=ITEMS.map(it=>{ const sr=srcOf(m[it.k]); return '<div class="item" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e8e0cd;"><span>'+esc(it.label)+'</span>'
       +(sr? '<button class="btn small secondary" onclick="ovOpen(\''+mid+'\',\''+it.k+'\')">'+(sr.kind==='url'?'Open':'👁 View')+'</button>' : '<span class="sm">Not added yet</span>')+'</div>'; }).join('');
     return '<div class="mod'+(i?' locked':'')+'"><div class="mh"><b>'+esc(modTitle(mid,cid))+'</b>'+(i? '<span class="pill lock">🔒 Opens after module '+i+'</span>' : '<span class="pill gold">Open</span>')+'</div>'
-      +'<div class="mb">'+(ready? rows+'<p class="sm" style="margin-top:6px;">'+(ot? (mid===mids[mids.length-1]? '🎓 Final assessment: online test ('+(ot.vers||[]).length+' versions)' : '📝 Module quiz: online test ('+(ot.vers||[]).length+' versions)') : '📝 Test: answer sheet, answered on screen or handed in')+'</p>' : '<p class="note">Loading…</p>')+'</div></div>';
+      +'<div class="mb">'+(ready? rows+'<p class="sm" style="margin-top:6px;">'+(ot? (mid===mids[mids.length-1]? '🎓 Final assessment: online test ('+(ot.vers||[]).length+' version'+((ot.vers||[]).length===1?'':'s')+')' : '📝 Module quiz: online test ('+(ot.vers||[]).length+' version'+((ot.vers||[]).length===1?'':'s')+')') : '📝 Test: answer sheet, answered on screen or handed in')+'</p>' : '<p class="note">Loading…</p>')+'</div></div>';
   }).join('');
   if(PHASE[cid]){ const P=PHASE[cid]; h+='<div class="card" style="border:3px solid var(--gold-deep);"><h2 style="margin-top:0;">'+P.title+' <span class="pill lock">🔒 Shows once '+esc(modTitle(P.after,cid).split(':')[0])+' is open</span></h2><p>'+esc(P.intro)+'</p><ol style="margin:6px 0 0 18px;">'+P.stages.map(x=>'<li>'+esc(x[0])+'</li>').join('')+'</ol><p class="sm">Students can tap each stage to see what to do, what to upload and who signs, plus when to hand in (2 weeks before their panel date). Every document has its own ⬆️ Upload button, and each stage shows Not started, Handed in, Accepted or Fix this. "Your next step" takes them to the right place, and ❓ How do I upload? shows it in pictures.</p></div>'; }
   $('staffOverview').innerHTML=h;
