@@ -7,6 +7,10 @@
 const WEBSITE = 'https://limpopowildlifeecocollege.com';
 const META = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?format=full&audience=';
 
+// The website's host sometimes answers a call with a "checking your browser" web page (status 200) in
+// place of the helper's data. Ask again after a short wait. Never repeat 'reset': it sends an email.
+const AGAIN = { health: true, account: true, 'verify-link': true, 'free-courses': true }, WAITS = [4000, 12000];
+
 let cached = { token: null, until: 0 };
 async function idToken(fetchFn) {
   if (cached.token && Date.now() < cached.until) return cached.token;
@@ -16,9 +20,10 @@ async function idToken(fetchFn) {
   return cached.token;
 }
 
-function makeWp(fetchFn) {
+function makeWp(fetchFn, sleep) {
   fetchFn = fetchFn || fetch;
-  return async function wp(action, body) {
+  sleep = sleep || (t => new Promise(r => setTimeout(r, t)));
+  return async function wp(action, body, turn = 0) {
     if (!/^[a-z-]+$/.test(action)) throw new Error('bad action');
     const token = await idToken(fetchFn);
     // ?rest_route= works whatever the permalink settings are.
@@ -29,6 +34,11 @@ function makeWp(fetchFn) {
     });
     const text = await r.text();
     let json = null; try { json = JSON.parse(text); } catch (e) { /* not JSON */ }
+    if (r.ok && !json) {
+      console.log('website sent a web page, not data', action, 'try ' + (turn + 1), text.length + ' characters', (/<title[^>]*>([^<]{0,80})/i.exec(text) || [])[1] || 'no title');
+      if (AGAIN[action] && turn < WAITS.length) { await sleep(WAITS[turn]); return wp(action, body, turn + 1); }
+      throw Object.assign(new Error('website sent a web page, not data'), { blocked: true });
+    }
     if (!r.ok || !json) throw new Error('website answered ' + r.status + (json && json.code ? ' ' + json.code : ''));
     return json;
   };
