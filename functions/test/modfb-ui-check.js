@@ -71,6 +71,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.strictEqual(drafts.length, 3);
   await shows(pg, '#tsList', /Module feedback: Module 1[\s\S]*Draft ready/);
   await pg.locator('#tab-tosign').screenshot({ path: OUT + '/mf-tosign.png' });
+  // Who must do what names the unit standard, so a Module 1 under two unit standards does not read the same (1 Jan 2027)
+  await pg.evaluate(() => window.showTab('duties'));
+  await shows(pg, '#dutyList', /Johann Test · US 335815 · Module feedback: Module 1/);
+  await shows(pg, '#dutyList', /Johann Test · CATHSSETA learning programme agreement/);   // a form for the whole programme names none
+  await pg.evaluate(() => window.showTab('tosign'));
   // open Johann's module 1 feedback, change a word, sign
   await pg.evaluate(uid => window.tsOpen('us335815', uid, 'modFb', 'm01'), stu.uid);
   await pg.waitForSelector('#pf-good', { timeout: 20000 });
