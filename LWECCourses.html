@@ -7563,10 +7563,12 @@ function dutyRows(){
   const ev=[]; S.enrol.filter(e=>e.active!==false).forEach(e=>{ S.evidence.filter(v=>v.uid===e.uid && !(v.review&&v.review.status) && v.kind!=='sheet').forEach(v=>ev.push({d:dDays(v.at), t:(e.name||e.email)+' · '+(v.name||'file'), uid:e.uid})); });
   add('✍️ Assessor', assessors, 'Evidence to accept or return', ev, 3);
   if(TS.ready===3){
-    const f=[]; tsAll({ass:true, mod:false}).forEach(({e,rows:r})=>r.forEach(x=>f.push({d:0, t:(e.name||e.email)+' · '+x.title+(x.urgent?' (blocks the student)':''), urgent:x.urgent, go:'tosign', ts:{cid:x.cid, uid:e.uid, F:x.F, sub:x.sub||''}})));
+    // the unit standard is named, because one student can have the same form (or a Module 1) under several
+    const tsName=(e,x)=>(e.name||e.email)+(x.prog?'':' · '+usNum(x.cid))+' · '+x.title;
+    const f=[]; tsAll({ass:true, mod:false}).forEach(({e,rows:r})=>r.forEach(x=>f.push({d:0, t:tsName(e,x)+(x.urgent?' (blocks the student)':''), urgent:x.urgent, go:'tosign', ts:{cid:x.cid, uid:e.uid, F:x.F, sub:x.sub||''}})));
     add('✍️ Assessor', assessors, 'PoE forms to sign (🖊️ To sign)', f, 999);
     if(f.some(x=>x.urgent)) rows[rows.length-1].warn=true;
-    const m=[]; tsAll({ass:false, mod:true}).forEach(({e,rows:r})=>r.forEach(x=>m.push({d:0, t:(e.name||e.email)+' · '+x.title, go:'tosign', ts:{cid:x.cid, uid:e.uid, F:x.F, sub:x.sub||''}})));
+    const m=[]; tsAll({ass:false, mod:true}).forEach(({e,rows:r})=>r.forEach(x=>m.push({d:0, t:tsName(e,x), go:'tosign', ts:{cid:x.cid, uid:e.uid, F:x.F, sub:x.sub||''}})));
     add('🔎 Moderator', moderators, 'Unit standards to moderate', m, 999);
   }
   // Facilitators: quiet students, by facilitator. Days in a college break (the student holiday) are
