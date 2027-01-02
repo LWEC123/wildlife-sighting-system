@@ -694,7 +694,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
   <div class="card">
     <h2>🔑 Give students access</h2>
     <p class="note">Type each student's name on its own line and press <b>Create codes</b>. Give each student their own code (or print the slips). A student creates their account with their code, or enters it after signing in with their Logbook account. Each code works once, for one student.</p>
-    <div class="callout">One code opens the <b>whole programme</b> you choose below: FETC: Tourist Guiding (SAQA 71549), the Nature Site Guide NQF 2 or NQF 4 skills programme, the Culture Site Guide NQF 2 or NQF 4 skills programme, the Professional Hunter: Dangerous Game skills programme, or the 12-Day Professional Hunter course. Students on a 12-Day Professional Hunter code can go into only that course, and may open its modules in any order (class order). A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
+    <div class="callout">One code opens the <b>whole programme</b> you choose below. Students on a 12-Day Professional Hunter code can go into only that course, and may open its modules in any order (class order). A student never needs a new code for the next unit standard: every unit standard of their programme that you publish in Course setup appears for them automatically. Nature Site Guide students see only their own programme's unit standards. To stop a student, or one unit standard for a student, open them in the Student monitor.</div>
     <label>Programme for these codes</label>
     <select id="codeProg"><option value="SAQA71549">FETC: Tourist Guiding (SAQA 71549)</option><option value="NSG2">Nature Site Guide NQF 2 skills programme (TGD/NatSGd/2/0029)</option><option value="NSG4">Nature Site Guide NQF 4 skills programme (TG/NATSITEGD/4/0032)</option><option value="CSG2">Culture Site Guide NQF 2 skills programme (TG/CULTSITEGD/2/0039)</option><option value="CSG4">Culture Site Guide NQF 4 skills programme (TG/CULTSITEGD/4/0031)</option><option value="NVC">New Venture Creation NQF 2 skills programme (QCTO 900026-000-01-00)</option><option value="DGSG2">Dangerous Game Site Guide NQF 2 skills programme (TG/DANGAMSITEGD/2/0043)</option><option value="DGSG4">Dangerous Game Site Guide NQF 4 skills programme (TG/DANGAMSITEGD/4/0044)</option><option value="PHDG">Professional Hunter: Dangerous Game NQF 4 skills programme (HUNT/PROFHUNTDANG/4/0060)</option><option value="PH">Professional Hunter: 12-Day Professional Hunter Nature Conservation Course</option></select>
     <label>Student names (one per line)</label>
@@ -1230,7 +1230,9 @@ function byUid(list, uid){
 const SOON=new Set(); let soonT=null;
 function soon(...draws){
   draws.forEach(f=>SOON.add(f));
-  if(soonT===null) soonT=setTimeout(()=>{ soonT=null; const l=[...SOON]; SOON.clear(); l.forEach(f=>{ try{ f(); }catch(e){ console.error(e); } }); }, 40);
+  if(soonT===null) soonT=setTimeout(()=>{ soonT=null; const l=[...SOON]; SOON.clear();
+    if(isMentor && !OV_PREVIEW) l.push(renderStaffOverview);   // My overview counts from the same lists; last, because it also uses what the others work out
+    l.forEach(f=>{ try{ f(); }catch(e){ console.error(e); } }); }, 40);
 }
 function cdef(cid){
   const src=courses[cid], had=CDEF.get(cid);
@@ -4154,6 +4156,8 @@ const US_COLOURS={ us335815:'#1f6b3f', us335802:'#8a3b12', us335799:'#1b5e8a', u
 const US_SPARE=['#5b3a7a','#7a2e2e','#245e5e','#3d4f8a','#80460f'];
 function usColour(cid){ cid=String(cid||'').toLowerCase(); if(US_COLOURS[cid]) return US_COLOURS[cid]; let h=0; for(const ch of cid) h=(h*31+ch.charCodeAt(0))>>>0; return US_SPARE[h%US_SPARE.length]; }
 function usNum(cid){ const u=US_LIST.find(x=>x.short && 'us'+x.id.replace(/^\D+/,'').toLowerCase()===cid); return u? u.short : 'US '+String(cid||'').replace(/^us/i,''); }
+// The title without its number, for use next to usPill() or usNum(), which already show it.
+function usTitle(cid){ const t=String(cdef(cid).title||''); return t.replace(/^US ?\d+[A-Z]?(?: \([^)]*\))?:\s*/i,'') || t; }
 function usPill(cid){ return '<span class="uspill" style="background:'+usColour(cid)+'">'+esc(usNum(cid))+'</span>'; }
 function paintCourse(){
   if(!CID) return;
@@ -4528,7 +4532,7 @@ window.openStu = (uid, quiet)=>{
     +'<h3>Unit standards</h3><div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Progress</th><th>Practical</th><th>Access</th></tr>'
     +stuUsRows(e, c=>{ const y=stuSummary(e,c), off=!!(e.paused||{})[c], hid=cdef(c).published===false;
       if(!allowedFor(e,c) && !y.done && !y.cur) return '';
-      return '<tr'+(c===CID?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+(hid?' <span class="sm">(hidden from students)</span>':'')
+      return '<tr'+(c===CID?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(usTitle(c))+(hid?' <span class="sm">(hidden from students)</span>':'')
         +(c===CID?' <span class="sm">(modules shown below)</span>':' <button class="btn small ghost" onclick="stuCourse(\''+uid+'\',\''+c+'\')">Show modules</button>')+'</td><td>'+y.done+'/'+y.mids.length+' competent</td>'+pracCell(uid,c)+'<td>'
         +(off?'<span class="pill bad">Paused</span> ':'<span class="pill ok">Open</span> ')
         +'<button class="btn small ghost" onclick="toggleCourse(\''+uid+'\',\''+c+'\','+(!off)+')">'+(off?'Open again':'Pause')+'</button></td></tr>'; })
@@ -5122,7 +5126,7 @@ function renderReview(){
   if(!ids.length) h+='<p class="note">🎉 Nothing is waiting: every unit standard on the portal is visible to students.</p>';
   else h+='<div class="tablewrap"><table class="t"><tr><th>Unit standard</th><th>Programme(s)</th><th>Files uploaded</th><th>Status</th><th></th></tr>'
     +ids.map(c=>{ const n=rvCount(c), st=rvState(c);
-      return '<tr'+(c===RV.cid?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(cdef(c).title)+'</td><td class="sm">'+rvProgs(c).map(esc).join('<br>')+'</td>'
+      return '<tr'+(c===RV.cid?' style="background:#f3efe4;"':'')+'><td>'+usPill(c)+' '+esc(usTitle(c))+'</td><td class="sm">'+rvProgs(c).map(esc).join('<br>')+'</td>'
         +'<td class="sm">'+(n? n.mids+' modules · '+n.have+' of '+n.need+' files · '+n.tests+' online test'+(n.tests===1?'':'s') : '…')+'</td>'
         +'<td>'+st.html+'</td><td><button class="btn small" onclick="rvOpen(\''+c+'\')">'+(c===RV.cid?'Opened ↓':'Open and review')+'</button></td></tr>'; }).join('')+'</table></div>';
   $('rvList').innerHTML=h;
@@ -5160,7 +5164,7 @@ function renderRvBody(){
   if(!mods){ box.innerHTML='<div class="card"><p class="note">Loading '+esc(usNum(cid))+'…</p></div>'; return; }
   const c=cdef(cid), st=rvState(cid), items=rvItems(cid), opened=items.filter(t=>rvSeen(cid,t)).length;
   const tick=t=> rvSeen(cid,t)? ' ✔' : '';
-  let h='<div class="card" style="border-top:6px solid '+usColour(cid)+';"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2 style="margin:0;">'+usPill(cid)+' '+esc(c.title)+'</h2><span><button class="btn small ghost" onclick="rvPrint(\''+cid+'\')">🖨️ Sign-off record</button> <button class="btn small ghost" onclick="rvClose()">✕ Close</button></span></div>'
+  let h='<div class="card" style="border-top:6px solid '+usColour(cid)+';"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><h2 style="margin:0;">'+usPill(cid)+' '+esc(usTitle(cid))+'</h2><span><button class="btn small ghost" onclick="rvPrint(\''+cid+'\')">🖨️ Sign-off record</button> <button class="btn small ghost" onclick="rvClose()">✕ Close</button></span></div>'
     +'<p class="note" style="margin-top:6px;">Programme(s): '+rvProgs(cid).map(esc).join(' · ')+'<br>Status: '+st.html+'</p></div>';
   // step 1
   h+='<div class="card"><h2>1️⃣ Look at everything</h2><p class="note">Click each button. Files open view only, the way students will see them. A ✔ shows what you have opened. You have opened <b>'+opened+' of '+items.length+'</b> items.</p>';
@@ -5223,8 +5227,8 @@ window.rvSign = async cid=>{
   if(dec==='approved' && opened<items.length && !confirm('You have opened '+opened+' of '+items.length+' items on this page. Sign off as Approved anyway?')) return;
   const role=ROLE_LABEL[staffRole]||'Staff';
   const sig=await askSignature((dec==='approved'
-    ? 'I have reviewed the learning material, tests and memos of '+usNum(cid)+' ('+cdef(cid).title+') and approve it for release to learners.'
-    : 'I have reviewed the learning material of '+usNum(cid)+' ('+cdef(cid).title+'). It may not be released until the changes in my note are made.'), role);
+    ? 'I have reviewed the learning material, tests and memos of '+usNum(cid)+' ('+usTitle(cid)+') and approve it for release to learners.'
+    : 'I have reviewed the learning material of '+usNum(cid)+' ('+usTitle(cid)+'). It may not be released until the changes in my note are made.'), role);
   if(!sig) return;
   $('rv_sign').disabled=true;
   try{
@@ -5246,7 +5250,7 @@ window.rvVoid = async id=>{
 window.rvShowVoid = on=>{ RV.showVoid=!!on; renderRvHist(); };
 window.rvRelease = async cid=>{
   const st=rvState(cid); if(st.k!=='ok' || !isCourseAdmin()) return;
-  if(!confirm('Release '+usNum(cid)+' ('+cdef(cid).title+') to students now?\n\nIt becomes visible to every student on: '+rvProgs(cid).join(', ')+'.')) return;
+  if(!confirm('Release '+usNum(cid)+' ('+usTitle(cid)+') to students now?\n\nIt becomes visible to every student on: '+rvProgs(cid).join(', ')+'.')) return;
   try{
     const b=writeBatch(db);
     b.set(doc(collection(db,'coursereview')), {kind:'release', cid, title:cdef(cid).title, name:profile.name||st.so.name||'', role:ROLE_LABEL[staffRole]||'Staff', email:me.email||'', uid:me.uid, at:serverTimestamp(), signoff:st.so.id});
@@ -7492,7 +7496,7 @@ function renderStaffOverview(){
   const ids=courseIds(true).filter(c=>c===PK || cdef(c).published!==false || S.enrol.some(e=>allowedFor(e,c)));
   h+='<div class="card"><h2>📘 Unit standards</h2><p class="note">Students on each unit standard (active), how far they are, who worked this week, and tests waiting. "View as student" shows the modules and material the way learners see them.</p>'
     +'<div style="overflow-x:auto;"><table class="pr" id="ovTable" style="width:100%;font-size:.88rem;"><tr><th style="text-align:left;">Unit standard</th><th>Students</th><th>Progress</th><th>Active this week</th><th>Complete</th><th>Tests waiting</th><th></th></tr>'
-    +ids.map(c=>{ const x=ovCourseStats(c), d=cdef(c); return '<tr><td><b>'+esc(d.code||c)+'</b> '+esc(d.title||'')+(d.published===false?' <span class="pill">not published</span>':'')+'</td><td style="text-align:center;">'+x.n+'</td>'
+    +ids.map(c=>{ const x=ovCourseStats(c), d=cdef(c); return '<tr><td><b>'+esc(d.code||c)+'</b> '+esc(usTitle(c))+(d.published===false?' <span class="pill">not published</span>':'')+'</td><td style="text-align:center;">'+x.n+'</td>'
       +'<td style="min-width:110px;"><div class="bar" style="height:8px;"><i style="width:'+x.pct+'%"></i></div><span class="sm">'+x.pct+'%</span></td><td style="text-align:center;">'+x.wk+'</td><td style="text-align:center;">'+x.complete+'</td><td style="text-align:center;">'+(x.waiting? '<b>'+x.waiting+'</b>':'0')+'</td>'
       +'<td style="white-space:nowrap;"><button class="btn small ghost" onclick="ovMonitor(\''+c+'\')">📊 Students</button> <button class="btn small secondary" onclick="ovPreview(\''+c+'\')">👁️ View as student</button></td></tr>'; }).join('')+'</table></div></div>';
   const openM=[...box.querySelectorAll('details[data-mkey][open]')].map(d=>d.dataset.mkey);   // the minute refresh keeps opened mentor lists open
@@ -8283,7 +8287,7 @@ window.mfSummary = async ()=>{
   if(!cids.length) h+='<p class="note">No module evaluations yet. Learners fill one in after each module is marked competent.</p>';
   cids.forEach(c=>{
     const mids=Object.keys(by[c]).sort();
-    h+='<h3>'+usPill(c)+' '+esc(cdef(c).title)+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>Learners</th>'+R.map((f,i)=>'<th title="'+esc(f.l)+'">Q'+(i+1)+'</th>').join('')+'</tr>'
+    h+='<h3>'+usPill(c)+' '+esc(usTitle(c))+'</h3><div class="tablewrap"><table class="t"><tr><th>Module</th><th>Learners</th>'+R.map((f,i)=>'<th title="'+esc(f.l)+'">Q'+(i+1)+'</th>').join('')+'</tr>'
       +mids.map(m=>{ const L=by[c][m]; return '<tr><td>'+esc(modTitle(m,c))+'</td><td>'+L.length+'</td>'+R.map(f=>'<td>'+cell(avg(L.map(x=>x.r.v[f.k])))+'</td>').join('')+'</tr>'; }).join('')+'</table></div>'
       +'<p class="sm">'+R.map((f,i)=>'Q'+(i+1)+' = '+esc(f.l)).join(' · ')+'</p>';
     const com=[]; mids.forEach(m=>by[c][m].forEach(x=>{ const e=S.enrol.find(y=>y.uid===x.uid)||{}; ['best','better'].forEach(k=>{ if((x.r.v[k]||'').trim()) com.push('<div class="sm" style="margin:3px 0;"><b>'+esc(modTitle(m,c).split(':')[0])+'</b> · '+esc(e.name||'')+' · '+(k==='best'?'👍 Best: ':'🛠 Improve: ')+esc(x.r.v[k])+'</div>'); }); }));
