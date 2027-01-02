@@ -647,7 +647,7 @@ tr.avgrow td{background:#eef3ec; border-top:3px solid var(--green);} tr.avgrow t
 <section id="tab-bulk" hidden>
   <div class="card">
     <h2>📦 Bulk upload to evidence files</h2>
-    <p class="note">Choose one folder (or a set of files) of assessment documents. The portal reads each file name, finds the <b>student</b> and the <b>unit standard</b> in it, and shows you where every file will go before anything is uploaded. Name files like <i>Assessment_Report_Jaysen_Turpin_US_335814.docx</i> or <i>Feedback_Session_Jaysen_Turpin_US_335814.docx</i>: the student's first name and surname, and the unit standard number. A folder named after the student also works. Files are marked <b>added by the assessor</b> and <b>accepted for PoE</b>, exactly like <b>Upload work for</b> on the Student monitor. Files up to 500 MB each.</p>
+    <p class="note">Choose one folder (or a set of files) of assessment documents. The portal reads each file name, finds the <b>student</b> and the <b>unit standard</b> in it, and shows you where every file will go before anything is uploaded. Name files like <i>Assessment_Report_Thabo_Example_US_335814.docx</i> or <i>Feedback_Session_Thabo_Example_US_335814.docx</i>: the student's first name and surname, and the unit standard number. A folder named after the student also works. Files are marked <b>added by the assessor</b> and <b>accepted for PoE</b>, exactly like <b>Upload work for</b> on the Student monitor. Files up to 500 MB each.</p>
     <div class="row"><div><label>Folder</label><input type="file" id="bu_dir" webkitdirectory directory multiple onchange="bulkScan()"></div><div><label>…or files</label><input type="file" id="bu_files" multiple onchange="bulkScan()"></div></div>
   </div>
   <div class="card" id="bu_prev" hidden></div>
@@ -5567,7 +5567,7 @@ window.staffUpload = async uid=>{
 
 /* ---------- staff: bulk upload one folder into many students' evidence files (Zeriah, 19 Dec 2026) ----------
    Each file name (or its folder) names the student and the unit standard, e.g.
-   Assessment_Report_Jaysen_Turpin_US_335814.docx. Steps: choose a folder -> check where every file goes
+   Assessment_Report_Thabo_Example_US_335814.docx. Steps: choose a folder -> check where every file goes
    (change any student or unit standard by hand; files that match nobody are listed and left out) ->
    optional note per student and unit standard -> confirm -> upload with putEvidence, as staffUpload does. */
 const BU={rows:[], notes:{}, stage:'pick', busy:false};
@@ -8647,7 +8647,7 @@ async function lpaDefaults(uid){
   try{ const x=await getDoc(doc(db,'users',uid)); u=x.exists()?x.data():{}; }catch(err){}
   const nd=((((SP.LP||{}).f||{}).needs||{}).v)||{}, ind=((((SP.LP||{}).f||{}).induct||{}).v)||{};
   const idno=String(u.idno||ind.idno||'').replace(/\s/g,''), id=saId(idno);
-  // the profile name is sometimes only first names ("Jaysen Alexander"): use the enrolment name when the
+  // the profile name is sometimes only first names ("Thabo Example"): use the enrolment name when the
   // profile name does not hold the enrolment surname (CIMS shows the name as on the ID)
   const enSur=String(e.name||'').trim().split(/\s+/).pop()||'', pn=String(u.name||'').trim();
   const nm= pn && (!enSur || new RegExp('\\b'+enSur.replace(/[^\w]/g,'')+'\\b','i').test(pn))? pn : (e.name||pn);
