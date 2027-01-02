@@ -27,6 +27,7 @@ const db = getFirestore(), auth = getAuth(), OUT = process.env.SP || '.';
   await pg.fill('#li_email', 'limpopowt@gmail.com'); await pg.fill('#li_pass', 'secret123'); await pg.click('#li_btn');
   await pg.waitForSelector('#tab-check:not([hidden])', { timeout: 30000 }); await pg.evaluate(() => window.showTab('course'));   // staff land on Work to check
   const students = cid => pg.click(`#tab-course button[onclick="ovMonitor('${cid}')"]`, { timeout: 30000 });
+  // the home page is opened before the lists are in: the counts must follow by themselves, not after the minute refresh (2 Jan 2027)
   await shows('#tab-course', /US335815[^\n]*\s+2\s/);
   await students('us335815');
   await shows('#monTable', /Anna Guide[\s\S]*Ben Guide/);
